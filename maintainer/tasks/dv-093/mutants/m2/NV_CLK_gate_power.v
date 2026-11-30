@@ -12,7 +12,7 @@ output clk_gated;
 `ifdef VLIB_BYPASS_POWER_CG
 assign clk_gated = clk;
 `else
-CKLNQD12 p_clkgate (.TE(1'b0), .CP(clk), .E(clk_en), .Q(clk_gated));
+CKLNQD12 #(.TIE_TE_LOW(1'b1)) p_clkgate (.TE(1'b0), .CP(clk), .E(clk_en), .Q(clk_gated));
 `endif // VLIB_BYPASS_POWER_CG
 // the gated clk better not be x after reset
 //

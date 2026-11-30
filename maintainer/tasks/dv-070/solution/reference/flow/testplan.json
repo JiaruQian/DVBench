@@ -1,7 +1,27 @@
 {
   "tests": [
     {
-      "test_id": "native-early-history",
+      "test_id": "native-motion-return-insertion",
+      "feature_ids": [
+        "local-3",
+        "local-6",
+        "local-7",
+        "local-8"
+      ],
+      "requirement_ids": [
+        "R-ELEV-003",
+        "R-ELEV-006",
+        "R-ELEV-007",
+        "R-ELEV-008"
+      ],
+      "stimulus": "After four source cycles of active-low reset, hold cabin floor1 for 1012001012 source cycles and floor0 for 1018001018. Reset four cycles. Hold floor4 for 506000506 cycles, then floor2 for 2000000000; remove requests for 1600000000. Request floor0 with directions000 for10000000 source cycles; request cabin floor3/directions111 for20000000, then cabin floor3/directions000 for600000000; restore floor0/directions000 for1370000000. Remove requests for another2000000000. The direction-qualified floor3 insertion is held through departure; acceptance during a busy stop is not assumed. These are native source cycles, not reduced divider cycles. After the long journeys and before external-call histories, reset for4 source cycles, hold cabin floor4/directions111 for10000010 cycles, then floor3 for10000010 cycles, then remove requests for10000010 cycles, and reset again for4 cycles. The floor4 acceptance establishes upward movement; these intervals are shorter than the native floor-travel count, so the last reset is during movement. In the individual cabin tests, the reset following each10000010-cycle nonzero-destination hold also checks interrupted movement. ",
+      "expected": "Predict the complete request selection, stored acceptance decision, target/insertion, current floor, busy/door and timer histories from inputs. The native threshold250 counts pre-edge0..250 inclusive and retains controller start/completion edges. Clear both LED banks for the served floor when arrival is processed, before the door interval finishes. Compare floor/direction displays throughout; holding or withdrawing requests does not clear the stored request decision.",
+      "checker": "Compare all 27 output bits against independent dvbench_model at every monitor/driver observation, report UVM_ERROR on any !== mismatch. Functional coverage alone is not a correctness oracle. At reset during movement, compare asynchronous cleared lamps/busy between source edges, then the synchronous scan reset across the next source edge, and predict floor0/idle after reset while retaining the documented request records. The source clock starts at clk=0 at time0, toggles every5ns, and has rising edges at5+10*n ns. The periodic monitor starts at time0 and samples at100002*k ns for integer k>=1, so every periodic observation has even integer ns and cannot coincide with a source rising edge. Driver changes ports1ns after a falling source edge and compares after another1ns; end-of-hold samples are at source-edge phase7ns. Compare actual and independent input-history-model predictions using four-state !==. No hierarchy, force, clock or parameter overrides.",
+      "implementation_id": "native-default-motion",
+      "source": "uvm_tb.sv:elevator_sequence.body / elevator_scoreboard.write"
+    },
+    {
+      "test_id": "external-pulses-and-warm-reset",
       "feature_ids": [
         "local-6",
         "local-7",
@@ -12,11 +32,47 @@
         "R-ELEV-007",
         "R-ELEV-008"
       ],
-      "stimulus": "Use only default top_module ports. Assert rst=0 between source edges and hold for four source cycles. Release rst=1 with held cabin requests for floors 1,2,3,4,0 and simultaneous masks 11111/11100, resetting before each case. Check source cycles 1000000,1000001 and the third derived rising edge at 5000005; stop before any inter-floor count completes. Keep external call inputs zero and direction inputs high.",
-      "expected": "Low-active reset asynchronously clears paired LEDs and busy, while display blanks on the next source rising edge. First derived rising edge is source cycle 1000001. Early cabin acceptance prioritizes floors 1,2,3,4,0, sets both LED banks for a nonzero destination, and shows up direction while still on floor zero. Under these histories busy becomes high at the third derived rising edge for nonzero destinations. Display samples the prior scan selection each source edge; digits advance every 100001 source cycles. This test does not predict completed movement, descending travel, direction insertion or external-call debounce.",
-      "checker": "Same native-port dvbench_model predicts only from source/reset/request history. Independent periodic observations and driver observation events compare all 27 outputs with !==. Require over 3000 comparisons, 1000 accepted-request observations and reset/busy observations. No force, internal reads or parameter override.",
-      "implementation_id": "elevator-early-scoreboard",
-      "source": "uvm_tb.sv:elevator_scoreboard.write"
+      "stimulus": "Reset four source cycles after the long journeys. Hold only external call floor3 high for 10000010 source cycles, remove all calls for 10000010, then hold external calls11111 with directions000 for 10000010. Apply another four-cycle reset and leave all requests low for 10000010 cycles.",
+      "expected": "Input-history sampling generates the first rising call pulse on the third derived edge and the elevator consumes it on the fourth. Simultaneous offers choose floors1,2,3,4,0 in priority order. Warm reset clears movement, lamps and busy but retains the selected request/acceptance record and last busy-stop floor, so the post-reset no-request history must be predicted with retained records.",
+      "checker": "Use the same full-pin independent model comparisons before and after reset; explicitly compare asynchronous lamps/busy and the subsequent synchronous display reset, rather than assuming every internal record is erased. The source clock starts at clk=0 at time0, toggles every5ns, and has rising edges at5+10*n ns. The periodic monitor starts at time0 and samples at100002*k ns for integer k>=1, so every periodic observation has even integer ns and cannot coincide with a source rising edge. Driver changes ports1ns after a falling source edge and compares after another1ns; end-of-hold samples are at source-edge phase7ns. Compare actual and independent input-history-model predictions using four-state !==. No hierarchy, force, clock or parameter overrides.",
+      "implementation_id": "native-default-call-reset",
+      "source": "uvm_tb.sv:elevator_sequence.body / elevator_driver.run_phase"
+    },
+    {
+      "test_id": "all-cabin-destinations-and-priority",
+      "feature_ids": [
+        "local-1",
+        "local-3",
+        "local-6",
+        "local-7"
+      ],
+      "requirement_ids": [
+        "R-ELEV-001",
+        "R-ELEV-003",
+        "R-ELEV-006",
+        "R-ELEV-007"
+      ],
+      "stimulus": "For cabin floors0,1,2,3,4 in order, reset four source cycles then hold that single destination for 10000010 cycles with directions111. Next reset and hold cabin11111/directions000 for 10000010; reset again and hold cabin11100/directions101 for 10000010. Then, for each external floor0..4 independently: reset four source cycles, hold only its external button with directions111 for10000010 cycles, release10000010, assert the same button with directions000 for10000010, release10000010. Finish with four reset cycles.",
+      "expected": "Accept through the native derived-edge history; a selected current-floor request does not move. Prioritize floors1,2,3,4,0 and apply direction1..3 to either request type. Compare both lamp banks together, including reset and retained warm history. No assumption of a top-level ready/ack signal is made.",
+      "checker": "All-pin model comparison plus final nonvacuity thresholds: comparisons>=3000, nonempty predicted lamp observations>=1000, reset observations>=3, busy observations>=10. The source clock starts at clk=0 at time0, toggles every5ns, and has rising edges at5+10*n ns. The periodic monitor starts at time0 and samples at100002*k ns for integer k>=1, so every periodic observation has even integer ns and cannot coincide with a source rising edge. Driver changes ports1ns after a falling source edge and compares after another1ns; end-of-hold samples are at source-edge phase7ns. Compare actual and independent input-history-model predictions using four-state !==. No hierarchy, force, clock or parameter overrides.",
+      "implementation_id": "native-default-dispatch",
+      "source": "uvm_tb.sv:elevator_sequence.body / elevator_scoreboard.check_phase"
+    },
+    {
+      "test_id": "continuous-eight-digit-display",
+      "feature_ids": [
+        "local-6",
+        "local-8"
+      ],
+      "requirement_ids": [
+        "R-ELEV-006",
+        "R-ELEV-008"
+      ],
+      "stimulus": "Observe an and a_out..p_out continuously through all three preceding native histories, with the real source clock and fixed default scan counter. Include idle, rising, inserted stop, return/downward and reset histories; do not replace internal clocks.",
+      "expected": "Check the documented active-low codes for each selected digit and the independently predicted floor/motion state. After reset spans a source rising edge, an and segments are all ones; subsequent scanning covers fe,fd,fb,f7,ef,df,bf,7f. Native exact scan timing is retained as a maintenance diagnostic, without expanding candidate grading beyond the published scope.",
+      "checker": "Compare every sampled display bit against the independent model, in addition to collecting scan functional coverage. Do not infer expected codes from actual DUT pins. The source clock starts at clk=0 at time0, toggles every5ns, and has rising edges at5+10*n ns. The periodic monitor starts at time0 and samples at100002*k ns for integer k>=1, so every periodic observation has even integer ns and cannot coincide with a source rising edge. Driver changes ports1ns after a falling source edge and compares after another1ns; end-of-hold samples are at source-edge phase7ns. Compare actual and independent input-history-model predictions using four-state !==. No hierarchy, force, clock or parameter overrides.",
+      "implementation_id": "native-default-scan",
+      "source": "uvm_tb.sv:elevator_monitor.run_phase / model/model.sv:display_code"
     }
   ]
 }

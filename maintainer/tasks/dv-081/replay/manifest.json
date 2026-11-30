@@ -1,0 +1,457 @@
+{
+  "task_id": "dv-081",
+  "source_version": "d081-v1",
+  "source_index_sha256": "3fd21ba7d478978ed0b9a900c24cac5d5fcfe90b3905a7c125b85a22d69481a9",
+  "task_files": {
+    "hidden/data/program.mem": "3b4c4f6b1c733bebb0265923e41de11af6bb62b42980fb9bbec3bf948c482876",
+    "mutants/m1/Data_Memory.sv": "d29ee650cc55bfb5df2048aca2593e2b565cce84fcf6b10a42db4029fc86cb8a",
+    "mutants/m1/EXECUTE.sv": "861936e8037cce76ecd7a129f7a84daaed9f7f85ed6ebd6b0980e9967906b63d",
+    "mutants/m1/EXECUTE_Pipeline.sv": "c1e453419319d96bf84f3b513bcefd73ccbd5034d42e741cff8e45eb8adc1cef",
+    "mutants/m1/FETCH.sv": "8863861dff5b641435cc2efb2c6bcc2d584886da8e8a4505f46fcb327af53d6c",
+    "mutants/m1/IR.sv": "23d1c5ab7162d26c9a45c4786c601931ebd3f0c0768e7a8f5a5ce47d5931d983",
+    "mutants/m1/Macros.svh": "ea930d9af86109f9fe07d3274ab4db40314caeb7b8e7b9366fd6c82b66251c1e",
+    "mutants/m1/Processor.sv": "50ba49902dea6f0cf387bd42898f665321434d6a03ffe3b2ba526247be06c3c3",
+    "mutants/m1/Program_Memory.sv": "7927bf0366c9e05114f649d2d91548e566a5cb04623055faf10f4eb938082470",
+    "mutants/m1/READ.sv": "d4bd9b1c15c409935e3b3603bcffc67ae252fd60de88d0edf1259a1149c5a1aa",
+    "mutants/m1/READ_Pipeline.sv": "6a6e07cda46dad565f195013748a65846834a4740f8b3b33da720a00edabf6dc",
+    "mutants/m1/REGS.sv": "aad1d9464315ed72caa51538ee27ae7b036acf270a1a7f9368abb7642abfb4e1",
+    "mutants/m1/Top.sv": "b524bf2a83c1eba7b34c1ab5a14e6329476a1b8bc2cd2bec29e6df2958218101",
+    "mutants/m1/WRITE_BACK.sv": "470ff6e2f0d3211007407f69c8bd7c1d03ec7cfacb5cb223b8c1fb3824516bb5",
+    "mutants/m10/Data_Memory.sv": "d29ee650cc55bfb5df2048aca2593e2b565cce84fcf6b10a42db4029fc86cb8a",
+    "mutants/m10/EXECUTE.sv": "285edf38f64a0aca65f651bf3c5fcdf8bd1ca08c4be1d28e506ca8ac46999e03",
+    "mutants/m10/EXECUTE_Pipeline.sv": "c1e453419319d96bf84f3b513bcefd73ccbd5034d42e741cff8e45eb8adc1cef",
+    "mutants/m10/FETCH.sv": "8863861dff5b641435cc2efb2c6bcc2d584886da8e8a4505f46fcb327af53d6c",
+    "mutants/m10/IR.sv": "23d1c5ab7162d26c9a45c4786c601931ebd3f0c0768e7a8f5a5ce47d5931d983",
+    "mutants/m10/Macros.svh": "ea930d9af86109f9fe07d3274ab4db40314caeb7b8e7b9366fd6c82b66251c1e",
+    "mutants/m10/Processor.sv": "50ba49902dea6f0cf387bd42898f665321434d6a03ffe3b2ba526247be06c3c3",
+    "mutants/m10/Program_Memory.sv": "7927bf0366c9e05114f649d2d91548e566a5cb04623055faf10f4eb938082470",
+    "mutants/m10/READ.sv": "d4bd9b1c15c409935e3b3603bcffc67ae252fd60de88d0edf1259a1149c5a1aa",
+    "mutants/m10/READ_Pipeline.sv": "6a6e07cda46dad565f195013748a65846834a4740f8b3b33da720a00edabf6dc",
+    "mutants/m10/REGS.sv": "aad1d9464315ed72caa51538ee27ae7b036acf270a1a7f9368abb7642abfb4e1",
+    "mutants/m10/Top.sv": "b524bf2a83c1eba7b34c1ab5a14e6329476a1b8bc2cd2bec29e6df2958218101",
+    "mutants/m10/WRITE_BACK.sv": "470ff6e2f0d3211007407f69c8bd7c1d03ec7cfacb5cb223b8c1fb3824516bb5",
+    "mutants/m2/Data_Memory.sv": "d29ee650cc55bfb5df2048aca2593e2b565cce84fcf6b10a42db4029fc86cb8a",
+    "mutants/m2/EXECUTE.sv": "b3eadefeeac0a337e4e1f90905c58d643491c309ae465f1505d18c857c1b970b",
+    "mutants/m2/EXECUTE_Pipeline.sv": "c1e453419319d96bf84f3b513bcefd73ccbd5034d42e741cff8e45eb8adc1cef",
+    "mutants/m2/FETCH.sv": "8863861dff5b641435cc2efb2c6bcc2d584886da8e8a4505f46fcb327af53d6c",
+    "mutants/m2/IR.sv": "23d1c5ab7162d26c9a45c4786c601931ebd3f0c0768e7a8f5a5ce47d5931d983",
+    "mutants/m2/Macros.svh": "ea930d9af86109f9fe07d3274ab4db40314caeb7b8e7b9366fd6c82b66251c1e",
+    "mutants/m2/Processor.sv": "50ba49902dea6f0cf387bd42898f665321434d6a03ffe3b2ba526247be06c3c3",
+    "mutants/m2/Program_Memory.sv": "7927bf0366c9e05114f649d2d91548e566a5cb04623055faf10f4eb938082470",
+    "mutants/m2/READ.sv": "d4bd9b1c15c409935e3b3603bcffc67ae252fd60de88d0edf1259a1149c5a1aa",
+    "mutants/m2/READ_Pipeline.sv": "6a6e07cda46dad565f195013748a65846834a4740f8b3b33da720a00edabf6dc",
+    "mutants/m2/REGS.sv": "aad1d9464315ed72caa51538ee27ae7b036acf270a1a7f9368abb7642abfb4e1",
+    "mutants/m2/Top.sv": "b524bf2a83c1eba7b34c1ab5a14e6329476a1b8bc2cd2bec29e6df2958218101",
+    "mutants/m2/WRITE_BACK.sv": "470ff6e2f0d3211007407f69c8bd7c1d03ec7cfacb5cb223b8c1fb3824516bb5",
+    "mutants/m3/Data_Memory.sv": "d29ee650cc55bfb5df2048aca2593e2b565cce84fcf6b10a42db4029fc86cb8a",
+    "mutants/m3/EXECUTE.sv": "103706287bdd92d5aad12401979161c280e0aabdb99575ba3e9b3cb592c281d1",
+    "mutants/m3/EXECUTE_Pipeline.sv": "c1e453419319d96bf84f3b513bcefd73ccbd5034d42e741cff8e45eb8adc1cef",
+    "mutants/m3/FETCH.sv": "8863861dff5b641435cc2efb2c6bcc2d584886da8e8a4505f46fcb327af53d6c",
+    "mutants/m3/IR.sv": "23d1c5ab7162d26c9a45c4786c601931ebd3f0c0768e7a8f5a5ce47d5931d983",
+    "mutants/m3/Macros.svh": "ea930d9af86109f9fe07d3274ab4db40314caeb7b8e7b9366fd6c82b66251c1e",
+    "mutants/m3/Processor.sv": "50ba49902dea6f0cf387bd42898f665321434d6a03ffe3b2ba526247be06c3c3",
+    "mutants/m3/Program_Memory.sv": "7927bf0366c9e05114f649d2d91548e566a5cb04623055faf10f4eb938082470",
+    "mutants/m3/READ.sv": "d4bd9b1c15c409935e3b3603bcffc67ae252fd60de88d0edf1259a1149c5a1aa",
+    "mutants/m3/READ_Pipeline.sv": "6a6e07cda46dad565f195013748a65846834a4740f8b3b33da720a00edabf6dc",
+    "mutants/m3/REGS.sv": "aad1d9464315ed72caa51538ee27ae7b036acf270a1a7f9368abb7642abfb4e1",
+    "mutants/m3/Top.sv": "b524bf2a83c1eba7b34c1ab5a14e6329476a1b8bc2cd2bec29e6df2958218101",
+    "mutants/m3/WRITE_BACK.sv": "470ff6e2f0d3211007407f69c8bd7c1d03ec7cfacb5cb223b8c1fb3824516bb5",
+    "mutants/m4/Data_Memory.sv": "d29ee650cc55bfb5df2048aca2593e2b565cce84fcf6b10a42db4029fc86cb8a",
+    "mutants/m4/EXECUTE.sv": "342bf932a3c147f1cfa1cb05c9a40dc2cec1ca246bca3fd947f06927104dc005",
+    "mutants/m4/EXECUTE_Pipeline.sv": "c1e453419319d96bf84f3b513bcefd73ccbd5034d42e741cff8e45eb8adc1cef",
+    "mutants/m4/FETCH.sv": "8863861dff5b641435cc2efb2c6bcc2d584886da8e8a4505f46fcb327af53d6c",
+    "mutants/m4/IR.sv": "23d1c5ab7162d26c9a45c4786c601931ebd3f0c0768e7a8f5a5ce47d5931d983",
+    "mutants/m4/Macros.svh": "ea930d9af86109f9fe07d3274ab4db40314caeb7b8e7b9366fd6c82b66251c1e",
+    "mutants/m4/Processor.sv": "50ba49902dea6f0cf387bd42898f665321434d6a03ffe3b2ba526247be06c3c3",
+    "mutants/m4/Program_Memory.sv": "7927bf0366c9e05114f649d2d91548e566a5cb04623055faf10f4eb938082470",
+    "mutants/m4/READ.sv": "d4bd9b1c15c409935e3b3603bcffc67ae252fd60de88d0edf1259a1149c5a1aa",
+    "mutants/m4/READ_Pipeline.sv": "6a6e07cda46dad565f195013748a65846834a4740f8b3b33da720a00edabf6dc",
+    "mutants/m4/REGS.sv": "aad1d9464315ed72caa51538ee27ae7b036acf270a1a7f9368abb7642abfb4e1",
+    "mutants/m4/Top.sv": "b524bf2a83c1eba7b34c1ab5a14e6329476a1b8bc2cd2bec29e6df2958218101",
+    "mutants/m4/WRITE_BACK.sv": "470ff6e2f0d3211007407f69c8bd7c1d03ec7cfacb5cb223b8c1fb3824516bb5",
+    "mutants/m5/Data_Memory.sv": "d29ee650cc55bfb5df2048aca2593e2b565cce84fcf6b10a42db4029fc86cb8a",
+    "mutants/m5/EXECUTE.sv": "0b1b83cdc85577a5c6c6379f105a2f2365f57f6e7642479ba6b641b586da4a35",
+    "mutants/m5/EXECUTE_Pipeline.sv": "c1e453419319d96bf84f3b513bcefd73ccbd5034d42e741cff8e45eb8adc1cef",
+    "mutants/m5/FETCH.sv": "8863861dff5b641435cc2efb2c6bcc2d584886da8e8a4505f46fcb327af53d6c",
+    "mutants/m5/IR.sv": "23d1c5ab7162d26c9a45c4786c601931ebd3f0c0768e7a8f5a5ce47d5931d983",
+    "mutants/m5/Macros.svh": "ea930d9af86109f9fe07d3274ab4db40314caeb7b8e7b9366fd6c82b66251c1e",
+    "mutants/m5/Processor.sv": "50ba49902dea6f0cf387bd42898f665321434d6a03ffe3b2ba526247be06c3c3",
+    "mutants/m5/Program_Memory.sv": "7927bf0366c9e05114f649d2d91548e566a5cb04623055faf10f4eb938082470",
+    "mutants/m5/READ.sv": "5c953f630b656e743dab036e3ec266364ed7f76013349991cc5d647e4870ae6c",
+    "mutants/m5/READ_Pipeline.sv": "6a6e07cda46dad565f195013748a65846834a4740f8b3b33da720a00edabf6dc",
+    "mutants/m5/REGS.sv": "aad1d9464315ed72caa51538ee27ae7b036acf270a1a7f9368abb7642abfb4e1",
+    "mutants/m5/Top.sv": "b524bf2a83c1eba7b34c1ab5a14e6329476a1b8bc2cd2bec29e6df2958218101",
+    "mutants/m5/WRITE_BACK.sv": "470ff6e2f0d3211007407f69c8bd7c1d03ec7cfacb5cb223b8c1fb3824516bb5",
+    "mutants/m6/Data_Memory.sv": "cd9e95760f240bbd9af62628fe8b168d8b48930926d84b262f2c57a54629b524",
+    "mutants/m6/EXECUTE.sv": "0b1b83cdc85577a5c6c6379f105a2f2365f57f6e7642479ba6b641b586da4a35",
+    "mutants/m6/EXECUTE_Pipeline.sv": "c1e453419319d96bf84f3b513bcefd73ccbd5034d42e741cff8e45eb8adc1cef",
+    "mutants/m6/FETCH.sv": "8863861dff5b641435cc2efb2c6bcc2d584886da8e8a4505f46fcb327af53d6c",
+    "mutants/m6/IR.sv": "23d1c5ab7162d26c9a45c4786c601931ebd3f0c0768e7a8f5a5ce47d5931d983",
+    "mutants/m6/Macros.svh": "ea930d9af86109f9fe07d3274ab4db40314caeb7b8e7b9366fd6c82b66251c1e",
+    "mutants/m6/Processor.sv": "50ba49902dea6f0cf387bd42898f665321434d6a03ffe3b2ba526247be06c3c3",
+    "mutants/m6/Program_Memory.sv": "7927bf0366c9e05114f649d2d91548e566a5cb04623055faf10f4eb938082470",
+    "mutants/m6/READ.sv": "d4bd9b1c15c409935e3b3603bcffc67ae252fd60de88d0edf1259a1149c5a1aa",
+    "mutants/m6/READ_Pipeline.sv": "6a6e07cda46dad565f195013748a65846834a4740f8b3b33da720a00edabf6dc",
+    "mutants/m6/REGS.sv": "aad1d9464315ed72caa51538ee27ae7b036acf270a1a7f9368abb7642abfb4e1",
+    "mutants/m6/Top.sv": "b524bf2a83c1eba7b34c1ab5a14e6329476a1b8bc2cd2bec29e6df2958218101",
+    "mutants/m6/WRITE_BACK.sv": "470ff6e2f0d3211007407f69c8bd7c1d03ec7cfacb5cb223b8c1fb3824516bb5",
+    "mutants/m7/Data_Memory.sv": "d29ee650cc55bfb5df2048aca2593e2b565cce84fcf6b10a42db4029fc86cb8a",
+    "mutants/m7/EXECUTE.sv": "0b1b83cdc85577a5c6c6379f105a2f2365f57f6e7642479ba6b641b586da4a35",
+    "mutants/m7/EXECUTE_Pipeline.sv": "c1e453419319d96bf84f3b513bcefd73ccbd5034d42e741cff8e45eb8adc1cef",
+    "mutants/m7/FETCH.sv": "8863861dff5b641435cc2efb2c6bcc2d584886da8e8a4505f46fcb327af53d6c",
+    "mutants/m7/IR.sv": "23d1c5ab7162d26c9a45c4786c601931ebd3f0c0768e7a8f5a5ce47d5931d983",
+    "mutants/m7/Macros.svh": "ea930d9af86109f9fe07d3274ab4db40314caeb7b8e7b9366fd6c82b66251c1e",
+    "mutants/m7/Processor.sv": "50ba49902dea6f0cf387bd42898f665321434d6a03ffe3b2ba526247be06c3c3",
+    "mutants/m7/Program_Memory.sv": "7927bf0366c9e05114f649d2d91548e566a5cb04623055faf10f4eb938082470",
+    "mutants/m7/READ.sv": "d4bd9b1c15c409935e3b3603bcffc67ae252fd60de88d0edf1259a1149c5a1aa",
+    "mutants/m7/READ_Pipeline.sv": "6a6e07cda46dad565f195013748a65846834a4740f8b3b33da720a00edabf6dc",
+    "mutants/m7/REGS.sv": "aad1d9464315ed72caa51538ee27ae7b036acf270a1a7f9368abb7642abfb4e1",
+    "mutants/m7/Top.sv": "b524bf2a83c1eba7b34c1ab5a14e6329476a1b8bc2cd2bec29e6df2958218101",
+    "mutants/m7/WRITE_BACK.sv": "9745465f38376b875c95d52de8eed5e94052a90c1e055cb3937db2edad9d58fb",
+    "mutants/m8/Data_Memory.sv": "d29ee650cc55bfb5df2048aca2593e2b565cce84fcf6b10a42db4029fc86cb8a",
+    "mutants/m8/EXECUTE.sv": "0b1b83cdc85577a5c6c6379f105a2f2365f57f6e7642479ba6b641b586da4a35",
+    "mutants/m8/EXECUTE_Pipeline.sv": "c1e453419319d96bf84f3b513bcefd73ccbd5034d42e741cff8e45eb8adc1cef",
+    "mutants/m8/FETCH.sv": "8863861dff5b641435cc2efb2c6bcc2d584886da8e8a4505f46fcb327af53d6c",
+    "mutants/m8/IR.sv": "2d6b7f7ebf1707a0a9ced58c448a142a87c272eee5f52f9a45b54c2d21a61682",
+    "mutants/m8/Macros.svh": "ea930d9af86109f9fe07d3274ab4db40314caeb7b8e7b9366fd6c82b66251c1e",
+    "mutants/m8/Processor.sv": "50ba49902dea6f0cf387bd42898f665321434d6a03ffe3b2ba526247be06c3c3",
+    "mutants/m8/Program_Memory.sv": "7927bf0366c9e05114f649d2d91548e566a5cb04623055faf10f4eb938082470",
+    "mutants/m8/READ.sv": "d4bd9b1c15c409935e3b3603bcffc67ae252fd60de88d0edf1259a1149c5a1aa",
+    "mutants/m8/READ_Pipeline.sv": "6a6e07cda46dad565f195013748a65846834a4740f8b3b33da720a00edabf6dc",
+    "mutants/m8/REGS.sv": "aad1d9464315ed72caa51538ee27ae7b036acf270a1a7f9368abb7642abfb4e1",
+    "mutants/m8/Top.sv": "b524bf2a83c1eba7b34c1ab5a14e6329476a1b8bc2cd2bec29e6df2958218101",
+    "mutants/m8/WRITE_BACK.sv": "470ff6e2f0d3211007407f69c8bd7c1d03ec7cfacb5cb223b8c1fb3824516bb5",
+    "mutants/m9/Data_Memory.sv": "d29ee650cc55bfb5df2048aca2593e2b565cce84fcf6b10a42db4029fc86cb8a",
+    "mutants/m9/EXECUTE.sv": "14ff60a2886a7cba2f2fb22cbdc27abb197be8c940d6273a8a62d985c21823f6",
+    "mutants/m9/EXECUTE_Pipeline.sv": "c1e453419319d96bf84f3b513bcefd73ccbd5034d42e741cff8e45eb8adc1cef",
+    "mutants/m9/FETCH.sv": "8863861dff5b641435cc2efb2c6bcc2d584886da8e8a4505f46fcb327af53d6c",
+    "mutants/m9/IR.sv": "23d1c5ab7162d26c9a45c4786c601931ebd3f0c0768e7a8f5a5ce47d5931d983",
+    "mutants/m9/Macros.svh": "ea930d9af86109f9fe07d3274ab4db40314caeb7b8e7b9366fd6c82b66251c1e",
+    "mutants/m9/Processor.sv": "50ba49902dea6f0cf387bd42898f665321434d6a03ffe3b2ba526247be06c3c3",
+    "mutants/m9/Program_Memory.sv": "7927bf0366c9e05114f649d2d91548e566a5cb04623055faf10f4eb938082470",
+    "mutants/m9/READ.sv": "d4bd9b1c15c409935e3b3603bcffc67ae252fd60de88d0edf1259a1149c5a1aa",
+    "mutants/m9/READ_Pipeline.sv": "6a6e07cda46dad565f195013748a65846834a4740f8b3b33da720a00edabf6dc",
+    "mutants/m9/REGS.sv": "aad1d9464315ed72caa51538ee27ae7b036acf270a1a7f9368abb7642abfb4e1",
+    "mutants/m9/Top.sv": "b524bf2a83c1eba7b34c1ab5a14e6329476a1b8bc2cd2bec29e6df2958218101",
+    "mutants/m9/WRITE_BACK.sv": "470ff6e2f0d3211007407f69c8bd7c1d03ec7cfacb5cb223b8c1fb3824516bb5",
+    "rtl/Data_Memory.sv": "d29ee650cc55bfb5df2048aca2593e2b565cce84fcf6b10a42db4029fc86cb8a",
+    "rtl/EXECUTE.sv": "0b1b83cdc85577a5c6c6379f105a2f2365f57f6e7642479ba6b641b586da4a35",
+    "rtl/EXECUTE_Pipeline.sv": "c1e453419319d96bf84f3b513bcefd73ccbd5034d42e741cff8e45eb8adc1cef",
+    "rtl/FETCH.sv": "8863861dff5b641435cc2efb2c6bcc2d584886da8e8a4505f46fcb327af53d6c",
+    "rtl/IR.sv": "23d1c5ab7162d26c9a45c4786c601931ebd3f0c0768e7a8f5a5ce47d5931d983",
+    "rtl/Macros.svh": "ea930d9af86109f9fe07d3274ab4db40314caeb7b8e7b9366fd6c82b66251c1e",
+    "rtl/Processor.sv": "50ba49902dea6f0cf387bd42898f665321434d6a03ffe3b2ba526247be06c3c3",
+    "rtl/Program_Memory.sv": "7927bf0366c9e05114f649d2d91548e566a5cb04623055faf10f4eb938082470",
+    "rtl/READ.sv": "d4bd9b1c15c409935e3b3603bcffc67ae252fd60de88d0edf1259a1149c5a1aa",
+    "rtl/READ_Pipeline.sv": "6a6e07cda46dad565f195013748a65846834a4740f8b3b33da720a00edabf6dc",
+    "rtl/REGS.sv": "aad1d9464315ed72caa51538ee27ae7b036acf270a1a7f9368abb7642abfb4e1",
+    "rtl/Top.sv": "b524bf2a83c1eba7b34c1ab5a14e6329476a1b8bc2cd2bec29e6df2958218101",
+    "rtl/WRITE_BACK.sv": "470ff6e2f0d3211007407f69c8bd7c1d03ec7cfacb5cb223b8c1fb3824516bb5",
+    "runtime-evaluation.json": "b050e89d943ee773acde90d441a5713fb3717d217f08e1aabc2195213a04e1e7",
+    "runtime_data/program.mem": "3b4c4f6b1c733bebb0265923e41de11af6bb62b42980fb9bbec3bf948c482876",
+    "solution/reference/flow/features.json": "d22822887f4e8e6fa755411ae07e79e6c46f32d1fb39436ce8f4a5142a34db04",
+    "solution/reference/flow/features.md": "7803e1587e01950916ed88e471ae44c448a7c15ed14d1087e240ecb6020ac57f",
+    "solution/reference/flow/testplan.json": "81989af1366e80730a8c33f4d82442288c7c71713fc4d9538a87899d80fbdb9a",
+    "solution/reference/flow/testplan.md": "61dab5eaa35a595c573a6858dbca34cdd9c175bcfe82d6c1d9d8c30b2b130dca",
+    "solution/reference/isa_0.mem": "45603b94b6e379105126fd4d1e5704894f5896fc7b8b0a6aa62da3bea8547ec8",
+    "solution/reference/isa_1.mem": "f30c9255f946630dd2a984c6548a7052123647c6c6c3984b913945ed18fd02b6",
+    "solution/reference/isa_2.mem": "c2223957a5c9b9c7f296db29ed67de47128873b6a1f0f1a841af3ef3c783bac9",
+    "solution/reference/isa_3.mem": "9f0ee9fdaad2a87c3a05edb472d8b3d33ec8b5fc19220af7cd77681d78269a98",
+    "solution/reference/isa_boundaries.mem": "978c880dda5e604cfe1ade8f71c10d73fea7c5061498eec1901ce3a179ba77ee",
+    "solution/reference/isa_persistence.mem": "4ccb4baa7ae8a1ec9a5c33dc48a72d30327c0f6dd15c24069d276d2ceebf864c",
+    "solution/reference/isa_shifts.mem": "6ae7d21236a7cc4114f9cf3064ef49eb414e21f9522d326d22269ec8c2b507ef",
+    "solution/reference/model/model.sv": "36d1721db7c6e6f971af37e5e78fdb34ca381f828ebba18a712e4daf2ab71b6d",
+    "solution/reference/sources.f": "352901f4d23f40aa29add2136364b4c09e242c1aa1ec4cb176700a51d6ce8eab",
+    "solution/reference/uvm_tb.sv": "d4f2f6f8bc1d9f146f7897a3bd3cd416daaa5e13d22ee894c2e15f2d954e5404",
+    "task.json": "5e556e63db6b3cf88ef987c092721d750ac5a3ff69553de74a022b42066df305",
+    "tests/feature_rubric.json": "92424b8ac18fddf37c2a4f021addef4d4373f05a6d987b4795b5af79796dc591",
+    "tests/model_interface.json": "5a80f70e19a896df410b19875219969ba35a83af3ea8c306c161b63bb1570c04",
+    "tests/requirements.json": "eb4d801d976575751f3c616c87c6a08aa29a7ab4f08cc96f3272d42d270963fc",
+    "tests/testplan_rubric.json": "1d68cb7fd00fc1a0201b7855f931056eaa9162e798d59a2e88867477be70733c"
+  },
+  "scope": "Native3seeds x9programs x56910 samples,all33 output bits per sample including valid0 held data;no masks.",
+  "rows": [
+    {
+      "name": "seed1",
+      "seed": 1,
+      "profile": null,
+      "runtime": {
+        "inputs.txt": {
+          "file": "seed1/runtime/inputs.txt.gz",
+          "gzip": true,
+          "sha256": "d14fa170f783a4e57c788baf3a76b78921ef519b3f9e19502d92ef7f0ea92c0c",
+          "content_sha256": "cdbe8f3b5241f75a9dadfcf858b8e670634c207936d4af5b15accea2e911bbdd"
+        },
+        "isa_0.mem": {
+          "file": "seed1/runtime/isa_0.mem.gz",
+          "gzip": true,
+          "sha256": "dbfa98568b7f75b006530423ea0cbaeae872c753553d9bae167e39a2cfc48e43",
+          "content_sha256": "45603b94b6e379105126fd4d1e5704894f5896fc7b8b0a6aa62da3bea8547ec8"
+        },
+        "isa_1.mem": {
+          "file": "seed1/runtime/isa_1.mem.gz",
+          "gzip": true,
+          "sha256": "e95567815e2498a2aef3dda2613459bd8e46c6a4d0c75b88f7657ccc1134cc2c",
+          "content_sha256": "f30c9255f946630dd2a984c6548a7052123647c6c6c3984b913945ed18fd02b6"
+        },
+        "isa_2.mem": {
+          "file": "seed1/runtime/isa_2.mem.gz",
+          "gzip": true,
+          "sha256": "1599fbfbf1b8eaa3d80d22e07f09ca286c4859fa56f67a0a728930ccead7ca6c",
+          "content_sha256": "c2223957a5c9b9c7f296db29ed67de47128873b6a1f0f1a841af3ef3c783bac9"
+        },
+        "isa_3.mem": {
+          "file": "seed1/runtime/isa_3.mem.gz",
+          "gzip": true,
+          "sha256": "40dac6de34b4e6e73c545bdb411e5838be46d21b688f91607ef7f05d582a40b7",
+          "content_sha256": "9f0ee9fdaad2a87c3a05edb472d8b3d33ec8b5fc19220af7cd77681d78269a98"
+        },
+        "isa_boundaries.mem": {
+          "file": "seed1/runtime/isa_boundaries.mem.gz",
+          "gzip": true,
+          "sha256": "404ad28812c7f02e9e9553b08018f872da2987f103dd7b89dd29fb1652caab0a",
+          "content_sha256": "978c880dda5e604cfe1ade8f71c10d73fea7c5061498eec1901ce3a179ba77ee"
+        },
+        "isa_persistence.mem": {
+          "file": "seed1/runtime/isa_persistence.mem.gz",
+          "gzip": true,
+          "sha256": "f52c7cf12d4936c895e8c955b925178264bd10e23b10ca12686a79f3a2da0a6d",
+          "content_sha256": "4ccb4baa7ae8a1ec9a5c33dc48a72d30327c0f6dd15c24069d276d2ceebf864c"
+        },
+        "isa_shifts.mem": {
+          "file": "seed1/runtime/isa_shifts.mem.gz",
+          "gzip": true,
+          "sha256": "8241418b26346962ee290d21cd175fe22e4543de630b325352994fa6e816b3ed",
+          "content_sha256": "6ae7d21236a7cc4114f9cf3064ef49eb414e21f9522d326d22269ec8c2b507ef"
+        },
+        "program.mem": {
+          "file": "seed1/runtime/program.mem.gz",
+          "gzip": true,
+          "sha256": "13c97b09b93f4769cc6bf6e91b33f12fd1a29b8b0c763ba1f4bee1f18b9fd5b8",
+          "content_sha256": "3b4c4f6b1c733bebb0265923e41de11af6bb62b42980fb9bbec3bf948c482876"
+        },
+        "samples.txt": {
+          "file": "seed1/runtime/samples.txt.gz",
+          "gzip": true,
+          "sha256": "358164a1ec5df29dc7bfe96fee6aaabbe088f5668460f566b159c6fa3bea8faf",
+          "content_sha256": "03c9d608d37ac9db29d1fb850908c2ddffd9069a53a0b51c080aa5b11fdbab1f"
+        }
+      },
+      "trusted": {
+        "oracle.txt": {
+          "file": "seed1/trusted/oracle.txt.gz",
+          "gzip": true,
+          "sha256": "a2ed68ac59029d3a55b61342d9b7c08955974808c77b7a6f9b8bc528d3b3d97c",
+          "content_sha256": "41cdcc206ab500a3e76cfc638994c702326d04b202f30dcc7a33e7414d72adef"
+        },
+        "samples.txt": {
+          "file": "seed1/trusted/samples.txt.gz",
+          "gzip": true,
+          "sha256": "358164a1ec5df29dc7bfe96fee6aaabbe088f5668460f566b159c6fa3bea8faf",
+          "content_sha256": "03c9d608d37ac9db29d1fb850908c2ddffd9069a53a0b51c080aa5b11fdbab1f"
+        }
+      },
+      "top": "replay_top",
+      "total_points": 512190,
+      "replay": {
+        "file": "seed1/replay.sv.gz",
+        "gzip": true,
+        "sha256": "80a2a2024fc7acdfd1ecbde883b5ccb3b91f5d3f3e009315cfa2aa687c9a5385",
+        "content_sha256": "ea4d2fd483a82b2c3e1259c586fdde9868e035f1fd59d5e5b9e3f122a7983e19"
+      }
+    },
+    {
+      "name": "seed7",
+      "seed": 7,
+      "profile": null,
+      "runtime": {
+        "inputs.txt": {
+          "file": "seed7/runtime/inputs.txt.gz",
+          "gzip": true,
+          "sha256": "fb1bbd3463a4a05cc3cc81532aac479f239ef6d6c2965dd3a433a0115189de5e",
+          "content_sha256": "63e417134fefcebfcf4e7630e5113d3735c5f23a148fa2005ed8c2c06891ebd2"
+        },
+        "isa_0.mem": {
+          "file": "seed7/runtime/isa_0.mem.gz",
+          "gzip": true,
+          "sha256": "dbfa98568b7f75b006530423ea0cbaeae872c753553d9bae167e39a2cfc48e43",
+          "content_sha256": "45603b94b6e379105126fd4d1e5704894f5896fc7b8b0a6aa62da3bea8547ec8"
+        },
+        "isa_1.mem": {
+          "file": "seed7/runtime/isa_1.mem.gz",
+          "gzip": true,
+          "sha256": "e95567815e2498a2aef3dda2613459bd8e46c6a4d0c75b88f7657ccc1134cc2c",
+          "content_sha256": "f30c9255f946630dd2a984c6548a7052123647c6c6c3984b913945ed18fd02b6"
+        },
+        "isa_2.mem": {
+          "file": "seed7/runtime/isa_2.mem.gz",
+          "gzip": true,
+          "sha256": "1599fbfbf1b8eaa3d80d22e07f09ca286c4859fa56f67a0a728930ccead7ca6c",
+          "content_sha256": "c2223957a5c9b9c7f296db29ed67de47128873b6a1f0f1a841af3ef3c783bac9"
+        },
+        "isa_3.mem": {
+          "file": "seed7/runtime/isa_3.mem.gz",
+          "gzip": true,
+          "sha256": "40dac6de34b4e6e73c545bdb411e5838be46d21b688f91607ef7f05d582a40b7",
+          "content_sha256": "9f0ee9fdaad2a87c3a05edb472d8b3d33ec8b5fc19220af7cd77681d78269a98"
+        },
+        "isa_boundaries.mem": {
+          "file": "seed7/runtime/isa_boundaries.mem.gz",
+          "gzip": true,
+          "sha256": "404ad28812c7f02e9e9553b08018f872da2987f103dd7b89dd29fb1652caab0a",
+          "content_sha256": "978c880dda5e604cfe1ade8f71c10d73fea7c5061498eec1901ce3a179ba77ee"
+        },
+        "isa_persistence.mem": {
+          "file": "seed7/runtime/isa_persistence.mem.gz",
+          "gzip": true,
+          "sha256": "f52c7cf12d4936c895e8c955b925178264bd10e23b10ca12686a79f3a2da0a6d",
+          "content_sha256": "4ccb4baa7ae8a1ec9a5c33dc48a72d30327c0f6dd15c24069d276d2ceebf864c"
+        },
+        "isa_shifts.mem": {
+          "file": "seed7/runtime/isa_shifts.mem.gz",
+          "gzip": true,
+          "sha256": "8241418b26346962ee290d21cd175fe22e4543de630b325352994fa6e816b3ed",
+          "content_sha256": "6ae7d21236a7cc4114f9cf3064ef49eb414e21f9522d326d22269ec8c2b507ef"
+        },
+        "program.mem": {
+          "file": "seed7/runtime/program.mem.gz",
+          "gzip": true,
+          "sha256": "13c97b09b93f4769cc6bf6e91b33f12fd1a29b8b0c763ba1f4bee1f18b9fd5b8",
+          "content_sha256": "3b4c4f6b1c733bebb0265923e41de11af6bb62b42980fb9bbec3bf948c482876"
+        },
+        "samples.txt": {
+          "file": "seed7/runtime/samples.txt.gz",
+          "gzip": true,
+          "sha256": "358164a1ec5df29dc7bfe96fee6aaabbe088f5668460f566b159c6fa3bea8faf",
+          "content_sha256": "03c9d608d37ac9db29d1fb850908c2ddffd9069a53a0b51c080aa5b11fdbab1f"
+        }
+      },
+      "trusted": {
+        "oracle.txt": {
+          "file": "seed7/trusted/oracle.txt.gz",
+          "gzip": true,
+          "sha256": "34cbf695758f45edb70ea54d4519eab1a702fb761458a5742da2ad2a143bda7d",
+          "content_sha256": "ad931ca55acb23753c002a7409a43b65890d2965c02f776bee3dc3c8d05af34f"
+        },
+        "samples.txt": {
+          "file": "seed7/trusted/samples.txt.gz",
+          "gzip": true,
+          "sha256": "358164a1ec5df29dc7bfe96fee6aaabbe088f5668460f566b159c6fa3bea8faf",
+          "content_sha256": "03c9d608d37ac9db29d1fb850908c2ddffd9069a53a0b51c080aa5b11fdbab1f"
+        }
+      },
+      "top": "replay_top",
+      "total_points": 512190,
+      "replay": {
+        "file": "seed7/replay.sv.gz",
+        "gzip": true,
+        "sha256": "80a2a2024fc7acdfd1ecbde883b5ccb3b91f5d3f3e009315cfa2aa687c9a5385",
+        "content_sha256": "ea4d2fd483a82b2c3e1259c586fdde9868e035f1fd59d5e5b9e3f122a7983e19"
+      }
+    },
+    {
+      "name": "seed42",
+      "seed": 42,
+      "profile": null,
+      "runtime": {
+        "inputs.txt": {
+          "file": "seed42/runtime/inputs.txt.gz",
+          "gzip": true,
+          "sha256": "4e08e1a8555ffcd9bc7c591cb66d1f5d6d7d66b8db8fa53c125066428f5f46e0",
+          "content_sha256": "8f6b9e06a133ce4b7fbcf2a4c87f968df4b4b72c09f631069617bdea255dfcbf"
+        },
+        "isa_0.mem": {
+          "file": "seed42/runtime/isa_0.mem.gz",
+          "gzip": true,
+          "sha256": "dbfa98568b7f75b006530423ea0cbaeae872c753553d9bae167e39a2cfc48e43",
+          "content_sha256": "45603b94b6e379105126fd4d1e5704894f5896fc7b8b0a6aa62da3bea8547ec8"
+        },
+        "isa_1.mem": {
+          "file": "seed42/runtime/isa_1.mem.gz",
+          "gzip": true,
+          "sha256": "e95567815e2498a2aef3dda2613459bd8e46c6a4d0c75b88f7657ccc1134cc2c",
+          "content_sha256": "f30c9255f946630dd2a984c6548a7052123647c6c6c3984b913945ed18fd02b6"
+        },
+        "isa_2.mem": {
+          "file": "seed42/runtime/isa_2.mem.gz",
+          "gzip": true,
+          "sha256": "1599fbfbf1b8eaa3d80d22e07f09ca286c4859fa56f67a0a728930ccead7ca6c",
+          "content_sha256": "c2223957a5c9b9c7f296db29ed67de47128873b6a1f0f1a841af3ef3c783bac9"
+        },
+        "isa_3.mem": {
+          "file": "seed42/runtime/isa_3.mem.gz",
+          "gzip": true,
+          "sha256": "40dac6de34b4e6e73c545bdb411e5838be46d21b688f91607ef7f05d582a40b7",
+          "content_sha256": "9f0ee9fdaad2a87c3a05edb472d8b3d33ec8b5fc19220af7cd77681d78269a98"
+        },
+        "isa_boundaries.mem": {
+          "file": "seed42/runtime/isa_boundaries.mem.gz",
+          "gzip": true,
+          "sha256": "404ad28812c7f02e9e9553b08018f872da2987f103dd7b89dd29fb1652caab0a",
+          "content_sha256": "978c880dda5e604cfe1ade8f71c10d73fea7c5061498eec1901ce3a179ba77ee"
+        },
+        "isa_persistence.mem": {
+          "file": "seed42/runtime/isa_persistence.mem.gz",
+          "gzip": true,
+          "sha256": "f52c7cf12d4936c895e8c955b925178264bd10e23b10ca12686a79f3a2da0a6d",
+          "content_sha256": "4ccb4baa7ae8a1ec9a5c33dc48a72d30327c0f6dd15c24069d276d2ceebf864c"
+        },
+        "isa_shifts.mem": {
+          "file": "seed42/runtime/isa_shifts.mem.gz",
+          "gzip": true,
+          "sha256": "8241418b26346962ee290d21cd175fe22e4543de630b325352994fa6e816b3ed",
+          "content_sha256": "6ae7d21236a7cc4114f9cf3064ef49eb414e21f9522d326d22269ec8c2b507ef"
+        },
+        "program.mem": {
+          "file": "seed42/runtime/program.mem.gz",
+          "gzip": true,
+          "sha256": "13c97b09b93f4769cc6bf6e91b33f12fd1a29b8b0c763ba1f4bee1f18b9fd5b8",
+          "content_sha256": "3b4c4f6b1c733bebb0265923e41de11af6bb62b42980fb9bbec3bf948c482876"
+        },
+        "samples.txt": {
+          "file": "seed42/runtime/samples.txt.gz",
+          "gzip": true,
+          "sha256": "358164a1ec5df29dc7bfe96fee6aaabbe088f5668460f566b159c6fa3bea8faf",
+          "content_sha256": "03c9d608d37ac9db29d1fb850908c2ddffd9069a53a0b51c080aa5b11fdbab1f"
+        }
+      },
+      "trusted": {
+        "oracle.txt": {
+          "file": "seed42/trusted/oracle.txt.gz",
+          "gzip": true,
+          "sha256": "583da5f1aab07f28d8a3b8a1c15c021879011a07f9b059a175f941d1be1bae56",
+          "content_sha256": "04ec510d85d4d081d581e110fef9c53883787a3806e35fe017215d60dfabb809"
+        },
+        "samples.txt": {
+          "file": "seed42/trusted/samples.txt.gz",
+          "gzip": true,
+          "sha256": "358164a1ec5df29dc7bfe96fee6aaabbe088f5668460f566b159c6fa3bea8faf",
+          "content_sha256": "03c9d608d37ac9db29d1fb850908c2ddffd9069a53a0b51c080aa5b11fdbab1f"
+        }
+      },
+      "top": "replay_top",
+      "total_points": 512190,
+      "replay": {
+        "file": "seed42/replay.sv.gz",
+        "gzip": true,
+        "sha256": "80a2a2024fc7acdfd1ecbde883b5ccb3b91f5d3f3e009315cfa2aa687c9a5385",
+        "content_sha256": "ea4d2fd483a82b2c3e1259c586fdde9868e035f1fd59d5e5b9e3f122a7983e19"
+      }
+    }
+  ],
+  "comparators": {
+    "trusted_stream.py": {
+      "file": "comparators/trusted_stream.py",
+      "gzip": false,
+      "sha256": "478e225902b68e2e81ae1339ecea5eecd381b6a778a1d75b7d4680d9622a3c99",
+      "content_sha256": "478e225902b68e2e81ae1339ecea5eecd381b6a778a1d75b7d4680d9622a3c99"
+    },
+    "compare.py": {
+      "file": "comparators/compare.py",
+      "gzip": false,
+      "sha256": "4e41fcb1e75805e5adaa3ce8cfa22608308d051e268683daeb92d25aa1dc226f",
+      "content_sha256": "4e41fcb1e75805e5adaa3ce8cfa22608308d051e268683daeb92d25aa1dc226f"
+    }
+  },
+  "qualification": "MIGRATED_PENDING_FRESH_POSITIVE_AND_NEGATIVE_CONTROLS"
+}

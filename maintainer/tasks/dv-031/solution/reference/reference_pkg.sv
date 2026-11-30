@@ -6,6 +6,7 @@ class reference_item extends uvm_sequence_item;
   `uvm_object_utils(reference_item)
   logic [1023:0] inputs, actual, predicted, valid_mask;
   int tag; int delay_ns = 4;
+  realtime pulse_high_ns = 0; int pulse_side = 0;
   function new(string name="reference_item"); super.new(name); endfunction
 endclass
 class reference_driver extends uvm_driver #(reference_item);
@@ -21,7 +22,14 @@ class reference_driver extends uvm_driver #(reference_item);
       #(req.delay_ns);
       vif.clka = req.inputs[0 +: 1]; vif.rsta = req.inputs[1 +: 1]; vif.wea = req.inputs[2 +: 1]; vif.addra = req.inputs[3 +: 8]; vif.dina = req.inputs[11 +: 24]; vif.clkb = req.inputs[35 +: 1]; vif.rstb = req.inputs[36 +: 1]; vif.web = req.inputs[37 +: 1]; vif.addrb = req.inputs[38 +: 8]; vif.dinb = req.inputs[46 +: 24];
       vif.valid_mask=req.valid_mask; vif.tag=req.tag;
-      #1; ->vif.observe;
+      // Legal input pulses exercise native clock-period/high-width regimes.
+      // Sampling remains at least 1ns after the active edge; no DUT internals.
+      if(req.pulse_high_ns>0) begin
+        #(req.pulse_high_ns);
+        if(req.pulse_side==0) vif.clka=0; else vif.clkb=0;
+        #(1.0-req.pulse_high_ns);
+      end else #1;
+      ->vif.observe;
       #1; seq_item_port.item_done();
     end
   endtask
@@ -161,6 +169,23 @@ class reference_sequence extends uvm_sequence #(reference_item);
         `uvm_error("READ_NEXT_EDGE_NONVACUITY","Next true read edge must select the other initialized word")
     end
   endtask
+  task narrow_pulse(int side, int address, bit wr, bit rst, realtime high_ns, int gap);
+    reference_item item;
+    if(side==0) begin
+      pins[0]=0; pins[3 +: 8]=address; pins[11 +: 24]=$urandom;
+      pins[2]=wr; pins[1]=rst;
+    end else begin
+      pins[35]=0; pins[38 +: 8]=address; pins[46 +: 24]=$urandom;
+      pins[37]=wr; pins[36]=rst;
+    end
+    send(1024'd1125899906842623,14,gap);
+    if(side==0) pins[0]=1; else pins[35]=1;
+    item=reference_item::type_id::create("narrow_clock_pulse"); start_item(item);
+    item.inputs=pins; item.valid_mask=1024'd1125899906842623; item.tag=14;
+    item.delay_ns=gap; item.pulse_high_ns=high_ns; item.pulse_side=side;
+    finish_item(item);
+    if(side==0) pins[0]=0; else pins[35]=0;
+  endtask
   task body();
     int address, side, random_address;
     logic [23:0] data;
@@ -217,6 +242,19 @@ class reference_sequence extends uvm_sequence #(reference_item);
       edge_port(side,random_address,data,$urandom_range(0,1),0,8);
       if(random_event%5==0) edge_port(side,random_address,0,0,0,8);
       if(random_event%7==0) edge_port(1-side,random_address,0,0,0,7);
+    end
+    // Independent/stopped clocks, different phases and sub-ns high times are
+    // public legal histories. Active edges remain >=4ns apart, exceeding the
+    // required 2ns cross-port exclusion even for same-address readback.
+    for(int regime=0;regime<3;regime++) begin
+      for(int port=0;port<2;port++) begin
+        for(int n=0;n<40;n++)
+          narrow_pulse(port,n,1,(n%13)==0,
+                       regime==0 ? 0.025 : regime==1 ? 0.25 : 0.9,
+                       regime==0 ? 0 : regime==1 ? 3 : 11);
+        for(int n=0;n<40;n++)
+          narrow_pulse(1-port,n,0,0,regime==0 ? 0.025 : 0.9,regime==2 ? 11 : 0);
+      end
     end
     pins[2 +: 1]=0; pins[37 +: 1]=0; send(1024'd1125899906842623,9);
   endtask

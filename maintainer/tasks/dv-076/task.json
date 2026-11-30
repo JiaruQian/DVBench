@@ -2,6 +2,7 @@
   "task_id": "dv-076",
   "dut_top": "pipelined_riscv_core",
   "rtl_root": "rtl",
+  "data_root": "hidden/data",
   "rtl_files": [
     "adder.v",
     "alu.v",

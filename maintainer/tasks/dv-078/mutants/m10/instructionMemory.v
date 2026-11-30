@@ -2,8 +2,8 @@
 module instructionMemory #(
     parameter MEMFILE = ""
 )(
-    input  [31:0] instAddress,
-    output reg [31:0] instruction
+    input  [5:0] instAddress,
+    output reg [31:2] instruction
 );
 
     reg [7:0] memory [0:255];
@@ -18,11 +18,11 @@ module instructionMemory #(
 
     always @(*) begin
         instruction = {
-            memory[instAddress + 3],
-            memory[instAddress + 2],
-            memory[instAddress + 1],
-            memory[instAddress + 0]
-        };
+            memory[{instAddress,2'b00} + 3],
+            memory[{instAddress,2'b00} + 2],
+            memory[{instAddress,2'b00} + 1],
+            memory[{instAddress,2'b00} + 0]
+        } >> 2;
     end
 
 endmodule

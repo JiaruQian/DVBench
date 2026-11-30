@@ -3,14 +3,14 @@
 
 interface rdma_if ();
 
-  logic aresetn = 0;
+  logic aresetn = 1;
   logic aclk = 0;
 
   // Integer half-period (real delays trigger analog-style scheduling, ~300× slower)
   int unsigned half = 2;   // Period 4ns
   initial forever #(half) aclk = ~aclk;
 
-  initial #40 aresetn = 1;
+  initial begin #1 aresetn = 0; #39 aresetn = 1; end
 
   task set_half(int h);
     half = h;
@@ -23,24 +23,25 @@ interface rdma_if ();
   endtask
 
   // ---- cmd side (driven by TB) ----
-  logic [31:0] cmd_address, cmd_bytes;
-  logic        cmd_valid, cmd_ready;
+  logic [31:0] cmd_address = '0, cmd_bytes = '0;
+  logic        cmd_valid = 0, cmd_ready;
   // ---- AXI read address channel (DUT output / TB return) ----
   logic [3:0]  axi_m_arid;
   logic [31:0] axi_m_araddr;
   logic [7:0]  axi_m_arlen;
   logic [2:0]  axi_m_arsize;
   logic [1:0]  axi_m_arburst;
-  logic        axi_m_arvalid, axi_m_arready;
+  logic        axi_m_arvalid, axi_m_arready = 0;
   // ---- AXI read data channel (TB output / DUT return) ----
-  logic [3:0]  axi_m_rid;
-  logic [31:0] axi_m_rdata;
-  logic [1:0]  axi_m_rresp;
-  logic        axi_m_rlast, axi_m_rvalid, axi_m_rready;
+  logic [3:0]  axi_m_rid = '0;
+  logic [31:0] axi_m_rdata = '0;
+  logic [1:0]  axi_m_rresp = '0;
+  logic        axi_m_rlast = 0, axi_m_rvalid = 0, axi_m_rready;
   // ---- dout stream (DUT output / TB return) ----
   logic [31:0] dout_tdata;
   logic [3:0]  dout_tkeep;
-  logic        dout_tlast, dout_tvalid, dout_tready;
+  logic        dout_tlast, dout_tvalid, dout_tready = 0;
+  initial begin #0.25 axi_m_arready = 1; #0.25 axi_m_arready = 0; end
 
   // cmd-side driving block (cmd_ready is a registered output; CB driving is safe)
   clocking cb @(posedge aclk);

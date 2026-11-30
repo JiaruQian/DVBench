@@ -58,23 +58,6 @@ module BRAM_TDP_24w_256d
   wire rstb_busy;
   wire [0:0]wea;
   wire [0:0]web;
-  wire NLW_U0_dbiterr_UNCONNECTED;
-  wire NLW_U0_s_axi_arready_UNCONNECTED;
-  wire NLW_U0_s_axi_awready_UNCONNECTED;
-  wire NLW_U0_s_axi_bvalid_UNCONNECTED;
-  wire NLW_U0_s_axi_dbiterr_UNCONNECTED;
-  wire NLW_U0_s_axi_rlast_UNCONNECTED;
-  wire NLW_U0_s_axi_rvalid_UNCONNECTED;
-  wire NLW_U0_s_axi_sbiterr_UNCONNECTED;
-  wire NLW_U0_s_axi_wready_UNCONNECTED;
-  wire NLW_U0_sbiterr_UNCONNECTED;
-  wire [7:0]NLW_U0_rdaddrecc_UNCONNECTED;
-  wire [3:0]NLW_U0_s_axi_bid_UNCONNECTED;
-  wire [1:0]NLW_U0_s_axi_bresp_UNCONNECTED;
-  wire [7:0]NLW_U0_s_axi_rdaddrecc_UNCONNECTED;
-  wire [23:0]NLW_U0_s_axi_rdata_UNCONNECTED;
-  wire [3:0]NLW_U0_s_axi_rid_UNCONNECTED;
-  wire [1:0]NLW_U0_s_axi_rresp_UNCONNECTED;
 
   (* C_ADDRA_WIDTH = "8" *) 
   (* C_ADDRB_WIDTH = "8" *) 
@@ -157,62 +140,22 @@ module BRAM_TDP_24w_256d
         .addrb(addrb),
         .clka(clka),
         .clkb(clkb),
-        .dbiterr(NLW_U0_dbiterr_UNCONNECTED),
-        .deepsleep(1'b0),
+
         .dina(dina),
         .dinb(dinb),
         .douta(douta),
         .doutb(doutb),
-        .eccpipece(1'b0),
-        .ena(1'b0),
-        .enb(1'b0),
-        .injectdbiterr(1'b0),
-        .injectsbiterr(1'b0),
-        .rdaddrecc(NLW_U0_rdaddrecc_UNCONNECTED[7:0]),
-        .regcea(1'b0),
-        .regceb(1'b0),
+
+
         .rsta(rsta),
         .rsta_busy(rsta_busy),
         .rstb(rstb),
         .rstb_busy(rstb_busy),
-        .s_aclk(1'b0),
-        .s_aresetn(1'b0),
-        .s_axi_araddr({1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0}),
-        .s_axi_arburst({1'b0,1'b0}),
-        .s_axi_arid({1'b0,1'b0,1'b0,1'b0}),
-        .s_axi_arlen({1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0}),
-        .s_axi_arready(NLW_U0_s_axi_arready_UNCONNECTED),
-        .s_axi_arsize({1'b0,1'b0,1'b0}),
-        .s_axi_arvalid(1'b0),
-        .s_axi_awaddr({1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0}),
-        .s_axi_awburst({1'b0,1'b0}),
-        .s_axi_awid({1'b0,1'b0,1'b0,1'b0}),
-        .s_axi_awlen({1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0}),
-        .s_axi_awready(NLW_U0_s_axi_awready_UNCONNECTED),
-        .s_axi_awsize({1'b0,1'b0,1'b0}),
-        .s_axi_awvalid(1'b0),
-        .s_axi_bid(NLW_U0_s_axi_bid_UNCONNECTED[3:0]),
-        .s_axi_bready(1'b0),
-        .s_axi_bresp(NLW_U0_s_axi_bresp_UNCONNECTED[1:0]),
-        .s_axi_bvalid(NLW_U0_s_axi_bvalid_UNCONNECTED),
-        .s_axi_dbiterr(NLW_U0_s_axi_dbiterr_UNCONNECTED),
-        .s_axi_injectdbiterr(1'b0),
-        .s_axi_injectsbiterr(1'b0),
-        .s_axi_rdaddrecc(NLW_U0_s_axi_rdaddrecc_UNCONNECTED[7:0]),
-        .s_axi_rdata(NLW_U0_s_axi_rdata_UNCONNECTED[23:0]),
-        .s_axi_rid(NLW_U0_s_axi_rid_UNCONNECTED[3:0]),
-        .s_axi_rlast(NLW_U0_s_axi_rlast_UNCONNECTED),
-        .s_axi_rready(1'b0),
-        .s_axi_rresp(NLW_U0_s_axi_rresp_UNCONNECTED[1:0]),
-        .s_axi_rvalid(NLW_U0_s_axi_rvalid_UNCONNECTED),
-        .s_axi_sbiterr(NLW_U0_s_axi_sbiterr_UNCONNECTED),
-        .s_axi_wdata({1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0}),
-        .s_axi_wlast(1'b0),
-        .s_axi_wready(NLW_U0_s_axi_wready_UNCONNECTED),
-        .s_axi_wstrb(1'b0),
-        .s_axi_wvalid(1'b0),
-        .sbiterr(NLW_U0_sbiterr_UNCONNECTED),
-        .shutdown(1'b0),
+
+
+
+
+
         .sleep(1'b0),
         .wea(wea),
         .web(web));
@@ -353,34 +296,26 @@ module BRAM_TDP_24w_256d_blk_mem_gen_prim_width
     .INIT(1'b0)) 
     \SAFETY_CKT_GEN.ENA_NO_REG.ENA_dly_D_reg 
        (.C(clka),
-        .CE(1'b1),
         .D(ENA_dly),
-        .Q(ENA_dly_D),
-        .R(1'b0));
+        .Q(ENA_dly_D));
   FDRE #(
     .INIT(1'b0)) 
     \SAFETY_CKT_GEN.ENA_NO_REG.ENA_dly_reg 
        (.C(clka),
-        .CE(1'b1),
         .D(ram_rstram_a),
-        .Q(ENA_dly),
-        .R(1'b0));
+        .Q(ENA_dly));
   FDRE #(
     .INIT(1'b0)) 
     \SAFETY_CKT_GEN.ENB_NO_REG.ENB_dly_D_reg 
        (.C(clkb),
-        .CE(1'b1),
         .D(ENB_dly),
-        .Q(ENB_dly_D),
-        .R(1'b0));
+        .Q(ENB_dly_D));
   FDRE #(
     .INIT(1'b0)) 
     \SAFETY_CKT_GEN.ENB_NO_REG.ENB_dly_reg 
        (.C(clkb),
-        .CE(1'b1),
         .D(ram_rstram_b),
-        .Q(ENB_dly),
-        .R(1'b0));
+        .Q(ENB_dly));
   LUT2 #(
     .INIT(4'h6)) 
     \SAFETY_CKT_GEN.POR_A_i_1 
@@ -391,10 +326,8 @@ module BRAM_TDP_24w_256d_blk_mem_gen_prim_width
     .INIT(1'b0)) 
     \SAFETY_CKT_GEN.POR_A_reg 
        (.C(clka),
-        .CE(1'b1),
         .D(p_3_out),
-        .Q(POR_A),
-        .R(1'b0));
+        .Q(POR_A));
   LUT2 #(
     .INIT(4'h6)) 
     \SAFETY_CKT_GEN.POR_B_i_1 
@@ -405,80 +338,56 @@ module BRAM_TDP_24w_256d_blk_mem_gen_prim_width
     .INIT(1'b0)) 
     \SAFETY_CKT_GEN.POR_B_reg 
        (.C(clkb),
-        .CE(1'b1),
         .D(p_1_out),
-        .Q(POR_B),
-        .R(1'b0));
+        .Q(POR_B));
   FDRE \SAFETY_CKT_GEN.RSTA_BUSY_NO_REG.RSTA_BUSY_reg 
        (.C(clka),
-        .CE(1'b1),
         .D(ram_rstram_a_busy__0),
-        .Q(rsta_busy),
-        .R(1'b0));
+        .Q(rsta_busy));
   FDRE #(
     .INIT(1'b0)) 
     \SAFETY_CKT_GEN.RSTA_SHFT_REG_reg[0] 
        (.C(clka),
-        .CE(1'b1),
         .D(1'b1),
-        .Q(p_0_in),
-        .R(1'b0));
+        .Q(p_0_in));
   (* srl_bus_name = "U0/\inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[0].ram.r/SAFETY_CKT_GEN.RSTA_SHFT_REG_reg " *) 
   (* srl_name = "U0/\inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[0].ram.r/SAFETY_CKT_GEN.RSTA_SHFT_REG_reg[3]_srl3 " *) 
   SRL16E #(
     .INIT(16'h0000)) 
     \SAFETY_CKT_GEN.RSTA_SHFT_REG_reg[3]_srl3 
-       (.A0(1'b0),
-        .A1(1'b1),
-        .A2(1'b0),
-        .A3(1'b0),
-        .CE(1'b1),
-        .CLK(clka),
+       (.CLK(clka),
         .D(p_0_in),
         .Q(\SAFETY_CKT_GEN.RSTA_SHFT_REG_reg[3]_srl3_n_0 ));
   FDRE #(
     .INIT(1'b0)) 
     \SAFETY_CKT_GEN.RSTA_SHFT_REG_reg[4] 
        (.C(clka),
-        .CE(1'b1),
         .D(\SAFETY_CKT_GEN.RSTA_SHFT_REG_reg[3]_srl3_n_0 ),
-        .Q(\SAFETY_CKT_GEN.RSTA_SHFT_REG_reg_n_0_[4] ),
-        .R(1'b0));
+        .Q(\SAFETY_CKT_GEN.RSTA_SHFT_REG_reg_n_0_[4] ));
   FDRE #(
     .INIT(1'b0)) 
     \SAFETY_CKT_GEN.RSTB_SHFT_REG_reg[0] 
        (.C(clkb),
-        .CE(1'b1),
         .D(1'b1),
-        .Q(RSTB_SHFT_REG[0]),
-        .R(1'b0));
+        .Q(RSTB_SHFT_REG[0]));
   (* srl_bus_name = "U0/\inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[0].ram.r/SAFETY_CKT_GEN.RSTB_SHFT_REG_reg " *) 
   (* srl_name = "U0/\inst_blk_mem_gen/gnbram.gnativebmg.native_blk_mem_gen/valid.cstr/ramloop[0].ram.r/SAFETY_CKT_GEN.RSTB_SHFT_REG_reg[3]_srl3 " *) 
   SRL16E #(
     .INIT(16'h0000)) 
     \SAFETY_CKT_GEN.RSTB_SHFT_REG_reg[3]_srl3 
-       (.A0(1'b0),
-        .A1(1'b1),
-        .A2(1'b0),
-        .A3(1'b0),
-        .CE(1'b1),
-        .CLK(clkb),
+       (.CLK(clkb),
         .D(RSTB_SHFT_REG[0]),
         .Q(\SAFETY_CKT_GEN.RSTB_SHFT_REG_reg[3]_srl3_n_0 ));
   FDRE #(
     .INIT(1'b0)) 
     \SAFETY_CKT_GEN.RSTB_SHFT_REG_reg[4] 
        (.C(clkb),
-        .CE(1'b1),
         .D(\SAFETY_CKT_GEN.RSTB_SHFT_REG_reg[3]_srl3_n_0 ),
-        .Q(RSTB_SHFT_REG[4]),
-        .R(1'b0));
+        .Q(RSTB_SHFT_REG[4]));
   FDRE \SAFETY_CKT_GEN.nSPRAM_RST_BUSY.RSTB_BUSY_NO_REG.RSTB_BUSY_reg 
        (.C(clkb),
-        .CE(1'b1),
         .D(ram_rstram_b_busy__0),
-        .Q(rstb_busy),
-        .R(1'b0));
+        .Q(rstb_busy));
   BRAM_TDP_24w_256d_blk_mem_gen_prim_wrapper \prim_noinit.ram 
        (.POR_A(POR_A),
         .POR_B(POR_B),
@@ -550,31 +459,6 @@ module BRAM_TDP_24w_256d_blk_mem_gen_prim_wrapper
   input POR_A;
   input rstb;
   input POR_B;
-
-  wire \DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_n_100 ;
-  wire \DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_n_101 ;
-  wire \DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_n_108 ;
-  wire \DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_n_109 ;
-  wire \DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_n_116 ;
-  wire \DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_n_117 ;
-  wire \DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_n_124 ;
-  wire \DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_n_125 ;
-  wire \DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_n_140 ;
-  wire \DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_n_141 ;
-  wire \DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_n_142 ;
-  wire \DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_n_143 ;
-  wire \DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_n_144 ;
-  wire \DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_n_145 ;
-  wire \DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_n_146 ;
-  wire \DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_n_147 ;
-  wire \DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_n_68 ;
-  wire \DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_n_69 ;
-  wire \DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_n_76 ;
-  wire \DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_n_77 ;
-  wire \DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_n_84 ;
-  wire \DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_n_85 ;
-  wire \DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_n_92 ;
-  wire \DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_n_93 ;
   wire POR_A;
   wire POR_B;
   wire [7:0]addra;
@@ -592,16 +476,8 @@ module BRAM_TDP_24w_256d_blk_mem_gen_prim_wrapper
   wire sleep;
   wire [0:0]wea;
   wire [0:0]web;
-  wire \NLW_DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_CASOUTDBITERR_UNCONNECTED ;
-  wire \NLW_DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_CASOUTSBITERR_UNCONNECTED ;
-  wire \NLW_DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_DBITERR_UNCONNECTED ;
-  wire \NLW_DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_SBITERR_UNCONNECTED ;
-  wire [31:0]\NLW_DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_CASDOUTA_UNCONNECTED ;
-  wire [31:0]\NLW_DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_CASDOUTB_UNCONNECTED ;
-  wire [3:0]\NLW_DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_CASDOUTPA_UNCONNECTED ;
-  wire [3:0]\NLW_DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_CASDOUTPB_UNCONNECTED ;
-  wire [7:0]\NLW_DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_ECCPARITY_UNCONNECTED ;
-  wire [8:0]\NLW_DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_RDADDRECC_UNCONNECTED ;
+
+
 
   (* box_type = "PRIMITIVE" *) 
   RAMB36E2 #(
@@ -787,55 +663,22 @@ module BRAM_TDP_24w_256d_blk_mem_gen_prim_wrapper
     \DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram 
        (.ADDRARDADDR({1'b0,1'b0,addra,1'b0,1'b0,1'b0,1'b0,1'b0}),
         .ADDRBWRADDR({1'b0,1'b0,addrb,1'b0,1'b0,1'b0,1'b0,1'b0}),
-        .ADDRENA(1'b0),
-        .ADDRENB(1'b0),
-        .CASDIMUXA(1'b0),
-        .CASDIMUXB(1'b0),
-        .CASDINA({1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0}),
-        .CASDINB({1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0}),
-        .CASDINPA({1'b0,1'b0,1'b0,1'b0}),
-        .CASDINPB({1'b0,1'b0,1'b0,1'b0}),
-        .CASDOMUXA(1'b0),
-        .CASDOMUXB(1'b0),
-        .CASDOMUXEN_A(1'b0),
-        .CASDOMUXEN_B(1'b0),
-        .CASDOUTA(\NLW_DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_CASDOUTA_UNCONNECTED [31:0]),
-        .CASDOUTB(\NLW_DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_CASDOUTB_UNCONNECTED [31:0]),
-        .CASDOUTPA(\NLW_DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_CASDOUTPA_UNCONNECTED [3:0]),
-        .CASDOUTPB(\NLW_DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_CASDOUTPB_UNCONNECTED [3:0]),
-        .CASINDBITERR(1'b0),
-        .CASINSBITERR(1'b0),
-        .CASOREGIMUXA(1'b0),
-        .CASOREGIMUXB(1'b0),
-        .CASOREGIMUXEN_A(1'b0),
-        .CASOREGIMUXEN_B(1'b0),
-        .CASOUTDBITERR(\NLW_DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_CASOUTDBITERR_UNCONNECTED ),
-        .CASOUTSBITERR(\NLW_DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_CASOUTSBITERR_UNCONNECTED ),
+
+
         .CLKARDCLK(clka),
         .CLKBWRCLK(clkb),
-        .DBITERR(\NLW_DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_DBITERR_UNCONNECTED ),
+
         .DINADIN({1'b0,1'b0,dina[23:18],1'b0,1'b0,dina[17:12],1'b0,1'b0,dina[11:6],1'b0,1'b0,dina[5:0]}),
         .DINBDIN({1'b0,1'b0,dinb[23:18],1'b0,1'b0,dinb[17:12],1'b0,1'b0,dinb[11:6],1'b0,1'b0,dinb[5:0]}),
-        .DINPADINP({1'b0,1'b0,1'b0,1'b0}),
-        .DINPBDINP({1'b0,1'b0,1'b0,1'b0}),
-        .DOUTADOUT({\DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_n_68 ,\DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_n_69 ,douta[23:18],\DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_n_76 ,\DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_n_77 ,douta[17:12],\DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_n_84 ,\DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_n_85 ,douta[11:6],\DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_n_92 ,\DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_n_93 ,douta[5:0]}),
-        .DOUTBDOUT({\DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_n_100 ,\DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_n_101 ,doutb[23:18],\DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_n_108 ,\DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_n_109 ,doutb[17:12],\DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_n_116 ,\DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_n_117 ,doutb[11:6],\DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_n_124 ,\DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_n_125 ,doutb[5:0]}),
-        .DOUTPADOUTP({\DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_n_140 ,\DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_n_141 ,\DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_n_142 ,\DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_n_143 }),
-        .DOUTPBDOUTP({\DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_n_144 ,\DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_n_145 ,\DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_n_146 ,\DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_n_147 }),
-        .ECCPARITY(\NLW_DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_ECCPARITY_UNCONNECTED [7:0]),
-        .ECCPIPECE(1'b0),
-        .ENARDEN(1'b1),
-        .ENBWREN(1'b1),
-        .INJECTDBITERR(1'b0),
-        .INJECTSBITERR(1'b0),
-        .RDADDRECC(\NLW_DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_RDADDRECC_UNCONNECTED [8:0]),
-        .REGCEAREGCE(1'b0),
-        .REGCEB(1'b0),
+
+        .DOUTADOUT({douta[23:18],douta[17:12],douta[11:6],douta[5:0]}),
+        .DOUTBDOUT({doutb[23:18],doutb[17:12],doutb[11:6],doutb[5:0]}),
+
+
         .RSTRAMARSTRAM(ram_rstram_a),
         .RSTRAMB(ram_rstram_b),
-        .RSTREGARSTREG(1'b0),
-        .RSTREGB(1'b0),
-        .SBITERR(\NLW_DEVICE_8SERIES.NO_BMM_INFO.TRUE_DP.SIMPLE_PRIM36.ram_SBITERR_UNCONNECTED ),
+
+
         .SLEEP(sleep),
         .WEA({wea,wea,wea,wea}),
         .WEBWE({1'b0,1'b0,1'b0,1'b0,web,web,web,web}));
@@ -948,132 +791,35 @@ endmodule
 module BRAM_TDP_24w_256d_blk_mem_gen_v8_4_3
    (clka,
     rsta,
-    ena,
-    regcea,
     wea,
     addra,
     dina,
     douta,
     clkb,
     rstb,
-    enb,
-    regceb,
     web,
     addrb,
     dinb,
     doutb,
-    injectsbiterr,
-    injectdbiterr,
-    eccpipece,
-    sbiterr,
-    dbiterr,
-    rdaddrecc,
     sleep,
-    deepsleep,
-    shutdown,
     rsta_busy,
-    rstb_busy,
-    s_aclk,
-    s_aresetn,
-    s_axi_awid,
-    s_axi_awaddr,
-    s_axi_awlen,
-    s_axi_awsize,
-    s_axi_awburst,
-    s_axi_awvalid,
-    s_axi_awready,
-    s_axi_wdata,
-    s_axi_wstrb,
-    s_axi_wlast,
-    s_axi_wvalid,
-    s_axi_wready,
-    s_axi_bid,
-    s_axi_bresp,
-    s_axi_bvalid,
-    s_axi_bready,
-    s_axi_arid,
-    s_axi_araddr,
-    s_axi_arlen,
-    s_axi_arsize,
-    s_axi_arburst,
-    s_axi_arvalid,
-    s_axi_arready,
-    s_axi_rid,
-    s_axi_rdata,
-    s_axi_rresp,
-    s_axi_rlast,
-    s_axi_rvalid,
-    s_axi_rready,
-    s_axi_injectsbiterr,
-    s_axi_injectdbiterr,
-    s_axi_sbiterr,
-    s_axi_dbiterr,
-    s_axi_rdaddrecc);
+    rstb_busy);
   input clka;
   input rsta;
-  input ena;
-  input regcea;
   input [0:0]wea;
   input [7:0]addra;
   input [23:0]dina;
   output [23:0]douta;
   input clkb;
   input rstb;
-  input enb;
-  input regceb;
   input [0:0]web;
   input [7:0]addrb;
   input [23:0]dinb;
   output [23:0]doutb;
-  input injectsbiterr;
-  input injectdbiterr;
-  input eccpipece;
-  output sbiterr;
-  output dbiterr;
-  output [7:0]rdaddrecc;
   input sleep;
-  input deepsleep;
-  input shutdown;
   output rsta_busy;
   output rstb_busy;
-  input s_aclk;
-  input s_aresetn;
-  input [3:0]s_axi_awid;
-  input [31:0]s_axi_awaddr;
-  input [7:0]s_axi_awlen;
-  input [2:0]s_axi_awsize;
-  input [1:0]s_axi_awburst;
-  input s_axi_awvalid;
-  output s_axi_awready;
-  input [23:0]s_axi_wdata;
-  input [0:0]s_axi_wstrb;
-  input s_axi_wlast;
-  input s_axi_wvalid;
-  output s_axi_wready;
-  output [3:0]s_axi_bid;
-  output [1:0]s_axi_bresp;
-  output s_axi_bvalid;
-  input s_axi_bready;
-  input [3:0]s_axi_arid;
-  input [31:0]s_axi_araddr;
-  input [7:0]s_axi_arlen;
-  input [2:0]s_axi_arsize;
-  input [1:0]s_axi_arburst;
-  input s_axi_arvalid;
-  output s_axi_arready;
-  output [3:0]s_axi_rid;
-  output [23:0]s_axi_rdata;
-  output [1:0]s_axi_rresp;
-  output s_axi_rlast;
-  output s_axi_rvalid;
-  input s_axi_rready;
-  input s_axi_injectsbiterr;
-  input s_axi_injectdbiterr;
-  output s_axi_sbiterr;
-  output s_axi_dbiterr;
-  output [7:0]s_axi_rdaddrecc;
 
-  wire \<const0> ;
   wire [7:0]addra;
   wire [7:0]addrb;
   wire clka;
@@ -1090,70 +836,6 @@ module BRAM_TDP_24w_256d_blk_mem_gen_v8_4_3
   wire [0:0]wea;
   wire [0:0]web;
 
-  assign dbiterr = \<const0> ;
-  assign rdaddrecc[7] = \<const0> ;
-  assign rdaddrecc[6] = \<const0> ;
-  assign rdaddrecc[5] = \<const0> ;
-  assign rdaddrecc[4] = \<const0> ;
-  assign rdaddrecc[3] = \<const0> ;
-  assign rdaddrecc[2] = \<const0> ;
-  assign rdaddrecc[1] = \<const0> ;
-  assign rdaddrecc[0] = \<const0> ;
-  assign s_axi_arready = \<const0> ;
-  assign s_axi_awready = \<const0> ;
-  assign s_axi_bid[3] = \<const0> ;
-  assign s_axi_bid[2] = \<const0> ;
-  assign s_axi_bid[1] = \<const0> ;
-  assign s_axi_bid[0] = \<const0> ;
-  assign s_axi_bresp[1] = \<const0> ;
-  assign s_axi_bresp[0] = \<const0> ;
-  assign s_axi_bvalid = \<const0> ;
-  assign s_axi_dbiterr = \<const0> ;
-  assign s_axi_rdaddrecc[7] = \<const0> ;
-  assign s_axi_rdaddrecc[6] = \<const0> ;
-  assign s_axi_rdaddrecc[5] = \<const0> ;
-  assign s_axi_rdaddrecc[4] = \<const0> ;
-  assign s_axi_rdaddrecc[3] = \<const0> ;
-  assign s_axi_rdaddrecc[2] = \<const0> ;
-  assign s_axi_rdaddrecc[1] = \<const0> ;
-  assign s_axi_rdaddrecc[0] = \<const0> ;
-  assign s_axi_rdata[23] = \<const0> ;
-  assign s_axi_rdata[22] = \<const0> ;
-  assign s_axi_rdata[21] = \<const0> ;
-  assign s_axi_rdata[20] = \<const0> ;
-  assign s_axi_rdata[19] = \<const0> ;
-  assign s_axi_rdata[18] = \<const0> ;
-  assign s_axi_rdata[17] = \<const0> ;
-  assign s_axi_rdata[16] = \<const0> ;
-  assign s_axi_rdata[15] = \<const0> ;
-  assign s_axi_rdata[14] = \<const0> ;
-  assign s_axi_rdata[13] = \<const0> ;
-  assign s_axi_rdata[12] = \<const0> ;
-  assign s_axi_rdata[11] = \<const0> ;
-  assign s_axi_rdata[10] = \<const0> ;
-  assign s_axi_rdata[9] = \<const0> ;
-  assign s_axi_rdata[8] = \<const0> ;
-  assign s_axi_rdata[7] = \<const0> ;
-  assign s_axi_rdata[6] = \<const0> ;
-  assign s_axi_rdata[5] = \<const0> ;
-  assign s_axi_rdata[4] = \<const0> ;
-  assign s_axi_rdata[3] = \<const0> ;
-  assign s_axi_rdata[2] = \<const0> ;
-  assign s_axi_rdata[1] = \<const0> ;
-  assign s_axi_rdata[0] = \<const0> ;
-  assign s_axi_rid[3] = \<const0> ;
-  assign s_axi_rid[2] = \<const0> ;
-  assign s_axi_rid[1] = \<const0> ;
-  assign s_axi_rid[0] = \<const0> ;
-  assign s_axi_rlast = \<const0> ;
-  assign s_axi_rresp[1] = \<const0> ;
-  assign s_axi_rresp[0] = \<const0> ;
-  assign s_axi_rvalid = \<const0> ;
-  assign s_axi_sbiterr = \<const0> ;
-  assign s_axi_wready = \<const0> ;
-  assign sbiterr = \<const0> ;
-  GND GND
-       (.G(\<const0> ));
   BRAM_TDP_24w_256d_blk_mem_gen_v8_4_3_synth inst_blk_mem_gen
        (.addra(addra),
         .addrb(addrb),

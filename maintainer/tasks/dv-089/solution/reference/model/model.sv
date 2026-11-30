@@ -55,13 +55,13 @@ module dvbench_model (
  endfunction
  // Interpret one instruction into architectural effects rather than gate-level datapaths.
  function automatic effect_t interpret(input token_t t);
-  effect_t e;logic[31:0] a,b,imm,res;logic legal,taken;integer op,fn,sub,rd,r1,r2,sys;
+  effect_t e;logic[31:0] a,b,imm,res;logic legal,taken,csr_encoding_valid,csr_access_valid;integer op,fn,sub,rd,r1,r2,sys;
   e='0;e.valid=t.valid;e.pc=t.pc;e.ins=t.ins;
   op=t.ins[31:26];fn=t.ins[13:8];sub=t.ins[17:15];rd=t.ins[25:22];r1=t.ins[21:18];r2=t.ins[17:14];sys=t.ins[25:20];
   if(op==4 || op==5)r2=rd;
   if(op==10)begin rd=t.ins[19:16];if(sys==6)r1=t.ins[3:0];end
   a=regs[r1];b=regs[r2];imm={{17{t.ins[14]}},t.ins[14:0]};res=a+b;
-  legal=0;taken=0;e.rd=rd;e.sub=sub;e.csr=t.ins[15:8];e.sysop=sys;
+  legal=0;taken=0;csr_encoding_valid=0;csr_access_valid=1;e.rd=rd;e.sub=sub;e.csr=t.ins[15:8];e.sysop=sys;
   case(op)
    0:begin
     legal=t.ins[7:0]==0&&fn<15&&(!(fn==2||fn==7)||r2==0);e.write_reg=1;
@@ -93,8 +93,8 @@ module dvbench_model (
     case(sys)
      0,1,2,4,7,8:legal=t.ins[19:0]==0;
      3:legal=rd==0&&e.csr==0;
-     5:begin legal=t.ins[7:0]==0&&e.csr<=10;e.write_reg=1;end
-     6:legal=rd==0&&t.ins[7:4]==0&&(e.csr==0||e.csr==2||e.csr==4||e.csr==10);
+     5:begin csr_encoding_valid=t.ins[7:0]==0;csr_access_valid=e.csr<=10;legal=csr_encoding_valid&&csr_access_valid;e.write_reg=1;end
+     6:begin csr_encoding_valid=rd==0&&t.ins[7:4]==0;csr_access_valid=(e.csr==0||e.csr==2||e.csr==4||e.csr==10);legal=csr_encoding_valid&&csr_access_valid;end
      default:legal=0;
     endcase
     e.csrdata=a;e.halt=sys==1;
@@ -107,6 +107,7 @@ module dvbench_model (
   e.fault=t.fetch_error||!legal;e.cause=t.fetch_error?3:1;e.bad=t.fetch_error?t.pc:t.ins;e.epc=t.pc;
   if(legal&&e.memory&&((sub==2||sub==3)?e.address[0]:((sub==4)?(|e.address[1:0]):0)))begin e.fault=1;e.cause=e.store?6:4;e.bad=e.address;end
   else if(legal&&(op>=6&&op<=9)&&(|e.target[1:0]))begin e.fault=1;e.cause=2;e.bad=e.target;end
+  else if(op==10&&csr_encoding_valid&&!csr_access_valid)begin e.fault=1;e.cause=1;e.bad=t.ins;end
   else if(legal&&op==10&&(sys==2||sys==3))begin e.fault=1;e.cause=sys==2?9:8;e.bad=sys==2?t.ins:{24'b0,t.ins[7:0]};if(sys==3)e.epc=t.pc+4;end
   if(e.fault)begin e.memory=0;e.write_reg=0;e.halt=0;e.system=0;e.redirect=0;end
   if(e.halt)e.write_reg=0;

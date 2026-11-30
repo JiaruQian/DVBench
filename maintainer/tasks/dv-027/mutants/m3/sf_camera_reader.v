@@ -43,25 +43,17 @@ localparam  SEND_TO_MEM     = 3;
 localparam  IMAGE_CAPTURED  = 4;
 
 //Registers/Wires
-reg   [3:0]           state;
 
 
 //ppfifo interface
 wire  [1:0]           w_write_ready;
 reg   [1:0]           r_write_activate;
-wire  [23:0]          w_write_fifo_size;
 reg                   r_write_strobe;
 reg   [23:0]          r_write_count;
 reg   [1:0]           r_byte_index;
 reg   [31:0]          r_write_data;
-wire                  w_locked;
-
-reg   [31:0]          r_pix_count;
-reg   [31:0]          r_pix_per_line;
-reg   [31:0]          r_hcount;
 
 reg   [7:0]           r_byte_data [3:0];
-reg                   r_prev_vsync;
 reg                   r_pre_write_strobe;
 
 reg                   r_capture_image;
@@ -102,7 +94,7 @@ ppfifo # (
   .write_clock      (i_pix_clk          ),
   .write_ready      (w_write_ready      ),
   .write_activate   (r_write_activate   ),
-  .write_fifo_size  (w_write_fifo_size  ),
+  .write_fifo_size  (                   ),
   .write_strobe     (r_write_strobe     ),
   .write_data       (r_write_data       ),
 
@@ -144,7 +136,6 @@ always @ (posedge i_pix_clk) begin
     r_byte_data[2]                <=  0;
     r_byte_data[3]                <=  0;
 
-    r_hcount                      <=  0;
     r_capture_strobe              <=  0;
     o_busy                        <=  0;
 
@@ -175,7 +166,6 @@ always @ (posedge i_pix_clk) begin
     else if (o_busy && w_inactive && r_capture_image) begin
       o_busy                      <=  0;
       r_capture_strobe            <=  1;
-      r_hcount                    <=  0;
       r_capture_image             <=  0;
     end
     if (r_pre_write_strobe && i_enable) begin
@@ -239,7 +229,6 @@ always @ (posedge i_pix_clk) begin
       else begin
         //if the hsync line is low we are done with a line capture
         if (!r_pre_write_strobe && !r_write_strobe && (r_write_activate > 0) && (r_write_count > 0)) begin
-          r_hcount                  <=  r_hcount + 1;
           r_byte_index              <=  0;
           r_write_activate          <=  0;
           r_write_count             <=  0;

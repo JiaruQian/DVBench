@@ -1,0 +1,253 @@
+{
+  "task_id": "dv-075",
+  "source_version": "d075-lognone-v1",
+  "source_index_sha256": "1d5fac6434ee210d80fe9557b6557b68f9965f5846f1e13b65d825d0ea106466",
+  "task_files": {
+    "mutant-names.json": "54839647b9a948d7c53fb7355bc761e8300f2da517d9b9d61e89f429edda5c59",
+    "mutants/m1/axi_rdma.v": "e52e8c5d9cc14a1c7dd0e3a0711a2bf6031623d0c36f6feed14cc6b67eb5b997",
+    "mutants/m1/axis_realign.v": "42d0515ad3b8f0c412030e7b790cb60e8d475ac6298cd0e196d51414bcfcd9dd",
+    "mutants/m1/fifo_async.v": "e8c9a1e93ac8f387a6aad87a4cb35947044fb426e93d753fc03c8a8c011b0b3c",
+    "mutants/m10/axi_rdma.v": "33370166995283c1bf520c265545a0d5bf4d0891309f9c6fd6ec98b1663411fb",
+    "mutants/m10/axis_realign.v": "42d0515ad3b8f0c412030e7b790cb60e8d475ac6298cd0e196d51414bcfcd9dd",
+    "mutants/m10/fifo_async.v": "318067474ae45e14e34e3dc72ca02cb97de4798ae9320370b208bc8379d4e147",
+    "mutants/m2/axi_rdma.v": "314978cb4fc5784ea01e302a749c38c5501efd5dbf5463d04a0701c395ad86ff",
+    "mutants/m2/axis_realign.v": "42d0515ad3b8f0c412030e7b790cb60e8d475ac6298cd0e196d51414bcfcd9dd",
+    "mutants/m2/fifo_async.v": "e8c9a1e93ac8f387a6aad87a4cb35947044fb426e93d753fc03c8a8c011b0b3c",
+    "mutants/m3/axi_rdma.v": "13a71b732b279f261533c322979f1f7079a79a8cea63c5ecd93ee1d74954f70a",
+    "mutants/m3/axis_realign.v": "42d0515ad3b8f0c412030e7b790cb60e8d475ac6298cd0e196d51414bcfcd9dd",
+    "mutants/m3/fifo_async.v": "e8c9a1e93ac8f387a6aad87a4cb35947044fb426e93d753fc03c8a8c011b0b3c",
+    "mutants/m4/axi_rdma.v": "4b7319b8800c4c8603cb860b8e0fa7c19ba5a3c7d29ebdb8e2f2f262ab47050d",
+    "mutants/m4/axis_realign.v": "42d0515ad3b8f0c412030e7b790cb60e8d475ac6298cd0e196d51414bcfcd9dd",
+    "mutants/m4/fifo_async.v": "e8c9a1e93ac8f387a6aad87a4cb35947044fb426e93d753fc03c8a8c011b0b3c",
+    "mutants/m5/axi_rdma.v": "0f4a6e966a549f89dcac74bb16151dbe38282c15c5814295f4732f51a84b253c",
+    "mutants/m5/axis_realign.v": "42d0515ad3b8f0c412030e7b790cb60e8d475ac6298cd0e196d51414bcfcd9dd",
+    "mutants/m5/fifo_async.v": "e8c9a1e93ac8f387a6aad87a4cb35947044fb426e93d753fc03c8a8c011b0b3c",
+    "mutants/m6/axi_rdma.v": "33370166995283c1bf520c265545a0d5bf4d0891309f9c6fd6ec98b1663411fb",
+    "mutants/m6/axis_realign.v": "42d0515ad3b8f0c412030e7b790cb60e8d475ac6298cd0e196d51414bcfcd9dd",
+    "mutants/m6/fifo_async.v": "e6002968e73a24f2359a9fcdd260a99387368103bdc07317bebf8e325730de9d",
+    "mutants/m7/axi_rdma.v": "1d49d23c48c58ac348143f78dbe8ec12d80fd18eed104275d621a831ac6b4599",
+    "mutants/m7/axis_realign.v": "42d0515ad3b8f0c412030e7b790cb60e8d475ac6298cd0e196d51414bcfcd9dd",
+    "mutants/m7/fifo_async.v": "e8c9a1e93ac8f387a6aad87a4cb35947044fb426e93d753fc03c8a8c011b0b3c",
+    "mutants/m8/axi_rdma.v": "88dc0ad6b29ce3e9d9c537d3e6938695db72090c0802353403df7bffd2167190",
+    "mutants/m8/axis_realign.v": "42d0515ad3b8f0c412030e7b790cb60e8d475ac6298cd0e196d51414bcfcd9dd",
+    "mutants/m8/fifo_async.v": "e8c9a1e93ac8f387a6aad87a4cb35947044fb426e93d753fc03c8a8c011b0b3c",
+    "mutants/m9/axi_rdma.v": "33370166995283c1bf520c265545a0d5bf4d0891309f9c6fd6ec98b1663411fb",
+    "mutants/m9/axis_realign.v": "42d0515ad3b8f0c412030e7b790cb60e8d475ac6298cd0e196d51414bcfcd9dd",
+    "mutants/m9/fifo_async.v": "5a352f2efcaa62ff8d70efa36fd2e9b530b984f167e1f4b0ac4023dda7a2c117",
+    "rtl/axi_rdma.v": "33370166995283c1bf520c265545a0d5bf4d0891309f9c6fd6ec98b1663411fb",
+    "rtl/axis_realign.v": "42d0515ad3b8f0c412030e7b790cb60e8d475ac6298cd0e196d51414bcfcd9dd",
+    "rtl/fifo_async.v": "e8c9a1e93ac8f387a6aad87a4cb35947044fb426e93d753fc03c8a8c011b0b3c",
+    "runtime-evaluation.json": "99c416730eb94bcda42cbf9b0aa4cd8dc70e4bc039714399fe0903d41083fde3",
+    "solution/reference/flow/features.json": "5974874320b31d16724492020c30f521af279183a54853d30b2562b509b2d0fc",
+    "solution/reference/flow/features.md": "e54a22a6d69f063b2603d41ad21ac8e4809b13a953b04a361a2872b7e08067e5",
+    "solution/reference/flow/testplan.json": "80bf076a1771eb2421a70442e0206f1da431783dddb4da3e402dd783a46a8a57",
+    "solution/reference/flow/testplan.md": "869c60a78e7d81a836c7ea04ee98c62b0dadd9e721ed5df8c0659c9d6d459cbe",
+    "solution/reference/model/model.sv": "d785f737476a4aadbf544100ea18a8473095166c767a6deb79fdd20c20fec3f2",
+    "solution/reference/model_check.sv": "495f5af4bb8768b774823634b64292916dcf9a62c949f4a6e2142bbf25c8cb5b",
+    "solution/reference/rdma_if.sv": "28837495216e1a625e9281eab0a5aca6a9f37f672a6804541b55354656c1c4a4",
+    "solution/reference/rdma_pkg.sv": "0d31a36f95fd0216a279e91db49caf9703e27524df96b275d11d223cc3ca1c37",
+    "solution/reference/sources.f": "0997cff73fa6a4e29545a3da53e7a8e855c3777f31e907e8288e87bfcaddfd37",
+    "solution/reference/top.sv": "16ccc5f306f4d45af9b35c7f75aae6b2943e1398449bcb9c01b3e0f21f29d4b6",
+    "task.json": "e486204f101ba55d8886a396d206a017006c3765a2c7c1851fe9bd799b78ab7a",
+    "tests/feature_rubric.json": "ea1fe5e207cf01e1689780bae4d6bd2276e0816214233dd062463558592ec81c",
+    "tests/isolated_d/dut_capture.sv": "d00707b108a2e943aa34d5c5f65f1ac86d1a6ad58a75b2ba94ba904e4cd27db7",
+    "tests/isolated_d/dut_capture_le.sv": "b0117434b01809f6c6daae7366631191b2895f1170dde78568db6bfcdb35cc88",
+    "tests/isolated_d/model_replay.sv": "7c7cb86113ac2489033291d30d892b5b5dfa98edbbc246f1976cc854548b6bcd",
+    "tests/isolated_d/model_replay_le.sv": "1332f06a3431719615a81627e249fcf389f011bb35aaaca97e021c0490e41bc1",
+    "tests/model_interface.json": "ec4f4513a7bf9ebb61305a7b530cf0c85cea922af6adf5aaea96810222be0cca",
+    "tests/requirements.json": "3e4d238abdf9d0b5c9d7f86d19fcab397f6bc7010eb89c66387767305bfb305e",
+    "tests/testplan_rubric.json": "6771dfb719651e16f45d50865559a2cda09a9f0b056049feee34be3db8f70a15"
+  },
+  "scope": "Both BE16/LE256 native profiles and all3 seeds. Ordered input-only replay and fixed trusted validity;174441 comparison groups. No RTL or expected outputs in model worker.",
+  "rows": [
+    {
+      "name": "BE16-seed1",
+      "seed": 1,
+      "profile": "BE16",
+      "runtime": {
+        "events.txt": {
+          "file": "BE16-seed1/runtime/events.txt.gz",
+          "gzip": true,
+          "sha256": "3de0256ad003dc17d51d8f585620bd5c39d411dba978e5acce02e4867506bab7",
+          "content_sha256": "e6acbef1bf82d5869c14df5c137eccb3b611a4b8b5f4f80558dc4597b0cc61b6"
+        }
+      },
+      "trusted": {
+        "oracle.json": {
+          "file": "BE16-seed1/trusted/oracle.json.gz",
+          "gzip": true,
+          "sha256": "191811958a6537e2b4c5dcbbb2d09b8d28b1608cef81adc5e3c0d7bf74c0d00d",
+          "content_sha256": "c60fe92a3f538813b774206d362cda8a6dbd84fb30850390d7650f3e8416ad57"
+        }
+      },
+      "top": "replay",
+      "total_points": 29005,
+      "replay": {
+        "file": "BE16-seed1/replay.sv.gz",
+        "gzip": true,
+        "sha256": "62d5b109ff8136b40f466351c96baa38cd2e577a0d679cab424d308df97ce306",
+        "content_sha256": "cb6896adc213a230e04c97504f8205de6a3203b3a1ed421fafcc96c7a08290a9"
+      }
+    },
+    {
+      "name": "LE256-seed1",
+      "seed": 1,
+      "profile": "LE256",
+      "runtime": {
+        "events.txt": {
+          "file": "LE256-seed1/runtime/events.txt.gz",
+          "gzip": true,
+          "sha256": "60388f4e0cebf7f32e99913d7f95d7e8f330f5d62e53c47041ab1e67be5fa611",
+          "content_sha256": "5c8148a4dd99b925faa503930cfc1b8481be580583be6171ae48eae383b40c5a"
+        }
+      },
+      "trusted": {
+        "oracle.json": {
+          "file": "LE256-seed1/trusted/oracle.json.gz",
+          "gzip": true,
+          "sha256": "fdd560ab560ed70269b5b7ef8772d4652ba57789ea4f602edf43547457ca0595",
+          "content_sha256": "a71be1f5b2d500444bdf99fec00a70c90e7cf786fcd08ad6f1876bb9a6279df9"
+        }
+      },
+      "top": "replay",
+      "total_points": 29402,
+      "replay": {
+        "file": "LE256-seed1/replay.sv.gz",
+        "gzip": true,
+        "sha256": "167280fd0aa010d4b66d1c0229c2a9d617bcec8530c520a345b89e23e9c77c02",
+        "content_sha256": "621509f70f86053bdc542e27aa216a284533b4ef8717b8d41a0e5e8145a0216c"
+      }
+    },
+    {
+      "name": "BE16-seed7",
+      "seed": 7,
+      "profile": "BE16",
+      "runtime": {
+        "events.txt": {
+          "file": "BE16-seed7/runtime/events.txt.gz",
+          "gzip": true,
+          "sha256": "ca0a9d02b51fe93f68fd492bfdbaaac487c520d921ede605122b4fb18abdcfbf",
+          "content_sha256": "968c24330e39943d4aebf06b31c25fafc44aea33bad90dc6a30d5862f46155ac"
+        }
+      },
+      "trusted": {
+        "oracle.json": {
+          "file": "BE16-seed7/trusted/oracle.json.gz",
+          "gzip": true,
+          "sha256": "3c72972903996a0374542f960b83d8a2bad07c836800f979208ef1995688b063",
+          "content_sha256": "fcc3b83c2bd9c5c42a61ce4e32cf1296d9b23bef19383ff8dc9b4b78a8bd2811"
+        }
+      },
+      "top": "replay",
+      "total_points": 28875,
+      "replay": {
+        "file": "BE16-seed7/replay.sv.gz",
+        "gzip": true,
+        "sha256": "62d5b109ff8136b40f466351c96baa38cd2e577a0d679cab424d308df97ce306",
+        "content_sha256": "cb6896adc213a230e04c97504f8205de6a3203b3a1ed421fafcc96c7a08290a9"
+      }
+    },
+    {
+      "name": "LE256-seed7",
+      "seed": 7,
+      "profile": "LE256",
+      "runtime": {
+        "events.txt": {
+          "file": "LE256-seed7/runtime/events.txt.gz",
+          "gzip": true,
+          "sha256": "79c9962b371ae47a83560f98e315a5487176372b546dfb48ab0f46ae0614117d",
+          "content_sha256": "b9d6768260561d2a689c5e49b60f2f5ae5f0c841e11e23654b419d134bfd6841"
+        }
+      },
+      "trusted": {
+        "oracle.json": {
+          "file": "LE256-seed7/trusted/oracle.json.gz",
+          "gzip": true,
+          "sha256": "db21df7da624a68e0422cf48f7501ef6f7c6c85b3a51642305ab1cf4fa51342a",
+          "content_sha256": "5e33f081e6e1d7bb57a43f96f474fc76fb1b9bd9ed6f37d6c15ba428c1fcf550"
+        }
+      },
+      "top": "replay",
+      "total_points": 29272,
+      "replay": {
+        "file": "LE256-seed7/replay.sv.gz",
+        "gzip": true,
+        "sha256": "167280fd0aa010d4b66d1c0229c2a9d617bcec8530c520a345b89e23e9c77c02",
+        "content_sha256": "621509f70f86053bdc542e27aa216a284533b4ef8717b8d41a0e5e8145a0216c"
+      }
+    },
+    {
+      "name": "BE16-seed42",
+      "seed": 42,
+      "profile": "BE16",
+      "runtime": {
+        "events.txt": {
+          "file": "BE16-seed42/runtime/events.txt.gz",
+          "gzip": true,
+          "sha256": "b46616f4850b35720ff05661487f0bb9955534877e7e3bab17ba23a037f232e2",
+          "content_sha256": "665404f3de2590698e178ae883f34274c34ef74140115ababe121adb9a044ff4"
+        }
+      },
+      "trusted": {
+        "oracle.json": {
+          "file": "BE16-seed42/trusted/oracle.json.gz",
+          "gzip": true,
+          "sha256": "5ba4e597c3ad1b6d68a9378416be7cee08ce4a4639edffb7ef250b65a67a948f",
+          "content_sha256": "c39f1f10420d30875fd5444a54bf7a5caabdd04a3cb0bf485bb3054d0dd46d24"
+        }
+      },
+      "top": "replay",
+      "total_points": 28745,
+      "replay": {
+        "file": "BE16-seed42/replay.sv.gz",
+        "gzip": true,
+        "sha256": "62d5b109ff8136b40f466351c96baa38cd2e577a0d679cab424d308df97ce306",
+        "content_sha256": "cb6896adc213a230e04c97504f8205de6a3203b3a1ed421fafcc96c7a08290a9"
+      }
+    },
+    {
+      "name": "LE256-seed42",
+      "seed": 42,
+      "profile": "LE256",
+      "runtime": {
+        "events.txt": {
+          "file": "LE256-seed42/runtime/events.txt.gz",
+          "gzip": true,
+          "sha256": "6ada7e2c8eb918b86cda237f44bd8a9193eab567168614636696082be9982ee9",
+          "content_sha256": "f9e005735ab7c1f9adf1aa0ff552ccfcdc5f4d80d34c3ae53707174481479aec"
+        }
+      },
+      "trusted": {
+        "oracle.json": {
+          "file": "LE256-seed42/trusted/oracle.json.gz",
+          "gzip": true,
+          "sha256": "b8af416d58b64e9b6db49eb1b7a241b3a77e76422d42ec7c047179c420ead0c9",
+          "content_sha256": "31c422ad9fb24de60774adbbfcd1bae74b36c020f7245d58ba4409c83e3257b0"
+        }
+      },
+      "top": "replay",
+      "total_points": 29142,
+      "replay": {
+        "file": "LE256-seed42/replay.sv.gz",
+        "gzip": true,
+        "sha256": "167280fd0aa010d4b66d1c0229c2a9d617bcec8530c520a345b89e23e9c77c02",
+        "content_sha256": "621509f70f86053bdc542e27aa216a284533b4ef8717b8d41a0e5e8145a0216c"
+      }
+    }
+  ],
+  "comparators": {
+    "ordered_compare.py": {
+      "file": "comparators/ordered_compare.py",
+      "gzip": false,
+      "sha256": "efb53b4a838045dbcfd11b40f8d6d18b57f7eee9698d80727752db48ab0d06b3",
+      "content_sha256": "efb53b4a838045dbcfd11b40f8d6d18b57f7eee9698d80727752db48ab0d06b3"
+    },
+    "compare.py": {
+      "file": "comparators/compare.py",
+      "gzip": false,
+      "sha256": "885a4079f9f7351b5c6f40c2c636ffb641bc0f1439226c73be361959604ed56e",
+      "content_sha256": "885a4079f9f7351b5c6f40c2c636ffb641bc0f1439226c73be361959604ed56e"
+    }
+  },
+  "qualification": "MIGRATED_PENDING_FRESH_POSITIVE_AND_NEGATIVE_CONTROLS"
+}

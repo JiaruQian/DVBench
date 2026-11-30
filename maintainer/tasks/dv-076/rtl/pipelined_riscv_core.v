@@ -15,7 +15,7 @@ module pipelined_riscv_core#(
 );
 
 // Instruction Memory Nets 
-wire [WIDTH - 1 : 0]            instr_add;
+wire [8:0]            instr_add;
 wire [WIDTH - 1 : 0]            instr;
 
 // Data Memory 
@@ -41,7 +41,7 @@ always @(posedge i_clk or negedge i_rstn) begin
 end
 
 
-instr_mem #(.PROGRAM_FILE(PROGRAM_FILE)) u0(
+instr_mem #(.PROGRAM_FILE(PROGRAM_FILE), .ADD_SIZE(9)) u0(
     .i_add          (instr_add),
     .o_instr        (instr)
 );

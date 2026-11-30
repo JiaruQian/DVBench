@@ -1,57 +1,137 @@
 {
   "schema": "dvbench-mutant-names-v1",
   "task_id": "dv-036",
-  "policy": "Preserve existing m1..m10 IDs; assign remaining mutants in prior manifest order to vacant numeric IDs. RTL bytes are unchanged.",
+  "policy": "Preserve m1..m10 and previous_id fault semantics; byte manifests updated after behavior-preserving structural repair.",
   "variants": [
     {
       "id": "m1",
       "previous_id": "n1",
-      "tree_sha256": "cf898dc54f751f66342c0a7f6862be1bbc79ecd1bfb3b409042b17c684ca0bb3"
+      "tree_sha256": "cf0d83653b43ef8c99f9dce227bca9d987c9dd90849f58b1de81be72fc74ab51",
+      "baseline_tree_sha256": "cf898dc54f751f66342c0a7f6862be1bbc79ecd1bfb3b409042b17c684ca0bb3",
+      "files_sha256": {
+        "mdio/mdio_controller_sim_model.sv": "1c3181555c3e9ebfb9a13b4a6c5f429cd88e3ab41b6dd44b47ffee99a2d5b3ba",
+        "mdio/open_eth_mdio_master.sv": "fb34a264ebc23575350ef6aa985adcd8f3467a80ff1ec323f0a6dff5685af2ea",
+        "mdio/phy_init_seq.sv": "963656691870a70996f4ee9341e6c54cb7f9dd630a34c87895c9ef990574d77f"
+      },
+      "tree_hash_algorithm": "sha256 canonical JSON relative-path -> byte sha256",
+      "disposition": "REPAIRED"
     },
     {
       "id": "m2",
       "previous_id": "n2",
-      "tree_sha256": "8a5bfec174edd945e3fcea2f136e95224e2dfb4c8717e9419df19e9a3a5d3a9a"
+      "tree_sha256": "9ce0996806050d0fd2efe91c647310e9a3a933b2789e0dbc4f41c6b6fd69f761",
+      "baseline_tree_sha256": "8a5bfec174edd945e3fcea2f136e95224e2dfb4c8717e9419df19e9a3a5d3a9a",
+      "files_sha256": {
+        "mdio/mdio_controller_sim_model.sv": "32216c9d6e3b93ed2aac125541fae287adc9a245e58dd97b78da210c71d9c060",
+        "mdio/open_eth_mdio_master.sv": "2bf5f6dc3252ff14e9cf17d89d178e55db584cf398d9587a277bf6f037ba0152",
+        "mdio/phy_init_seq.sv": "963656691870a70996f4ee9341e6c54cb7f9dd630a34c87895c9ef990574d77f"
+      },
+      "tree_hash_algorithm": "sha256 canonical JSON relative-path -> byte sha256",
+      "disposition": "REPAIRED"
     },
     {
       "id": "m3",
       "previous_id": "m3",
-      "tree_sha256": "c35b3d2313d88a98c3288fbda43772c732e9a1aad2a96cd59e70792de1e1157c"
+      "tree_sha256": "d51fe1c7ac03f46c0fdbb0622d1d98a713af03c2fa76ef1895daba9c3f9c2399",
+      "baseline_tree_sha256": "c35b3d2313d88a98c3288fbda43772c732e9a1aad2a96cd59e70792de1e1157c",
+      "files_sha256": {
+        "mdio/mdio_controller_sim_model.sv": "29956e0293f4e5d59efefe5daccc2effa518555c3f4375848556becfa70e6771",
+        "mdio/open_eth_mdio_master.sv": "fb34a264ebc23575350ef6aa985adcd8f3467a80ff1ec323f0a6dff5685af2ea",
+        "mdio/phy_init_seq.sv": "963656691870a70996f4ee9341e6c54cb7f9dd630a34c87895c9ef990574d77f"
+      },
+      "tree_hash_algorithm": "sha256 canonical JSON relative-path -> byte sha256",
+      "disposition": "REPAIRED"
     },
     {
       "id": "m4",
       "previous_id": "m4",
-      "tree_sha256": "f44375dca48b1e5d175e1459db586ac01f6d5569fb74e863ddc0ea8f3f9c81c9"
+      "tree_sha256": "bda0239cb67f0954d1fd9dec2c924eaf367a691f674dec21a0ff6fc328568fd3",
+      "baseline_tree_sha256": "f44375dca48b1e5d175e1459db586ac01f6d5569fb74e863ddc0ea8f3f9c81c9",
+      "files_sha256": {
+        "mdio/mdio_controller_sim_model.sv": "32216c9d6e3b93ed2aac125541fae287adc9a245e58dd97b78da210c71d9c060",
+        "mdio/open_eth_mdio_master.sv": "c76ca7784b493b4aa867c117218423b21d5414efc4bc4ad2b0e3300d131dff93",
+        "mdio/phy_init_seq.sv": "963656691870a70996f4ee9341e6c54cb7f9dd630a34c87895c9ef990574d77f"
+      },
+      "tree_hash_algorithm": "sha256 canonical JSON relative-path -> byte sha256",
+      "disposition": "REPAIRED"
     },
     {
       "id": "m5",
       "previous_id": "m5",
-      "tree_sha256": "299773a41287c3aa41d9c301499c8ebca1f8084d3dd895d6941b1a3811d6d413"
+      "tree_sha256": "cb70e3c78d2315da42c814c1d12c52af7b19191556d2c44ac12663a7ea299c48",
+      "baseline_tree_sha256": "299773a41287c3aa41d9c301499c8ebca1f8084d3dd895d6941b1a3811d6d413",
+      "files_sha256": {
+        "mdio/mdio_controller_sim_model.sv": "7355d6b07b943f72f5466b01d79402b970ac708013f3919260a7d615121c3f2f",
+        "mdio/open_eth_mdio_master.sv": "fb34a264ebc23575350ef6aa985adcd8f3467a80ff1ec323f0a6dff5685af2ea",
+        "mdio/phy_init_seq.sv": "963656691870a70996f4ee9341e6c54cb7f9dd630a34c87895c9ef990574d77f"
+      },
+      "tree_hash_algorithm": "sha256 canonical JSON relative-path -> byte sha256",
+      "disposition": "REPAIRED"
     },
     {
       "id": "m6",
       "previous_id": "m6",
-      "tree_sha256": "1320183a3e68cea16f6237e5176a9701f8332333e4f5ae47cd9c04ef7ee15f84"
+      "tree_sha256": "979ddc0ac362482c2d2073e9c27306f6f181bbea6abbbeb1c2431ddee6c6ab03",
+      "baseline_tree_sha256": "1320183a3e68cea16f6237e5176a9701f8332333e4f5ae47cd9c04ef7ee15f84",
+      "files_sha256": {
+        "mdio/mdio_controller_sim_model.sv": "ba3e25360da4ed418e72f605df6a3133064d107236def3b77c3d57f0ccf34e38",
+        "mdio/open_eth_mdio_master.sv": "fb34a264ebc23575350ef6aa985adcd8f3467a80ff1ec323f0a6dff5685af2ea",
+        "mdio/phy_init_seq.sv": "963656691870a70996f4ee9341e6c54cb7f9dd630a34c87895c9ef990574d77f"
+      },
+      "tree_hash_algorithm": "sha256 canonical JSON relative-path -> byte sha256",
+      "disposition": "REPAIRED"
     },
     {
       "id": "m7",
       "previous_id": "m7",
-      "tree_sha256": "e0a58b1bb411a2fd6d7bb4137e8e723c08feb428dc4c5d4e81b52386eb712a1d"
+      "tree_sha256": "33f7dd1f6fc827fc7f8a19bdd34274e709ee93cea081c138d38d0bc5fa3a77a5",
+      "baseline_tree_sha256": "e0a58b1bb411a2fd6d7bb4137e8e723c08feb428dc4c5d4e81b52386eb712a1d",
+      "files_sha256": {
+        "mdio/mdio_controller_sim_model.sv": "32216c9d6e3b93ed2aac125541fae287adc9a245e58dd97b78da210c71d9c060",
+        "mdio/open_eth_mdio_master.sv": "f4d6d28622dddda2d082947f537a84facb57d80a8d8ee7407c4c651a403ac464",
+        "mdio/phy_init_seq.sv": "963656691870a70996f4ee9341e6c54cb7f9dd630a34c87895c9ef990574d77f"
+      },
+      "tree_hash_algorithm": "sha256 canonical JSON relative-path -> byte sha256",
+      "disposition": "REPAIRED"
     },
     {
       "id": "m8",
       "previous_id": "m8",
-      "tree_sha256": "e81d1bc2224da039e8cf46e4d5ed57892dc4c69b3aac8ed3bf858efd4f0c6a05"
+      "tree_sha256": "dffbaf01bae471edd427987730632ece00fb83c950aebeedf9ee5ad9a1599c21",
+      "baseline_tree_sha256": "e81d1bc2224da039e8cf46e4d5ed57892dc4c69b3aac8ed3bf858efd4f0c6a05",
+      "files_sha256": {
+        "mdio/mdio_controller_sim_model.sv": "618b410276e02795b0ccc8e249530c03d00320bd0d14e2fcf2b7cc565ed61c33",
+        "mdio/open_eth_mdio_master.sv": "fb34a264ebc23575350ef6aa985adcd8f3467a80ff1ec323f0a6dff5685af2ea",
+        "mdio/phy_init_seq.sv": "963656691870a70996f4ee9341e6c54cb7f9dd630a34c87895c9ef990574d77f"
+      },
+      "tree_hash_algorithm": "sha256 canonical JSON relative-path -> byte sha256",
+      "disposition": "REPAIRED"
     },
     {
       "id": "m9",
       "previous_id": "m9",
-      "tree_sha256": "f5cde500ea28acad9c92e9a1595492a0f42da3f0ab40cbee722929921dcd4a44"
+      "tree_sha256": "bfa8bae627601654473777d81dc7915a1cd32280a5136de99c2edfd15c28aef1",
+      "baseline_tree_sha256": "f5cde500ea28acad9c92e9a1595492a0f42da3f0ab40cbee722929921dcd4a44",
+      "files_sha256": {
+        "mdio/mdio_controller_sim_model.sv": "32216c9d6e3b93ed2aac125541fae287adc9a245e58dd97b78da210c71d9c060",
+        "mdio/open_eth_mdio_master.sv": "fb34a264ebc23575350ef6aa985adcd8f3467a80ff1ec323f0a6dff5685af2ea",
+        "mdio/phy_init_seq.sv": "dec3098c50ac444aef6e240628d609e97367f7cd3749763262d193f9bedf4b38"
+      },
+      "tree_hash_algorithm": "sha256 canonical JSON relative-path -> byte sha256",
+      "disposition": "REPAIRED"
     },
     {
       "id": "m10",
       "previous_id": "m10",
-      "tree_sha256": "086c689ce9311ad45241a2e7f15a0950acdd4d3a03a4ee6e9f0c57b82c7532b1"
+      "tree_sha256": "d41c1982c44b6a33ea6a7abbac9b174294c4cd2698616e11d9424f1ce9dc064c",
+      "baseline_tree_sha256": "086c689ce9311ad45241a2e7f15a0950acdd4d3a03a4ee6e9f0c57b82c7532b1",
+      "files_sha256": {
+        "mdio/mdio_controller_sim_model.sv": "32216c9d6e3b93ed2aac125541fae287adc9a245e58dd97b78da210c71d9c060",
+        "mdio/open_eth_mdio_master.sv": "fb34a264ebc23575350ef6aa985adcd8f3467a80ff1ec323f0a6dff5685af2ea",
+        "mdio/phy_init_seq.sv": "9c9cd29cd34c85974b619de5fb7cd90a6e94b27945f6f07455ac45405361597b"
+      },
+      "tree_hash_algorithm": "sha256 canonical JSON relative-path -> byte sha256",
+      "disposition": "REPAIRED"
     }
   ]
 }

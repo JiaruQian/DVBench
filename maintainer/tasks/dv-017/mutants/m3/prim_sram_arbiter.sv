@@ -47,41 +47,30 @@ module prim_sram_arbiter #(
     logic write;
     logic [SramAw-1:0] addr;
     logic [SramDw-1:0] wdata;
-    logic [SramDw-1:0] wmask;
   } req_t;
 
-  req_t req_packed [N];
-
-  for (genvar i = 0 ; i < N ; i++) begin : gen_reqs
-    assign req_packed[i] = {
-      req_write_i[i],
-      req_addr_i [i],
-      req_wdata_i[i],
-      (EnMask) ? req_wmask_i[i] : {SramDw{1'b1}}
-    };
-  end
-
-  localparam int ARB_DW = $bits(req_t);
-
+  // Only transport mask data through arbitration when the public profile uses it.
+  localparam int ARB_DW = $bits(req_t) + (EnMask ? SramDw : 0);
+  logic [ARB_DW-1:0] req_packed [N];
+  logic [ARB_DW-1:0] arb_data;
   req_t sram_packed;
+  for (genvar i = 0 ; i < N ; i++) begin : gen_reqs
+    if (EnMask) begin : gen_masked
+      assign req_packed[i] = {req_write_i[i], req_addr_i[i], req_wdata_i[i], req_wmask_i[i]};
+    end else begin : gen_unmasked
+      assign req_packed[i] = {req_write_i[i], req_addr_i[i], req_wdata_i[i]};
+    end
+  end
+  if (EnMask) begin : gen_mask_output
+    assign sram_packed = arb_data[ARB_DW-1:SramDw];
+    assign sram_wmask_o = arb_data[SramDw-1:0];
+  end else begin : gen_no_mask_output
+    assign sram_packed = arb_data;
+    assign sram_wmask_o = '1;
+  end
   assign sram_write_o = sram_packed.write;
   assign sram_addr_o  = sram_packed.addr+12'h1;
   assign sram_wdata_o = sram_packed.wdata;
-  assign sram_wmask_o = (EnMask) ? sram_packed.wmask : {SramDw{1'b1}};
-
-  if (EnMask == 1'b 0) begin : g_unused
-    logic unused_wmask;
-
-    always_comb begin
-      unused_wmask = 1'b 1;
-      for (int unsigned i = 0 ; i < N ; i++) begin
-        unused_wmask ^= ^req_wmask_i[i];
-      end
-      unused_wmask ^= ^sram_packed.wmask;
-    end
-  end
-
-
   if (ArbiterImpl == "PPC") begin : gen_arb_ppc
     prim_arbiter_ppc #(
       .N (N),
@@ -95,7 +84,7 @@ module prim_sram_arbiter #(
       .gnt_o,
       .idx_o     (             ),
       .valid_o   ( sram_req_o  ),
-      .data_o    ( sram_packed ),
+      .data_o    ( arb_data    ),
       .ready_i   ( 1'b1        )
     );
   end else if (ArbiterImpl == "BINTREE") begin : gen_tree_arb
@@ -111,7 +100,7 @@ module prim_sram_arbiter #(
       .gnt_o,
       .idx_o     (             ),
       .valid_o   ( sram_req_o  ),
-      .data_o    ( sram_packed ),
+      .data_o    ( arb_data    ),
       .ready_i   ( 1'b1        )
     );
   end else begin : gen_unknown
@@ -140,8 +129,7 @@ module prim_sram_arbiter #(
     .rready_i (sram_ack),
     .rdata_o  (steer),
     .full_o   (),
-    .depth_o  (),     // Not used
-    .err_o    ()
+    .depth_o  ()      // Not used
   );
 
   assign rsp_rvalid_o = steer & {N{sram_rvalid_i}};

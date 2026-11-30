@@ -26,6 +26,16 @@ input nvdla_core_rstn;
 input st2gate_slcg_en;
 input tmc2slcg_disable_clock_gating;
 output nvdla_gated_clk;
+`ifdef PRAND_OFF
+// Original enable value with all non-public simulator overrides fixed to zero.
+// The enable remains connected to the original native X checker.
+wire slcg_en = csb2gate_slcg_en | ld2gate_slcg_en | st2gate_slcg_en;
+wire nvdla_core_clk_slcg_0_en = slcg_en | dla_clk_ovr_on_sync |
+ (tmc2slcg_disable_clock_gating | global_clk_ovr_on_sync);
+NV_CLK_gate_power nvdla_core_clk_slcg_0 (
+ .clk(nvdla_core_clk), .reset_(nvdla_core_rstn),
+ .clk_en(nvdla_core_clk_slcg_0_en), .clk_gated(nvdla_gated_clk));
+`else
 wire slcg_en;
 //=======================================
 //CLock Gating:
@@ -33,7 +43,6 @@ assign slcg_en = csb2gate_slcg_en | ld2gate_slcg_en | st2gate_slcg_en;
 `ifndef NO_SIMTOP_END_OF_SIM
 `ifndef SYNTH_LEVEL1_COMPILE
 `ifndef SYNTHESIS
-// VCS coverage off
 reg nvdla_core_clk_slcg_0_icg_disable_eos;
 initial begin
    nvdla_core_clk_slcg_0_icg_disable_eos = 1'b0;
@@ -53,13 +62,11 @@ initial begin
    if ($test$plusargs ("icg_override_to_ungated")) nvdla_core_clk_slcg_0_icg_override_to_ungated = 1'b1;
    if ($test$plusargs ("icg_override_to_gateable")) nvdla_core_clk_slcg_0_icg_override_to_gateable = 1'b1;
 end
-// VCS coverage on
 `endif // SYNTHESIS
 `endif // SYNTH_LEVEL1_COMPILE
 `endif // NO_SIMTOP_END_OF_SIM
 `ifndef SYNTH_LEVEL1_COMPILE
 `ifndef SYNTHESIS
-// VCS coverage off
 initial begin
    if ($test$plusargs ("icg_global_force_message_on"))
        $display("ICG_Assert::Found ICG instance: %m :: %s","nvdla_core_clk_slcg_0");
@@ -86,7 +93,6 @@ always @(negedge global_clk_ovr_on_sync) begin
            $display(" ICG_Assert::Found global_force_on global_clk_ovr_on_sync change from 1->0 for ICG instance %m :: %s","nvdla_core_clk_slcg_0");
    end
 end
-// VCS coverage on
 `endif // SYNTHESIS
 `endif // SYNTH_LEVEL1_COMPILE
 wire nvdla_core_clk_slcg_0_en;
@@ -94,9 +100,7 @@ assign nvdla_core_clk_slcg_0_en = slcg_en | (dla_clk_ovr_on_sync
 `ifndef NO_SIMTOP_END_OF_SIM
 `ifndef SYNTH_LEVEL1_COMPILE
 `ifndef SYNTHESIS
-// VCS coverage off
     && !nvdla_core_clk_slcg_0_icg_override_to_gateable
-// VCS coverage on
 `endif // SYNTHESIS
 `endif // SYNTH_LEVEL1_COMPILE
 `endif // NO_SIMTOP_END_OF_SIM
@@ -105,9 +109,7 @@ assign nvdla_core_clk_slcg_0_en = slcg_en | (dla_clk_ovr_on_sync
 `ifndef NO_SIMTOP_END_OF_SIM
 `ifndef SYNTH_LEVEL1_COMPILE
 `ifndef SYNTHESIS
-// VCS coverage off
     && !nvdla_core_clk_slcg_0_icg_override_to_gateable
-// VCS coverage on
 `endif // SYNTHESIS
 `endif // SYNTH_LEVEL1_COMPILE
 `endif // NO_SIMTOP_END_OF_SIM
@@ -115,10 +117,8 @@ assign nvdla_core_clk_slcg_0_en = slcg_en | (dla_clk_ovr_on_sync
 `ifndef NO_SIMTOP_END_OF_SIM
 `ifndef SYNTH_LEVEL1_COMPILE
 `ifndef SYNTHESIS
-// VCS coverage off
  | nvdla_core_clk_slcg_0_end_of_sim_clock_enable
  | nvdla_core_clk_slcg_0_icg_override_to_ungated
-// VCS coverage on
 `endif // SYNTHESIS
 `endif // SYNTH_LEVEL1_COMPILE
 `endif // NO_SIMTOP_END_OF_SIM
@@ -139,7 +139,6 @@ NV_CLK_gate_power nvdla_core_clk_slcg_0 (
     `define COVER_OR_TP___Test_dla_clk_ovr_on_sync_for_nvdla_core_clk_slcg_0___1_b1_OR_COVER
   `endif // TP___Test_dla_clk_ovr_on_sync_for_nvdla_core_clk_slcg_0___1_b1
 `ifdef COVER_OR_TP___Test_dla_clk_ovr_on_sync_for_nvdla_core_clk_slcg_0___1_b1_OR_COVER
-//VCS coverage off
 // TESTPOINT_START
 // NAME=":Test dla_clk_ovr_on_sync for nvdla_core_clk_slcg_0 = 1'b1"
 // TYPE=OCCURRENCE
@@ -180,10 +179,8 @@ wire testpoint_0_internal_nvdla_core_rstn = nvdla_core_rstn;
             if (testpoint_0_goal_0 != 1'b1)
                 $display("TESTPOINT_HIT: NV_NVDLA_BDMA_gate ::: :Test dla_clk_ovr_on_sync for nvdla_core_clk_slcg_0 = 1'b1 ::: (dla_clk_ovr_on_sync)");
  `endif
-//VCS coverage on
 //coverage name NV_NVDLA_BDMA_gate ::: :Test dla_clk_ovr_on_sync for nvdla_core_clk_slcg_0 = 1'b1 ::: testpoint_0_goal_0
             testpoint_0_goal_0 = 1'b1;
-//VCS coverage off
         end
         else
             testpoint_0_goal_0 = 1'b0;
@@ -218,7 +215,6 @@ wire testpoint_0_internal_nvdla_core_rstn = nvdla_core_rstn;
     system_verilog_testpoint svt__Test_dla_clk_ovr_on_sync_for_nvdla_core_clk_slcg_0__1_b1_0 (.clk (testpoint_0_internal_nvdla_core_clk), .tp(testpoint_0_goal_0_active));
  `endif
 `endif
-//VCS coverage on
 `endif //COVER_OR_TP___Test_dla_clk_ovr_on_sync_for_nvdla_core_clk_slcg_0___1_b1_OR_COVER
 `endif //  DISABLE_TESTPOINTS
 // TESTPOINT_END
@@ -233,7 +229,6 @@ wire testpoint_0_internal_nvdla_core_rstn = nvdla_core_rstn;
     `define COVER_OR_TP___Test_dla_clk_ovr_on_sync_for_nvdla_core_clk_slcg_0___1_b0_OR_COVER
   `endif // TP___Test_dla_clk_ovr_on_sync_for_nvdla_core_clk_slcg_0___1_b0
 `ifdef COVER_OR_TP___Test_dla_clk_ovr_on_sync_for_nvdla_core_clk_slcg_0___1_b0_OR_COVER
-//VCS coverage off
 // TESTPOINT_START
 // NAME=":Test dla_clk_ovr_on_sync for nvdla_core_clk_slcg_0 = 1'b0"
 // TYPE=OCCURRENCE
@@ -274,10 +269,8 @@ wire testpoint_1_internal_nvdla_core_rstn = nvdla_core_rstn;
             if (testpoint_1_goal_0 != 1'b1)
                 $display("TESTPOINT_HIT: NV_NVDLA_BDMA_gate ::: :Test dla_clk_ovr_on_sync for nvdla_core_clk_slcg_0 = 1'b0 ::: (!(dla_clk_ovr_on_sync))");
  `endif
-//VCS coverage on
 //coverage name NV_NVDLA_BDMA_gate ::: :Test dla_clk_ovr_on_sync for nvdla_core_clk_slcg_0 = 1'b0 ::: testpoint_1_goal_0
             testpoint_1_goal_0 = 1'b1;
-//VCS coverage off
         end
         else
             testpoint_1_goal_0 = 1'b0;
@@ -312,7 +305,6 @@ wire testpoint_1_internal_nvdla_core_rstn = nvdla_core_rstn;
     system_verilog_testpoint svt__Test_dla_clk_ovr_on_sync_for_nvdla_core_clk_slcg_0__1_b0_0 (.clk (testpoint_1_internal_nvdla_core_clk), .tp(testpoint_1_goal_0_active));
  `endif
 `endif
-//VCS coverage on
 `endif //COVER_OR_TP___Test_dla_clk_ovr_on_sync_for_nvdla_core_clk_slcg_0___1_b0_OR_COVER
 `endif //  DISABLE_TESTPOINTS
 // TESTPOINT_END
@@ -320,7 +312,6 @@ wire testpoint_1_internal_nvdla_core_rstn = nvdla_core_rstn;
   `ifndef NO_SIMTOP_END_OF_SIM
   `ifndef SYNTH_LEVEL1_COMPILE
   `ifndef SYNTHESIS
-// VCS coverage off
 // reg monitor_icg_summary_0;
   reg done_monitor_0;
   integer clk_count_0;
@@ -361,7 +352,6 @@ wire testpoint_1_internal_nvdla_core_rstn = nvdla_core_rstn;
 ////    enabled_percent_0 = 1.0 - ( ( clk_disable_count_0 ) / ( clk_count_0 ) );
 ////  end
 ////&End;
-// VCS coverage on
   `endif // SYNTHESIS
   `endif // SYNTH_LEVEL1_COMPILE
   `endif // NO_SIMTOP_END_OF_SIM
@@ -389,4 +379,6 @@ wire testpoint_1_internal_nvdla_core_rstn = nvdla_core_rstn;
 //---------------------------------------
 //|
 //|
+
+`endif
 endmodule // NV_NVDLA_BDMA_gate

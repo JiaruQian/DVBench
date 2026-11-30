@@ -18,7 +18,6 @@
   `endif // STOP_COND
 `endif // not def STOP_COND_
 
-// VCS coverage exclude_file
 module mem_128x4(
   input  [6:0] R0_addr,
   input        R0_en,

@@ -60,16 +60,37 @@ module lru_matrix #(
       end
 
       for(k=0; k<NUM_WAY; k=k+1) begin:column_loop
+        if (j == k) begin: diagonal
         always@(posedge clk or negedge rst_n) begin
         //always@(*) begin
             //matrix_nxt = matrix ;
           if(!rst_n) begin
               matrix_nxt[NUM_WAY*j+k] <= 1'b0;
-          end else if(update_entry_i && k==update_index_i) begin
-              matrix_nxt[NUM_WAY*j+k] <= 1'b0 ;
-          end else if(update_entry_i && j==update_index_i) begin
-              matrix_nxt[NUM_WAY*j+k] <= 1'b1 ;
+          end else if(update_entry_i) begin
+            // A case match retains procedural-if X/Z hold semantics.
+            // The diagonal has only the original clear action.
+            case (update_index_i)
+              k: matrix_nxt[NUM_WAY*j+k] <= 1'b0;
+              default: ;
+            endcase
           end
+        end
+        end else begin: off_diagonal
+        always@(posedge clk or negedge rst_n) begin
+        //always@(*) begin
+            //matrix_nxt = matrix ;
+          if(!rst_n) begin
+              matrix_nxt[NUM_WAY*j+k] <= 1'b0;
+          end else if(update_entry_i) begin
+            // A case match retains procedural-if X/Z hold semantics.
+            // The diagonal has only the original clear action.
+            case (update_index_i)
+              k: matrix_nxt[NUM_WAY*j+k] <= 1'b0;
+              j: matrix_nxt[NUM_WAY*j+k] <= 1'b1;
+              default: ;
+            endcase
+          end
+        end
         end
       end
 

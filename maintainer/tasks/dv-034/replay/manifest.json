@@ -1,0 +1,230 @@
+{
+  "task_id": "dv-034",
+  "source_version": "d034-v1",
+  "source_index_sha256": "a09b1b009091deea1f4d037514d4a185d9fb2c2feb6636dac5e075ef03cf535d",
+  "task_files": {
+    "mutant-names.json": "fdde880929f359c55da00cce5b116197faefc2a4b70a664ea40ede4e8d902791",
+    "mutants/m1/Alarm_Controller.v": "a8b94672a4b9a888a0b09653bf37c966cb3ad7262c094d161479a20f6150c79c",
+    "mutants/m1/Timing_Generator.v": "0771796660236f875d6398826efb869adfe86220d9b5c7165530341cf6e56967",
+    "mutants/m1/alarm_clock_top.v": "15c8289cd64202aa967425560510cce5c302b577dbcb81bff1c734057a151ae3",
+    "mutants/m1/alarm_reg.v": "fe3af572030215f893b721ffbaf03827a81ccaa6b92ace9d297754919eeb02f2",
+    "mutants/m1/counter.v": "c09a3cec90f28f6a3864097716a49737067777dc5e2839acda92a5c1dfefa5d7",
+    "mutants/m1/keyreg.v": "59d83e0d950a51338704f49c90a20c50d6d3460fa0b8c29deb7488eec6a17225",
+    "mutants/m1/lcd_driver.v": "634ad0abc5fcbc53d75bfd4bf0abdab7684b28deb2fdbefa4784a15c21804014",
+    "mutants/m1/lcd_driver_4.v": "d6301b542a7a6ec99706d29400f110a86543922bdbe87b95974213911f1e98f1",
+    "mutants/m10/Alarm_Controller.v": "a8b94672a4b9a888a0b09653bf37c966cb3ad7262c094d161479a20f6150c79c",
+    "mutants/m10/Timing_Generator.v": "0771796660236f875d6398826efb869adfe86220d9b5c7165530341cf6e56967",
+    "mutants/m10/alarm_clock_top.v": "15c8289cd64202aa967425560510cce5c302b577dbcb81bff1c734057a151ae3",
+    "mutants/m10/alarm_reg.v": "fe3af572030215f893b721ffbaf03827a81ccaa6b92ace9d297754919eeb02f2",
+    "mutants/m10/counter.v": "6c85499ed9cfc5dc8064ca5de72ca2a9a05ca6cbd3cba15a3bfb408b64608489",
+    "mutants/m10/keyreg.v": "59d83e0d950a51338704f49c90a20c50d6d3460fa0b8c29deb7488eec6a17225",
+    "mutants/m10/lcd_driver.v": "634ad0abc5fcbc53d75bfd4bf0abdab7684b28deb2fdbefa4784a15c21804014",
+    "mutants/m10/lcd_driver_4.v": "cc84610adae9f9f2d1499eea0afeebd0791f41b8304f46ada556e69d875b14ec",
+    "mutants/m2/Alarm_Controller.v": "a8b94672a4b9a888a0b09653bf37c966cb3ad7262c094d161479a20f6150c79c",
+    "mutants/m2/Timing_Generator.v": "0771796660236f875d6398826efb869adfe86220d9b5c7165530341cf6e56967",
+    "mutants/m2/alarm_clock_top.v": "15c8289cd64202aa967425560510cce5c302b577dbcb81bff1c734057a151ae3",
+    "mutants/m2/alarm_reg.v": "fe3af572030215f893b721ffbaf03827a81ccaa6b92ace9d297754919eeb02f2",
+    "mutants/m2/counter.v": "d3274a9feff755b335f7226516eab3174b8ca6f3cbe9fc10a51651659989b048",
+    "mutants/m2/keyreg.v": "59d83e0d950a51338704f49c90a20c50d6d3460fa0b8c29deb7488eec6a17225",
+    "mutants/m2/lcd_driver.v": "634ad0abc5fcbc53d75bfd4bf0abdab7684b28deb2fdbefa4784a15c21804014",
+    "mutants/m2/lcd_driver_4.v": "d6301b542a7a6ec99706d29400f110a86543922bdbe87b95974213911f1e98f1",
+    "mutants/m3/Alarm_Controller.v": "a8b94672a4b9a888a0b09653bf37c966cb3ad7262c094d161479a20f6150c79c",
+    "mutants/m3/Timing_Generator.v": "0771796660236f875d6398826efb869adfe86220d9b5c7165530341cf6e56967",
+    "mutants/m3/alarm_clock_top.v": "cefcf2de6f404ebce1b36abf0e455a33211543548bb90d3955cc281088fa78a8",
+    "mutants/m3/alarm_reg.v": "fe3af572030215f893b721ffbaf03827a81ccaa6b92ace9d297754919eeb02f2",
+    "mutants/m3/counter.v": "2a1caab8af16a6f11bfa4a74dfda7be10b204b88f5e553f5902c79a8033fb8bd",
+    "mutants/m3/keyreg.v": "59d83e0d950a51338704f49c90a20c50d6d3460fa0b8c29deb7488eec6a17225",
+    "mutants/m3/lcd_driver.v": "634ad0abc5fcbc53d75bfd4bf0abdab7684b28deb2fdbefa4784a15c21804014",
+    "mutants/m3/lcd_driver_4.v": "1e5efbbaf6e1b70b32bfe6757626f41682c6c18524c3508f8430f15a3bfbfdd6",
+    "mutants/m4/Alarm_Controller.v": "a8b94672a4b9a888a0b09653bf37c966cb3ad7262c094d161479a20f6150c79c",
+    "mutants/m4/Timing_Generator.v": "0771796660236f875d6398826efb869adfe86220d9b5c7165530341cf6e56967",
+    "mutants/m4/alarm_clock_top.v": "15c8289cd64202aa967425560510cce5c302b577dbcb81bff1c734057a151ae3",
+    "mutants/m4/alarm_reg.v": "fe3af572030215f893b721ffbaf03827a81ccaa6b92ace9d297754919eeb02f2",
+    "mutants/m4/counter.v": "b3c69716734497017c30fcf23cced694f81f4d64eaf883949c611b89b703dfa2",
+    "mutants/m4/keyreg.v": "59d83e0d950a51338704f49c90a20c50d6d3460fa0b8c29deb7488eec6a17225",
+    "mutants/m4/lcd_driver.v": "634ad0abc5fcbc53d75bfd4bf0abdab7684b28deb2fdbefa4784a15c21804014",
+    "mutants/m4/lcd_driver_4.v": "d6301b542a7a6ec99706d29400f110a86543922bdbe87b95974213911f1e98f1",
+    "mutants/m5/Alarm_Controller.v": "a8b94672a4b9a888a0b09653bf37c966cb3ad7262c094d161479a20f6150c79c",
+    "mutants/m5/Timing_Generator.v": "3e1ca584fa4cc428d75abac09cf10aa86a7f294a11506378f099e2a63d9a5282",
+    "mutants/m5/alarm_clock_top.v": "15c8289cd64202aa967425560510cce5c302b577dbcb81bff1c734057a151ae3",
+    "mutants/m5/alarm_reg.v": "fe3af572030215f893b721ffbaf03827a81ccaa6b92ace9d297754919eeb02f2",
+    "mutants/m5/counter.v": "6c85499ed9cfc5dc8064ca5de72ca2a9a05ca6cbd3cba15a3bfb408b64608489",
+    "mutants/m5/keyreg.v": "59d83e0d950a51338704f49c90a20c50d6d3460fa0b8c29deb7488eec6a17225",
+    "mutants/m5/lcd_driver.v": "634ad0abc5fcbc53d75bfd4bf0abdab7684b28deb2fdbefa4784a15c21804014",
+    "mutants/m5/lcd_driver_4.v": "d6301b542a7a6ec99706d29400f110a86543922bdbe87b95974213911f1e98f1",
+    "mutants/m6/Alarm_Controller.v": "a8b94672a4b9a888a0b09653bf37c966cb3ad7262c094d161479a20f6150c79c",
+    "mutants/m6/Timing_Generator.v": "113068cd02a33e161125da88dced963df3ce626071b4e0dfc54eff759fec32a8",
+    "mutants/m6/alarm_clock_top.v": "15c8289cd64202aa967425560510cce5c302b577dbcb81bff1c734057a151ae3",
+    "mutants/m6/alarm_reg.v": "fe3af572030215f893b721ffbaf03827a81ccaa6b92ace9d297754919eeb02f2",
+    "mutants/m6/counter.v": "6c85499ed9cfc5dc8064ca5de72ca2a9a05ca6cbd3cba15a3bfb408b64608489",
+    "mutants/m6/keyreg.v": "59d83e0d950a51338704f49c90a20c50d6d3460fa0b8c29deb7488eec6a17225",
+    "mutants/m6/lcd_driver.v": "634ad0abc5fcbc53d75bfd4bf0abdab7684b28deb2fdbefa4784a15c21804014",
+    "mutants/m6/lcd_driver_4.v": "d6301b542a7a6ec99706d29400f110a86543922bdbe87b95974213911f1e98f1",
+    "mutants/m7/Alarm_Controller.v": "a8b94672a4b9a888a0b09653bf37c966cb3ad7262c094d161479a20f6150c79c",
+    "mutants/m7/Timing_Generator.v": "0771796660236f875d6398826efb869adfe86220d9b5c7165530341cf6e56967",
+    "mutants/m7/alarm_clock_top.v": "15c8289cd64202aa967425560510cce5c302b577dbcb81bff1c734057a151ae3",
+    "mutants/m7/alarm_reg.v": "fe3af572030215f893b721ffbaf03827a81ccaa6b92ace9d297754919eeb02f2",
+    "mutants/m7/counter.v": "6c85499ed9cfc5dc8064ca5de72ca2a9a05ca6cbd3cba15a3bfb408b64608489",
+    "mutants/m7/keyreg.v": "59d83e0d950a51338704f49c90a20c50d6d3460fa0b8c29deb7488eec6a17225",
+    "mutants/m7/lcd_driver.v": "dbe032080f80f9026c12f1f30c5b3cf791a0a9e595b00131e6b7fb84d8c91d3c",
+    "mutants/m7/lcd_driver_4.v": "d6301b542a7a6ec99706d29400f110a86543922bdbe87b95974213911f1e98f1",
+    "mutants/m8/Alarm_Controller.v": "a8b94672a4b9a888a0b09653bf37c966cb3ad7262c094d161479a20f6150c79c",
+    "mutants/m8/Timing_Generator.v": "0771796660236f875d6398826efb869adfe86220d9b5c7165530341cf6e56967",
+    "mutants/m8/alarm_clock_top.v": "15c8289cd64202aa967425560510cce5c302b577dbcb81bff1c734057a151ae3",
+    "mutants/m8/alarm_reg.v": "fe3af572030215f893b721ffbaf03827a81ccaa6b92ace9d297754919eeb02f2",
+    "mutants/m8/counter.v": "6c85499ed9cfc5dc8064ca5de72ca2a9a05ca6cbd3cba15a3bfb408b64608489",
+    "mutants/m8/keyreg.v": "59d83e0d950a51338704f49c90a20c50d6d3460fa0b8c29deb7488eec6a17225",
+    "mutants/m8/lcd_driver.v": "a7da0b8138136fd7cdd176f50fb9885d574b2bc9f8bd221d519d098b57c6c82c",
+    "mutants/m8/lcd_driver_4.v": "d6301b542a7a6ec99706d29400f110a86543922bdbe87b95974213911f1e98f1",
+    "mutants/m9/Alarm_Controller.v": "a8b94672a4b9a888a0b09653bf37c966cb3ad7262c094d161479a20f6150c79c",
+    "mutants/m9/Timing_Generator.v": "0771796660236f875d6398826efb869adfe86220d9b5c7165530341cf6e56967",
+    "mutants/m9/alarm_clock_top.v": "15c8289cd64202aa967425560510cce5c302b577dbcb81bff1c734057a151ae3",
+    "mutants/m9/alarm_reg.v": "fe3af572030215f893b721ffbaf03827a81ccaa6b92ace9d297754919eeb02f2",
+    "mutants/m9/counter.v": "0be54d65d5a1e81ed9ec6bc10dc7e9d5ca727a216fe6c65a42d1571bf4e4789b",
+    "mutants/m9/keyreg.v": "59d83e0d950a51338704f49c90a20c50d6d3460fa0b8c29deb7488eec6a17225",
+    "mutants/m9/lcd_driver.v": "634ad0abc5fcbc53d75bfd4bf0abdab7684b28deb2fdbefa4784a15c21804014",
+    "mutants/m9/lcd_driver_4.v": "d6301b542a7a6ec99706d29400f110a86543922bdbe87b95974213911f1e98f1",
+    "rtl/Alarm_Controller.v": "a8b94672a4b9a888a0b09653bf37c966cb3ad7262c094d161479a20f6150c79c",
+    "rtl/Timing_Generator.v": "0771796660236f875d6398826efb869adfe86220d9b5c7165530341cf6e56967",
+    "rtl/alarm_clock_top.v": "15c8289cd64202aa967425560510cce5c302b577dbcb81bff1c734057a151ae3",
+    "rtl/alarm_reg.v": "fe3af572030215f893b721ffbaf03827a81ccaa6b92ace9d297754919eeb02f2",
+    "rtl/counter.v": "6c85499ed9cfc5dc8064ca5de72ca2a9a05ca6cbd3cba15a3bfb408b64608489",
+    "rtl/keyreg.v": "59d83e0d950a51338704f49c90a20c50d6d3460fa0b8c29deb7488eec6a17225",
+    "rtl/lcd_driver.v": "634ad0abc5fcbc53d75bfd4bf0abdab7684b28deb2fdbefa4784a15c21804014",
+    "rtl/lcd_driver_4.v": "d6301b542a7a6ec99706d29400f110a86543922bdbe87b95974213911f1e98f1",
+    "runtime-evaluation.json": "b050e89d943ee773acde90d441a5713fb3717d217f08e1aabc2195213a04e1e7",
+    "solution/reference/flow/features.json": "2074cc09378f6b8b58aa3d610f2cfb22c3882c85bcc46333791565fc40808925",
+    "solution/reference/flow/features.md": "dafeca0ca12a6458ed64f68cf29f4c19965fdbb5b2937227883c8c0a035b8134",
+    "solution/reference/flow/testplan.json": "e4790d4c5ea2d510fcb355edfdf40ac11f8ea56c7c015ee482ca034a565194b3",
+    "solution/reference/flow/testplan.md": "32b3381cd196e628a1174d9165839cde6fd779c330082bac85892be103362ca9",
+    "solution/reference/model/model.sv": "6ade74375bc4f62a66301cce84420ca1f5aa46cd9e659f1e2416a767f7d4e563",
+    "solution/reference/native_if.sv": "e7f2d650f5e7cbd1f815c4c03d5737fa75b0426dd6bb68316bb8136afd99ad3d",
+    "solution/reference/native_pkg.sv": "70ed0651adbb635965d5f8f3698352b7b14303a5c0b95b958d984af57c7d8040",
+    "solution/reference/sources.f": "07ed426c806a364bc7c88fe9333d7afb746756f928f5081ae26a2ed9e82b5b59",
+    "solution/reference/stimulus.svh": "5871be5bc0a9d27d721ab5f3f8df5d94f606a03528dd54ad8bacbdd070293ae0",
+    "solution/reference/top.sv": "23e0c5b54227d4e473d05527dfe82d8a15185559b4f1a3971c60ba0f5164dd85",
+    "task.json": "a7b8fa45bfd4e71d5d7bd82344549d10ff7c4fb465152fd75be51379ca2ef1ef",
+    "tests/feature_rubric.json": "1c59e77e0373581add89aa4f8b41b51e13c085628efd17f8c16328dd1f1bf613",
+    "tests/grading_policy.json": "eaf8a3b2f11fef4c93e66624aefdf813f8b0c09bf75151038e1e93d806664b6a",
+    "tests/model_interface.json": "47c4986a810a5202b1af3a4cc325bf2c53d3548f1805181194b1ba2bfc1b957d",
+    "tests/requirements.json": "098597e802a6e94d5d0b3a7b5d162c56111c133df62a19bf82f6116d2d21cdf7",
+    "tests/testplan_rubric.json": "dcfb34562cfd01d10b55c25b50975893e3e2da3b6e837ad821ccf27797ef2290"
+  },
+  "scope": "Three exact native ordered event histories; Validity only after first input reset assertion; all ordered native input records retained; four pre-reset observations per seed excluded explicitly from scored denominator",
+  "rows": [
+    {
+      "name": "seed1",
+      "seed": 1,
+      "profile": null,
+      "runtime": {
+        "inputs.txt": {
+          "file": "seed1/runtime/inputs.txt.gz",
+          "gzip": true,
+          "sha256": "f1627026ac5a04c47dd26f90ca22de7f147ef205675fe9121b84b16bcd458fae",
+          "content_sha256": "b65a7ab3f34af1a0dc2975f87383ff80ba1cdf33e5ca3ca37a716a6213b04d51"
+        },
+        "samples.txt": {
+          "file": "seed1/runtime/samples.txt.gz",
+          "gzip": true,
+          "sha256": "3722259533d1f396d3e2aed2010dcd40467ad419f1f368deaf1e0aef8189a750",
+          "content_sha256": "fb5d5a94ac62745f2533901215c17ce850758590b2c3c7254bf4de8cb1f478a5"
+        }
+      },
+      "trusted": {
+        "expected.json": {
+          "file": "seed1/trusted/expected.json.gz",
+          "gzip": true,
+          "sha256": "acb119adaa7572c67c2f33dbc0bd0542a3f2ccb559f7b84817fa3fe100497e38",
+          "content_sha256": "31cc6d46ba681117641992f2938158e138128a2b28cef509475c365c13bce63b"
+        }
+      },
+      "top": "replay_top",
+      "total_points": 847325,
+      "replay": {
+        "file": "seed1/replay.sv.gz",
+        "gzip": true,
+        "sha256": "0d05242be4dab314fd20af0440c20c4f6938833ae529383fa89442611b1b7378",
+        "content_sha256": "fe9f3999524a5b008f118d476129b7a264670822f60d940198f69542229cf06e"
+      }
+    },
+    {
+      "name": "seed7",
+      "seed": 7,
+      "profile": null,
+      "runtime": {
+        "inputs.txt": {
+          "file": "seed7/runtime/inputs.txt.gz",
+          "gzip": true,
+          "sha256": "f617b8985b7229906a8c8b0adc5953d627805d476bf3a82e18c0cc4fc357c1ec",
+          "content_sha256": "a15e75980535e069d576e5c35b234c5b1835f2ada62936a0eac704bce7174e6d"
+        },
+        "samples.txt": {
+          "file": "seed7/runtime/samples.txt.gz",
+          "gzip": true,
+          "sha256": "f9d24682fafc89c7b05dde700c0fc604fda94ea9cadad57ab216fdeb7a77143f",
+          "content_sha256": "141a9bc3456343469912cf50d843a580f414185d44227850affee6823506fcae"
+        }
+      },
+      "trusted": {
+        "expected.json": {
+          "file": "seed7/trusted/expected.json.gz",
+          "gzip": true,
+          "sha256": "80668df9bc3325ce5737ea0ec150bdd2cec577bc05b982a987fb4182137648fd",
+          "content_sha256": "4d97ee97a7efeb902d5b52abb57a5a08e6cc6516ab47d172e98d0f62233852a3"
+        }
+      },
+      "top": "replay_top",
+      "total_points": 849541,
+      "replay": {
+        "file": "seed7/replay.sv.gz",
+        "gzip": true,
+        "sha256": "0d05242be4dab314fd20af0440c20c4f6938833ae529383fa89442611b1b7378",
+        "content_sha256": "fe9f3999524a5b008f118d476129b7a264670822f60d940198f69542229cf06e"
+      }
+    },
+    {
+      "name": "seed42",
+      "seed": 42,
+      "profile": null,
+      "runtime": {
+        "inputs.txt": {
+          "file": "seed42/runtime/inputs.txt.gz",
+          "gzip": true,
+          "sha256": "35e26179ab4c85c219f30a93e83ad64cfcd0b0cfb2382f640e1dffe99f89ba81",
+          "content_sha256": "182ea03ee45b1299892ccc141cbb0d812bdc625f5aab55d5808df0525a6c1a81"
+        },
+        "samples.txt": {
+          "file": "seed42/runtime/samples.txt.gz",
+          "gzip": true,
+          "sha256": "16a9a479488170dbb9a96646412584ca458c6fa683cc277988f63b10d9a9b383",
+          "content_sha256": "12eae841bf258d2361f2ce7a740b6a260353a5fe2543fca46edd98b943a72c9f"
+        }
+      },
+      "trusted": {
+        "expected.json": {
+          "file": "seed42/trusted/expected.json.gz",
+          "gzip": true,
+          "sha256": "f9e7892f46c0da63a0c8af974f25a7ebcece8500e8314f0142f259d703a1f926",
+          "content_sha256": "90e0ae7696b592a9635c7683bcfff589eeecdfd1ab48c352f1bdeb360b78be94"
+        }
+      },
+      "top": "replay_top",
+      "total_points": 847215,
+      "replay": {
+        "file": "seed42/replay.sv.gz",
+        "gzip": true,
+        "sha256": "0d05242be4dab314fd20af0440c20c4f6938833ae529383fa89442611b1b7378",
+        "content_sha256": "fe9f3999524a5b008f118d476129b7a264670822f60d940198f69542229cf06e"
+      }
+    }
+  ],
+  "comparators": {
+    "compare.py": {
+      "file": "comparators/compare.py",
+      "gzip": false,
+      "sha256": "bb0066682c00cdf5da4503ae084f9eae1e750458e675354173bac70d01c94462",
+      "content_sha256": "bb0066682c00cdf5da4503ae084f9eae1e750458e675354173bac70d01c94462"
+    }
+  },
+  "qualification": "MIGRATED_PENDING_FRESH_POSITIVE_AND_NEGATIVE_CONTROLS"
+}

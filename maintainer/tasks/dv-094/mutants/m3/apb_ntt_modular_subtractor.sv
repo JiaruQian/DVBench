@@ -1,9 +1,10 @@
 module apb_ntt_modular_subtractor #(
   parameter int COEFF_WIDTH = 16,
-  parameter int Q = 3329
+  parameter int Q = 3329,
+  parameter int INPUT_WIDTH = COEFF_WIDTH
 ) (
-  input  logic [COEFF_WIDTH-1:0]  i_ntt_a,
-  input  logic [COEFF_WIDTH-1:0]  i_ntt_b,
+  input  logic [INPUT_WIDTH-1:0]  i_ntt_a,
+  input  logic [INPUT_WIDTH-1:0]  i_ntt_b,
   output logic [COEFF_WIDTH-1:0] o_ntt_result
 );
 

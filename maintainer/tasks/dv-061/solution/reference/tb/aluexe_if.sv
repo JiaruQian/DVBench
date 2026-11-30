@@ -169,6 +169,25 @@ task prepare(input int index);
     io_brupdate_b2_mispredict=0;
     io_enq_bits_ghist_current_saw_branch_not_taken=1;
   end
+  // Independent full-width traffic after the original directed history.
+  // All stimulus uses published binary ports; no hierarchy access.
+  if(index>=4096) begin
+    reset=(index%8192==0);
+    io_enq_valid=($urandom_range(0,7)!=0);
+    io_enq_bits_pc={$urandom,$urandom};
+    io_enq_bits_cfi_type=$urandom;
+    io_enq_bits_cfi_idx_bits=$urandom;
+    io_enq_bits_cfi_idx_valid=$urandom;
+    io_deq_valid=($urandom_range(0,3)==0);
+    io_deq_bits=$urandom_range(0,63);
+    io_get_ftq_pc_0_ftq_idx=$urandom;
+    io_get_ftq_pc_1_ftq_idx=$urandom;
+    io_redirect_valid=($urandom_range(0,15)==0);
+    io_redirect_bits=$urandom_range(0,63);
+    io_brupdate_b2_mispredict=($urandom_range(0,22)==0);
+    io_brupdate_b2_uop_ftq_idx=$urandom_range(0,63);
+    io_brupdate_b2_taken=$urandom;
+  end
 endtask
 
 endinterface

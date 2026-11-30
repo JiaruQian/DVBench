@@ -6,52 +6,143 @@
     {
       "id": "m1",
       "previous_id": "m3_ltu_omitted",
-      "tree_sha256": "a2bbf27de3b5d6735b927f2b2cc928d0a57f0b10e02b9c017304ac52813002f2"
+      "tree_sha256": "a2bbf27de3b5d6735b927f2b2cc928d0a57f0b10e02b9c017304ac52813002f2",
+      "maintenance_current_files_sha256": {
+        "backfill/cpu_pkg.sv": "81effd5e780351a773602be28b5bbbe9c860f693b0f2c0fe262b0d40cbce6e29",
+        "cpu_alu.sv": "2a44d4335baf09a2245c184dfe766b05b16ed329e13b9ce5bf76973791380a5c",
+        "cpu_core.sv": "a3a60792757d03cbd69c1c49714beb2745b25ebff69f8360b62b015a7d31ea14",
+        "cpu_csr.sv": "9f13d9b2f680799a7d94a8393dd928131f1a4b8870880c9586eb1652eee4ac73",
+        "cpu_decode.sv": "2f43ca7dae54b2f8b665d69c6d03bd74176d1ce907904abc9c692aa864fceb10",
+        "cpu_hazard.sv": "2c98e2458be3d5a612b3cd471ccc70efb91f599de3f1e68e806880173dd0e1d7",
+        "cpu_register_file.sv": "b99b7e439672d84307bfc9034c951d711e212aeb257df212a964865d68be9e86"
+      }
     },
     {
       "id": "m2",
       "previous_id": "n1",
-      "tree_sha256": "c40503c3b9629e86c37421ef2106ae433989af2a5bf9c802fc43727246a8bd00"
+      "tree_sha256": "c40503c3b9629e86c37421ef2106ae433989af2a5bf9c802fc43727246a8bd00",
+      "maintenance_current_files_sha256": {
+        "backfill/cpu_pkg.sv": "81effd5e780351a773602be28b5bbbe9c860f693b0f2c0fe262b0d40cbce6e29",
+        "cpu_alu.sv": "2a44d4335baf09a2245c184dfe766b05b16ed329e13b9ce5bf76973791380a5c",
+        "cpu_core.sv": "d14571ae3d6f11b2e627dac78730777deb80c28572c810234ea542c34b95dfaf",
+        "cpu_csr.sv": "bc9b9ab01729385f1f4ae8d273f53bbada99bb17ee57bbd356891b2fe8194d32",
+        "cpu_decode.sv": "2f43ca7dae54b2f8b665d69c6d03bd74176d1ce907904abc9c692aa864fceb10",
+        "cpu_hazard.sv": "2c98e2458be3d5a612b3cd471ccc70efb91f599de3f1e68e806880173dd0e1d7",
+        "cpu_register_file.sv": "b99b7e439672d84307bfc9034c951d711e212aeb257df212a964865d68be9e86"
+      }
     },
     {
       "id": "m3",
       "previous_id": "n2",
-      "tree_sha256": "8ef03154be3f0e219c6c5f1a34731bb75623d1bf8c75c58159c482f0027155af"
+      "tree_sha256": "8ef03154be3f0e219c6c5f1a34731bb75623d1bf8c75c58159c482f0027155af",
+      "maintenance_current_files_sha256": {
+        "backfill/cpu_pkg.sv": "81effd5e780351a773602be28b5bbbe9c860f693b0f2c0fe262b0d40cbce6e29",
+        "cpu_alu.sv": "2a44d4335baf09a2245c184dfe766b05b16ed329e13b9ce5bf76973791380a5c",
+        "cpu_core.sv": "d14571ae3d6f11b2e627dac78730777deb80c28572c810234ea542c34b95dfaf",
+        "cpu_csr.sv": "9f13d9b2f680799a7d94a8393dd928131f1a4b8870880c9586eb1652eee4ac73",
+        "cpu_decode.sv": "840744b4da0d5406d810c884f9e8a84e9816dfe8b0625108e03f3bb229398548",
+        "cpu_hazard.sv": "2c98e2458be3d5a612b3cd471ccc70efb91f599de3f1e68e806880173dd0e1d7",
+        "cpu_register_file.sv": "b99b7e439672d84307bfc9034c951d711e212aeb257df212a964865d68be9e86"
+      }
     },
     {
       "id": "m4",
       "previous_id": "n3",
-      "tree_sha256": "1654b1b69357f4539f88959fa44786dc96691706205a7fcfd36fa840d6ff4ea9"
+      "tree_sha256": "1654b1b69357f4539f88959fa44786dc96691706205a7fcfd36fa840d6ff4ea9",
+      "maintenance_current_files_sha256": {
+        "backfill/cpu_pkg.sv": "81effd5e780351a773602be28b5bbbe9c860f693b0f2c0fe262b0d40cbce6e29",
+        "cpu_alu.sv": "2a44d4335baf09a2245c184dfe766b05b16ed329e13b9ce5bf76973791380a5c",
+        "cpu_core.sv": "d14571ae3d6f11b2e627dac78730777deb80c28572c810234ea542c34b95dfaf",
+        "cpu_csr.sv": "9f13d9b2f680799a7d94a8393dd928131f1a4b8870880c9586eb1652eee4ac73",
+        "cpu_decode.sv": "1327a0ecad0f1c92fdc5ae48a599bda4ecab9536faaf28d01cb96152b7a76037",
+        "cpu_hazard.sv": "2c98e2458be3d5a612b3cd471ccc70efb91f599de3f1e68e806880173dd0e1d7",
+        "cpu_register_file.sv": "b99b7e439672d84307bfc9034c951d711e212aeb257df212a964865d68be9e86"
+      }
     },
     {
       "id": "m5",
       "previous_id": "n4",
-      "tree_sha256": "6a6aaa37005f14f94e057378dbbc5c47d645de9c0f972ed105351e4e1d05aab4"
+      "tree_sha256": "6a6aaa37005f14f94e057378dbbc5c47d645de9c0f972ed105351e4e1d05aab4",
+      "maintenance_current_files_sha256": {
+        "backfill/cpu_pkg.sv": "81effd5e780351a773602be28b5bbbe9c860f693b0f2c0fe262b0d40cbce6e29",
+        "cpu_alu.sv": "2a44d4335baf09a2245c184dfe766b05b16ed329e13b9ce5bf76973791380a5c",
+        "cpu_core.sv": "faedd9f314c8dd4a771b9a58925e0e72ac3a8f24e0a73870f8cb360d754af693",
+        "cpu_csr.sv": "9f13d9b2f680799a7d94a8393dd928131f1a4b8870880c9586eb1652eee4ac73",
+        "cpu_decode.sv": "2f43ca7dae54b2f8b665d69c6d03bd74176d1ce907904abc9c692aa864fceb10",
+        "cpu_hazard.sv": "2c98e2458be3d5a612b3cd471ccc70efb91f599de3f1e68e806880173dd0e1d7",
+        "cpu_register_file.sv": "b99b7e439672d84307bfc9034c951d711e212aeb257df212a964865d68be9e86"
+      }
     },
     {
       "id": "m6",
       "previous_id": "m6",
-      "tree_sha256": "c10867fbd5f368114c422302527605ed274ae3f2ca1f8f8fb42705edfe77c7af"
+      "tree_sha256": "c10867fbd5f368114c422302527605ed274ae3f2ca1f8f8fb42705edfe77c7af",
+      "maintenance_current_files_sha256": {
+        "backfill/cpu_pkg.sv": "81effd5e780351a773602be28b5bbbe9c860f693b0f2c0fe262b0d40cbce6e29",
+        "cpu_alu.sv": "2a44d4335baf09a2245c184dfe766b05b16ed329e13b9ce5bf76973791380a5c",
+        "cpu_core.sv": "d14571ae3d6f11b2e627dac78730777deb80c28572c810234ea542c34b95dfaf",
+        "cpu_csr.sv": "1dd50c26bd12fe90f8bf7f707e7e9e4ea728275ef28da46f7e09eb6d10f54a97",
+        "cpu_decode.sv": "2f43ca7dae54b2f8b665d69c6d03bd74176d1ce907904abc9c692aa864fceb10",
+        "cpu_hazard.sv": "2c98e2458be3d5a612b3cd471ccc70efb91f599de3f1e68e806880173dd0e1d7",
+        "cpu_register_file.sv": "b99b7e439672d84307bfc9034c951d711e212aeb257df212a964865d68be9e86"
+      }
     },
     {
       "id": "m7",
       "previous_id": "m7",
-      "tree_sha256": "36f2f85448d65c2f819faf16440cde519eeafe01a61b7ef04bfa70b74b5b566f"
+      "tree_sha256": "36f2f85448d65c2f819faf16440cde519eeafe01a61b7ef04bfa70b74b5b566f",
+      "maintenance_current_files_sha256": {
+        "backfill/cpu_pkg.sv": "81effd5e780351a773602be28b5bbbe9c860f693b0f2c0fe262b0d40cbce6e29",
+        "cpu_alu.sv": "2a44d4335baf09a2245c184dfe766b05b16ed329e13b9ce5bf76973791380a5c",
+        "cpu_core.sv": "d14571ae3d6f11b2e627dac78730777deb80c28572c810234ea542c34b95dfaf",
+        "cpu_csr.sv": "9f13d9b2f680799a7d94a8393dd928131f1a4b8870880c9586eb1652eee4ac73",
+        "cpu_decode.sv": "2f43ca7dae54b2f8b665d69c6d03bd74176d1ce907904abc9c692aa864fceb10",
+        "cpu_hazard.sv": "b31700a0954ca53fbf59c73cb5949880275566b8b973bcbf970431a420f8c222",
+        "cpu_register_file.sv": "b99b7e439672d84307bfc9034c951d711e212aeb257df212a964865d68be9e86"
+      }
     },
     {
       "id": "m8",
       "previous_id": "m8",
-      "tree_sha256": "8e3c3ba334fa2ff98591157640ce0d81458f04170143728041241d62cedce4c7"
+      "tree_sha256": "8e3c3ba334fa2ff98591157640ce0d81458f04170143728041241d62cedce4c7",
+      "maintenance_current_files_sha256": {
+        "backfill/cpu_pkg.sv": "81effd5e780351a773602be28b5bbbe9c860f693b0f2c0fe262b0d40cbce6e29",
+        "cpu_alu.sv": "2a44d4335baf09a2245c184dfe766b05b16ed329e13b9ce5bf76973791380a5c",
+        "cpu_core.sv": "5fecb6e52226c2adebed0d18929813a549d38d9c91035b64e28b1d358b231e1d",
+        "cpu_csr.sv": "9f13d9b2f680799a7d94a8393dd928131f1a4b8870880c9586eb1652eee4ac73",
+        "cpu_decode.sv": "2f43ca7dae54b2f8b665d69c6d03bd74176d1ce907904abc9c692aa864fceb10",
+        "cpu_hazard.sv": "2c98e2458be3d5a612b3cd471ccc70efb91f599de3f1e68e806880173dd0e1d7",
+        "cpu_register_file.sv": "b99b7e439672d84307bfc9034c951d711e212aeb257df212a964865d68be9e86"
+      }
     },
     {
       "id": "m9",
       "previous_id": "m9",
-      "tree_sha256": "e823c692fe316d073230b78cc3f560ae70a9d9b29bc9058b3addca7c395aeb1c"
+      "tree_sha256": "e823c692fe316d073230b78cc3f560ae70a9d9b29bc9058b3addca7c395aeb1c",
+      "maintenance_current_files_sha256": {
+        "backfill/cpu_pkg.sv": "81effd5e780351a773602be28b5bbbe9c860f693b0f2c0fe262b0d40cbce6e29",
+        "cpu_alu.sv": "2a44d4335baf09a2245c184dfe766b05b16ed329e13b9ce5bf76973791380a5c",
+        "cpu_core.sv": "e2d18a7d8d34fa17ae8d4e053b2d77fd7f6ea150abb0863498ba04e633c33edd",
+        "cpu_csr.sv": "9f13d9b2f680799a7d94a8393dd928131f1a4b8870880c9586eb1652eee4ac73",
+        "cpu_decode.sv": "2f43ca7dae54b2f8b665d69c6d03bd74176d1ce907904abc9c692aa864fceb10",
+        "cpu_hazard.sv": "2c98e2458be3d5a612b3cd471ccc70efb91f599de3f1e68e806880173dd0e1d7",
+        "cpu_register_file.sv": "b99b7e439672d84307bfc9034c951d711e212aeb257df212a964865d68be9e86"
+      }
     },
     {
       "id": "m10",
       "previous_id": "m10",
-      "tree_sha256": "a4e4047887040911730c0887bfd28c4e9839bd2534e00771bc154d5be355a637"
+      "tree_sha256": "a4e4047887040911730c0887bfd28c4e9839bd2534e00771bc154d5be355a637",
+      "maintenance_current_files_sha256": {
+        "backfill/cpu_pkg.sv": "81effd5e780351a773602be28b5bbbe9c860f693b0f2c0fe262b0d40cbce6e29",
+        "cpu_alu.sv": "2a44d4335baf09a2245c184dfe766b05b16ed329e13b9ce5bf76973791380a5c",
+        "cpu_core.sv": "2150b4ecad5a5be79c07e8f360706f4f1197c95c50229ff9cb3052846ef4ada7",
+        "cpu_csr.sv": "9f13d9b2f680799a7d94a8393dd928131f1a4b8870880c9586eb1652eee4ac73",
+        "cpu_decode.sv": "2f43ca7dae54b2f8b665d69c6d03bd74176d1ce907904abc9c692aa864fceb10",
+        "cpu_hazard.sv": "2c98e2458be3d5a612b3cd471ccc70efb91f599de3f1e68e806880173dd0e1d7",
+        "cpu_register_file.sv": "b99b7e439672d84307bfc9034c951d711e212aeb257df212a964865d68be9e86"
+      }
     }
-  ]
+  ],
+  "maintenance_binding_note": "tree_sha256 and previous_id are preserved original mutant-renaming provenance, not current repaired tree hashes. maintenance_current_files_sha256 binds the current compiled variant. Original m1..m10 IDs and fault meanings are retained."
 }

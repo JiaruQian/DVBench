@@ -110,3 +110,95 @@ begin
 end
 	 	
 endmodule
+
+module ID_EX_REG_fixed_live(clk,rst,MemWrite,MemRead,RegWrite,RegWriteSel,MemtoReg,DataMemExtendSign,ALUASrc,BHW,ALUBSrc,ALUControl,ReadData1,ReadData2,Instruction_ID,Extended15to0Inst,WriteRegAddress_in,MemWrite_EX,MemRead_EX,RegWrite_EX,RegWriteSel_EX,MemtoReg_EX,DataMemExtendSign_EX,ALUASrc_EX,BHW_EX,ALUBSrc_EX,ALUControl_EX,ReadData1_EX,ReadData2_EX,Instruction_EX,Extended15to0Inst_EX,WriteRegAddress_out);
+input [25:16] Instruction_ID;
+output [25:16] Instruction_EX;
+reg [25:16] Instruction_EX;
+
+	
+	
+	input MemWrite, MemRead, RegWrite, RegWriteSel, DataMemExtendSign;
+	
+	input [1:0] MemtoReg, ALUASrc, BHW;
+	input [4:0] WriteRegAddress_in;
+	input [3:0] ALUBSrc, ALUControl;
+	input [31:0] ReadData1, ReadData2;
+	input [31:0] Extended15to0Inst;
+   input clk, rst;	
+	
+	output MemWrite_EX, MemRead_EX, RegWrite_EX, RegWriteSel_EX, DataMemExtendSign_EX;
+	
+	output [1:0] MemtoReg_EX, ALUASrc_EX, BHW_EX;
+   output [3:0] ALUBSrc_EX, ALUControl_EX;
+   output [4:0] WriteRegAddress_out;
+	output [31:0] ReadData1_EX, ReadData2_EX;
+	output [31:0] Extended15to0Inst_EX;
+	
+	reg MemWrite_EX, MemRead_EX, RegWrite_EX, RegWriteSel_EX, DataMemExtendSign_EX;
+	
+	reg [1:0] MemtoReg_EX, ALUASrc_EX, BHW_EX;
+   reg [3:0] ALUBSrc_EX, ALUControl_EX;
+   reg [4:0] WriteRegAddress_out;
+	reg [31:0] ReadData1_EX, ReadData2_EX;
+	reg [31:0] Extended15to0Inst_EX;
+	
+always@(rst)
+begin
+	if (rst == 1) begin
+		MemWrite_EX 			<=  0;
+		MemRead_EX 				<=  0;
+		RegWrite_EX 			<=  0;
+		RegWriteSel_EX 		<=  0;
+		MemtoReg_EX 			<=  0;
+		DataMemExtendSign_EX <=  0;
+
+
+
+
+
+		ALUASrc_EX				<=  0;
+		BHW_EX					<=  0;
+		ALUBSrc_EX				<=  0;
+		ALUControl_EX			<=  0;
+		ReadData1_EX		<=  0;
+		ReadData2_EX		<=  0;
+		Instruction_EX			<=  0;
+		Extended15to0Inst_EX <=  0;
+
+
+
+		WriteRegAddress_out <= 0;
+
+	end
+end
+
+always@(posedge clk)
+begin
+   MemWrite_EX 			<=  MemWrite;
+	MemRead_EX 				<=  MemRead;
+	RegWrite_EX 			<=  RegWrite;
+	RegWriteSel_EX 		<=  RegWriteSel;
+	MemtoReg_EX 			<=  MemtoReg;
+	DataMemExtendSign_EX <=  DataMemExtendSign;
+
+
+
+
+
+	ALUASrc_EX				<=  ALUASrc;
+	BHW_EX					<=  BHW;
+	ALUBSrc_EX				<=  ALUBSrc;
+	ALUControl_EX			<=  ALUControl;
+	ReadData1_EX		<=  ReadData1;
+	ReadData2_EX		<=  ReadData2;
+	Instruction_EX			<=  Instruction_ID;
+	Extended15to0Inst_EX <=  Extended15to0Inst;
+
+
+
+	WriteRegAddress_out <= WriteRegAddress_in;
+
+end
+	 	
+endmodule

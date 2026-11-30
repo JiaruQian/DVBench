@@ -30,3 +30,14 @@ module mux_2to1_32bit(out, inA, inB, sel);
 	 
 
 endmodule
+
+// Literal second input specialized without adding an input alias to the fixed cone.
+module mux_2to1_32bit_const0(out,inA,sel);
+output reg [31:0] out;
+input [31:0] inA;
+input sel;
+always @(inA,sel) begin
+ if(sel==0) out <= inA;
+ else out <= 32'b0;
+end
+endmodule

@@ -1,0 +1,264 @@
+{
+  "task_id": "dv-068",
+  "source_version": "qualified-native-capture",
+  "source_receipt_sha256": "57a6aadb79e2124926a43672be64b2a834f6450d7b8206e86f97b55437031d13",
+  "source_comparator_sha256": "18bc99fd8bff924bc957fbeeec9d98616fe496ac6e3169d524c8775493707419",
+  "task_files": {
+    "runtime-evaluation.json": "b050e89d943ee773acde90d441a5713fb3717d217f08e1aabc2195213a04e1e7",
+    "task.json": "24c4e3d4d2c9fdb247f6a9e9922f3ee2de1f430f4059f628455494029a4ac91f",
+    "solution/reference/sources.f": "6a2c5520013efd41cdb33f9cbc4291388af0d09c5d3f1dca9f2f18592aeb8891",
+    "solution/reference/dvbench_top.sv": "30d043b6e3f21b382841cb26fd772328dc166d26c0c763e05abc74c0f54e422a",
+    "solution/reference/tlfr_pkg.sv": "844c659406fd80d53cb5f66e5991580561cf302a3c79efb18be920042f43390e",
+    "solution/reference/tlfr_if.sv": "96df1119aa5925c689c2493f6704ead56241a774d8c5349e95aa7538d2ad2a21",
+    "solution/reference/flow/features.json": "9af9d7e405a3b48b166a5a4a4c695a7498b6ad59380ee685717b9eacffcd9aeb",
+    "solution/reference/flow/features.md": "4aefedf1a211936e2d555d07897427180398f369ee3e7039ddc4f7ab90021d2a",
+    "solution/reference/flow/testplan.json": "be0b22b80bfb8454eac64dc52d8b2022950cb36d83184a13a8dac6869ce06750",
+    "solution/reference/flow/testplan.md": "f300f0bb28e44c71053907d6efc48b30f32faed2b10352b56d347f74e19dfaa5",
+    "solution/reference/model/model.sv": "4d45f1c3f5ecf27ceff3dd61c03abd52d29e73b543afec915710fecc0a2a79f5",
+    "mutants/m7/TLMonitor_8.sv": "961302016f78cfba213a3700bab7dafc5c672e1392e3d15a5921f554c7a354cc",
+    "mutants/m7/TLFragmenter.sv": "efe341da5c2f62dffc154e686c8aa9234b2d30d15bcbde5dff99088975774088",
+    "mutants/m7/plusarg_reader.v": "ba065d3c6eb321082642e6eb877274ad925c2a3332bc4e4c292d024b4775f590",
+    "mutants/m7/Repeater.sv": "d0ed1797012673821397531a7cfdd7841d898c5669d0bbd4ccbdc87bfdf4f912",
+    "mutants/m1/TLMonitor_8.sv": "961302016f78cfba213a3700bab7dafc5c672e1392e3d15a5921f554c7a354cc",
+    "mutants/m1/TLFragmenter.sv": "8d9138329d13e7dbacb1c07957547c83aaaf06a7a786493f9e37f2e324a44e47",
+    "mutants/m1/plusarg_reader.v": "ba065d3c6eb321082642e6eb877274ad925c2a3332bc4e4c292d024b4775f590",
+    "mutants/m1/Repeater.sv": "d0ed1797012673821397531a7cfdd7841d898c5669d0bbd4ccbdc87bfdf4f912",
+    "mutants/m8/TLMonitor_8.sv": "961302016f78cfba213a3700bab7dafc5c672e1392e3d15a5921f554c7a354cc",
+    "mutants/m8/TLFragmenter.sv": "89f36f517b66875c3b72cb5a76479a9e553988f254db4801fdeb2fe55107361e",
+    "mutants/m8/plusarg_reader.v": "ba065d3c6eb321082642e6eb877274ad925c2a3332bc4e4c292d024b4775f590",
+    "mutants/m8/Repeater.sv": "d0ed1797012673821397531a7cfdd7841d898c5669d0bbd4ccbdc87bfdf4f912",
+    "mutants/m4/TLMonitor_8.sv": "961302016f78cfba213a3700bab7dafc5c672e1392e3d15a5921f554c7a354cc",
+    "mutants/m4/TLFragmenter.sv": "146a88ddd0f6e30a123a827a443ade71723720c133d6c39ba2a29c53369fc51e",
+    "mutants/m4/plusarg_reader.v": "ba065d3c6eb321082642e6eb877274ad925c2a3332bc4e4c292d024b4775f590",
+    "mutants/m4/Repeater.sv": "d0ed1797012673821397531a7cfdd7841d898c5669d0bbd4ccbdc87bfdf4f912",
+    "mutants/m2/TLMonitor_8.sv": "961302016f78cfba213a3700bab7dafc5c672e1392e3d15a5921f554c7a354cc",
+    "mutants/m2/TLFragmenter.sv": "4f2301269a1106800f0ce245a836c3db17aea212b4179dd4d5a31130e21251fd",
+    "mutants/m2/plusarg_reader.v": "ba065d3c6eb321082642e6eb877274ad925c2a3332bc4e4c292d024b4775f590",
+    "mutants/m2/Repeater.sv": "d0ed1797012673821397531a7cfdd7841d898c5669d0bbd4ccbdc87bfdf4f912",
+    "mutants/m3/TLMonitor_8.sv": "961302016f78cfba213a3700bab7dafc5c672e1392e3d15a5921f554c7a354cc",
+    "mutants/m3/TLFragmenter.sv": "dff23e81cbe3ec82317872c97786be141ef7ddf70bd69181587cdae163d53dcd",
+    "mutants/m3/plusarg_reader.v": "ba065d3c6eb321082642e6eb877274ad925c2a3332bc4e4c292d024b4775f590",
+    "mutants/m3/Repeater.sv": "d0ed1797012673821397531a7cfdd7841d898c5669d0bbd4ccbdc87bfdf4f912",
+    "mutants/m10/TLMonitor_8.sv": "961302016f78cfba213a3700bab7dafc5c672e1392e3d15a5921f554c7a354cc",
+    "mutants/m10/TLFragmenter.sv": "e1c33ff5959840bc006efcc9532e96d6b5fe15d1799770d6a82356ec1d9a65f2",
+    "mutants/m10/plusarg_reader.v": "ba065d3c6eb321082642e6eb877274ad925c2a3332bc4e4c292d024b4775f590",
+    "mutants/m10/Repeater.sv": "d0ed1797012673821397531a7cfdd7841d898c5669d0bbd4ccbdc87bfdf4f912",
+    "mutants/m5/TLMonitor_8.sv": "961302016f78cfba213a3700bab7dafc5c672e1392e3d15a5921f554c7a354cc",
+    "mutants/m5/TLFragmenter.sv": "edeb511bc9587a75b405d97a4c66ae2d38e81e75bb35a671b0ebddb67629c972",
+    "mutants/m5/plusarg_reader.v": "ba065d3c6eb321082642e6eb877274ad925c2a3332bc4e4c292d024b4775f590",
+    "mutants/m5/Repeater.sv": "2a2b82d7bc3fc58717722998da2535c96cda5855606ea2be26d6aa1ba361b0ec",
+    "mutants/m6/TLMonitor_8.sv": "961302016f78cfba213a3700bab7dafc5c672e1392e3d15a5921f554c7a354cc",
+    "mutants/m6/TLFragmenter.sv": "1cfd481a63b94a4613bcde3c3e47dc90d501ba43594a91714408878c0b40f70d",
+    "mutants/m6/plusarg_reader.v": "ba065d3c6eb321082642e6eb877274ad925c2a3332bc4e4c292d024b4775f590",
+    "mutants/m6/Repeater.sv": "d0ed1797012673821397531a7cfdd7841d898c5669d0bbd4ccbdc87bfdf4f912",
+    "mutants/m9/TLMonitor_8.sv": "961302016f78cfba213a3700bab7dafc5c672e1392e3d15a5921f554c7a354cc",
+    "mutants/m9/TLFragmenter.sv": "4ff3c6bf5a54c7e4e2ff2950bc7567791b3b5432aa9c79190e51d58670cdd619",
+    "mutants/m9/plusarg_reader.v": "ba065d3c6eb321082642e6eb877274ad925c2a3332bc4e4c292d024b4775f590",
+    "mutants/m9/Repeater.sv": "d0ed1797012673821397531a7cfdd7841d898c5669d0bbd4ccbdc87bfdf4f912",
+    "tests/feature_rubric.json": "52906fa14254c12e12061192fac75832096dbb2786c52818a89c1534b18ab089",
+    "tests/testplan_rubric.json": "d327d2387b947e7400ca2d129cb124287798630dff6c7f5c0eee9e9713799943",
+    "tests/model_interface.json": "22cd07de64ded7ba5b378acb898fbcfcc6b35f7313fab9511e639ff969819cef",
+    "tests/requirements.json": "c4a09c092aa15cfa41d1d70b0d3ce370f4d73f907cb3e0a7698e47d2fafa3cd0",
+    "rtl/TLMonitor_8.sv": "961302016f78cfba213a3700bab7dafc5c672e1392e3d15a5921f554c7a354cc",
+    "rtl/TLFragmenter.sv": "edeb511bc9587a75b405d97a4c66ae2d38e81e75bb35a671b0ebddb67629c972",
+    "rtl/plusarg_reader.v": "ba065d3c6eb321082642e6eb877274ad925c2a3332bc4e4c292d024b4775f590",
+    "rtl/Repeater.sv": "d0ed1797012673821397531a7cfdd7841d898c5669d0bbd4ccbdc87bfdf4f912"
+  },
+  "rows": [
+    {
+      "name": "seed1",
+      "seed": 1,
+      "profile": null,
+      "top": "replay_top",
+      "total_points": 4887,
+      "compile_flags": [],
+      "replay": {
+        "file": "seed1/replay.sv.gz",
+        "gzip": true,
+        "sha256": "a9ffc2feabcfac474a9d81876311c7e48f39ac3684f73527e4feef2c5788ebb3",
+        "content_sha256": "d41fcbcdee21c0603a87e42cd7fe30215244acb2080f7f04afdc8ad82cabd181"
+      },
+      "runtime": {
+        "inputs.txt": {
+          "file": "seed1/runtime/inputs.txt.gz",
+          "gzip": true,
+          "sha256": "7fea36c27dc0a3b31c1aef011e6e48c0062103d2330ae34d215e9a55e81aadc1",
+          "content_sha256": "0de292d67e18eb25df89d39b918ed41a4662feb52410fb6ab8d76a5e6616a0f7"
+        },
+        "samples.txt": {
+          "file": "seed1/runtime/samples.txt.gz",
+          "gzip": true,
+          "sha256": "70d31420c32d6d8d935d300b8550ec15a2c6a039af4e359d5ef2cdedf7d1c87b",
+          "content_sha256": "278da90d1123c5010d48a963558ba10a73b164865895a468876a782123a5edf2"
+        }
+      },
+      "trusted": {
+        "history.json": {
+          "file": "seed1/trusted/history.json.gz",
+          "gzip": true,
+          "sha256": "5f31f34ef657979bab8fc47fb7f93acb2c7c3628da5131dad5f7058d935fd0d0",
+          "content_sha256": "097cabf3d2f1fb1e2e6182a1ba8ef086ef3c166ce64d29d97080ea4209ed5268"
+        }
+      }
+    },
+    {
+      "name": "seed7",
+      "seed": 7,
+      "profile": null,
+      "top": "replay_top",
+      "total_points": 4887,
+      "compile_flags": [],
+      "replay": {
+        "file": "seed7/replay.sv.gz",
+        "gzip": true,
+        "sha256": "a9ffc2feabcfac474a9d81876311c7e48f39ac3684f73527e4feef2c5788ebb3",
+        "content_sha256": "d41fcbcdee21c0603a87e42cd7fe30215244acb2080f7f04afdc8ad82cabd181"
+      },
+      "runtime": {
+        "inputs.txt": {
+          "file": "seed7/runtime/inputs.txt.gz",
+          "gzip": true,
+          "sha256": "4d41d93871f17f12b3fa7a72267e2c971ccd4e3a7350b75563195557efaa33c4",
+          "content_sha256": "f41d4acee50e8bfd844531f01ee07e278bdaf83d2d4be7b4a3018833c818656b"
+        },
+        "samples.txt": {
+          "file": "seed7/runtime/samples.txt.gz",
+          "gzip": true,
+          "sha256": "70d31420c32d6d8d935d300b8550ec15a2c6a039af4e359d5ef2cdedf7d1c87b",
+          "content_sha256": "278da90d1123c5010d48a963558ba10a73b164865895a468876a782123a5edf2"
+        }
+      },
+      "trusted": {
+        "history.json": {
+          "file": "seed7/trusted/history.json.gz",
+          "gzip": true,
+          "sha256": "1afe4952a79e38cd3b39b75467b5a6d27ead92fa982795cf2e5e056962e28bd6",
+          "content_sha256": "c350fda9fd57834861fa1389f457c56c0895e36a4b281cdff8caf1ea675430d2"
+        }
+      }
+    },
+    {
+      "name": "seed42",
+      "seed": 42,
+      "profile": null,
+      "top": "replay_top",
+      "total_points": 4887,
+      "compile_flags": [],
+      "replay": {
+        "file": "seed42/replay.sv.gz",
+        "gzip": true,
+        "sha256": "a9ffc2feabcfac474a9d81876311c7e48f39ac3684f73527e4feef2c5788ebb3",
+        "content_sha256": "d41fcbcdee21c0603a87e42cd7fe30215244acb2080f7f04afdc8ad82cabd181"
+      },
+      "runtime": {
+        "inputs.txt": {
+          "file": "seed42/runtime/inputs.txt.gz",
+          "gzip": true,
+          "sha256": "62930d9e0c43a2b02327136654b1bcff8451fb99de74272d7059ee0c2a297952",
+          "content_sha256": "7af27b1f37c803e752879f2b7b2709a091e352afe089fc143ba4a6c1e2f7a647"
+        },
+        "samples.txt": {
+          "file": "seed42/runtime/samples.txt.gz",
+          "gzip": true,
+          "sha256": "70d31420c32d6d8d935d300b8550ec15a2c6a039af4e359d5ef2cdedf7d1c87b",
+          "content_sha256": "278da90d1123c5010d48a963558ba10a73b164865895a468876a782123a5edf2"
+        }
+      },
+      "trusted": {
+        "history.json": {
+          "file": "seed42/trusted/history.json.gz",
+          "gzip": true,
+          "sha256": "98c395a7092457d0a70d75b00a96db739e90fba1777d30cdb6a4e7fb8ca27ce9",
+          "content_sha256": "697308f5725559a760158e0ded57907f5632bdb5a6d4f3aedb8b2c7272f42648"
+        }
+      }
+    }
+  ],
+  "comparators": {
+    "compare.py": {
+      "file": "comparators/compare.py",
+      "gzip": false,
+      "sha256": "bbbf3ef46376030c0ab2257084c4e004f76158b263f276dcb34608183310417c",
+      "content_sha256": "bbbf3ef46376030c0ab2257084c4e004f76158b263f276dcb34608183310417c"
+    }
+  },
+  "scope": "Exact qualified native input histories, current RTL/reference HDL and output layout; original public validity comparator; fresh model execution",
+  "qualification": "MIGRATED_PENDING_FRESH_POSITIVE_AND_NEGATIVE_CONTROLS",
+  "reference_stimulus_changes": [
+    {
+      "file": "tlfr_pkg.sv",
+      "historical_sha256": "6d0752c903277a923a09c54dc5bb378506478f4defbc67b93181334af1078a66",
+      "current_sha256": "844c659406fd80d53cb5f66e5991580561cf302a3c79efb18be920042f43390e",
+      "reason": "Retains the hash-bound qualified input history with identical RTL and model; current reference stimulus changes are outside this replay"
+    },
+    {
+      "file": "tlfr_pkg.sv",
+      "historical_sha256": "6d0752c903277a923a09c54dc5bb378506478f4defbc67b93181334af1078a66",
+      "current_sha256": "844c659406fd80d53cb5f66e5991580561cf302a3c79efb18be920042f43390e",
+      "reason": "Retains the hash-bound qualified input history with identical RTL and model; current reference stimulus changes are outside this replay"
+    },
+    {
+      "file": "tlfr_pkg.sv",
+      "historical_sha256": "6d0752c903277a923a09c54dc5bb378506478f4defbc67b93181334af1078a66",
+      "current_sha256": "844c659406fd80d53cb5f66e5991580561cf302a3c79efb18be920042f43390e",
+      "reason": "Retains the hash-bound qualified input history with identical RTL and model; current reference stimulus changes are outside this replay"
+    }
+  ],
+  "equivalence_transfer": {
+    "binding": {
+      "file": "provenance/D-binding.json.gz",
+      "gzip": true,
+      "sha256": "5d548f29ed4083ef81337085e68e8bf8a34b2030535341a79a49c6b9ea6c7709",
+      "content_sha256": "01031f4eb96c7693e873723c53c2e929b7ccda09550f025c40778de58ef0e72b"
+    },
+    "target_binding": {
+      "file": "provenance/target-binding.json.gz",
+      "gzip": true,
+      "sha256": "b84ba97b6e9166eec44101a0edba28604d0bedbeccda8b5cd42316efa7524ff8",
+      "content_sha256": "f8712112bc94b76b442b06f5548e42fd0b767e1e6a534d4c7f225bdcb7e53ec5"
+    },
+    "evidence": {
+      "tasks/dv-068/width-repair-proof.json": {
+        "file": "provenance/tasks/dv-068/width-repair-proof.json.gz",
+        "gzip": true,
+        "sha256": "d23c4142a9a3ac728fe700a6e873567633ee755f61a6216d9478c39adfeb38a6",
+        "content_sha256": "3d58b92f926f39f4f8d9d590122141b450e39647892a17a8f4fff8666a072ce4"
+      },
+      "tasks/dv-068/decoder-fold-proof.json": {
+        "file": "provenance/tasks/dv-068/decoder-fold-proof.json.gz",
+        "gzip": true,
+        "sha256": "4b6abebeb394371b116e972eb02d7022741f280a2c4be13c79b7b7bdbc0d214b",
+        "content_sha256": "fc7cf4fab585e9caef3023d4a5507d182dfe8a6ef7d92aaea29b87b942ddde7b"
+      },
+      "tasks/dv-068/timeout-specialization-proof.json": {
+        "file": "provenance/tasks/dv-068/timeout-specialization-proof.json.gz",
+        "gzip": true,
+        "sha256": "6622c03f1d287542ed26e06992f44acd57dcbe72ab988abb2183c6609a7d86ca",
+        "content_sha256": "1896e7fa5ff62f352ec5f8538d6c5b6a0a333687a8d4dfcca758ed00c3228c07"
+      },
+      "tasks/dv-068/equivalence-01/result.json": {
+        "file": "provenance/tasks/dv-068/equivalence-01/result.json.gz",
+        "gzip": true,
+        "sha256": "7c3083a35ccbd11c65f7b541fa3bcad3734669172f982325cfb99ecaa3f4c7e6",
+        "content_sha256": "4b138bc527b6527fbcf8d91bd7f94a9c0abb2777f9e42091dc6e52ee9c07dcd3"
+      },
+      "tasks/dv-068/bookkeeping-compaction/proof.json": {
+        "file": "provenance/tasks/dv-068/bookkeeping-compaction/proof.json.gz",
+        "gzip": true,
+        "sha256": "d40e1bcaa3dbda44865e0143075348c40f14f8a16daf0eca771c8f3edb512944",
+        "content_sha256": "df3a2b07d8df719ae4f1cfa8f9bf27fcfcb031e43f94ab847ad3e8d6d3f8db10"
+      },
+      "tasks/dv-068/equivalence-02/result.json": {
+        "file": "provenance/tasks/dv-068/equivalence-02/result.json.gz",
+        "gzip": true,
+        "sha256": "c02140a9aa091a516fc17c0e5d36f3e4e4e4e4aa3a3f96934e6b34812a1e2ff1",
+        "content_sha256": "49a70146e4b8a5b49a3eb8fdf9e00b004f8d52258b6d84dd52061124552db252"
+      }
+    },
+    "source_rtl": {
+      "TLMonitor_8.sv": "3faa0a3575a11508ac9bd756565488373983ffe6f1f68580561a1a963f0566bf",
+      "plusarg_reader.v": "482a63c1f24a7ac920909620bd0df108e6954eabf9520de6e72334a2b5450efb",
+      "TLFragmenter.sv": "96a4ceddec92f285e2792afefd1b1296077c9ca09595ff9dcfda944cc0254c34"
+    }
+  }
+}

@@ -287,6 +287,15 @@ package sram_uvm_pkg;
     t.rv=($urandom_range(0,3)!=0);t.rd=$urandom();t.err=2'($urandom_range(0,3));
     finish_item(t);
    end
+   // Exercise asynchronous reset with each legal occupancy and request/return combination.
+   for(int occupancy=1;occupancy<=4;occupancy++)begin
+    for(int control=0;control<8;control++)begin
+     clean_reset();
+     for(int k=0;k<occupancy;k++)send(1,one(k%N),'0,0,'h810+k);
+     send(0,control[0]?'1:'0,control[1]?'1:'0,control[2],'h820,'1,'0,'1,3);
+     send(0);send(1);send(1);send(1,'0,'0,1);
+    end
+   end
    // Eight drain cycles: at most four accepted owners then four quiet.
    for(int k=0;k<8;k++)send(1,'0,'0,k<4,0,'0,'1,$urandom(),2'(k));
   endtask

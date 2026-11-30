@@ -1,0 +1,1769 @@
+{
+  "task_id": "dv-080",
+  "source_version": "d767880-v2",
+  "source_index_sha256": "a31bd133b36c61a3682a0c64d85f8acbf2bbe3caa85dfde024bd77ca23f77152",
+  "task_files": {
+    "mutant-names.json": "e5c95bf72dfdb70c55f4bec7f8a02df8cdc8820856d16561fe2dc4eef0e08043",
+    "mutants/m1/arbiter.v": "8482382ad2e973db332f1ca900e42351bdef2a8d4333e95e80b486c887c28ca4",
+    "mutants/m1/axi_interconnect.v": "079c210072631519b4d9191d193e154992ae7dbdccaf450eb854213233d208d1",
+    "mutants/m1/priority_encoder.v": "fb174cb6ba41fe6f4210ed2fec305f66e9f62fab1fbb0d55add88a1b18d123a8",
+    "mutants/m10/arbiter.v": "8482382ad2e973db332f1ca900e42351bdef2a8d4333e95e80b486c887c28ca4",
+    "mutants/m10/axi_interconnect.v": "4ee0e6e60c7ff87f319d6cfa43422b03ddda7e8fb6fca02be61923a9bf95980a",
+    "mutants/m10/priority_encoder.v": "fb174cb6ba41fe6f4210ed2fec305f66e9f62fab1fbb0d55add88a1b18d123a8",
+    "mutants/m2/arbiter.v": "8482382ad2e973db332f1ca900e42351bdef2a8d4333e95e80b486c887c28ca4",
+    "mutants/m2/axi_interconnect.v": "f21f029405ee6c28003ad3fd457d5e8b40f0e4e29a145419d3fd8b5d795ed728",
+    "mutants/m2/priority_encoder.v": "fb174cb6ba41fe6f4210ed2fec305f66e9f62fab1fbb0d55add88a1b18d123a8",
+    "mutants/m3/arbiter.v": "8482382ad2e973db332f1ca900e42351bdef2a8d4333e95e80b486c887c28ca4",
+    "mutants/m3/axi_interconnect.v": "32c8728b6f0756d1a00a8373c63fec93bf600afab2e91fac7acaa65cf955735b",
+    "mutants/m3/priority_encoder.v": "fb174cb6ba41fe6f4210ed2fec305f66e9f62fab1fbb0d55add88a1b18d123a8",
+    "mutants/m4/arbiter.v": "e6ab5d7355c1cb506b59d11b5238aa2d3177e9ef584f05d7042e3505d2e39b14",
+    "mutants/m4/axi_interconnect.v": "a981491175a3e432803c025d355ea150bb90fbfb223a19e23d22c71deb8aa026",
+    "mutants/m4/priority_encoder.v": "fb174cb6ba41fe6f4210ed2fec305f66e9f62fab1fbb0d55add88a1b18d123a8",
+    "mutants/m5/arbiter.v": "8482382ad2e973db332f1ca900e42351bdef2a8d4333e95e80b486c887c28ca4",
+    "mutants/m5/axi_interconnect.v": "4a72b58f0de9ce74eda5a99a3109d2aa2938bc7a9aa09c376efd53e9e4440b32",
+    "mutants/m5/priority_encoder.v": "fb174cb6ba41fe6f4210ed2fec305f66e9f62fab1fbb0d55add88a1b18d123a8",
+    "mutants/m6/arbiter.v": "8482382ad2e973db332f1ca900e42351bdef2a8d4333e95e80b486c887c28ca4",
+    "mutants/m6/axi_interconnect.v": "44254a3c2e6ebf194b83672aea349eae5dd69dd1dc46a4cbc6de02d9a921f89d",
+    "mutants/m6/priority_encoder.v": "fb174cb6ba41fe6f4210ed2fec305f66e9f62fab1fbb0d55add88a1b18d123a8",
+    "mutants/m7/arbiter.v": "8482382ad2e973db332f1ca900e42351bdef2a8d4333e95e80b486c887c28ca4",
+    "mutants/m7/axi_interconnect.v": "401063f43cbe9c936207e75411092bb3bde237483dd3f4dbbabe93f0ad802f97",
+    "mutants/m7/priority_encoder.v": "fb174cb6ba41fe6f4210ed2fec305f66e9f62fab1fbb0d55add88a1b18d123a8",
+    "mutants/m8/arbiter.v": "8482382ad2e973db332f1ca900e42351bdef2a8d4333e95e80b486c887c28ca4",
+    "mutants/m8/axi_interconnect.v": "c59782bb0d606b21e25b107da8ead11798ca0a0c72788c7cda382c0baee18318",
+    "mutants/m8/priority_encoder.v": "fb174cb6ba41fe6f4210ed2fec305f66e9f62fab1fbb0d55add88a1b18d123a8",
+    "mutants/m9/arbiter.v": "8482382ad2e973db332f1ca900e42351bdef2a8d4333e95e80b486c887c28ca4",
+    "mutants/m9/axi_interconnect.v": "47bc07c108667fe46813784cdee13573d02ab452083c318a28b4a215314059a7",
+    "mutants/m9/priority_encoder.v": "fb174cb6ba41fe6f4210ed2fec305f66e9f62fab1fbb0d55add88a1b18d123a8",
+    "rtl/arbiter.v": "8482382ad2e973db332f1ca900e42351bdef2a8d4333e95e80b486c887c28ca4",
+    "rtl/axi_interconnect.v": "a981491175a3e432803c025d355ea150bb90fbfb223a19e23d22c71deb8aa026",
+    "rtl/priority_encoder.v": "fb174cb6ba41fe6f4210ed2fec305f66e9f62fab1fbb0d55add88a1b18d123a8",
+    "runtime-evaluation.json": "b050e89d943ee773acde90d441a5713fb3717d217f08e1aabc2195213a04e1e7",
+    "solution/reference/equality_gate_witnesses.svh": "fa5b1c3ab75b77e81eb8e834d50c7256461bf645a3a1c51a457055577e0f2ec2",
+    "solution/reference/flow/features.json": "014f344273d68361580b38562ffb2405e6c6a997f82b8ae304842fc8f0aee9dd",
+    "solution/reference/flow/features.md": "791c7de00512378318861a5b137d64dcdab0aad4f2ba2b402d7e00ca4fef882b",
+    "solution/reference/flow/testplan.json": "24e68c0b49caf69adaee547fb9288fd9526795bbbd89cd40a0d34b78f6d04e5d",
+    "solution/reference/flow/testplan.md": "128633b17575151048ee7e230408a32784006a6e7d811fdad749dc7e8b3c8596",
+    "solution/reference/model/model.sv": "52c376fed4ad9fdff8a4aa92201e5a02cf20c9090297afa1f7824eb2878ac233",
+    "solution/reference/sources.f": "57d0a5d21e89ff6bed6095571a23e8a5acf6e3fa5a0331d171cec778f4b1927d",
+    "solution/reference/tb.sv": "ca1e42c55e64c92715d983333cbef4367df9b69f9b501a6e64107906b0219d01",
+    "task.json": "f4c070bae0d0758681ce369c474671770bca92d08e8ed5211fcd91a9c3864064",
+    "tests/feature_rubric.json": "4c61cca08343df6147ac02bb7b4af0698d4dc60768769992c42f6b3bef264178",
+    "tests/model_interface.json": "0466bf92ef4488f14f32c81d1b651e4d75ec658fe339860314352e7cfa24720d",
+    "tests/requirements.json": "460a8fe83e2bc9e2b1d5dbbe5dad572412c00bc4e2f3bf5173e92800cab61b7b",
+    "tests/testplan_rubric.json": "62de34122cc306ca0f4b8ca949408f77faabd49f184b12dc1cdfe154f9424702"
+  },
+  "scope": "Complete original native observations over all three seeds; no group exclusions. AXI payloads use trusted valid per lane. dv079 preserves every RLE input event and original sparse observation schedule.",
+  "rows": [
+    {
+      "name": "seed1",
+      "seed": 1,
+      "profile": null,
+      "runtime": {
+        "inputs.txt": {
+          "file": "seed1/runtime/inputs.txt.gz",
+          "gzip": true,
+          "sha256": "da6c9a80aa3a56cdbddffd59bb9986f544d6ea1efeb95107fc65f39652c7089f",
+          "content_sha256": "d4ad68f5aec1c2c4d0091831addcac9287dbc4d04d395b5a22c16f8271fe166c"
+        },
+        "samples.txt": {
+          "file": "seed1/runtime/samples.txt.gz",
+          "gzip": true,
+          "sha256": "3b495ede1d03a1fde338a313b5d01401912367a9be82602dcf6e3ad7d7960c15",
+          "content_sha256": "3387517405e61aed12e4bded1fdaf5d9b5d8dab739edba8c8bfe1745a238e6c2"
+        }
+      },
+      "trusted": {
+        "oracle.txt": {
+          "file": "seed1/trusted/oracle.txt.gz",
+          "gzip": true,
+          "sha256": "3ef1e152b1bbc5e9890a3264d06695968ba1c95b85cf5dc28c4deac7ce6deabd",
+          "content_sha256": "ec288cc20dc1a1fe5a127cc02055ce30087afbc1eca02e7844b4c158434edefa"
+        }
+      },
+      "top": "replay_top",
+      "output_ports": [
+        {
+          "name": "m_axi_araddr",
+          "direction": "Out",
+          "width": 128,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 127,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_arburst",
+          "direction": "Out",
+          "width": 8,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 7,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_arcache",
+          "direction": "Out",
+          "width": 16,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 15,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_arid",
+          "direction": "Out",
+          "width": 32,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 31,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_arlen",
+          "direction": "Out",
+          "width": 32,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 31,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_arlock",
+          "direction": "Out",
+          "width": 4,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 3,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_arprot",
+          "direction": "Out",
+          "width": 12,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 11,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_arqos",
+          "direction": "Out",
+          "width": 16,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 15,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_arregion",
+          "direction": "Out",
+          "width": 16,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 15,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_arsize",
+          "direction": "Out",
+          "width": 12,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 11,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_aruser",
+          "direction": "Out",
+          "width": 4,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 3,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_arvalid",
+          "direction": "Out",
+          "width": 4,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 3,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_awaddr",
+          "direction": "Out",
+          "width": 128,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 127,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_awburst",
+          "direction": "Out",
+          "width": 8,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 7,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_awcache",
+          "direction": "Out",
+          "width": 16,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 15,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_awid",
+          "direction": "Out",
+          "width": 32,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 31,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_awlen",
+          "direction": "Out",
+          "width": 32,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 31,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_awlock",
+          "direction": "Out",
+          "width": 4,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 3,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_awprot",
+          "direction": "Out",
+          "width": 12,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 11,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_awqos",
+          "direction": "Out",
+          "width": 16,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 15,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_awregion",
+          "direction": "Out",
+          "width": 16,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 15,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_awsize",
+          "direction": "Out",
+          "width": 12,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 11,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_awuser",
+          "direction": "Out",
+          "width": 4,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 3,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_awvalid",
+          "direction": "Out",
+          "width": 4,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 3,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_bready",
+          "direction": "Out",
+          "width": 4,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 3,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_rready",
+          "direction": "Out",
+          "width": 4,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 3,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_wdata",
+          "direction": "Out",
+          "width": 128,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 127,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_wlast",
+          "direction": "Out",
+          "width": 4,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 3,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_wstrb",
+          "direction": "Out",
+          "width": 16,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 15,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_wuser",
+          "direction": "Out",
+          "width": 4,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 3,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_wvalid",
+          "direction": "Out",
+          "width": 4,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 3,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "s_axi_arready",
+          "direction": "Out",
+          "width": 4,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 3,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "s_axi_awready",
+          "direction": "Out",
+          "width": 4,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 3,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "s_axi_bid",
+          "direction": "Out",
+          "width": 32,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 31,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "s_axi_bresp",
+          "direction": "Out",
+          "width": 8,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 7,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "s_axi_buser",
+          "direction": "Out",
+          "width": 4,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 3,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "s_axi_bvalid",
+          "direction": "Out",
+          "width": 4,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 3,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "s_axi_rdata",
+          "direction": "Out",
+          "width": 128,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 127,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "s_axi_rid",
+          "direction": "Out",
+          "width": 32,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 31,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "s_axi_rlast",
+          "direction": "Out",
+          "width": 4,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 3,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "s_axi_rresp",
+          "direction": "Out",
+          "width": 8,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 7,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "s_axi_ruser",
+          "direction": "Out",
+          "width": 4,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 3,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "s_axi_rvalid",
+          "direction": "Out",
+          "width": 4,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 3,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "s_axi_wready",
+          "direction": "Out",
+          "width": 4,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 3,
+              "right": 0
+            }
+          ]
+        }
+      ],
+      "total_points": 43730,
+      "replay": {
+        "file": "seed1/replay.sv.gz",
+        "gzip": true,
+        "sha256": "12a8fe4b15e45df03442440eceb01e2c6cc7ad7a2bafde87bac3a202cab4f966",
+        "content_sha256": "709efcca7964f9838de82fdb442694f0be1c2ff8f40aa3f85640403c9ca0852b"
+      }
+    },
+    {
+      "name": "seed7",
+      "seed": 7,
+      "profile": null,
+      "runtime": {
+        "inputs.txt": {
+          "file": "seed7/runtime/inputs.txt.gz",
+          "gzip": true,
+          "sha256": "cc6a455f0c7e5e8f5cba807d48fe787357356434e93ba0db3262819d0a29233d",
+          "content_sha256": "a0f99efaecfa11cea62659e5fa69642d0f64e279f5ef9b5768af924185c3da9d"
+        },
+        "samples.txt": {
+          "file": "seed7/runtime/samples.txt.gz",
+          "gzip": true,
+          "sha256": "3b495ede1d03a1fde338a313b5d01401912367a9be82602dcf6e3ad7d7960c15",
+          "content_sha256": "3387517405e61aed12e4bded1fdaf5d9b5d8dab739edba8c8bfe1745a238e6c2"
+        }
+      },
+      "trusted": {
+        "oracle.txt": {
+          "file": "seed7/trusted/oracle.txt.gz",
+          "gzip": true,
+          "sha256": "b97414dbb17fb19cbbd8b04509a224808fdffeb68e154f5af9e7d9ba09e499bc",
+          "content_sha256": "1310f1544410c206a9c2f8f322d8d09893a951aac3d3f93b7e77caac4cec4dfb"
+        }
+      },
+      "top": "replay_top",
+      "output_ports": [
+        {
+          "name": "m_axi_araddr",
+          "direction": "Out",
+          "width": 128,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 127,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_arburst",
+          "direction": "Out",
+          "width": 8,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 7,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_arcache",
+          "direction": "Out",
+          "width": 16,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 15,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_arid",
+          "direction": "Out",
+          "width": 32,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 31,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_arlen",
+          "direction": "Out",
+          "width": 32,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 31,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_arlock",
+          "direction": "Out",
+          "width": 4,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 3,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_arprot",
+          "direction": "Out",
+          "width": 12,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 11,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_arqos",
+          "direction": "Out",
+          "width": 16,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 15,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_arregion",
+          "direction": "Out",
+          "width": 16,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 15,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_arsize",
+          "direction": "Out",
+          "width": 12,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 11,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_aruser",
+          "direction": "Out",
+          "width": 4,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 3,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_arvalid",
+          "direction": "Out",
+          "width": 4,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 3,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_awaddr",
+          "direction": "Out",
+          "width": 128,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 127,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_awburst",
+          "direction": "Out",
+          "width": 8,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 7,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_awcache",
+          "direction": "Out",
+          "width": 16,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 15,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_awid",
+          "direction": "Out",
+          "width": 32,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 31,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_awlen",
+          "direction": "Out",
+          "width": 32,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 31,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_awlock",
+          "direction": "Out",
+          "width": 4,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 3,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_awprot",
+          "direction": "Out",
+          "width": 12,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 11,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_awqos",
+          "direction": "Out",
+          "width": 16,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 15,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_awregion",
+          "direction": "Out",
+          "width": 16,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 15,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_awsize",
+          "direction": "Out",
+          "width": 12,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 11,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_awuser",
+          "direction": "Out",
+          "width": 4,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 3,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_awvalid",
+          "direction": "Out",
+          "width": 4,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 3,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_bready",
+          "direction": "Out",
+          "width": 4,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 3,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_rready",
+          "direction": "Out",
+          "width": 4,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 3,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_wdata",
+          "direction": "Out",
+          "width": 128,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 127,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_wlast",
+          "direction": "Out",
+          "width": 4,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 3,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_wstrb",
+          "direction": "Out",
+          "width": 16,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 15,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_wuser",
+          "direction": "Out",
+          "width": 4,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 3,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_wvalid",
+          "direction": "Out",
+          "width": 4,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 3,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "s_axi_arready",
+          "direction": "Out",
+          "width": 4,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 3,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "s_axi_awready",
+          "direction": "Out",
+          "width": 4,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 3,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "s_axi_bid",
+          "direction": "Out",
+          "width": 32,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 31,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "s_axi_bresp",
+          "direction": "Out",
+          "width": 8,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 7,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "s_axi_buser",
+          "direction": "Out",
+          "width": 4,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 3,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "s_axi_bvalid",
+          "direction": "Out",
+          "width": 4,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 3,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "s_axi_rdata",
+          "direction": "Out",
+          "width": 128,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 127,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "s_axi_rid",
+          "direction": "Out",
+          "width": 32,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 31,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "s_axi_rlast",
+          "direction": "Out",
+          "width": 4,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 3,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "s_axi_rresp",
+          "direction": "Out",
+          "width": 8,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 7,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "s_axi_ruser",
+          "direction": "Out",
+          "width": 4,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 3,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "s_axi_rvalid",
+          "direction": "Out",
+          "width": 4,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 3,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "s_axi_wready",
+          "direction": "Out",
+          "width": 4,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 3,
+              "right": 0
+            }
+          ]
+        }
+      ],
+      "total_points": 43730,
+      "replay": {
+        "file": "seed7/replay.sv.gz",
+        "gzip": true,
+        "sha256": "12a8fe4b15e45df03442440eceb01e2c6cc7ad7a2bafde87bac3a202cab4f966",
+        "content_sha256": "709efcca7964f9838de82fdb442694f0be1c2ff8f40aa3f85640403c9ca0852b"
+      }
+    },
+    {
+      "name": "seed42",
+      "seed": 42,
+      "profile": null,
+      "runtime": {
+        "inputs.txt": {
+          "file": "seed42/runtime/inputs.txt.gz",
+          "gzip": true,
+          "sha256": "18d5f67b7bc2293db01735cd7a22d3d56ba49b16f25b4bf7400d7f7f70966be3",
+          "content_sha256": "6b189e3ed029d8adf05220641364fde8497e5c181bc19af77e29a38f61e67985"
+        },
+        "samples.txt": {
+          "file": "seed42/runtime/samples.txt.gz",
+          "gzip": true,
+          "sha256": "3b495ede1d03a1fde338a313b5d01401912367a9be82602dcf6e3ad7d7960c15",
+          "content_sha256": "3387517405e61aed12e4bded1fdaf5d9b5d8dab739edba8c8bfe1745a238e6c2"
+        }
+      },
+      "trusted": {
+        "oracle.txt": {
+          "file": "seed42/trusted/oracle.txt.gz",
+          "gzip": true,
+          "sha256": "baa79a0e5da9226945930cb9a0981e5d95fd1e86bc40015e3b0c225feff9e199",
+          "content_sha256": "69588292114eb90e6f059dae9b243c8e7b665de4fc2771efded58797fa1c28b1"
+        }
+      },
+      "top": "replay_top",
+      "output_ports": [
+        {
+          "name": "m_axi_araddr",
+          "direction": "Out",
+          "width": 128,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 127,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_arburst",
+          "direction": "Out",
+          "width": 8,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 7,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_arcache",
+          "direction": "Out",
+          "width": 16,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 15,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_arid",
+          "direction": "Out",
+          "width": 32,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 31,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_arlen",
+          "direction": "Out",
+          "width": 32,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 31,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_arlock",
+          "direction": "Out",
+          "width": 4,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 3,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_arprot",
+          "direction": "Out",
+          "width": 12,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 11,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_arqos",
+          "direction": "Out",
+          "width": 16,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 15,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_arregion",
+          "direction": "Out",
+          "width": 16,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 15,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_arsize",
+          "direction": "Out",
+          "width": 12,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 11,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_aruser",
+          "direction": "Out",
+          "width": 4,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 3,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_arvalid",
+          "direction": "Out",
+          "width": 4,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 3,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_awaddr",
+          "direction": "Out",
+          "width": 128,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 127,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_awburst",
+          "direction": "Out",
+          "width": 8,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 7,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_awcache",
+          "direction": "Out",
+          "width": 16,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 15,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_awid",
+          "direction": "Out",
+          "width": 32,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 31,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_awlen",
+          "direction": "Out",
+          "width": 32,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 31,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_awlock",
+          "direction": "Out",
+          "width": 4,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 3,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_awprot",
+          "direction": "Out",
+          "width": 12,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 11,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_awqos",
+          "direction": "Out",
+          "width": 16,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 15,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_awregion",
+          "direction": "Out",
+          "width": 16,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 15,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_awsize",
+          "direction": "Out",
+          "width": 12,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 11,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_awuser",
+          "direction": "Out",
+          "width": 4,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 3,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_awvalid",
+          "direction": "Out",
+          "width": 4,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 3,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_bready",
+          "direction": "Out",
+          "width": 4,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 3,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_rready",
+          "direction": "Out",
+          "width": 4,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 3,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_wdata",
+          "direction": "Out",
+          "width": 128,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 127,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_wlast",
+          "direction": "Out",
+          "width": 4,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 3,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_wstrb",
+          "direction": "Out",
+          "width": 16,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 15,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_wuser",
+          "direction": "Out",
+          "width": 4,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 3,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "m_axi_wvalid",
+          "direction": "Out",
+          "width": 4,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 3,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "s_axi_arready",
+          "direction": "Out",
+          "width": 4,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 3,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "s_axi_awready",
+          "direction": "Out",
+          "width": 4,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 3,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "s_axi_bid",
+          "direction": "Out",
+          "width": 32,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 31,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "s_axi_bresp",
+          "direction": "Out",
+          "width": 8,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 7,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "s_axi_buser",
+          "direction": "Out",
+          "width": 4,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 3,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "s_axi_bvalid",
+          "direction": "Out",
+          "width": 4,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 3,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "s_axi_rdata",
+          "direction": "Out",
+          "width": 128,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 127,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "s_axi_rid",
+          "direction": "Out",
+          "width": 32,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 31,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "s_axi_rlast",
+          "direction": "Out",
+          "width": 4,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 3,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "s_axi_rresp",
+          "direction": "Out",
+          "width": 8,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 7,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "s_axi_ruser",
+          "direction": "Out",
+          "width": 4,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 3,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "s_axi_rvalid",
+          "direction": "Out",
+          "width": 4,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 3,
+              "right": 0
+            }
+          ]
+        },
+        {
+          "name": "s_axi_wready",
+          "direction": "Out",
+          "width": 4,
+          "dimensions": [
+            {
+              "kind": "packed",
+              "left": 3,
+              "right": 0
+            }
+          ]
+        }
+      ],
+      "total_points": 43730,
+      "replay": {
+        "file": "seed42/replay.sv.gz",
+        "gzip": true,
+        "sha256": "12a8fe4b15e45df03442440eceb01e2c6cc7ad7a2bafde87bac3a202cab4f966",
+        "content_sha256": "709efcca7964f9838de82fdb442694f0be1c2ff8f40aa3f85640403c9ca0852b"
+      }
+    }
+  ],
+  "comparators": {
+    "trusted_stream.py": {
+      "file": "comparators/trusted_stream.py",
+      "gzip": false,
+      "sha256": "4c83b160fcd70f8500074e28f2e10dd71c510c2fa85619daac15582e3e46d545",
+      "content_sha256": "4c83b160fcd70f8500074e28f2e10dd71c510c2fa85619daac15582e3e46d545"
+    },
+    "compare.py": {
+      "file": "comparators/compare.py",
+      "gzip": false,
+      "sha256": "71f5545838d160a22984cda1b6a1a60559f7a21dda2075ffd2638ee7011389b2",
+      "content_sha256": "71f5545838d160a22984cda1b6a1a60559f7a21dda2075ffd2638ee7011389b2"
+    }
+  },
+  "qualification": "MIGRATED_PENDING_FRESH_POSITIVE_AND_NEGATIVE_CONTROLS",
+  "binding_migrations": []
+}

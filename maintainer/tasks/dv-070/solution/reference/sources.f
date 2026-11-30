@@ -1,1 +1,2 @@
-native_witness.sv
+model/model.sv
+uvm_tb.sv

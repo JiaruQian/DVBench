@@ -32587,6 +32587,7 @@ default: `uvm_fatal("SEED","unsupported fixed evaluation seed")
 endcase
 equality_gate_witnesses();
 idle_priority_witnesses();
+early_miss_write_witnesses();
 endtask
 endclass
 class driver extends uvm_driver#(transaction);

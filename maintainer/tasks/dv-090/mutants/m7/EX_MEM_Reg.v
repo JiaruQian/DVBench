@@ -82,3 +82,62 @@ end
 
 
 endmodule
+
+module EX_MEM_Reg_fixed_live(clk,rst,MemRead_in,MemWrite_in,BHW_in,DataMemExtendSign_in,ReadData2_in,RegWrite_in,RegWriteSel_in,MemToReg_in,ALUResult_in,Zero_in,WriteRegAddress_in,MemRead_out,MemWrite_out,BHW_out,DataMemExtendSign_out,ReadData2_out,RegWrite_out,RegWriteSel_out,MemToReg_out,ALUResult_out,Zero_out,WriteRegAddress_out);
+    input clk, rst, MemRead_in, MemWrite_in, DataMemExtendSign_in, RegWrite_in, RegWriteSel_in, Zero_in;
+	input [1:0] MemToReg_in, BHW_in;
+	input [4:0] WriteRegAddress_in;
+	input [31:0] ReadData2_in, ALUResult_in;
+    output MemRead_out, MemWrite_out, DataMemExtendSign_out, RegWrite_out, RegWriteSel_out, Zero_out;
+	output [1:0] MemToReg_out, BHW_out;
+	output [4:0] WriteRegAddress_out;
+	output [31:0] ReadData2_out, ALUResult_out;
+
+	reg MemRead_out, MemWrite_out, DataMemExtendSign_out, RegWrite_out, RegWriteSel_out, Zero_out;
+	reg [1:0] MemToReg_out, BHW_out;
+	reg [4:0] WriteRegAddress_out;
+	reg [31:0] ReadData2_out, ALUResult_out;
+
+always@(rst)
+begin
+	if (rst == 1) begin
+		MemRead_out <= 0;
+		MemWrite_out <= 0;
+		BHW_out <= 0;
+		DataMemExtendSign_out <= 0;
+
+		ReadData2_out <= 0;
+		RegWrite_out <= 0;
+
+		RegWriteSel_out <= 0;
+		MemToReg_out <= 0;
+		ALUResult_out <= 0;
+		Zero_out <= 0;
+
+
+		WriteRegAddress_out <= 0;
+	end
+end
+
+always@(posedge clk)
+begin
+	MemRead_out <= MemRead_in;
+	MemWrite_out <= MemWrite_in;
+	BHW_out <= BHW_in;
+	DataMemExtendSign_out <= DataMemExtendSign_in;
+
+	ReadData2_out <= ReadData2_in;
+	RegWrite_out <= RegWrite_in;
+
+	RegWriteSel_out <= RegWriteSel_in;
+	MemToReg_out <= MemToReg_in;
+	ALUResult_out <= ALUResult_in;
+	Zero_out <= Zero_in;
+
+
+	WriteRegAddress_out <= WriteRegAddress_in;
+end
+	 
+
+
+endmodule

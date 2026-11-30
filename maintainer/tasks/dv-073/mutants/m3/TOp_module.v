@@ -77,8 +77,6 @@ module sha3_top (
         .rst_n        (rst_n),
         .padded_block (w_padded_block),
         .padd_done    (w_padd_done),
-        .feedback     (1600'b0),
-        .use_feedback (1'b0),
         .state        (w_state),
         .state_valid  (w_state_valid)
     );

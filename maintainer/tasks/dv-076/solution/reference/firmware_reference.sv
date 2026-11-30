@@ -63,13 +63,15 @@ task run_phase(uvm_phase phase);
         for(int edge_index=1;edge_index<=item.cycles;edge_index++) begin
             bus.input_data=$urandom;
             if(edge_index==21) begin
-                case(item.session%6)
+                case(item.session%8)
                     0:bus.input_data=0;
                     1:bus.input_data=32'hfffffffc;
                     2:bus.input_data=32'hffffffff;
                     3:bus.input_data=32'h7fffffff;
                     4:bus.input_data=32'h80000000;
                     5:bus.input_data=$urandom;
+                    6:bus.input_data=32'hfffffff5;
+                    7:bus.input_data=32'hfffffff8;
                 endcase
             end
             @(negedge bus.i_clk);

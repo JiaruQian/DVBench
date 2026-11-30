@@ -23,7 +23,8 @@ always @(posedge clk or posedge rst) begin
     for(integer digit=0;digit<4;digit++) stopwatch_digits[digit]<=0;
     for(integer digit=0;digit<6;digit++) watch_digits[digit]<=0;
   end else begin
-    elapsed<=elapsed+1;
+    // Only elapsed modulo the 800000-edge scan period is needed.
+    elapsed<=(elapsed+1)%800000;
     phase<=(phase+1)%100000;
     for(integer button=0;button<4;button++) begin
       edge_seen[button]<=&histories[button];
@@ -51,6 +52,7 @@ always @(posedge clk or posedge rst) begin
       watch_phase<=(watch_phase+1)%1000000;
       if(watch_phase==999999) watch_tick<=1;
     end
+    if(stopwatch_tick || control==3) begin
     carry=stopwatch_tick;
     for(integer digit=0;digit<4;digit++) begin
       if(carry) begin
@@ -58,6 +60,8 @@ always @(posedge clk or posedge rst) begin
         carry=reverse_direction ? stopwatch_digits[digit]==0 : stopwatch_digits[digit]==stopwatch_radix[digit]-1;
       end else if(control==3) stopwatch_digits[digit]<=0;
     end
+    end
+    if(watch_tick || (control>=6 && (pulses[2] || pulses[3]))) begin
     carry=watch_tick;
     chosen=control-5;
     movement=pulses[2] ? 1 : (pulses[3] ? -1 : 0);
@@ -67,6 +71,7 @@ always @(posedge clk or posedge rst) begin
         carry=watch_digits[digit]==watch_radix[digit]-1;
       end else if(control>=6 && digit==chosen && movement!=0)
         watch_digits[digit]<=(watch_digits[digit]+movement+watch_radix[digit])%watch_radix[digit];
+    end
     end
   end
 end

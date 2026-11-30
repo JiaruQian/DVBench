@@ -139,6 +139,20 @@
       "checker": "An independent input-history predictor calculates all native outputs according to the defined priorities, comparing them using four-state actual!==expected at 1ns after rising edges, 1ns after falling edges, and 0.5ns after asynchronous Reset; expected values read only reset, inputs, and history, not DUT results. Any mismatch reports UVM_ERROR and identifies the seed/cycle/port. Record the actual stimulus, comparison count, and boundary hits for this scenario; report an error for an empty scenario; functional coverage cannot replace error checking. Rejection uses old acceptance, so the first decision at n=7 may reflect only the first five unicast comparisons, and subsequent edges may decide again; it does not read the last-byte result just completed on this edge.",
       "implementation_id": "V-address",
       "source": "reference_pkg.sv:port_scoreboard.write; histories.svh:histories"
+    },
+    {
+      "test_id": "T-maintenance-full-domain",
+      "feature_ids": [
+        "F-count"
+      ],
+      "requirement_ids": [
+        "R-ETH7FBC-004"
+      ],
+      "stimulus": "Existing frame histories now vary all 48 MAC bits. Additional legal Preamble history holds MRxDV=1 and MRxD=3 for 65540 clocks after reset and Idle preparation, crossing the complete 16-bit byte counter including wraparound; no internal forcing or shortened timing. A nine-nibble data segment followed by DV deassertion tests the dribble end phase. Every cycle is still checked by the independent model; original CRC residue/width histories remain.",
+      "expected": "Public native behavior remains governed by the unchanged specification; every observed output is predicted only from input history.",
+      "checker": "Retain existing independent model and four-state scoreboard. Any mismatch fails; coverage does not mask functional errors.",
+      "implementation_id": "histories",
+      "source": "histories.svh"
     }
   ]
 }

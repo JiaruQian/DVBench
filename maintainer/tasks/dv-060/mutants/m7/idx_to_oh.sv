@@ -31,7 +31,9 @@
 module idx_to_oh #(
 	parameter NUM_SIGNALS = 4,
 	parameter DIRECTION = "LSB0",
-	parameter INDEX_WIDTH = $clog2(NUM_SIGNALS)
+	parameter INDEX_WIDTH = $clog2(NUM_SIGNALS),
+	parameter STATIC_INDEX_ENABLE = 0,
+	parameter [INDEX_WIDTH-1:0] STATIC_INDEX = 0
 ) (
 	input        [INDEX_WIDTH - 1:0] index,
 	output logic [NUM_SIGNALS - 1:0] one_hot
@@ -40,7 +42,13 @@ module idx_to_oh #(
 	genvar i;
 	generate
 		for (i = 0; i < NUM_SIGNALS; i++) begin
-			if (DIRECTION == "LSB0") begin
+			if (STATIC_INDEX_ENABLE) begin : fixed_index
+				if ((DIRECTION == "LSB0") ? (STATIC_INDEX == i) : (STATIC_INDEX == (NUM_SIGNALS-1-i))) begin
+					assign one_hot[i] = 1'b1;
+				end else begin
+					assign one_hot[i] = 1'b0;
+				end
+			end else if (DIRECTION == "LSB0") begin
 				assign one_hot[i] = index == i;
 			end else begin
 				assign one_hot[i] = index == (NUM_SIGNALS-1-i);

@@ -153,6 +153,8 @@ package dvbench_test_pkg;
       tick(1,0,0,0,0,17,1); tick(1,0,0,0,0,3,1);
       tick(0,0,0,0,0,9,1);
       frame(5);
+      // Full-width legal frames exercise each RAM word repeatedly in both directions.
+      for(int p=0;p<64;p++) frame(6);
       $display("FFT_INPUT_DIGEST=%08x",input_digest);
     endtask
   endclass
@@ -163,7 +165,7 @@ package dvbench_test_pkg;
     function new(string n="dvbench_test",uvm_component p=null); super.new(n,p); endfunction
     function void build_phase(uvm_phase phase);
       env=fft_env::type_id::create("env",this);
-      uvm_root::get().set_timeout(300us,1);
+      uvm_root::get().set_timeout(600us,1);
     endfunction
     task run_phase(uvm_phase phase);
       fft_sequence sequence_h=fft_sequence::type_id::create("sequence_h");

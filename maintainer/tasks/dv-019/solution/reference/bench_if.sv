@@ -80,5 +80,34 @@ kb_ps2c=0;cycles(3);kb_ps2c=1;cycles(20);
 uart_rx=0;cycles(100);rst_n=0;cycles(3);uart_rx=1;rst_n=1;cycles(32);serial_frame(8'ha5);read_uart();
 uart_rd_uart=1;uart_wr_uart=1;cycles(1);uart_rd_uart=0;uart_wr_uart=0;cycles(1000);
 timing_witnesses();
+// Every reachable ASCII key is presented through actual PS/2 traffic; reset
+// separates histories so f0 and shift codes cannot silently bias later keys.
+for(integer shifted=0;shifted<2;shifted++) begin
+ for(integer code=0;code<256;code++) begin
+  timing_reset();
+  if(shifted) keyboard_frame(8'h12);
+  keyboard_frame(code);cycles(2);
+  if(code!=8'h12 && code!=8'h59 && code!=8'hf0) begin
+   if(pred_kb_fifo_empty!==1'b0 || pred_kb_rd_data!=={1'(shifted),8'(code)})
+    uvm_pkg::uvm_report_error("ASCII_DOMAIN","Required scan-code history was not reached",uvm_pkg::UVM_NONE);
+   read_keyboard();
+  end
+ end
+end
+ // UART read requests can remain asserted while a serial byte completes.
+ // Exercise empty, partially occupied and full receive queues independently.
+ for(integer fill=0;fill<=4;fill++) begin
+  timing_reset();
+  for(integer q=0;q<fill;q++) serial_frame(8'h40+q);
+  uart_rd_uart=1;serial_frame(8'ha7);uart_rd_uart=0;cycles(4);
+  repeat(6) read_uart();
+ end
+ // Keep the transmit writer active across a natural transmit-complete dequeue.
+ timing_reset();
+ for(integer c=0;c<1500;c++) begin
+  uart_wr_uart=1;uart_wr_data=$urandom;cycles(1);
+ end
+ uart_wr_uart=0;cycles(4000);
+ timing_reset();
 endtask
 endinterface

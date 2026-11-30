@@ -16,6 +16,8 @@ class reference_driver extends uvm_driver #(reference_item);
     if(!uvm_config_db#(virtual reference_if)::get(this,"","vif",vif)) `uvm_fatal("VIF","missing interface")
   endfunction
   task run_phase(uvm_phase phase);
+    uvm_report_server srv;
+    srv=uvm_report_server::get_server();
     forever begin
       seq_item_port.get_next_item(req);
       #(req.delay_ns);
@@ -23,6 +25,7 @@ class reference_driver extends uvm_driver #(reference_item);
       vif.valid_mask=req.valid_mask; vif.tag=req.tag;
       if(req.clock_cycles>0) begin
         for(int clock_index=0;clock_index<req.clock_cycles;clock_index++) begin
+          if(clock_index%1000==0 && srv.get_severity_count(UVM_ERROR)>0) break;
           vif.clk=0; #4; vif.clk=1; #1;
           if(clock_index%req.probe_stride==0 || clock_index<8 || clock_index>=req.clock_cycles-8) ->vif.observe;
           #3;
@@ -110,8 +113,13 @@ class reference_sequence extends uvm_sequence #(reference_item);
   logic [1023:0] pins='0;
   int serial=0;
   function new(string name="reference_sequence"); super.new(name); endfunction
+  function bit failed();
+    uvm_report_server srv=uvm_report_server::get_server();
+    return srv.get_severity_count(UVM_ERROR)>0;
+  endfunction
   task send(logic [1023:0] mask, int tag=0, int delay_ns=4);
     reference_item item;
+    if(failed()) return;
     item=reference_item::type_id::create("stimulus"); start_item(item);
     item.inputs=pins; item.valid_mask=mask; item.tag=tag; item.delay_ns=delay_ns;
     serial++; finish_item(item);
@@ -119,6 +127,7 @@ class reference_sequence extends uvm_sequence #(reference_item);
   
   task hold_native(int cycles,int tag=0,int stride=1000);
     reference_item item;
+    if(failed()) return;
     item=reference_item::type_id::create("long_native_clock_history"); start_item(item);
     item.inputs=pins; item.valid_mask=1024'hfffff; item.tag=tag; item.clock_cycles=cycles; item.probe_stride=stride;
     finish_item(item);
@@ -159,11 +168,29 @@ class reference_sequence extends uvm_sequence #(reference_item);
     for(int switch_value=0;switch_value<8;switch_value++) begin pins[6 +: 3]=switch_value; send(1024'hfffff,14); end
     pins[5 +: 1]=1; send(1024'hfffff,15); pins[5 +: 1]=0; hold_native(800010,15);
     pins='0;pins[5]=1;send(1024'hfffff,20);hold_native(3,20,1);
-    pins[5]=0;pins[6+:3]=6;hold_native(20,20,1);
+    pins[5]=0;pins[6+:3]=2;hold_native(20,20,1);
+    pins[6+:3]=6;hold_native(20,20,1);
     press(2);hold_native(850000,21);
     pins[6+:3]=7;hold_native(850000,22);
     press(1);press(2);hold_native(850000,23);
     pins[6+:3]=6;hold_native(850000,24);
+    // Exercise both directions and every digit value using qualified public buttons.
+    for(int cursor=0;cursor<5;cursor++) begin
+      repeat(cursor==4 ? 24 : ((cursor==1 || cursor==3) ? 6 : 10)) press(2);
+      press(3);press(2);
+      press(1);
+    end
+    pins='0;pins[5]=1;send(1024'hfffff,25);hold_native(3,25,1);
+    pins[5]=0;pins[6+:3]=2;hold_native(20,25,1);
+    pins[6+:3]=6;hold_native(20,25,1);
+    for(int cursor=0;cursor<5;cursor++) begin press(3);press(1);end
+    pins[6+:3]=3;hold_native(102000000,26);
+    // Reverse borrow from zero, then forward carry back through the full day.
+    pins='0;pins[5]=1;send(1024'hfffff,27);hold_native(3,27,1);
+    pins[5]=0;hold_native(20,27,1);press(3);press(0);
+    hold_native(1200000,28);press(0);press(3);press(0);
+    hold_native(10000000,29);press(0);
+
   endtask
 
 endclass

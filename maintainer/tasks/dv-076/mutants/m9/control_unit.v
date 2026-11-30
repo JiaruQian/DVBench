@@ -92,18 +92,6 @@ always @(*) begin
                     alu_op              <= 2'b00;
                     o_bu_jb_ctrl        <= 1'b0;
                 end
-    `OPCODE_BRANCH : 
-                begin
-                    o_alu_op_src_ctrl   <= 1'b0;
-                    o_branch            <= 1'b1;
-                    o_jump              <= 1'b0;
-                    o_sx_imm_src_ctrl   <= 3'b010;
-                    o_rf_we_ctrl        <= 1'b0;
-                    o_mem_we            <= 1'b0;
-                    o_rf_wb_scr_ctrl    <= 3'b000;
-                    alu_op              <= 2'b01;
-                    o_bu_jb_ctrl        <= 1'b1;
-                end
     `OPCODE_IMM : 
                 begin
                     o_alu_op_src_ctrl   <= 1'b1;
@@ -114,42 +102,6 @@ always @(*) begin
                     o_mem_we            <= 1'b0;
                     o_rf_wb_scr_ctrl    <= 3'b000;
                     alu_op              <= 2'b10;
-                    o_bu_jb_ctrl        <= 1'b0;
-                end
-    `OPCODE_OP : 
-                begin
-                    o_alu_op_src_ctrl   <= 1'b0;
-                    o_branch            <= 1'b0;
-                    o_jump              <= 1'b0;
-                    o_sx_imm_src_ctrl   <= 3'b000;
-                    o_rf_we_ctrl        <= 1'b1;
-                    o_mem_we            <= 1'b0;
-                    o_rf_wb_scr_ctrl    <= 3'b000;
-                    alu_op              <= 2'b10;
-                    o_bu_jb_ctrl        <= 1'b0;
-                end
-    `OPCODE_LUI : 
-                begin
-                    o_alu_op_src_ctrl   <= 1'b0;
-                    o_branch            <= 1'b0;
-                    o_jump              <= 1'b0;
-                    o_sx_imm_src_ctrl   <= 3'b100;
-                    o_rf_we_ctrl        <= 1'b1;
-                    o_mem_we            <= 1'b0;
-                    o_rf_wb_scr_ctrl    <= 3'b011;
-                    alu_op              <= 2'b00;
-                    o_bu_jb_ctrl        <= 1'b0;
-                end
-    `OPCODE_AUIPC : 
-                begin
-                    o_alu_op_src_ctrl   <= 1'b0;
-                    o_branch              <= 1'b0;
-                    o_jump                <= 1'b0;
-                    o_sx_imm_src_ctrl   <= 3'b100;
-                    o_rf_we_ctrl        <= 1'b1;
-                    o_mem_we            <= 1'b0;
-                    o_rf_wb_scr_ctrl    <= 3'b100;
-                    alu_op              <= 2'b00;
                     o_bu_jb_ctrl        <= 1'b0;
                 end
     `OPCODE_JAL : 
@@ -165,18 +117,6 @@ always @(*) begin
                     o_bu_jb_ctrl        <= 1'b1;
                 end
 
-    `OPCODE_JALR : 
-                begin
-                    o_alu_op_src_ctrl   <= 1'b0;
-                    o_branch            <= 1'b1;
-                    o_jump              <= 1'b1;
-                    o_sx_imm_src_ctrl   <= 3'b000;
-                    o_rf_we_ctrl        <= 1'b1;
-                    o_mem_we            <= 1'b0;
-                    o_rf_wb_scr_ctrl    <= 3'b010;
-                    alu_op              <= 2'b00;
-                    o_bu_jb_ctrl        <= 1'b0;
-                end
 
     default : 
             begin

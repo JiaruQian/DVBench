@@ -1,0 +1,224 @@
+{
+  "task_id": "dv-089",
+  "source_version": "d089-v1",
+  "source_index_sha256": "44592cd9ffc9427cbaec7fbe60709ac3d796546c43a98b499f8b9ce78cbd1dd8",
+  "task_files": {
+    "mutant-names.json": "d67168d7a39aaf662f4a0cddb3ea86ab336c81314edb48bd7b72d57892d15426",
+    "mutants/m1/backfill/cpu_pkg.sv": "81effd5e780351a773602be28b5bbbe9c860f693b0f2c0fe262b0d40cbce6e29",
+    "mutants/m1/cpu_alu.sv": "2a44d4335baf09a2245c184dfe766b05b16ed329e13b9ce5bf76973791380a5c",
+    "mutants/m1/cpu_core.sv": "a3a60792757d03cbd69c1c49714beb2745b25ebff69f8360b62b015a7d31ea14",
+    "mutants/m1/cpu_csr.sv": "9f13d9b2f680799a7d94a8393dd928131f1a4b8870880c9586eb1652eee4ac73",
+    "mutants/m1/cpu_decode.sv": "2f43ca7dae54b2f8b665d69c6d03bd74176d1ce907904abc9c692aa864fceb10",
+    "mutants/m1/cpu_hazard.sv": "2c98e2458be3d5a612b3cd471ccc70efb91f599de3f1e68e806880173dd0e1d7",
+    "mutants/m1/cpu_register_file.sv": "b99b7e439672d84307bfc9034c951d711e212aeb257df212a964865d68be9e86",
+    "mutants/m10/backfill/cpu_pkg.sv": "81effd5e780351a773602be28b5bbbe9c860f693b0f2c0fe262b0d40cbce6e29",
+    "mutants/m10/cpu_alu.sv": "2a44d4335baf09a2245c184dfe766b05b16ed329e13b9ce5bf76973791380a5c",
+    "mutants/m10/cpu_core.sv": "2150b4ecad5a5be79c07e8f360706f4f1197c95c50229ff9cb3052846ef4ada7",
+    "mutants/m10/cpu_csr.sv": "9f13d9b2f680799a7d94a8393dd928131f1a4b8870880c9586eb1652eee4ac73",
+    "mutants/m10/cpu_decode.sv": "2f43ca7dae54b2f8b665d69c6d03bd74176d1ce907904abc9c692aa864fceb10",
+    "mutants/m10/cpu_hazard.sv": "2c98e2458be3d5a612b3cd471ccc70efb91f599de3f1e68e806880173dd0e1d7",
+    "mutants/m10/cpu_register_file.sv": "b99b7e439672d84307bfc9034c951d711e212aeb257df212a964865d68be9e86",
+    "mutants/m2/backfill/cpu_pkg.sv": "81effd5e780351a773602be28b5bbbe9c860f693b0f2c0fe262b0d40cbce6e29",
+    "mutants/m2/cpu_alu.sv": "2a44d4335baf09a2245c184dfe766b05b16ed329e13b9ce5bf76973791380a5c",
+    "mutants/m2/cpu_core.sv": "d14571ae3d6f11b2e627dac78730777deb80c28572c810234ea542c34b95dfaf",
+    "mutants/m2/cpu_csr.sv": "bc9b9ab01729385f1f4ae8d273f53bbada99bb17ee57bbd356891b2fe8194d32",
+    "mutants/m2/cpu_decode.sv": "2f43ca7dae54b2f8b665d69c6d03bd74176d1ce907904abc9c692aa864fceb10",
+    "mutants/m2/cpu_hazard.sv": "2c98e2458be3d5a612b3cd471ccc70efb91f599de3f1e68e806880173dd0e1d7",
+    "mutants/m2/cpu_register_file.sv": "b99b7e439672d84307bfc9034c951d711e212aeb257df212a964865d68be9e86",
+    "mutants/m3/backfill/cpu_pkg.sv": "81effd5e780351a773602be28b5bbbe9c860f693b0f2c0fe262b0d40cbce6e29",
+    "mutants/m3/cpu_alu.sv": "2a44d4335baf09a2245c184dfe766b05b16ed329e13b9ce5bf76973791380a5c",
+    "mutants/m3/cpu_core.sv": "d14571ae3d6f11b2e627dac78730777deb80c28572c810234ea542c34b95dfaf",
+    "mutants/m3/cpu_csr.sv": "9f13d9b2f680799a7d94a8393dd928131f1a4b8870880c9586eb1652eee4ac73",
+    "mutants/m3/cpu_decode.sv": "840744b4da0d5406d810c884f9e8a84e9816dfe8b0625108e03f3bb229398548",
+    "mutants/m3/cpu_hazard.sv": "2c98e2458be3d5a612b3cd471ccc70efb91f599de3f1e68e806880173dd0e1d7",
+    "mutants/m3/cpu_register_file.sv": "b99b7e439672d84307bfc9034c951d711e212aeb257df212a964865d68be9e86",
+    "mutants/m4/backfill/cpu_pkg.sv": "81effd5e780351a773602be28b5bbbe9c860f693b0f2c0fe262b0d40cbce6e29",
+    "mutants/m4/cpu_alu.sv": "2a44d4335baf09a2245c184dfe766b05b16ed329e13b9ce5bf76973791380a5c",
+    "mutants/m4/cpu_core.sv": "d14571ae3d6f11b2e627dac78730777deb80c28572c810234ea542c34b95dfaf",
+    "mutants/m4/cpu_csr.sv": "9f13d9b2f680799a7d94a8393dd928131f1a4b8870880c9586eb1652eee4ac73",
+    "mutants/m4/cpu_decode.sv": "1327a0ecad0f1c92fdc5ae48a599bda4ecab9536faaf28d01cb96152b7a76037",
+    "mutants/m4/cpu_hazard.sv": "2c98e2458be3d5a612b3cd471ccc70efb91f599de3f1e68e806880173dd0e1d7",
+    "mutants/m4/cpu_register_file.sv": "b99b7e439672d84307bfc9034c951d711e212aeb257df212a964865d68be9e86",
+    "mutants/m5/backfill/cpu_pkg.sv": "81effd5e780351a773602be28b5bbbe9c860f693b0f2c0fe262b0d40cbce6e29",
+    "mutants/m5/cpu_alu.sv": "2a44d4335baf09a2245c184dfe766b05b16ed329e13b9ce5bf76973791380a5c",
+    "mutants/m5/cpu_core.sv": "faedd9f314c8dd4a771b9a58925e0e72ac3a8f24e0a73870f8cb360d754af693",
+    "mutants/m5/cpu_csr.sv": "9f13d9b2f680799a7d94a8393dd928131f1a4b8870880c9586eb1652eee4ac73",
+    "mutants/m5/cpu_decode.sv": "2f43ca7dae54b2f8b665d69c6d03bd74176d1ce907904abc9c692aa864fceb10",
+    "mutants/m5/cpu_hazard.sv": "2c98e2458be3d5a612b3cd471ccc70efb91f599de3f1e68e806880173dd0e1d7",
+    "mutants/m5/cpu_register_file.sv": "b99b7e439672d84307bfc9034c951d711e212aeb257df212a964865d68be9e86",
+    "mutants/m6/backfill/cpu_pkg.sv": "81effd5e780351a773602be28b5bbbe9c860f693b0f2c0fe262b0d40cbce6e29",
+    "mutants/m6/cpu_alu.sv": "2a44d4335baf09a2245c184dfe766b05b16ed329e13b9ce5bf76973791380a5c",
+    "mutants/m6/cpu_core.sv": "d14571ae3d6f11b2e627dac78730777deb80c28572c810234ea542c34b95dfaf",
+    "mutants/m6/cpu_csr.sv": "1dd50c26bd12fe90f8bf7f707e7e9e4ea728275ef28da46f7e09eb6d10f54a97",
+    "mutants/m6/cpu_decode.sv": "2f43ca7dae54b2f8b665d69c6d03bd74176d1ce907904abc9c692aa864fceb10",
+    "mutants/m6/cpu_hazard.sv": "2c98e2458be3d5a612b3cd471ccc70efb91f599de3f1e68e806880173dd0e1d7",
+    "mutants/m6/cpu_register_file.sv": "b99b7e439672d84307bfc9034c951d711e212aeb257df212a964865d68be9e86",
+    "mutants/m7/backfill/cpu_pkg.sv": "81effd5e780351a773602be28b5bbbe9c860f693b0f2c0fe262b0d40cbce6e29",
+    "mutants/m7/cpu_alu.sv": "2a44d4335baf09a2245c184dfe766b05b16ed329e13b9ce5bf76973791380a5c",
+    "mutants/m7/cpu_core.sv": "d14571ae3d6f11b2e627dac78730777deb80c28572c810234ea542c34b95dfaf",
+    "mutants/m7/cpu_csr.sv": "9f13d9b2f680799a7d94a8393dd928131f1a4b8870880c9586eb1652eee4ac73",
+    "mutants/m7/cpu_decode.sv": "2f43ca7dae54b2f8b665d69c6d03bd74176d1ce907904abc9c692aa864fceb10",
+    "mutants/m7/cpu_hazard.sv": "b31700a0954ca53fbf59c73cb5949880275566b8b973bcbf970431a420f8c222",
+    "mutants/m7/cpu_register_file.sv": "b99b7e439672d84307bfc9034c951d711e212aeb257df212a964865d68be9e86",
+    "mutants/m8/backfill/cpu_pkg.sv": "81effd5e780351a773602be28b5bbbe9c860f693b0f2c0fe262b0d40cbce6e29",
+    "mutants/m8/cpu_alu.sv": "2a44d4335baf09a2245c184dfe766b05b16ed329e13b9ce5bf76973791380a5c",
+    "mutants/m8/cpu_core.sv": "5fecb6e52226c2adebed0d18929813a549d38d9c91035b64e28b1d358b231e1d",
+    "mutants/m8/cpu_csr.sv": "9f13d9b2f680799a7d94a8393dd928131f1a4b8870880c9586eb1652eee4ac73",
+    "mutants/m8/cpu_decode.sv": "2f43ca7dae54b2f8b665d69c6d03bd74176d1ce907904abc9c692aa864fceb10",
+    "mutants/m8/cpu_hazard.sv": "2c98e2458be3d5a612b3cd471ccc70efb91f599de3f1e68e806880173dd0e1d7",
+    "mutants/m8/cpu_register_file.sv": "b99b7e439672d84307bfc9034c951d711e212aeb257df212a964865d68be9e86",
+    "mutants/m9/backfill/cpu_pkg.sv": "81effd5e780351a773602be28b5bbbe9c860f693b0f2c0fe262b0d40cbce6e29",
+    "mutants/m9/cpu_alu.sv": "2a44d4335baf09a2245c184dfe766b05b16ed329e13b9ce5bf76973791380a5c",
+    "mutants/m9/cpu_core.sv": "e2d18a7d8d34fa17ae8d4e053b2d77fd7f6ea150abb0863498ba04e633c33edd",
+    "mutants/m9/cpu_csr.sv": "9f13d9b2f680799a7d94a8393dd928131f1a4b8870880c9586eb1652eee4ac73",
+    "mutants/m9/cpu_decode.sv": "2f43ca7dae54b2f8b665d69c6d03bd74176d1ce907904abc9c692aa864fceb10",
+    "mutants/m9/cpu_hazard.sv": "2c98e2458be3d5a612b3cd471ccc70efb91f599de3f1e68e806880173dd0e1d7",
+    "mutants/m9/cpu_register_file.sv": "b99b7e439672d84307bfc9034c951d711e212aeb257df212a964865d68be9e86",
+    "rtl/backfill/cpu_pkg.sv": "81effd5e780351a773602be28b5bbbe9c860f693b0f2c0fe262b0d40cbce6e29",
+    "rtl/cpu_alu.sv": "2a44d4335baf09a2245c184dfe766b05b16ed329e13b9ce5bf76973791380a5c",
+    "rtl/cpu_core.sv": "d14571ae3d6f11b2e627dac78730777deb80c28572c810234ea542c34b95dfaf",
+    "rtl/cpu_csr.sv": "9f13d9b2f680799a7d94a8393dd928131f1a4b8870880c9586eb1652eee4ac73",
+    "rtl/cpu_decode.sv": "2f43ca7dae54b2f8b665d69c6d03bd74176d1ce907904abc9c692aa864fceb10",
+    "rtl/cpu_hazard.sv": "2c98e2458be3d5a612b3cd471ccc70efb91f599de3f1e68e806880173dd0e1d7",
+    "rtl/cpu_register_file.sv": "b99b7e439672d84307bfc9034c951d711e212aeb257df212a964865d68be9e86",
+    "runtime-evaluation.json": "b050e89d943ee773acde90d441a5713fb3717d217f08e1aabc2195213a04e1e7",
+    "solution/reference/cpu_bus.sv": "8d4aa161763d2ddafab4f32e1132bdbf901469861114ab964542e750b7a08b22",
+    "solution/reference/cpu_reference_pkg.sv": "57466948c73d8d66045a63436da92a8fb839da70ba088a22f56db7b84084cf7b",
+    "solution/reference/dvbench_top.sv": "bd6eef91fd9b699b7b4b7b1f63406ffa7cedc0bd46a9c3bb9e58b893fff4c27c",
+    "solution/reference/flow/features.json": "aca72e7253026dcf9c3529af92c3698bc68a6c4e462c8c7e6f44e31cfccc97d0",
+    "solution/reference/flow/features.md": "0942a3ce52428202128d4c510710010102dd8e3fc55f6f1ad4a63d84f9ed41b0",
+    "solution/reference/flow/testplan.json": "01d360fb0986efe6703314e05a1bfe249bc6d2d7b553af8d18534a54ce7b38d6",
+    "solution/reference/flow/testplan.md": "34bc8cc040dfd347287213ae2dc171de1beaa9188cf2aeab45f5ab8a200e5cf4",
+    "solution/reference/model/model.sv": "f4f62ca9bc07dc9e14b4a122866e7e84e6cf7885cda70bb6118481cf28845a43",
+    "solution/reference/sources.f": "1cec3aeb9d3a47ae8a48ac0fa964f56067f5d3aee58cc83f6ceb6e304dc4e306",
+    "task.json": "cd7ab75f2a7a66fa79974abdd62f7f71db1f4559d239d93a0132825c959c6442",
+    "tests/feature_rubric.json": "f38d260ee3a311794e2a5c17e1247b7bf071daa60651b230d1986a70af05bf32",
+    "tests/model_interface.json": "4b5783ee1d3c0e18df50519e863e140258706f171c60aaa2d6e916b59d75e2e8",
+    "tests/requirements.json": "d00eb2124254b4ea68534d20fc9026a896eee579434d339da4700d913c2321f6",
+    "tests/testplan_rubric.json": "2d76c7521b794a70974ec7776353190858a7a262b517af70834c0cfc5624782e"
+  },
+  "scope": "One entire output vector per trusted settled timestamp; masks derived exclusively from fixed Golden valid flags; native CPU request/trap/retirement validity matches published task config; candidate model input-only worker",
+  "rows": [
+    {
+      "name": "seed1",
+      "seed": 1,
+      "profile": null,
+      "runtime": {
+        "inputs.txt": {
+          "file": "seed1/runtime/inputs.txt.gz",
+          "gzip": true,
+          "sha256": "98676e16b99fac01cf277f8a395f22fb8cc68d0888357f89792bd293f98a7323",
+          "content_sha256": "f21be766bb704c95219f6a684bed11505e61631a5946fc1080886224f248d78d"
+        },
+        "samples.txt": {
+          "file": "seed1/runtime/samples.txt.gz",
+          "gzip": true,
+          "sha256": "80719802689c4f7fa9b0f1e42246cf571fb0b34e5986cc47fc24d4f79514518b",
+          "content_sha256": "5f7bc7bb3fccfd368b98fe79788c70552d00c8b4ad8dfaa640b029014910df83"
+        }
+      },
+      "trusted": {
+        "oracle.txt": {
+          "file": "seed1/trusted/oracle.txt.gz",
+          "gzip": true,
+          "sha256": "d8427d38774bc7501d613053c0fcd09069594e664146340b093fd82ac4a7d922",
+          "content_sha256": "9a349645ed0bda997c6f47c89cba8275521e9d8d850084db94801b62c7c37d50"
+        }
+      },
+      "top": "replay_top",
+      "total_points": 260730,
+      "replay": {
+        "file": "seed1/replay.sv.gz",
+        "gzip": true,
+        "sha256": "fa79aeba64a73e8384d2b0f4386382ee72b398a4fedcb77560f4e48369f71070",
+        "content_sha256": "1b24b952dab237f41ddb9b7c8f0726c68ef76ee6ad8934ad72c9322f105a264b"
+      }
+    },
+    {
+      "name": "seed7",
+      "seed": 7,
+      "profile": null,
+      "runtime": {
+        "inputs.txt": {
+          "file": "seed7/runtime/inputs.txt.gz",
+          "gzip": true,
+          "sha256": "af467a3806295d201c83e861ef8e9d15c6065746ec9a3d2456324378c9a44d15",
+          "content_sha256": "ed24d7cdd04cebe69bda84217ac7c5e37cc6a06084ee824bd212f81287a8fcb3"
+        },
+        "samples.txt": {
+          "file": "seed7/runtime/samples.txt.gz",
+          "gzip": true,
+          "sha256": "80719802689c4f7fa9b0f1e42246cf571fb0b34e5986cc47fc24d4f79514518b",
+          "content_sha256": "5f7bc7bb3fccfd368b98fe79788c70552d00c8b4ad8dfaa640b029014910df83"
+        }
+      },
+      "trusted": {
+        "oracle.txt": {
+          "file": "seed7/trusted/oracle.txt.gz",
+          "gzip": true,
+          "sha256": "948379fbcb02570ebfae4389867f02f77248e119c461e4efb6a138ad66c677d3",
+          "content_sha256": "b4ab1c379948b54d191933cb8e310fc8c2913d99c5815fc5b53f744ac009fde8"
+        }
+      },
+      "top": "replay_top",
+      "total_points": 260730,
+      "replay": {
+        "file": "seed7/replay.sv.gz",
+        "gzip": true,
+        "sha256": "fa79aeba64a73e8384d2b0f4386382ee72b398a4fedcb77560f4e48369f71070",
+        "content_sha256": "1b24b952dab237f41ddb9b7c8f0726c68ef76ee6ad8934ad72c9322f105a264b"
+      }
+    },
+    {
+      "name": "seed42",
+      "seed": 42,
+      "profile": null,
+      "runtime": {
+        "inputs.txt": {
+          "file": "seed42/runtime/inputs.txt.gz",
+          "gzip": true,
+          "sha256": "dbadb475d8143a00dcca3c67d77a547344c56ec39046496ec52e0b99697e0f0f",
+          "content_sha256": "41d8cf8c74add868cde5ecbce437ce09b396725bb15bcca1e24628fd8b634a18"
+        },
+        "samples.txt": {
+          "file": "seed42/runtime/samples.txt.gz",
+          "gzip": true,
+          "sha256": "80719802689c4f7fa9b0f1e42246cf571fb0b34e5986cc47fc24d4f79514518b",
+          "content_sha256": "5f7bc7bb3fccfd368b98fe79788c70552d00c8b4ad8dfaa640b029014910df83"
+        }
+      },
+      "trusted": {
+        "oracle.txt": {
+          "file": "seed42/trusted/oracle.txt.gz",
+          "gzip": true,
+          "sha256": "09b4f23281b4bbac6f6ad231fc521926a06f6d3af16b207efc9d4961dcef7815",
+          "content_sha256": "140b5dc4f82f9d3b161031a99ed32dfd548d0f4b55ea3b6a2b901ce1598b6497"
+        }
+      },
+      "top": "replay_top",
+      "total_points": 260730,
+      "replay": {
+        "file": "seed42/replay.sv.gz",
+        "gzip": true,
+        "sha256": "fa79aeba64a73e8384d2b0f4386382ee72b398a4fedcb77560f4e48369f71070",
+        "content_sha256": "1b24b952dab237f41ddb9b7c8f0726c68ef76ee6ad8934ad72c9322f105a264b"
+      }
+    }
+  ],
+  "comparators": {
+    "trusted_compare.py": {
+      "file": "comparators/trusted_compare.py",
+      "gzip": false,
+      "sha256": "4eddd27b619c5222afa2e179536b184f9e6fac440f11ed10fed7cfb334b58fd9",
+      "content_sha256": "4eddd27b619c5222afa2e179536b184f9e6fac440f11ed10fed7cfb334b58fd9"
+    },
+    "compare.py": {
+      "file": "comparators/compare.py",
+      "gzip": false,
+      "sha256": "270463a659a3c05d32b19691e2f89d582fd89ccec2ef2d7db6da9bab41fb6ce8",
+      "content_sha256": "270463a659a3c05d32b19691e2f89d582fd89ccec2ef2d7db6da9bab41fb6ce8"
+    }
+  },
+  "qualification": "MIGRATED_PENDING_FRESH_POSITIVE_AND_NEGATIVE_CONTROLS",
+  "binding_migrations": []
+}

@@ -129,7 +129,7 @@ reg [bits-1:0] Q;
 
 
 reg flag_clk_valid;
-reg mes_all_valid;
+
 
 wire [1:0] ADR_valid;
 reg [127:0] mem_core_array [0:31];
@@ -143,12 +143,7 @@ parameter DataX = { bits { 1'bx } };
 // Task to report unknown messages
 task report_unknown;
 input [8*5:1] signal;
-begin
-    if( MES_ALL=="ON" && $realtime != 0 && mes_all_valid )
-    begin
-      $display("<<%0s unknown>> at time=%t; instance=%m (RAMS1H)",signal,$realtime);
-    end
-end
+begin end
 endtask
 
 
@@ -156,8 +151,7 @@ task corrupt_all_loc;
  input flag_range_ok;
  integer addr_index;
  begin
-  if( flag_range_ok == `True)
-   begin
+  begin
     for( addr_index = 0; addr_index < words; addr_index = addr_index + 1) begin
      mem_core_array[ addr_index] = DataX;
     end
@@ -170,13 +164,13 @@ endtask
 initial 
 begin
   flag_clk_valid = `False;
-  mes_all_valid = 1'b0;
+
   @(negedge CLK);
   if (INIT_FILE != "")
     $readmemh(INIT_FILE, mem_core_array);
 end 
 
-assign ADR_valid = (( ^ADR === 1'bx ) ? 2'b01 : ( ( ADR > 5'b11111 ) ? 2'b10 : 2'b00 ));
+assign ADR_valid = (( ^ADR === 1'bx ) ? 2'b01 : 2'b00);
 
 always @ ( negedge CLK )
 begin : blk_negedge_clk_0
@@ -201,28 +195,8 @@ begin : blk_posedge_clk_0
     begin
       if ( ME === 1'b1) 
       begin
-        if ( WE === 1'b1) 
-        begin
-          WritePort;
-        end // end of Write
-        else if ( WE === 1'b0 )
-        begin
-          ReadPort;
-        end // end of Read
-        else
-        begin
-          report_unknown("WE");
-          mem_core_array[ADR] = DataX;
-          if ( ADR_valid === 2'b00 ) 
-          begin
-            Q = DataX;
-          end // end of if ADR_valid = 2'b00
-          else if ( ADR_valid === 2'b01 ) 
-          begin
-            Q = DataX;
-            corrupt_all_loc(`True);
-          end // end of else of ADR_valid = 2'b01
-        end // end of else of WE = X
+        // Complete CNN closure binds WE=0. Preserve ReadPort event semantics.
+        ReadPort;
       end // end of ME = 1
       else
       begin
@@ -250,32 +224,6 @@ begin : blk_posedge_clk_0
   end // end of else of flag_clk_valid = 1
 end // end of block blk_posedge_clk_0
 
-task WritePort;
-begin : blk_WritePort
-  if ( ADR_valid === 2'b00 )
-  begin
-    mem_core_array[ADR] = D;
-    if ( !mes_all_valid )
-       mes_all_valid = 1'b1;
-    if ( ^D === 1'bx )
-    begin
-      report_unknown("D");
-    end
-  end // end of if ADR_valid = 2'b00
-  else if (ADR_valid === 2'b10 )
-  begin
-    if ( MES_ALL == "ON" && $realtime != 0 && mes_all_valid )
-    begin
-      $display("<<WARNING:address is out of range\n RANGE:0 to 63>> at time=%t; instance=%m (RAMS1H)",$realtime);
-    end // end of if mes_all_valid 
-  end // end of else of ADR_valid = 2'b10
-  else 
-  begin
-    report_unknown("ADR");
-    corrupt_all_loc(`True);
-  end // end of else of ADR_valid = 2'b01
-end // end of block blk_WritePort
-endtask
 
 task ReadPort;
 begin : blk_ReadPort
@@ -283,21 +231,12 @@ begin : blk_ReadPort
   begin
     Q = mem_core_array[ADR];
   end // end of if ADR_valid = 2'b00
-  else if ( ADR_valid === 2'b10 )
-  begin
-    Q = DataX;
-    if ( MES_ALL == "ON" && $realtime != 0 && mes_all_valid )
-    begin
-      $display("<<WARNING:address is out of range\n RANGE:0 to 63>> at time=%t; instance=%m (RAMS1H)",$realtime);
-    end // end of if mes_all_valid
-  end // end of else of ADR_valid = 2'b10
   else 
   begin
     report_unknown("ADR");
     Q = DataX;
     `ifdef virage_ignore_read_addx
-      if ( WE === 1'b1 )
-        corrupt_all_loc(`True);
+      // Fixed WE=0: virage_ignore_read_addx suppresses corruption.
     `else
         corrupt_all_loc(`True);
     `endif

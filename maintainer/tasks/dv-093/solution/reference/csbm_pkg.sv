@@ -288,6 +288,22 @@ task body();
 repeat(5)beat(0);repeat(20)beat();
 for(int page=0;page<64;page++)for(int flags=0;flags<4;flags++)begin beat(2,page,(page*17+flags*341)%1024,flags);repeat(18)beat();end
 for(int client_index=0;client_index<14;client_index++)begin beat(2,client_index,1023,3,client_index);repeat(24)beat(1,0,0,0,client_index);repeat(6)beat();for(int flags=0;flags<2;flags++)begin beat(1,0,0,flags,-1,client_index);repeat(24)beat();end end
+// Legal port-only histories: fill a stalled client, then let later
+// decoded pages replace the shared delayed payload before release.
+for(int client_index=0;client_index<14;client_index++)begin
+  for(int trial=0;trial<8;trial++)begin
+    beat(2,client_index,0,0,client_index);repeat(20)beat(1,0,0,0,client_index);
+    beat(2,client_index,1023,3,client_index);repeat(20)beat(1,0,0,0,client_index);
+    beat(2,(trial%2)?63:0,(trial%2)?1023:0,trial%4,client_index);
+    repeat(24)beat(1,0,0,0,client_index);repeat(30)beat();
+  end
+end
+// Exercise pending/pop/push coincidences with both clock pause directions.
+for(int trial=0;trial<16;trial++)begin
+  repeat(trial%6+1)beat(2,trial%14,1023,trial%4,-1,-1,1,0);
+  repeat(25)beat(2,(trial+1)%14,0,trial%4);
+  repeat(30)beat();
+end
 for(int burst=0;burst<4;burst++)begin for(int index=0;index<10;index++)beat(2,(index+burst)%14,index*19,burst,-1,-1,1,0);repeat(4)beat(1,0,0,0,-1,-1,1,0);repeat(80)beat();end
 for(int burst=0;burst<4;burst++)begin for(int index=0;index<10;index++)beat(1,0,0,index%2,-1,index%14,0,1);repeat(8)beat(1,0,0,0,-1,-1,0,1);repeat(80)beat();end
 repeat(2000)beat(8);beat(3);repeat(80)beat();repeat(200)beat(8);beat(4);repeat(80)beat();repeat(200)beat(8);beat(7);repeat(80)beat();

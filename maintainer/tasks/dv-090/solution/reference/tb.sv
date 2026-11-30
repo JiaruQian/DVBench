@@ -42,7 +42,8 @@ package dvbench_pkg;
             send(($urandom<<1),80);
         end
         send(1,8); send(64'h12345678<<1,65); send(1,8);
-        send(64'h80000000<<1,300);
+        // Native long idle interval: exercise full-width PC without backdoor or shortened timing.
+        send(64'h80000000<<1,4194500);
         
         endtask
     endclass

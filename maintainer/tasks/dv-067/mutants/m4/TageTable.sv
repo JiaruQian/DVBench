@@ -238,7 +238,7 @@ module TageTable(
         if (wrbypass_hits_0) begin
           if (io_update_alloc_0)
             wrbypass_0_0 <= _update_wdata_0_ctr_T;
-          else if (wrbypass_hit) begin
+          else begin
             if (io_update_taken_0) begin
               if (&_GEN_5)
                 wrbypass_0_0 <= 3'h7;
@@ -250,11 +250,9 @@ module TageTable(
             else
               wrbypass_0_0 <= _update_wdata_0_ctr_T_3;
           end
-          else
-            wrbypass_0_0 <= _update_wdata_0_ctr_T_20;
           if (io_update_alloc_1)
             wrbypass_0_1 <= _update_wdata_1_ctr_T;
-          else if (wrbypass_hit) begin
+          else begin
             if (io_update_taken_1) begin
               if (&_GEN_6)
                 wrbypass_0_1 <= 3'h7;
@@ -266,11 +264,9 @@ module TageTable(
             else
               wrbypass_0_1 <= _update_wdata_1_ctr_T_3;
           end
-          else
-            wrbypass_0_1 <= _update_wdata_1_ctr_T_20;
           if (io_update_alloc_2)
             wrbypass_0_2 <= _update_wdata_2_ctr_T;
-          else if (wrbypass_hit) begin
+          else begin
             if (io_update_taken_2) begin
               if (&_GEN_7)
                 wrbypass_0_2 <= 3'h7;
@@ -282,11 +278,9 @@ module TageTable(
             else
               wrbypass_0_2 <= _update_wdata_2_ctr_T_3;
           end
-          else
-            wrbypass_0_2 <= _update_wdata_2_ctr_T_20;
           if (io_update_alloc_3)
             wrbypass_0_3 <= _update_wdata_3_ctr_T;
-          else if (wrbypass_hit) begin
+          else begin
             if (io_update_taken_3) begin
               if (&_GEN_8)
                 wrbypass_0_3 <= 3'h7;
@@ -298,13 +292,11 @@ module TageTable(
             else
               wrbypass_0_3 <= _update_wdata_3_ctr_T_3;
           end
-          else
-            wrbypass_0_3 <= _update_wdata_3_ctr_T_20;
         end
         else begin
           if (io_update_alloc_0)
             wrbypass_1_0 <= _update_wdata_0_ctr_T;
-          else if (wrbypass_hit) begin
+          else begin
             if (io_update_taken_0) begin
               if (&_GEN_5)
                 wrbypass_1_0 <= 3'h7;
@@ -316,11 +308,9 @@ module TageTable(
             else
               wrbypass_1_0 <= _update_wdata_0_ctr_T_3;
           end
-          else
-            wrbypass_1_0 <= _update_wdata_0_ctr_T_20;
           if (io_update_alloc_1)
             wrbypass_1_1 <= _update_wdata_1_ctr_T;
-          else if (wrbypass_hit) begin
+          else begin
             if (io_update_taken_1) begin
               if (&_GEN_6)
                 wrbypass_1_1 <= 3'h7;
@@ -332,11 +322,9 @@ module TageTable(
             else
               wrbypass_1_1 <= _update_wdata_1_ctr_T_3;
           end
-          else
-            wrbypass_1_1 <= _update_wdata_1_ctr_T_20;
           if (io_update_alloc_2)
             wrbypass_1_2 <= _update_wdata_2_ctr_T;
-          else if (wrbypass_hit) begin
+          else begin
             if (io_update_taken_2) begin
               if (&_GEN_7)
                 wrbypass_1_2 <= 3'h7;
@@ -348,11 +336,9 @@ module TageTable(
             else
               wrbypass_1_2 <= _update_wdata_2_ctr_T_3;
           end
-          else
-            wrbypass_1_2 <= _update_wdata_2_ctr_T_20;
           if (io_update_alloc_3)
             wrbypass_1_3 <= _update_wdata_3_ctr_T;
-          else if (wrbypass_hit) begin
+          else begin
             if (io_update_taken_3) begin
               if (&_GEN_8)
                 wrbypass_1_3 <= 3'h7;
@@ -364,139 +350,41 @@ module TageTable(
             else
               wrbypass_1_3 <= _update_wdata_3_ctr_T_3;
           end
-          else
-            wrbypass_1_3 <= _update_wdata_3_ctr_T_20;
         end
       end
       else if (wrbypass_enq_idx) begin
         if (io_update_alloc_0)
           wrbypass_1_0 <= _update_wdata_0_ctr_T;
-        else if (wrbypass_hit) begin
-          if (io_update_taken_0) begin
-            if (&_GEN_5)
-              wrbypass_1_0 <= 3'h7;
-            else
-              wrbypass_1_0 <= _update_wdata_0_ctr_T_7;
-          end
-          else if (_update_wdata_0_ctr_T_2)
-            wrbypass_1_0 <= 3'h0;
-          else
-            wrbypass_1_0 <= _update_wdata_0_ctr_T_3;
-        end
         else
           wrbypass_1_0 <= _update_wdata_0_ctr_T_20;
         if (io_update_alloc_1)
           wrbypass_1_1 <= _update_wdata_1_ctr_T;
-        else if (wrbypass_hit) begin
-          if (io_update_taken_1) begin
-            if (&_GEN_6)
-              wrbypass_1_1 <= 3'h7;
-            else
-              wrbypass_1_1 <= _update_wdata_1_ctr_T_7;
-          end
-          else if (_update_wdata_1_ctr_T_2)
-            wrbypass_1_1 <= 3'h0;
-          else
-            wrbypass_1_1 <= _update_wdata_1_ctr_T_3;
-        end
         else
           wrbypass_1_1 <= _update_wdata_1_ctr_T_20;
         if (io_update_alloc_2)
           wrbypass_1_2 <= _update_wdata_2_ctr_T;
-        else if (wrbypass_hit) begin
-          if (io_update_taken_2) begin
-            if (&_GEN_7)
-              wrbypass_1_2 <= 3'h7;
-            else
-              wrbypass_1_2 <= _update_wdata_2_ctr_T_7;
-          end
-          else if (_update_wdata_2_ctr_T_2)
-            wrbypass_1_2 <= 3'h0;
-          else
-            wrbypass_1_2 <= _update_wdata_2_ctr_T_3;
-        end
         else
           wrbypass_1_2 <= _update_wdata_2_ctr_T_20;
         if (io_update_alloc_3)
           wrbypass_1_3 <= _update_wdata_3_ctr_T;
-        else if (wrbypass_hit) begin
-          if (io_update_taken_3) begin
-            if (&_GEN_8)
-              wrbypass_1_3 <= 3'h7;
-            else
-              wrbypass_1_3 <= _update_wdata_3_ctr_T_7;
-          end
-          else if (_update_wdata_3_ctr_T_2)
-            wrbypass_1_3 <= 3'h0;
-          else
-            wrbypass_1_3 <= _update_wdata_3_ctr_T_3;
-        end
         else
           wrbypass_1_3 <= _update_wdata_3_ctr_T_20;
       end
       else begin
         if (io_update_alloc_0)
           wrbypass_0_0 <= _update_wdata_0_ctr_T;
-        else if (wrbypass_hit) begin
-          if (io_update_taken_0) begin
-            if (&_GEN_5)
-              wrbypass_0_0 <= 3'h7;
-            else
-              wrbypass_0_0 <= _update_wdata_0_ctr_T_7;
-          end
-          else if (_update_wdata_0_ctr_T_2)
-            wrbypass_0_0 <= 3'h0;
-          else
-            wrbypass_0_0 <= _update_wdata_0_ctr_T_3;
-        end
         else
           wrbypass_0_0 <= _update_wdata_0_ctr_T_20;
         if (io_update_alloc_1)
           wrbypass_0_1 <= _update_wdata_1_ctr_T;
-        else if (wrbypass_hit) begin
-          if (io_update_taken_1) begin
-            if (&_GEN_6)
-              wrbypass_0_1 <= 3'h7;
-            else
-              wrbypass_0_1 <= _update_wdata_1_ctr_T_7;
-          end
-          else if (_update_wdata_1_ctr_T_2)
-            wrbypass_0_1 <= 3'h0;
-          else
-            wrbypass_0_1 <= _update_wdata_1_ctr_T_3;
-        end
         else
           wrbypass_0_1 <= _update_wdata_1_ctr_T_20;
         if (io_update_alloc_2)
           wrbypass_0_2 <= _update_wdata_2_ctr_T;
-        else if (wrbypass_hit) begin
-          if (io_update_taken_2) begin
-            if (&_GEN_7)
-              wrbypass_0_2 <= 3'h7;
-            else
-              wrbypass_0_2 <= _update_wdata_2_ctr_T_7;
-          end
-          else if (_update_wdata_2_ctr_T_2)
-            wrbypass_0_2 <= 3'h0;
-          else
-            wrbypass_0_2 <= _update_wdata_2_ctr_T_3;
-        end
         else
           wrbypass_0_2 <= _update_wdata_2_ctr_T_20;
         if (io_update_alloc_3)
           wrbypass_0_3 <= _update_wdata_3_ctr_T;
-        else if (wrbypass_hit) begin
-          if (io_update_taken_3) begin
-            if (&_GEN_8)
-              wrbypass_0_3 <= 3'h7;
-            else
-              wrbypass_0_3 <= _update_wdata_3_ctr_T_7;
-          end
-          else if (_update_wdata_3_ctr_T_2)
-            wrbypass_0_3 <= 3'h0;
-          else
-            wrbypass_0_3 <= _update_wdata_3_ctr_T_3;
-        end
         else
           wrbypass_0_3 <= _update_wdata_3_ctr_T_20;
       end

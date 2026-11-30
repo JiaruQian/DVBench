@@ -1,0 +1,160 @@
+{
+  "task_id": "dv-026",
+  "source_version": "d026-v2",
+  "source_index_sha256": "0163725b725ca93fb2cb23dc778fdba3b9ef7343b983e0317d3ce948a3466454",
+  "task_files": {
+    "mutant-names.json": "9fe896ae03b3217b32d9fc1513cf097a77d449a019ff070f4b5b759b6de27c0c",
+    "mutants/m1/CLINT.sv": "31d86d44cfdbe542c30f6a2cdbca999ff210dbd08228cd317fa32fae7a2aff31",
+    "mutants/m1/TLMonitor_35.sv": "943da699d11cb55ebb4573655727b92a687b50388a50344bce44cfc32dbd81c9",
+    "mutants/m1/plusarg_reader.v": "247f9e773376aa85728bfec6fbbb9e5061ed0a0e0b9fb95157a22a1d66b89b65",
+    "mutants/m10/CLINT.sv": "73757ba8e351c317cb6db349217f27372f4721f38b5fdcdde40f1fa950e59507",
+    "mutants/m10/TLMonitor_35.sv": "943da699d11cb55ebb4573655727b92a687b50388a50344bce44cfc32dbd81c9",
+    "mutants/m10/plusarg_reader.v": "247f9e773376aa85728bfec6fbbb9e5061ed0a0e0b9fb95157a22a1d66b89b65",
+    "mutants/m2/CLINT.sv": "2f9ae3334e746822b4948929a871997780e58632bce39b72936ff5a223ad1a6b",
+    "mutants/m2/TLMonitor_35.sv": "943da699d11cb55ebb4573655727b92a687b50388a50344bce44cfc32dbd81c9",
+    "mutants/m2/plusarg_reader.v": "247f9e773376aa85728bfec6fbbb9e5061ed0a0e0b9fb95157a22a1d66b89b65",
+    "mutants/m3/CLINT.sv": "280c679ccd9512659dbe04003306cf2f17659859efd3fb6f6b2505d30123989d",
+    "mutants/m3/TLMonitor_35.sv": "943da699d11cb55ebb4573655727b92a687b50388a50344bce44cfc32dbd81c9",
+    "mutants/m3/plusarg_reader.v": "247f9e773376aa85728bfec6fbbb9e5061ed0a0e0b9fb95157a22a1d66b89b65",
+    "mutants/m4/CLINT.sv": "9996f525a960f3b9a7ab5ccd4609a5dfdf5acd8c146c1481267bef3223ba8f6b",
+    "mutants/m4/TLMonitor_35.sv": "943da699d11cb55ebb4573655727b92a687b50388a50344bce44cfc32dbd81c9",
+    "mutants/m4/plusarg_reader.v": "247f9e773376aa85728bfec6fbbb9e5061ed0a0e0b9fb95157a22a1d66b89b65",
+    "mutants/m5/CLINT.sv": "0a1d53d5deb66d097ce65fb42ba0a7134aa9576036dff801737e90bf7ad05dae",
+    "mutants/m5/TLMonitor_35.sv": "943da699d11cb55ebb4573655727b92a687b50388a50344bce44cfc32dbd81c9",
+    "mutants/m5/plusarg_reader.v": "247f9e773376aa85728bfec6fbbb9e5061ed0a0e0b9fb95157a22a1d66b89b65",
+    "mutants/m6/CLINT.sv": "49960df2c89f79d096f40c5c985a5c8b0a796ea688ad28bc8d68f3c87949b837",
+    "mutants/m6/TLMonitor_35.sv": "943da699d11cb55ebb4573655727b92a687b50388a50344bce44cfc32dbd81c9",
+    "mutants/m6/plusarg_reader.v": "247f9e773376aa85728bfec6fbbb9e5061ed0a0e0b9fb95157a22a1d66b89b65",
+    "mutants/m7/CLINT.sv": "930a64279fbda9899ba1c29bb09de27d26f2041a946a25732f1d862ade7fd350",
+    "mutants/m7/TLMonitor_35.sv": "943da699d11cb55ebb4573655727b92a687b50388a50344bce44cfc32dbd81c9",
+    "mutants/m7/plusarg_reader.v": "247f9e773376aa85728bfec6fbbb9e5061ed0a0e0b9fb95157a22a1d66b89b65",
+    "mutants/m8/CLINT.sv": "d4e4cefc662c76ce3aca3f21b338e2aec8044ea6956f1ace2723b581c4573f3b",
+    "mutants/m8/TLMonitor_35.sv": "943da699d11cb55ebb4573655727b92a687b50388a50344bce44cfc32dbd81c9",
+    "mutants/m8/plusarg_reader.v": "247f9e773376aa85728bfec6fbbb9e5061ed0a0e0b9fb95157a22a1d66b89b65",
+    "mutants/m9/CLINT.sv": "6ccbcd973457072ac394349b9cde4d099bf58c442945f4b5dfa3661077024df1",
+    "mutants/m9/TLMonitor_35.sv": "943da699d11cb55ebb4573655727b92a687b50388a50344bce44cfc32dbd81c9",
+    "mutants/m9/plusarg_reader.v": "247f9e773376aa85728bfec6fbbb9e5061ed0a0e0b9fb95157a22a1d66b89b65",
+    "rtl/CLINT.sv": "3fb256f8187bb25bbc04e405769f1a2710e86fea5ee39f7224c50365095d1257",
+    "rtl/TLMonitor_35.sv": "943da699d11cb55ebb4573655727b92a687b50388a50344bce44cfc32dbd81c9",
+    "rtl/plusarg_reader.v": "247f9e773376aa85728bfec6fbbb9e5061ed0a0e0b9fb95157a22a1d66b89b65",
+    "runtime-evaluation.json": "b050e89d943ee773acde90d441a5713fb3717d217f08e1aabc2195213a04e1e7",
+    "solution/reference/flow/features.json": "cb8a1ca1d48fbe00d8844604e25e0a7498c26652c2b67d1e3c7c213380e270a8",
+    "solution/reference/flow/features.md": "836af0023913481e69271c7828393f83a1066f1c59824bac44fa0432468cad65",
+    "solution/reference/flow/testplan.json": "6393fe233de70fce130b72a8bcc50666cd0c56f88154ce60a4acfd06b60e00ce",
+    "solution/reference/flow/testplan.md": "5a0aa0c87290d7e52f54dbb374edfec29919acd47fd5200d1624f15822851c83",
+    "solution/reference/model/model.sv": "b729e4cfce0771d033f23a271dabd7ad082bc6e6f90d09fbbdcd0b7708528f06",
+    "solution/reference/sources.f": "e902dec5df7e97e4277a91340167ace7ab20e7ebb3b056fdc2aab66982ee6b43",
+    "solution/reference/tb/aluexe_if.sv": "7106af9250eb49c8d3d3630b3813ec20f2bc512026947019d0dc6dcefb544fbd",
+    "solution/reference/tb/aluexe_pkg.sv": "a722f7ceb465937c9b244b8294d1c08935887e9aa46dffc11e1a9aeb1b8a7344",
+    "solution/reference/tb/dvbench_top.sv": "9d5078a1ab961bd969174d57b6578ac9d1be3cb8ea88b4528253f0ac754b27a6",
+    "task.json": "70df740629ba23bbd35a3be1d4c70a5f709a2d1bc3a6afa8330432373f295754",
+    "tests/feature_rubric.json": "96f993ba39d08ce47ec76cadcef85d0266dc6bc241a66a53137fa3175828515c",
+    "tests/model_interface.json": "1a49fca81db6cec7bb0d186a1db7939eb4a3a6e0bb8aad290ca4f93af134fef1",
+    "tests/native_top.sv": "6ef38364a15619385cc7bf03367c456e206beed9f92c9f4db1f54fd8461ac2de",
+    "tests/requirements.json": "bf812acf343f9d969a239176b7a8c351522f3b82d777b63483b63c72fdbd3851",
+    "tests/testplan_rubric.json": "cb2c7bd52c160a49099c3e65910b22a0de3ba6411f9a2de616d19d32dec3b8c2"
+  },
+  "scope": "All5506 original transactions,11011 PRE/POST samples per seed; no valid-domain mask after first reset/deadline-write edge; isolated model compile has no RTL or Golden outputs; stimulus stream checked against fixed Golden stream",
+  "rows": [
+    {
+      "name": "seed1",
+      "seed": 1,
+      "profile": null,
+      "runtime": {},
+      "trusted": {
+        "oracle.log": {
+          "file": "seed1/trusted/oracle.log.gz",
+          "gzip": true,
+          "sha256": "d3bb4de8f76b0fdefa05d798dd60f30f38b25e98400d1d368baea06ec5ef466d",
+          "content_sha256": "4d718faa0980d3e93d5311cc935dc7143504b9d0257336a006456b92f9884c26"
+        }
+      },
+      "top": "replay",
+      "public_sources": {
+        "aluexe_if.sv": {
+          "file": "seed1/types/aluexe_if.sv",
+          "gzip": false,
+          "sha256": "7106af9250eb49c8d3d3630b3813ec20f2bc512026947019d0dc6dcefb544fbd",
+          "content_sha256": "7106af9250eb49c8d3d3630b3813ec20f2bc512026947019d0dc6dcefb544fbd"
+        }
+      },
+      "total_points": 11011,
+      "replay": {
+        "file": "seed1/replay.sv.gz",
+        "gzip": true,
+        "sha256": "fcaf71f1e2da3305869a54bc147ff7a66e487c8a7680d38f6834b35bdc99c789",
+        "content_sha256": "3f4bf004214a9f0fd267a998360748096a0deff37d1b5d490a8d9e9da78a1f9c"
+      }
+    },
+    {
+      "name": "seed7",
+      "seed": 7,
+      "profile": null,
+      "runtime": {},
+      "trusted": {
+        "oracle.log": {
+          "file": "seed7/trusted/oracle.log.gz",
+          "gzip": true,
+          "sha256": "22df41d2fd8de40da69ad7d2e4d5370dcb21913bf05a194b0312e9fefcd92a3d",
+          "content_sha256": "b7b5aee5a66b3ccab885786f724e6694a6dfbdc9cdf64c008cb6886d7f2d4732"
+        }
+      },
+      "top": "replay",
+      "public_sources": {
+        "aluexe_if.sv": {
+          "file": "seed7/types/aluexe_if.sv",
+          "gzip": false,
+          "sha256": "7106af9250eb49c8d3d3630b3813ec20f2bc512026947019d0dc6dcefb544fbd",
+          "content_sha256": "7106af9250eb49c8d3d3630b3813ec20f2bc512026947019d0dc6dcefb544fbd"
+        }
+      },
+      "total_points": 11011,
+      "replay": {
+        "file": "seed7/replay.sv.gz",
+        "gzip": true,
+        "sha256": "fcaf71f1e2da3305869a54bc147ff7a66e487c8a7680d38f6834b35bdc99c789",
+        "content_sha256": "3f4bf004214a9f0fd267a998360748096a0deff37d1b5d490a8d9e9da78a1f9c"
+      }
+    },
+    {
+      "name": "seed42",
+      "seed": 42,
+      "profile": null,
+      "runtime": {},
+      "trusted": {
+        "oracle.log": {
+          "file": "seed42/trusted/oracle.log.gz",
+          "gzip": true,
+          "sha256": "9c1e3a8d48a8e77fb60adf0af4754b2f09d44ef3543e1816719da5b61c243415",
+          "content_sha256": "0382360cb0927d3f9f56afe8f6c996e6d2a7f100dac4a931d6d26797687fde29"
+        }
+      },
+      "top": "replay",
+      "public_sources": {
+        "aluexe_if.sv": {
+          "file": "seed42/types/aluexe_if.sv",
+          "gzip": false,
+          "sha256": "7106af9250eb49c8d3d3630b3813ec20f2bc512026947019d0dc6dcefb544fbd",
+          "content_sha256": "7106af9250eb49c8d3d3630b3813ec20f2bc512026947019d0dc6dcefb544fbd"
+        }
+      },
+      "total_points": 11011,
+      "replay": {
+        "file": "seed42/replay.sv.gz",
+        "gzip": true,
+        "sha256": "fcaf71f1e2da3305869a54bc147ff7a66e487c8a7680d38f6834b35bdc99c789",
+        "content_sha256": "3f4bf004214a9f0fd267a998360748096a0deff37d1b5d490a8d9e9da78a1f9c"
+      }
+    }
+  ],
+  "comparators": {
+    "compare.py": {
+      "file": "comparators/compare.py",
+      "gzip": false,
+      "sha256": "e1cdf5e893b678c3854f6a7d66bc64f5a7c8690a47b97e18e69554a02bb218bd",
+      "content_sha256": "e1cdf5e893b678c3854f6a7d66bc64f5a7c8690a47b97e18e69554a02bb218bd"
+    }
+  },
+  "qualification": "MIGRATED_PENDING_FRESH_POSITIVE_AND_NEGATIVE_CONTROLS",
+  "binding_migrations": []
+}

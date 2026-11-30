@@ -6,6 +6,7 @@
     `define ASSERT_VERBOSE_COND_ (`ASSERT_VERBOSE_COND)
   `else  // ASSERT_VERBOSE_COND
     `define ASSERT_VERBOSE_COND_ 1
+    `define REPAIR85_DEFAULT_ASSERT_VERBOSE
   `endif // ASSERT_VERBOSE_COND
 `endif // not def ASSERT_VERBOSE_COND_
 
@@ -15,6 +16,7 @@
     `define STOP_COND_ (`STOP_COND)
   `else  // STOP_COND
     `define STOP_COND_ 1
+    `define REPAIR85_DEFAULT_STOP
   `endif // STOP_COND
 `endif // not def STOP_COND_
 

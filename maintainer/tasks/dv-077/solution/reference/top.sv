@@ -36,6 +36,7 @@ lh_pp_meta_type exp_lh_pp_meta_data;
 lh_ecdsa_meta_type exp_lh_ecdsa_meta_data;
 dvbench_model prediction(.clk(clk),.reset_n(reset_n),.ecdsa_lh_wr(ecdsa_lh_wr),.ecdsa_lh_waddr(ecdsa_lh_waddr),.ecdsa_lh_wdata(ecdsa_lh_wdata),.ecdsa_lh_sn_wdata(ecdsa_lh_sn_wdata),.ecdsa_lh_ppl_wdata(ecdsa_lh_ppl_wdata),.irl_lh_valid(irl_lh_valid),.irl_lh_hdr_data(irl_lh_hdr_data),.irl_lh_meta_data(irl_lh_meta_data),.irl_lh_sop(irl_lh_sop),.irl_lh_eop(irl_lh_eop),.ecdsa_lh_ready(ecdsa_lh_ready),.lh_ecdsa_hash_valid(exp_lh_ecdsa_hash_valid),.lh_ecdsa_hash_data(exp_lh_ecdsa_hash_data),.lh_pp_valid(exp_lh_pp_valid),.lh_pp_hdr_data(exp_lh_pp_hdr_data),.lh_pp_meta_data(exp_lh_pp_meta_data),.lh_pp_sop(exp_lh_pp_sop),.lh_pp_eop(exp_lh_pp_eop),.lh_ecdsa_valid(exp_lh_ecdsa_valid),.lh_ecdsa_hdr_data(exp_lh_ecdsa_hdr_data),.lh_ecdsa_meta_data(exp_lh_ecdsa_meta_data),.lh_ecdsa_sop(exp_lh_ecdsa_sop),.lh_ecdsa_eop(exp_lh_ecdsa_eop));
 int cyc=0,scenario=0;
+bit coverage_mode=0;
 int isolated_due=-1;
 logic [127:0] isolated_data;
 
@@ -110,10 +111,16 @@ task rst(input int sc);
  repeat(3)@(negedge clk);reset_n=1;repeat(4100)@(negedge clk);
 endtask
 task wr(input logic[255:0] h,input logic[63:0] sn,input int fid=17);
- @(negedge clk);ecdsa_lh_wr=1;ecdsa_lh_waddr=12'(fid);ecdsa_lh_wdata=h;ecdsa_lh_sn_wdata=sn;ecdsa_lh_ppl_wdata=39;
+ @(negedge clk);ecdsa_lh_wr=1;ecdsa_lh_waddr=12'(fid);ecdsa_lh_wdata=h;ecdsa_lh_sn_wdata=sn;ecdsa_lh_ppl_wdata=coverage_mode?$urandom:39;
  @(negedge clk);ecdsa_lh_wr=0;repeat(8)@(negedge clk);
 endtask
 task frame(input bit t1,input bit t3,input int n,input logic[63:0] sn,input int tag,input int gap=0,input int fid=17);
+ irl_lh_meta_type broad_meta;
+ broad_meta.traffic_class=$urandom; broad_meta.hdr_len=$urandom;
+ broad_meta.buf_ptr=$urandom; broad_meta.len=$urandom; broad_meta.port=$urandom;
+ broad_meta.rci=$urandom; broad_meta.fid=12'(fid); broad_meta.tid=$urandom;
+ broad_meta.type1=t1; broad_meta.type3=t3; broad_meta.discard=$urandom;
+
  for(int i=0;i<n;i++)begin
   @(negedge clk);if(gap>0&&i==n/2)begin irl_lh_valid=0;repeat(gap)@(negedge clk);end
   irl_lh_valid=1;irl_lh_sop=(i==0);irl_lh_eop=(i==n-1);
@@ -122,6 +129,11 @@ task frame(input bit t1,input bit t3,input int n,input logic[63:0] sn,input int 
   irl_lh_meta_data.len=14'(tag*101);irl_lh_meta_data.port=3'(tag);irl_lh_meta_data.rci=12'(tag*67);irl_lh_meta_data.fid=12'(fid);
   irl_lh_meta_data.tid=10'(tag*13);irl_lh_meta_data.type1=t1;irl_lh_meta_data.type3=t3;
   irl_lh_hdr_data={16'hd00d,16'(tag),32'(i),i==0?sn:64'({$urandom,$urandom})};
+  if(coverage_mode)begin
+    irl_lh_meta_data=broad_meta;
+    irl_lh_hdr_data={$urandom,$urandom,$urandom,$urandom};
+    if(i==0)irl_lh_hdr_data[63:0]=sn;
+  end
   $display("NATIVE IN scenario=%0d cycle=%0d data=%032x sop=%b eop=%b type1=%b type3=%b",scenario,cyc+1,irl_lh_hdr_data,irl_lh_sop,irl_lh_eop,t1,t3);
  end
  @(negedge clk);irl_lh_valid=0;irl_lh_sop=0;irl_lh_eop=0;
@@ -206,7 +218,25 @@ initial begin
    $display("LH_SCAN_LAST_VACUITY case=%0d predicted_transactions=%0d expected=5",case_index,expected_count-prior_expected_count);
   end
  end
- audit_scenario();reference_done=1;
+ audit_scenario();// Legal full-width data/metadata histories fill every payload FIFO slot.
+ coverage_mode=1;
+ for(int path_kind=0;path_kind<3;path_kind++)begin
+   rst(500+path_kind);
+   for(int pkt=0;pkt<128;pkt++)begin
+     frame(path_kind==1,path_kind==0,62-(pkt%3),64'({$urandom,$urandom})|64'h1,500+pkt,pkt%7,(pkt*31)%4096);
+     idle(160);audit_scenario();
+   end
+ end
+ // A normal packet owns PP while a following bypass packet fills its queue.
+ // Each path stays below 64 beats; only one non-type3 result is outstanding.
+ rst(900);
+ for(int pair_index=0;pair_index<128;pair_index++)begin
+   frame(0,0,62,64'({$urandom,$urandom})|64'h1,900+pair_index,0,(pair_index*17)%4096);
+   frame(0,1,62,64'({$urandom,$urandom})|64'h1,1100+pair_index,0,(pair_index*19)%4096);
+   idle(200);audit_scenario();
+ end
+ coverage_mode=0;
+ reference_done=1;
 end
 initial run_test("dvbench_test");
 endmodule

@@ -10,24 +10,25 @@
 
 // Davide Rossi <davide.rossi@unibo.it>
 
-module timer_unit_counter_presc
+module timer_unit_counter_presc #(parameter int COUNT_WIDTH = 32, parameter bit WRITABLE = 1)
   (
    input               clk_i,
    input               rst_ni,
 
    input               write_counter_i,
-   input        [31:0] counter_value_i,
+   input        [COUNT_WIDTH-1:0] counter_value_i,
 
    input               reset_count_i,
    input               enable_count_i,
-   input        [31:0] compare_value_i,
+   input        [COUNT_WIDTH-1:0] compare_value_i,
 
-   output logic [31:0] counter_value_o,
+   output logic [COUNT_WIDTH-1:0] counter_value_o,
    output logic        target_reached_o
    );
 
-   logic [31:0]        s_count, s_count_reg;
+   logic [COUNT_WIDTH-1:0]        s_count, s_count_reg;
 
+   generate if (WRITABLE) begin : writable_counter
    // COUNTER
    always_comb
    begin
@@ -47,6 +48,18 @@ module timer_unit_counter_presc
         end
      end
    end
+
+   end else begin : read_only_prescaler
+     // Native timer connection has no write path. Keep the original
+     // procedural priority and four-state if semantics.
+     always_comb begin
+       s_count = s_count_reg;
+       if (reset_count_i == 1 || target_reached_o == 1)
+         s_count = 0;
+       else if (enable_count_i == 1)
+         s_count = s_count_reg + 1;
+     end
+   end endgenerate
 
    always_ff@(posedge clk_i, negedge rst_ni)
    begin

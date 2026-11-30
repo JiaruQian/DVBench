@@ -101,22 +101,38 @@ wire ack_raw_rdy;
 wire ack_raw_vld;
 wire ack_top_rdy;
 wire [11:0] beat_size;
-wire [513:0] cv_dma_rd_rsp_pd;
-wire cv_dma_rd_rsp_vld;
-wire cv_dma_wr_req_rdy;
-wire cv_dma_wr_req_vld;
-wire [513:0] cv_int_rd_rsp_pd;
-wire cv_int_rd_rsp_ready;
-wire cv_int_rd_rsp_valid;
-wire [514:0] cv_int_wr_req_pd;
-wire [514:0] cv_int_wr_req_pd_d0;
-wire cv_int_wr_req_ready;
-wire cv_int_wr_req_ready_d0;
-wire cv_int_wr_req_valid;
-wire cv_int_wr_req_valid_d0;
-wire cv_int_wr_rsp_complete;
-wire cv_releasing;
-wire cv_wr_req_rdyi;
+
+// Removed unconnected, unreferenced internal net cv_dma_rd_rsp_pd.
+
+// Removed unconnected, unreferenced internal net cv_dma_rd_rsp_vld.
+
+// Removed unconnected, unreferenced internal net cv_dma_wr_req_rdy.
+
+// Removed unconnected, unreferenced internal net cv_dma_wr_req_vld.
+
+// Removed unconnected, unreferenced internal net cv_int_rd_rsp_pd.
+
+// Removed unconnected, unreferenced internal net cv_int_rd_rsp_ready.
+
+// Removed unconnected, unreferenced internal net cv_int_rd_rsp_valid.
+
+// Removed unconnected, unreferenced internal net cv_int_wr_req_pd.
+
+// Removed unconnected, unreferenced internal net cv_int_wr_req_pd_d0.
+
+// Removed unconnected, unreferenced internal net cv_int_wr_req_ready.
+
+// Removed unconnected, unreferenced internal net cv_int_wr_req_ready_d0.
+
+// Removed unconnected, unreferenced internal net cv_int_wr_req_valid.
+
+// Removed unconnected, unreferenced internal net cv_int_wr_req_valid_d0.
+
+// Removed unconnected, unreferenced internal net cv_int_wr_rsp_complete.
+
+// Removed unconnected, unreferenced internal net cv_releasing.
+
+// Removed unconnected, unreferenced internal net cv_wr_req_rdyi.
 wire dma_rd_cdt_lat_fifo_pop;
 wire [513:0] dma_rd_rsp_pd;
 wire dma_rd_rsp_ram_type;
@@ -244,9 +260,7 @@ assign dma_rd_rsp_pd = ({514{mc_dma_rd_rsp_vld}} & mc_dma_rd_rsp_pd);
 `endif // ASSERT_OFF_RESET_IS_X
 `endif // SYNTHESIS
 `endif // FV_ASSERT_ON
-// VCS coverage off
   nv_assert_never #(0,0,"DMAIF: mcif and cvif should never return data both") zzz_assert_never_1x (nvdla_core_clk, `ASSERT_RESET, mc_dma_rd_rsp_vld); // spyglass disable W504 SelfDeterminedExpr-ML 
-// VCS coverage on
 `undef ASSERT_RESET
 `endif // ASSERT_ON
 `ifdef SPYGLASS_ASSERT_ON
@@ -283,11 +297,9 @@ always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
   end else begin
   if ((ld2st_rd_prdy) == 1'b1) begin
     tran_cmd_valid <= ld2st_rd_pvld;
-// VCS coverage off
   end else if ((ld2st_rd_prdy) == 1'b0) begin
   end else begin
     tran_cmd_valid <= 'bx; // spyglass disable STARC-2.10.1.6 W443 NoWidthInBasedNum-ML -- (Constant containing x or z used, Based number `bx contains an X, Width specification missing for based number)
-// VCS coverage on
   end
   end
 end
@@ -319,9 +331,7 @@ end
 `endif // SYNTHESIS
 `endif // FV_ASSERT_ON
 `ifndef SYNTHESIS
-// VCS coverage off
   nv_assert_no_x #(0,1,0,"No X's allowed on control signals") zzz_assert_no_x_2x (nvdla_core_clk, `ASSERT_RESET, 1'd1, (^(ld2st_rd_prdy))); // spyglass disable W504 SelfDeterminedExpr-ML 
-// VCS coverage on
 `endif
 `undef ASSERT_RESET
 `endif // ASSERT_ON
@@ -463,9 +473,7 @@ assign st2csb_grp1_done = grp1_done;
 `endif // ASSERT_OFF_RESET_IS_X
 `endif // SYNTHESIS
 `endif // FV_ASSERT_ON
-// VCS coverage off
   nv_assert_never #(0,0,"when write complete, intr_ptr should be already in the head of fifo_intr read side") zzz_assert_never_3x (nvdla_core_clk, `ASSERT_RESET, !fifo_intr_rd_pvld & dma_wr_rsp_complete); // spyglass disable W504 SelfDeterminedExpr-ML 
-// VCS coverage on
 `undef ASSERT_RESET
 `endif // ASSERT_ON
 `ifdef SPYGLASS_ASSERT_ON
@@ -614,11 +622,9 @@ assign ack_raw_rdy = ack_bot_rdy || !ack_bot_vld;
 always @(posedge nvdla_core_clk) begin
   if ((ack_raw_vld & ack_raw_rdy) == 1'b1) begin
     ack_bot_id <= ack_raw_id;
-// VCS coverage off
   end else if ((ack_raw_vld & ack_raw_rdy) == 1'b0) begin
   end else begin
     ack_bot_id <= 'bx; // spyglass disable STARC-2.10.1.6 W443 NoWidthInBasedNum-ML -- (Constant containing x or z used, Based number `bx contains an X, Width specification missing for based number)
-// VCS coverage on
   end
 end
 always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
@@ -627,11 +633,9 @@ always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
   end else begin
   if ((ack_raw_rdy) == 1'b1) begin
     ack_bot_vld <= ack_raw_vld;
-// VCS coverage off
   end else if ((ack_raw_rdy) == 1'b0) begin
   end else begin
     ack_bot_vld <= 'bx; // spyglass disable STARC-2.10.1.6 W443 NoWidthInBasedNum-ML -- (Constant containing x or z used, Based number `bx contains an X, Width specification missing for based number)
-// VCS coverage on
   end
   end
 end
@@ -663,9 +667,7 @@ end
 `endif // SYNTHESIS
 `endif // FV_ASSERT_ON
 `ifndef SYNTHESIS
-// VCS coverage off
   nv_assert_no_x #(0,1,0,"No X's allowed on control signals") zzz_assert_no_x_4x (nvdla_core_clk, `ASSERT_RESET, 1'd1, (^(ack_raw_rdy))); // spyglass disable W504 SelfDeterminedExpr-ML 
-// VCS coverage on
 `endif
 `undef ASSERT_RESET
 `endif // ASSERT_ON
@@ -709,9 +711,7 @@ end
 `endif // ASSERT_OFF_RESET_IS_X
 `endif // SYNTHESIS
 `endif // FV_ASSERT_ON
-// VCS coverage off
   nv_assert_never #(0,0,"dmaif bot never push back") zzz_assert_never_5x (nvdla_core_clk, `ASSERT_RESET, ack_raw_vld & !ack_raw_rdy); // spyglass disable W504 SelfDeterminedExpr-ML 
-// VCS coverage on
 `undef ASSERT_RESET
 `endif // ASSERT_ON
 `ifdef SPYGLASS_ASSERT_ON
@@ -735,11 +735,9 @@ always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
   end else begin
   if ((ack_bot_vld & ack_bot_rdy) == 1'b1) begin
     ack_top_id <= ack_bot_id;
-// VCS coverage off
   end else if ((ack_bot_vld & ack_bot_rdy) == 1'b0) begin
   end else begin
     ack_top_id <= 'bx; // spyglass disable STARC-2.10.1.6 W443 NoWidthInBasedNum-ML -- (Constant containing x or z used, Based number `bx contains an X, Width specification missing for based number)
-// VCS coverage on
   end
   end
 end
@@ -771,9 +769,7 @@ end
 `endif // SYNTHESIS
 `endif // FV_ASSERT_ON
 `ifndef SYNTHESIS
-// VCS coverage off
   nv_assert_no_x #(0,1,0,"No X's allowed on control signals") zzz_assert_no_x_6x (nvdla_core_clk, `ASSERT_RESET, 1'd1, (^(ack_bot_vld & ack_bot_rdy))); // spyglass disable W504 SelfDeterminedExpr-ML 
-// VCS coverage on
 `endif
 `undef ASSERT_RESET
 `endif // ASSERT_ON
@@ -796,11 +792,9 @@ always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
   end else begin
   if ((ack_bot_rdy) == 1'b1) begin
     ack_top_vld <= ack_bot_vld;
-// VCS coverage off
   end else if ((ack_bot_rdy) == 1'b0) begin
   end else begin
     ack_top_vld <= 'bx; // spyglass disable STARC-2.10.1.6 W443 NoWidthInBasedNum-ML -- (Constant containing x or z used, Based number `bx contains an X, Width specification missing for based number)
-// VCS coverage on
   end
   end
 end
@@ -832,9 +826,7 @@ end
 `endif // SYNTHESIS
 `endif // FV_ASSERT_ON
 `ifndef SYNTHESIS
-// VCS coverage off
   nv_assert_no_x #(0,1,0,"No X's allowed on control signals") zzz_assert_no_x_7x (nvdla_core_clk, `ASSERT_RESET, 1'd1, (^(ack_bot_rdy))); // spyglass disable W504 SelfDeterminedExpr-ML 
-// VCS coverage on
 `endif
 `undef ASSERT_RESET
 `endif // ASSERT_ON
@@ -910,9 +902,7 @@ assign releasing = mc_releasing;
 `endif // ASSERT_OFF_RESET_IS_X
 `endif // SYNTHESIS
 `endif // FV_ASSERT_ON
-// VCS coverage off
   nv_assert_never #(0,0,"no release both together") zzz_assert_never_8x (nvdla_core_clk, `ASSERT_RESET, mc_releasing ); // spyglass disable W504 SelfDeterminedExpr-ML 
-// VCS coverage on
 `undef ASSERT_RESET
 `endif // ASSERT_ON
 `ifdef SPYGLASS_ASSERT_ON
@@ -955,9 +945,7 @@ assign releasing = mc_releasing;
 `endif // ASSERT_OFF_RESET_IS_X
 `endif // SYNTHESIS
 `endif // FV_ASSERT_ON
-// VCS coverage off
   nv_assert_never #(0,0,"no mc resp back and pending together") zzz_assert_never_9x (nvdla_core_clk, `ASSERT_RESET, mc_pending & mc_dma_wr_rsp_complete); // spyglass disable W504 SelfDeterminedExpr-ML 
-// VCS coverage on
 `undef ASSERT_RESET
 `endif // ASSERT_ON
 `ifdef SPYGLASS_ASSERT_ON
@@ -1000,8 +988,6 @@ assign releasing = mc_releasing;
 `endif // ASSERT_OFF_RESET_IS_X
 `endif // SYNTHESIS
 `endif // FV_ASSERT_ON
-// VCS coverage off
-// VCS coverage on
 `undef ASSERT_RESET
 `endif // ASSERT_ON
 `ifdef SPYGLASS_ASSERT_ON
@@ -1044,8 +1030,6 @@ assign releasing = mc_releasing;
 `endif // ASSERT_OFF_RESET_IS_X
 `endif // SYNTHESIS
 `endif // FV_ASSERT_ON
-// VCS coverage off
-// VCS coverage on
 `undef ASSERT_RESET
 `endif // ASSERT_ON
 `ifdef SPYGLASS_ASSERT_ON
@@ -1088,9 +1072,7 @@ assign releasing = mc_releasing;
 `endif // ASSERT_OFF_RESET_IS_X
 `endif // SYNTHESIS
 `endif // FV_ASSERT_ON
-// VCS coverage off
   nv_assert_never #(0,0,"no ack_top_vld when resp from mc") zzz_assert_never_12x (nvdla_core_clk, `ASSERT_RESET, (mc_pending | mc_dma_wr_rsp_complete) & !ack_top_vld); // spyglass disable W504 SelfDeterminedExpr-ML 
-// VCS coverage on
 `undef ASSERT_RESET
 `endif // ASSERT_ON
 `ifdef SPYGLASS_ASSERT_ON
@@ -1106,7 +1088,6 @@ assign releasing = mc_releasing;
 // spyglass enable_block WRN_58
 // spyglass enable_block WRN_61
 `endif // SPYGLASS_ASSERT_ON
-//VCS coverage off
 `ifndef DISABLE_FUNCPOINT
   `ifdef ENABLE_FUNCPOINT
     reg funcpoint_cover_off;
@@ -1126,8 +1107,6 @@ assign releasing = mc_releasing;
     FUNCPOINT_dmaif_bdma__two_completes__0_COV : cover property (dmaif_bdma__two_completes__0_cov);
   `endif
 `endif
-//VCS coverage on
-//VCS coverage off
 `ifndef DISABLE_FUNCPOINT
   `ifdef ENABLE_FUNCPOINT
     property dmaif_bdma__one_pending_complete_with_mc__1_cov;
@@ -1139,8 +1118,6 @@ assign releasing = mc_releasing;
     FUNCPOINT_dmaif_bdma__one_pending_complete_with_mc__1_COV : cover property (dmaif_bdma__one_pending_complete_with_mc__1_cov);
   `endif
 `endif
-//VCS coverage on
-//VCS coverage off
 `ifndef DISABLE_FUNCPOINT
   `ifdef ENABLE_FUNCPOINT
     property dmaif_bdma__one_pending_complete_with_cv__2_cov;
@@ -1152,8 +1129,6 @@ assign releasing = mc_releasing;
     FUNCPOINT_dmaif_bdma__one_pending_complete_with_cv__2_COV : cover property (dmaif_bdma__one_pending_complete_with_cv__2_cov);
   `endif
 `endif
-//VCS coverage on
-//VCS coverage off
 `ifndef DISABLE_FUNCPOINT
   `ifdef ENABLE_FUNCPOINT
     property dmaif_bdma__sequence_complete_cv_one_cycle_after_mc_in_order__3_cov;
@@ -1165,8 +1140,6 @@ assign releasing = mc_releasing;
     FUNCPOINT_dmaif_bdma__sequence_complete_cv_one_cycle_after_mc_in_order__3_COV : cover property (dmaif_bdma__sequence_complete_cv_one_cycle_after_mc_in_order__3_cov);
   `endif
 `endif
-//VCS coverage on
-//VCS coverage off
 `ifndef DISABLE_FUNCPOINT
   `ifdef ENABLE_FUNCPOINT
     property dmaif_bdma__sequence_complete_cv_one_cycle_after_mc_out_of_order__4_cov;
@@ -1178,8 +1151,6 @@ assign releasing = mc_releasing;
     FUNCPOINT_dmaif_bdma__sequence_complete_cv_one_cycle_after_mc_out_of_order__4_COV : cover property (dmaif_bdma__sequence_complete_cv_one_cycle_after_mc_out_of_order__4_cov);
   `endif
 `endif
-//VCS coverage on
-//VCS coverage off
 `ifndef DISABLE_FUNCPOINT
   `ifdef ENABLE_FUNCPOINT
     property dmaif_bdma__sequence_complete_mc_one_cycle_after_cv_in_order__5_cov;
@@ -1191,8 +1162,6 @@ assign releasing = mc_releasing;
     FUNCPOINT_dmaif_bdma__sequence_complete_mc_one_cycle_after_cv_in_order__5_COV : cover property (dmaif_bdma__sequence_complete_mc_one_cycle_after_cv_in_order__5_cov);
   `endif
 `endif
-//VCS coverage on
-//VCS coverage off
 `ifndef DISABLE_FUNCPOINT
   `ifdef ENABLE_FUNCPOINT
     property dmaif_bdma__sequence_complete_mc_one_cycle_after_cv_out_of_order__6_cov;
@@ -1204,7 +1173,6 @@ assign releasing = mc_releasing;
     FUNCPOINT_dmaif_bdma__sequence_complete_mc_one_cycle_after_cv_out_of_order__6_COV : cover property (dmaif_bdma__sequence_complete_mc_one_cycle_after_cv_out_of_order__6_cov);
   `endif
 `endif
-//VCS coverage on
 //======================================
 // STATUS
 //======================================
@@ -1226,14 +1194,12 @@ assign dma_write_stall_count_inc = dma_wr_req_vld & !dma_wr_req_rdy;
       or stl_adv
       or dma_wr_rsp_complete
       ) begin
-// VCS sop_coverage_off start
       stl_cnt_ext[33:0] = {1'b0, 1'b0, stl_cnt_cur};
       stl_cnt_inc[33:0] = stl_cnt_cur + 1'b1; // spyglass disable W164b
       stl_cnt_dec[33:0] = stl_cnt_cur - 1'b1; // spyglass disable W164b
       stl_cnt_mod[33:0] = (dma_write_stall_count_inc && !dma_write_stall_count_dec)? stl_cnt_inc : (!dma_write_stall_count_inc && dma_write_stall_count_dec)? stl_cnt_dec : stl_cnt_ext;
       stl_cnt_new[33:0] = (stl_adv)? stl_cnt_mod[33:0] : stl_cnt_ext[33:0];
       stl_cnt_nxt[33:0] = (dma_wr_rsp_complete)? 34'd0 : stl_cnt_new[33:0];
-// VCS sop_coverage_off end
     end
 // stl flops
     always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
@@ -1330,6 +1296,14 @@ reg p1_skid_ready;
 reg p1_skid_ready_flop;
 reg p1_skid_valid;
 //## pipe (1) randomizer
+`ifdef PRAND_OFF
+// Static specialization of the published zero-stall/no-override profile.
+always @(mc_int_rd_rsp_valid or p1_pipe_rand_ready or mc_int_rd_rsp_pd) begin
+  p1_pipe_rand_valid = mc_int_rd_rsp_valid;
+  mc_int_rd_rsp_ready = p1_pipe_rand_ready;
+  p1_pipe_rand_data = mc_int_rd_rsp_pd[513:0];
+end
+`else
 `ifndef SYNTHESIS
 reg p1_pipe_rand_active;
 `endif
@@ -1347,15 +1321,12 @@ always @(
   mc_int_rd_rsp_ready = p1_pipe_rand_ready;
   p1_pipe_rand_data = mc_int_rd_rsp_pd[513:0];
   `else
-// VCS coverage off
   p1_pipe_rand_valid = (p1_pipe_rand_active)? 1'b0 : mc_int_rd_rsp_valid;
   mc_int_rd_rsp_ready = (p1_pipe_rand_active)? 1'b0 : p1_pipe_rand_ready;
   p1_pipe_rand_data = (p1_pipe_rand_active)? 'bx : mc_int_rd_rsp_pd[513:0];
-// VCS coverage on
   `endif
 end
 `ifndef SYNTHESIS
-// VCS coverage off
 //// randomization init   
 integer p1_pipe_stall_cycles;
 integer p1_pipe_stall_probability;
@@ -1428,7 +1399,6 @@ reg prand_no_rollpli0;
 `endif
 `endif
 function [31:0] prand_inst0;
-//VCS coverage off
     input [31:0] min;
     input [31:0] max;
     reg [32:0] diff;
@@ -1464,7 +1434,6 @@ function [31:0] prand_inst0;
 `endif
 `endif
     end
-//VCS coverage on
 endfunction
 `ifdef SYNTH_LEVEL1_COMPILE
 `else
@@ -1479,7 +1448,6 @@ reg prand_no_rollpli1;
 `endif
 `endif
 function [31:0] prand_inst1;
-//VCS coverage off
     input [31:0] min;
     input [31:0] max;
     reg [32:0] diff;
@@ -1515,10 +1483,9 @@ function [31:0] prand_inst1;
 `endif
 `endif
     end
-//VCS coverage on
 endfunction
 `endif
-// VCS coverage on
+`endif
 //## pipe (1) valid-ready-bubble-collapse
 always @(
   p1_pipe_ready
@@ -1534,9 +1501,7 @@ always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
   end
 end
 always @(posedge nvdla_core_clk) begin
-// VCS sop_coverage_off start
   p1_pipe_data <= (p1_pipe_ready_bc && p1_pipe_rand_valid)? p1_pipe_rand_data : p1_pipe_data;
-// VCS sop_coverage_off end
 end
 always @(
   p1_pipe_ready_bc
@@ -1565,9 +1530,7 @@ always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
   end
 end
 always @(posedge nvdla_core_clk) begin
-// VCS sop_coverage_off start
   p1_skid_data <= (p1_skid_catch)? p1_pipe_data : p1_skid_data;
-// VCS sop_coverage_off end
 end
 always @(
   p1_skid_ready_flop
@@ -1577,9 +1540,7 @@ always @(
   or p1_skid_data
   ) begin
   p1_pipe_skid_valid = (p1_skid_ready_flop)? p1_pipe_valid : p1_skid_valid;
-// VCS sop_coverage_off start
   p1_pipe_skid_data = (p1_skid_ready_flop)? p1_pipe_data : p1_skid_data;
-// VCS sop_coverage_off end
 end
 //## pipe (1) output
 always @(
@@ -1622,9 +1583,7 @@ wire p1_assert_clk = nvdla_core_clk;
 `endif // SYNTHESIS
 `endif // FV_ASSERT_ON
 `ifndef SYNTHESIS
-// VCS coverage off
   nv_assert_no_x #(0,1,0,"No X's allowed on control signals") zzz_assert_no_x_13x (nvdla_core_clk, `ASSERT_RESET, nvdla_core_rstn, (mc_dma_rd_rsp_vld^dma_rd_rsp_rdy^mc_int_rd_rsp_valid^mc_int_rd_rsp_ready)); // spyglass disable W504 SelfDeterminedExpr-ML 
-// VCS coverage on
 `endif
 `undef ASSERT_RESET
 `endif // ASSERT_ON
@@ -1668,9 +1627,7 @@ wire p1_assert_clk = nvdla_core_clk;
 `endif // ASSERT_OFF_RESET_IS_X
 `endif // SYNTHESIS
 `endif // FV_ASSERT_ON
-// VCS coverage off
   nv_assert_hold_throughout_event_interval #(0,1,0,"valid removed before ready") zzz_assert_hold_throughout_event_interval_14x (nvdla_core_clk, `ASSERT_RESET, (mc_int_rd_rsp_valid && !mc_int_rd_rsp_ready), (mc_int_rd_rsp_valid), (mc_int_rd_rsp_ready)); // spyglass disable W504 SelfDeterminedExpr-ML 
-// VCS coverage on
 `undef ASSERT_RESET
 `endif // ASSERT_ON
 `ifdef SPYGLASS_ASSERT_ON
@@ -1731,6 +1688,14 @@ reg p3_skid_ready;
 reg p3_skid_ready_flop;
 reg p3_skid_valid;
 //## pipe (3) randomizer
+`ifdef PRAND_OFF
+// Static specialization of the published zero-stall/no-override profile.
+always @(mc_dma_wr_req_vld or p3_pipe_rand_ready or dma_wr_req_pd) begin
+  p3_pipe_rand_valid = mc_dma_wr_req_vld;
+  mc_dma_wr_req_rdy = p3_pipe_rand_ready;
+  p3_pipe_rand_data = dma_wr_req_pd[514:0];
+end
+`else
 `ifndef SYNTHESIS
 reg p3_pipe_rand_active;
 `endif
@@ -1748,15 +1713,12 @@ always @(
   mc_dma_wr_req_rdy = p3_pipe_rand_ready;
   p3_pipe_rand_data = dma_wr_req_pd[514:0];
   `else
-// VCS coverage off
   p3_pipe_rand_valid = (p3_pipe_rand_active)? 1'b0 : mc_dma_wr_req_vld;
   mc_dma_wr_req_rdy = (p3_pipe_rand_active)? 1'b0 : p3_pipe_rand_ready;
   p3_pipe_rand_data = (p3_pipe_rand_active)? 'bx : dma_wr_req_pd[514:0];
-// VCS coverage on
   `endif
 end
 `ifndef SYNTHESIS
-// VCS coverage off
 //// randomization init   
 integer p3_pipe_stall_cycles;
 integer p3_pipe_stall_probability;
@@ -1829,7 +1791,6 @@ reg prand_no_rollpli0;
 `endif
 `endif
 function [31:0] prand_inst0;
-//VCS coverage off
     input [31:0] min;
     input [31:0] max;
     reg [32:0] diff;
@@ -1865,7 +1826,6 @@ function [31:0] prand_inst0;
 `endif
 `endif
     end
-//VCS coverage on
 endfunction
 `ifdef SYNTH_LEVEL1_COMPILE
 `else
@@ -1880,7 +1840,6 @@ reg prand_no_rollpli1;
 `endif
 `endif
 function [31:0] prand_inst1;
-//VCS coverage off
     input [31:0] min;
     input [31:0] max;
     reg [32:0] diff;
@@ -1916,10 +1875,9 @@ function [31:0] prand_inst1;
 `endif
 `endif
     end
-//VCS coverage on
 endfunction
 `endif
-// VCS coverage on
+`endif
 //## pipe (3) skid buffer
 always @(
   p3_pipe_rand_valid
@@ -1942,9 +1900,7 @@ always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
   end
 end
 always @(posedge nvdla_core_clk) begin
-// VCS sop_coverage_off start
   p3_skid_data <= (p3_skid_catch)? p3_pipe_rand_data : p3_skid_data;
-// VCS sop_coverage_off end
 end
 always @(
   p3_skid_ready_flop
@@ -1954,9 +1910,7 @@ always @(
   or p3_skid_data
   ) begin
   p3_skid_pipe_valid = (p3_skid_ready_flop)? p3_pipe_rand_valid : p3_skid_valid;
-// VCS sop_coverage_off start
   p3_skid_pipe_data = (p3_skid_ready_flop)? p3_pipe_rand_data : p3_skid_data;
-// VCS sop_coverage_off end
 end
 //## pipe (3) valid-ready-bubble-collapse
 always @(
@@ -1973,9 +1927,7 @@ always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
   end
 end
 always @(posedge nvdla_core_clk) begin
-// VCS sop_coverage_off start
   p3_pipe_data <= (p3_pipe_ready_bc && p3_skid_pipe_valid)? p3_skid_pipe_data : p3_pipe_data;
-// VCS sop_coverage_off end
 end
 always @(
   p3_pipe_ready_bc
@@ -2023,9 +1975,7 @@ wire p3_assert_clk = nvdla_core_clk;
 `endif // SYNTHESIS
 `endif // FV_ASSERT_ON
 `ifndef SYNTHESIS
-// VCS coverage off
   nv_assert_no_x #(0,1,0,"No X's allowed on control signals") zzz_assert_no_x_17x (nvdla_core_clk, `ASSERT_RESET, nvdla_core_rstn, (mc_int_wr_req_valid^mc_int_wr_req_ready^mc_dma_wr_req_vld^mc_dma_wr_req_rdy)); // spyglass disable W504 SelfDeterminedExpr-ML 
-// VCS coverage on
 `endif
 `undef ASSERT_RESET
 `endif // ASSERT_ON
@@ -2069,9 +2019,7 @@ wire p3_assert_clk = nvdla_core_clk;
 `endif // ASSERT_OFF_RESET_IS_X
 `endif // SYNTHESIS
 `endif // FV_ASSERT_ON
-// VCS coverage off
   nv_assert_hold_throughout_event_interval #(0,1,0,"valid removed before ready") zzz_assert_hold_throughout_event_interval_18x (nvdla_core_clk, `ASSERT_RESET, (mc_dma_wr_req_vld && !mc_dma_wr_req_rdy), (mc_dma_wr_req_vld), (mc_dma_wr_req_rdy)); // spyglass disable W504 SelfDeterminedExpr-ML 
-// VCS coverage on
 `undef ASSERT_RESET
 `endif // ASSERT_ON
 `ifdef SPYGLASS_ASSERT_ON
@@ -2170,16 +2118,21 @@ wire wr_count_next_is_245 = wr_popping ? 1'b0 :
 wire [7:0] wr_limit_muxed; // muxed with simulation/emulation overrides
 wire [7:0] wr_limit_reg = wr_limit_muxed;
 `ifdef FV_RAND_WR_PAUSE
-// VCS coverage off
-wire lat_fifo_wr_busy_next = wr_count_next_is_245 || // busy next cycle?
-                          (wr_limit_reg != 8'd0 && // check lat_fifo_wr_limit if != 0
-                           wr_count_next >= wr_limit_reg) || lat_fifo_wr_pause;
-// VCS coverage on
-`else
-// VCS coverage off
-wire lat_fifo_wr_busy_next = wr_count_next_is_245 || // busy next cycle?
+wire lat_fifo_wr_busy_next = wr_count_next_is_245 
+`ifndef PRAND_OFF
+|| // busy next cycle?
                           (wr_limit_reg != 8'd0 && // check lat_fifo_wr_limit if != 0
                            wr_count_next >= wr_limit_reg)
+`endif
+ || lat_fifo_wr_pause;
+`else
+wire lat_fifo_wr_busy_next = wr_count_next_is_245 
+`ifndef PRAND_OFF
+|| // busy next cycle?
+                          (wr_limit_reg != 8'd0 && // check lat_fifo_wr_limit if != 0
+                           wr_count_next >= wr_limit_reg)
+`endif
+
 // synopsys translate_off
   `ifndef SYNTH_LEVEL1_COMPILE
   `ifndef SYNTHESIS
@@ -2188,7 +2141,6 @@ wire lat_fifo_wr_busy_next = wr_count_next_is_245 || // busy next cycle?
   `endif
 // synopsys translate_on
 ;
-// VCS coverage on
 `endif
 always @( posedge nvdla_core_clk_mgated or negedge nvdla_core_rstn ) begin
     if ( !nvdla_core_rstn ) begin
@@ -2196,15 +2148,17 @@ always @( posedge nvdla_core_clk_mgated or negedge nvdla_core_rstn ) begin
         lat_fifo_wr_count <= 8'd0;
     end else begin
  lat_fifo_wr_busy_int <= lat_fifo_wr_busy_next;
- if ( wr_reserving ^ wr_popping ) begin
-     lat_fifo_wr_count <= wr_count_next;
-        end
+ case (wr_reserving ^ wr_popping)
+1'b1: begin
+lat_fifo_wr_count <= wr_count_next;
+end
 //synopsys translate_off
-            else if ( !(wr_reserving ^ wr_popping) ) begin
-        end else begin
-            lat_fifo_wr_count <= {8{`x_or_0}};
-        end
+1'b0: begin end
+default: begin
+lat_fifo_wr_count <= {8{`x_or_0}};
+end
 //synopsys translate_on
+endcase
     end
 end
 wire wr_pushing = wr_reserving; // data pushed same cycle as lat_fifo_wr_pvld
@@ -2237,15 +2191,17 @@ always @( posedge nvdla_core_clk_mgated or negedge nvdla_core_rstn ) begin
     if ( !nvdla_core_rstn ) begin
         lat_fifo_wr_adr <= 8'd0;
     end else begin
-        if ( wr_pushing ) begin
-            lat_fifo_wr_adr <= wr_adr_next;
-        end
+        case (wr_pushing)
+1'b1: begin
+lat_fifo_wr_adr <= wr_adr_next;
+end
 //synopsys translate_off
-            else if ( !(wr_pushing) ) begin
-        end else begin
-            lat_fifo_wr_adr <= {8{`x_or_0}};
-        end
+1'b0: begin end
+default: begin
+lat_fifo_wr_adr <= {8{`x_or_0}};
+end
 //synopsys translate_on
+endcase
     end
 end
 // spyglass enable_block W484
@@ -2315,24 +2271,28 @@ always @( posedge nvdla_core_clk_mgated or negedge nvdla_core_rstn ) begin
         lat_fifo_rd_count_p <= 8'd0;
         lat_fifo_rd_pvld_p <= 1'b0;
     end else begin
-        if ( rd_pushing || rd_popping ) begin
-     lat_fifo_rd_count_p <= rd_count_p_next;
-        end
+        case (rd_pushing || rd_popping)
+1'b1: begin
+lat_fifo_rd_count_p <= rd_count_p_next;
+end
 //synopsys translate_off
-            else if ( !(rd_pushing || rd_popping ) ) begin
-        end else begin
-            lat_fifo_rd_count_p <= {8{`x_or_0}};
-        end
+1'b0: begin end
+default: begin
+lat_fifo_rd_count_p <= {8{`x_or_0}};
+end
 //synopsys translate_on
-        if ( rd_pushing || rd_popping ) begin
-     lat_fifo_rd_pvld_p <= (rd_count_p_next_not_0);
-        end
+endcase
+        case (rd_pushing || rd_popping)
+1'b1: begin
+lat_fifo_rd_pvld_p <= (rd_count_p_next_not_0);
+end
 //synopsys translate_off
-            else if ( !(rd_pushing || rd_popping ) ) begin
-        end else begin
-            lat_fifo_rd_pvld_p <= `x_or_0;
-        end
+1'b0: begin end
+default: begin
+lat_fifo_rd_pvld_p <= `x_or_0;
+end
 //synopsys translate_on
+endcase
     end
 end
 wire rd_req_next = (lat_fifo_rd_pvld_p || (lat_fifo_rd_pvld_int && !lat_fifo_rd_prdy)) ;
@@ -2369,14 +2329,17 @@ end
 `endif
 `endif
 // synopsys translate_on
-assign nvdla_core_clk_mgated_enable = ((wr_reserving || wr_pushing || rd_popping || wr_popping || (lat_fifo_wr_pvld && !lat_fifo_wr_busy_int) || (lat_fifo_wr_busy_int != lat_fifo_wr_busy_next)) || (rd_pushing || rd_popping || (lat_fifo_rd_pvld_int && lat_fifo_rd_prdy) || wr_pushing))
+assign nvdla_core_clk_mgated_enable = (wr_reserving || wr_pushing || rd_popping || wr_popping || (lat_fifo_wr_pvld && !lat_fifo_wr_busy_int) || (lat_fifo_wr_busy_int != lat_fifo_wr_busy_next) || rd_pushing || (lat_fifo_rd_pvld_int && lat_fifo_rd_prdy))
                                `ifdef FIFOGEN_MASTER_CLK_GATING_DISABLED
                                || 1'b1
                                `endif
 // synopsys translate_off
           `ifndef SYNTH_LEVEL1_COMPILE
           `ifndef SYNTHESIS
-                               || master_clk_gating_disabled || (wr_pause_rand != wr_pause_rand_dly)
+                               `ifndef PRAND_OFF
+|| master_clk_gating_disabled
+`endif
+ || (wr_pause_rand != wr_pause_rand_dly)
           `endif
           `endif
 // synopsys translate_on
@@ -2405,10 +2368,13 @@ assign wr_limit_muxed = 8'd0;
 assign wr_limit_muxed = 8'd0;
 `else
 // RTL Simulation Plusarg Override
-// VCS coverage off
 reg wr_limit_override;
 reg [7:0] wr_limit_override_value;
+`ifdef PRAND_OFF
+assign wr_limit_muxed = 8'd0;
+`else
 assign wr_limit_muxed = wr_limit_override ? wr_limit_override_value : 8'd0;
+`endif
 `ifdef NV_ARCHPRO
 event reinit;
 initial begin
@@ -2428,7 +2394,6 @@ initial begin
         $value$plusargs( "NV_NVDLA_BDMA_STORE_lat_fifo_wr_limit=%d", wr_limit_override_value);
     end
 end
-// VCS coverage on
 `endif
 `endif
 `endif
@@ -2436,7 +2401,6 @@ end
 // synopsys translate_off
 `ifndef SYNTH_LEVEL1_COMPILE
 `ifndef SYNTHESIS
-// VCS coverage off
 // leda W339 OFF -- Non synthesizable operator
 // leda W372 OFF -- Undefined PLI task
 // leda W373 OFF -- Undefined PLI function
@@ -2445,6 +2409,14 @@ end
 // leda W182 OFF -- Illegal statement for synthesis
 // leda W639 OFF -- For synthesis, operands of a division or modulo operation need to be constants
 // leda DCVER_274_NV OFF -- This system task is not supported by DC
+`ifdef PRAND_OFF
+integer stall_cycles_left;
+always @(negedge nvdla_core_clk or negedge nvdla_core_rstn) begin
+ if (!nvdla_core_rstn) stall_cycles_left <= 0;
+ else if (stall_cycles_left !== 0) stall_cycles_left <= stall_cycles_left - 1;
+end
+assign wr_pause_rand = (stall_cycles_left !== 0);
+`else
 integer stall_probability; // prob of stalling
 integer stall_cycles_min; // min cycles to stall
 integer stall_cycles_max; // max cycles to stall
@@ -2514,11 +2486,10 @@ always @( negedge nvdla_core_clk or negedge nvdla_core_rstn ) begin
     end
 end
 assign wr_pause_rand = (stall_cycles_left !== 0) ;
-// VCS coverage on
+`endif
 `endif
 `endif
 // synopsys translate_on
-// VCS coverage on
 // leda W339 ON
 // leda W372 ON
 // leda W373 ON
@@ -2609,7 +2580,6 @@ reg prand_no_rollpli2;
 `endif
 `endif
 function [31:0] prand_inst2;
-//VCS coverage off
     input [31:0] min;
     input [31:0] max;
     reg [32:0] diff;
@@ -2645,7 +2615,6 @@ function [31:0] prand_inst2;
 `endif
 `endif
     end
-//VCS coverage on
 endfunction
 `ifdef SYNTH_LEVEL1_COMPILE
 `else
@@ -2660,7 +2629,6 @@ reg prand_no_rollpli3;
 `endif
 `endif
 function [31:0] prand_inst3;
-//VCS coverage off
     input [31:0] min;
     input [31:0] max;
     reg [32:0] diff;
@@ -2696,7 +2664,6 @@ function [31:0] prand_inst3;
 `endif
 `endif
     end
-//VCS coverage on
 endfunction
 endmodule // NV_NVDLA_BDMA_STORE_lat_fifo
 //
@@ -2777,16 +2744,21 @@ wire wr_count_next_is_4 = wr_popping ? 1'b0 :
 wire [2:0] wr_limit_muxed; // muxed with simulation/emulation overrides
 wire [2:0] wr_limit_reg = wr_limit_muxed;
 `ifdef FV_RAND_WR_PAUSE
-// VCS coverage off
-wire fifo_r2w_wr_busy_next = wr_count_next_is_4 || // busy next cycle?
-                          (wr_limit_reg != 3'd0 && // check fifo_r2w_wr_limit if != 0
-                           wr_count_next >= wr_limit_reg) || fifo_r2w_wr_pause;
-// VCS coverage on
-`else
-// VCS coverage off
-wire fifo_r2w_wr_busy_next = wr_count_next_is_4 || // busy next cycle?
+wire fifo_r2w_wr_busy_next = wr_count_next_is_4 
+`ifndef PRAND_OFF
+|| // busy next cycle?
                           (wr_limit_reg != 3'd0 && // check fifo_r2w_wr_limit if != 0
                            wr_count_next >= wr_limit_reg)
+`endif
+ || fifo_r2w_wr_pause;
+`else
+wire fifo_r2w_wr_busy_next = wr_count_next_is_4 
+`ifndef PRAND_OFF
+|| // busy next cycle?
+                          (wr_limit_reg != 3'd0 && // check fifo_r2w_wr_limit if != 0
+                           wr_count_next >= wr_limit_reg)
+`endif
+
 // synopsys translate_off
   `ifndef SYNTH_LEVEL1_COMPILE
   `ifndef SYNTHESIS
@@ -2795,7 +2767,6 @@ wire fifo_r2w_wr_busy_next = wr_count_next_is_4 || // busy next cycle?
   `endif
 // synopsys translate_on
 ;
-// VCS coverage on
 `endif
 always @( posedge nvdla_core_clk_mgated or negedge nvdla_core_rstn ) begin
     if ( !nvdla_core_rstn ) begin
@@ -2803,15 +2774,17 @@ always @( posedge nvdla_core_clk_mgated or negedge nvdla_core_rstn ) begin
         fifo_r2w_wr_count <= 3'd0;
     end else begin
  fifo_r2w_wr_busy_int <= fifo_r2w_wr_busy_next;
- if ( wr_reserving ^ wr_popping ) begin
-     fifo_r2w_wr_count <= wr_count_next;
-        end
+ case (wr_reserving ^ wr_popping)
+1'b1: begin
+fifo_r2w_wr_count <= wr_count_next;
+end
 //synopsys translate_off
-            else if ( !(wr_reserving ^ wr_popping) ) begin
-        end else begin
-            fifo_r2w_wr_count <= {3{`x_or_0}};
-        end
+1'b0: begin end
+default: begin
+fifo_r2w_wr_count <= {3{`x_or_0}};
+end
 //synopsys translate_on
+endcase
     end
 end
 wire wr_pushing = wr_reserving; // data pushed same cycle as fifo_r2w_wr_pvld
@@ -2898,24 +2871,28 @@ always @( posedge nvdla_core_clk_mgated or negedge nvdla_core_rstn ) begin
         fifo_r2w_rd_count_p <= 3'd0;
         fifo_r2w_rd_pvld_p <= 1'b0;
     end else begin
-        if ( rd_pushing || rd_popping ) begin
-     fifo_r2w_rd_count_p <= rd_count_p_next;
-        end
+        case (rd_pushing || rd_popping)
+1'b1: begin
+fifo_r2w_rd_count_p <= rd_count_p_next;
+end
 //synopsys translate_off
-            else if ( !(rd_pushing || rd_popping ) ) begin
-        end else begin
-            fifo_r2w_rd_count_p <= {3{`x_or_0}};
-        end
+1'b0: begin end
+default: begin
+fifo_r2w_rd_count_p <= {3{`x_or_0}};
+end
 //synopsys translate_on
-        if ( rd_pushing || rd_popping ) begin
-     fifo_r2w_rd_pvld_p <= (rd_count_p_next_not_0);
-        end
+endcase
+        case (rd_pushing || rd_popping)
+1'b1: begin
+fifo_r2w_rd_pvld_p <= (rd_count_p_next_not_0);
+end
 //synopsys translate_off
-            else if ( !(rd_pushing || rd_popping ) ) begin
-        end else begin
-            fifo_r2w_rd_pvld_p <= `x_or_0;
-        end
+1'b0: begin end
+default: begin
+fifo_r2w_rd_pvld_p <= `x_or_0;
+end
 //synopsys translate_on
+endcase
     end
 end
 reg [513:0] fifo_r2w_rd_pd; // output data register
@@ -2928,15 +2905,17 @@ always @( posedge nvdla_core_clk_mgated or negedge nvdla_core_rstn ) begin
     end
 end
 always @( posedge nvdla_core_clk_mgated ) begin
-    if ( (rd_popping) ) begin
-        fifo_r2w_rd_pd <= fifo_r2w_rd_pd_p;
-    end
+    case ((rd_popping))
+1'b1: begin
+fifo_r2w_rd_pd <= fifo_r2w_rd_pd_p;
+end
 //synopsys translate_off
-        else if ( !((rd_popping)) ) begin
-    end else begin
-        fifo_r2w_rd_pd <= {514{`x_or_0}};
-    end
+1'b0: begin end
+default: begin
+fifo_r2w_rd_pd <= {514{`x_or_0}};
+end
 //synopsys translate_on
+endcase
 end
 // Master Clock Gating (SLCG) Enables
 //
@@ -2962,14 +2941,17 @@ end
 `endif
 `endif
 // synopsys translate_on
-assign nvdla_core_clk_mgated_enable = ((wr_reserving || wr_pushing || rd_popping || wr_popping || (fifo_r2w_wr_pvld && !fifo_r2w_wr_busy_int) || (fifo_r2w_wr_busy_int != fifo_r2w_wr_busy_next)) || (rd_pushing || rd_popping || (fifo_r2w_rd_pvld_int && fifo_r2w_rd_prdy)) || (wr_pushing))
+assign nvdla_core_clk_mgated_enable = (wr_reserving || wr_pushing || rd_popping || wr_popping || (fifo_r2w_wr_pvld && !fifo_r2w_wr_busy_int) || (fifo_r2w_wr_busy_int != fifo_r2w_wr_busy_next) || rd_pushing || (fifo_r2w_rd_pvld_int && fifo_r2w_rd_prdy))
                                `ifdef FIFOGEN_MASTER_CLK_GATING_DISABLED
                                || 1'b1
                                `endif
 // synopsys translate_off
           `ifndef SYNTH_LEVEL1_COMPILE
           `ifndef SYNTHESIS
-                               || master_clk_gating_disabled || (wr_pause_rand != wr_pause_rand_dly)
+                               `ifndef PRAND_OFF
+|| master_clk_gating_disabled
+`endif
+ || (wr_pause_rand != wr_pause_rand_dly)
           `endif
           `endif
 // synopsys translate_on
@@ -2998,10 +2980,13 @@ assign wr_limit_muxed = 3'd0;
 assign wr_limit_muxed = 3'd0;
 `else
 // RTL Simulation Plusarg Override
-// VCS coverage off
 reg wr_limit_override;
 reg [2:0] wr_limit_override_value;
+`ifdef PRAND_OFF
+assign wr_limit_muxed = 3'd0;
+`else
 assign wr_limit_muxed = wr_limit_override ? wr_limit_override_value : 3'd0;
+`endif
 `ifdef NV_ARCHPRO
 event reinit;
 initial begin
@@ -3021,7 +3006,6 @@ initial begin
         $value$plusargs( "NV_NVDLA_BDMA_STORE_fifo_r2w_wr_limit=%d", wr_limit_override_value);
     end
 end
-// VCS coverage on
 `endif
 `endif
 `endif
@@ -3029,7 +3013,6 @@ end
 // synopsys translate_off
 `ifndef SYNTH_LEVEL1_COMPILE
 `ifndef SYNTHESIS
-// VCS coverage off
 // leda W339 OFF -- Non synthesizable operator
 // leda W372 OFF -- Undefined PLI task
 // leda W373 OFF -- Undefined PLI function
@@ -3038,6 +3021,14 @@ end
 // leda W182 OFF -- Illegal statement for synthesis
 // leda W639 OFF -- For synthesis, operands of a division or modulo operation need to be constants
 // leda DCVER_274_NV OFF -- This system task is not supported by DC
+`ifdef PRAND_OFF
+integer stall_cycles_left;
+always @(negedge nvdla_core_clk or negedge nvdla_core_rstn) begin
+ if (!nvdla_core_rstn) stall_cycles_left <= 0;
+ else if (stall_cycles_left !== 0) stall_cycles_left <= stall_cycles_left - 1;
+end
+assign wr_pause_rand = (stall_cycles_left !== 0);
+`else
 integer stall_probability; // prob of stalling
 integer stall_cycles_min; // min cycles to stall
 integer stall_cycles_max; // max cycles to stall
@@ -3107,11 +3098,10 @@ always @( negedge nvdla_core_clk or negedge nvdla_core_rstn ) begin
     end
 end
 assign wr_pause_rand = (stall_cycles_left !== 0) ;
-// VCS coverage on
+`endif
 `endif
 `endif
 // synopsys translate_on
-// VCS coverage on
 // leda W339 ON
 // leda W372 ON
 // leda W373 ON
@@ -3202,7 +3192,6 @@ reg prand_no_rollpli4;
 `endif
 `endif
 function [31:0] prand_inst4;
-//VCS coverage off
     input [31:0] min;
     input [31:0] max;
     reg [32:0] diff;
@@ -3238,7 +3227,6 @@ function [31:0] prand_inst4;
 `endif
 `endif
     end
-//VCS coverage on
 endfunction
 `ifdef SYNTH_LEVEL1_COMPILE
 `else
@@ -3253,7 +3241,6 @@ reg prand_no_rollpli5;
 `endif
 `endif
 function [31:0] prand_inst5;
-//VCS coverage off
     input [31:0] min;
     input [31:0] max;
     reg [32:0] diff;
@@ -3289,7 +3276,6 @@ function [31:0] prand_inst5;
 `endif
 `endif
     end
-//VCS coverage on
 endfunction
 endmodule // NV_NVDLA_BDMA_STORE_fifo_r2w
 //
@@ -3390,9 +3376,7 @@ always @(*) begin
     2'd1: dout = ram_ff1;
     2'd2: dout = ram_ff2;
     2'd3: dout = ram_ff3;
-//VCS coverage off
     default: dout = {514{`x_or_0}};
-//VCS coverage on
     endcase
 end
 `endif // EMU
@@ -3557,15 +3541,17 @@ always @( posedge nvdla_core_clk_mgated or negedge nvdla_core_rstn ) begin
     end
 end
 always @( posedge nvdla_core_clk_mgated ) begin
-    if ( (fifo_intr_rd_pvld_int && rd_req_next_o && rd_popping) ) begin
-        fifo_intr_rd_pd_o <= fifo_intr_rd_pd_p;
-    end
+    case ((fifo_intr_rd_pvld_int && rd_req_next_o && rd_popping))
+1'b1: begin
+fifo_intr_rd_pd_o <= fifo_intr_rd_pd_p;
+end
 //synopsys translate_off
-        else if ( !((fifo_intr_rd_pvld_int && rd_req_next_o && rd_popping)) ) begin
-    end else begin
-        fifo_intr_rd_pd_o <= {1{`x_or_0}};
-    end
+1'b0: begin end
+default: begin
+fifo_intr_rd_pd_o <= {1{`x_or_0}};
+end
 //synopsys translate_on
+endcase
 end
 //
 // FINAL OUTPUT
@@ -3579,15 +3565,17 @@ always @( posedge nvdla_core_clk or negedge nvdla_core_rstn ) begin
         fifo_intr_rd_pvld_int <= 1'b0;
         fifo_intr_rd_pvld_int_d <= 1'b0;
     end else begin
-        if ( !fifo_intr_rd_pvld_int || fifo_intr_rd_prdy ) begin
-     fifo_intr_rd_pvld_int <= rd_req_next;
-        end
+        case (!fifo_intr_rd_pvld_int || fifo_intr_rd_prdy)
+1'b1: begin
+fifo_intr_rd_pvld_int <= rd_req_next;
+end
 //synopsys translate_off
-            else if ( !(!fifo_intr_rd_pvld_int || fifo_intr_rd_prdy) ) begin
-        end else begin
-            fifo_intr_rd_pvld_int <= `x_or_0;
-        end
+1'b0: begin end
+default: begin
+fifo_intr_rd_pvld_int <= `x_or_0;
+end
 //synopsys translate_on
+endcase
         fifo_intr_rd_pvld_int_d <= fifo_intr_rd_pvld_int;
     end
 end
@@ -3596,9 +3584,7 @@ always @( posedge nvdla_core_clk ) begin
         case (!fifo_intr_rd_prdy_d_o)
             1'b0: fifo_intr_rd_pd <= fifo_intr_rd_pd_p;
             1'b1: fifo_intr_rd_pd <= fifo_intr_rd_pd_o;
-//VCS coverage off
             default: fifo_intr_rd_pd <= {1{`x_or_0}};
-//VCS coverage on
         endcase
     end
 //synopsys translate_off
@@ -3669,7 +3655,10 @@ assign nvdla_core_clk_mgated_enable = ((1'b0) || (fifo_intr_wr_pvld || (fifo_int
 // synopsys translate_off
           `ifndef SYNTH_LEVEL1_COMPILE
           `ifndef SYNTHESIS
-                               || master_clk_gating_disabled
+                               `ifndef PRAND_OFF
+|| master_clk_gating_disabled
+`endif
+
           `endif
           `endif
 // synopsys translate_on

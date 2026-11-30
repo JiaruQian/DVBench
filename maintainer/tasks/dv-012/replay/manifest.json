@@ -1,0 +1,174 @@
+{
+  "task_id": "dv-012",
+  "source_version": "qualified-phase12-native-replay",
+  "source_receipt_sha256": "803e07604fab5293f22160b467a03edbd98b20bffb1b6c0f20909347edde4431",
+  "source_comparator_sha256": "e2e27241b419bfc0b46c457c1c98638c34826ecf034a9561c18349fb234c205c",
+  "source_import_sha256": "ad70a2f4a26b562c160b2f99b3e147ab8651a546a5f3b9d22bce7d62f94aec7a",
+  "task_files": {
+    "runtime-evaluation.json": "b050e89d943ee773acde90d441a5713fb3717d217f08e1aabc2195213a04e1e7",
+    "task.json": "fed8480b40300fa8e839231bb62634ebc42bf8f58378f46adc5e8a8ab4d52cd8",
+    "solution/reference/sources.f": "352901f4d23f40aa29add2136364b4c09e242c1aa1ec4cb176700a51d6ce8eab",
+    "solution/reference/uvm_tb.sv": "9b84a2ae378dc273bc05894832ab7f82790e86c6d6233859192531773ef66791",
+    "solution/reference/flow/features.json": "7c3e1d9b8c2f8a5ed6aaa1b18fc0e56cca281a7ac0ce50d9ca413903574d85ce",
+    "solution/reference/flow/features.md": "deca97e522db5f9a44d7bc119d74e53ef454ccda056c3271b0b5efcab24c3202",
+    "solution/reference/flow/testplan.json": "d57d199774cf4746493b531ff2331afb657a057d4a02925f13034c08cececc48",
+    "solution/reference/flow/testplan.md": "4172808acca120d678b7091d376c36323836756738c16eb5d55795c5f4a74aad",
+    "solution/reference/model/model.sv": "44fdee41b42f374aa01dbee25da2a13806ea6c730528b01a8652c23b5824e25a",
+    "mutants/m7/s1196.v": "f52e4df6698a557bfd0f723a9dd7db852cc0945ab4d03cd0ea680f7896813b1d",
+    "mutants/m1/s1196.v": "96eb140890d1e5a36a84d34e1895fd6bf62c8910c29a7148807fd1ec6e3e79c0",
+    "mutants/m8/s1196.v": "06baafa4d5098fd02f39edf27965232ddbb3e522725c732c98eba509ce18ae38",
+    "mutants/m4/s1196.v": "0c9012331b2dc09c76c00621a4bf99fccf090e2e58117a0885735fabc53ec391",
+    "mutants/m2/s1196.v": "eb1014cb31a79129a4cb6bb412d9e5c70d718601d1be5bfcceb873864e433cd1",
+    "mutants/m3/s1196.v": "a461d80a49cad1ca86b4d822b559f91d5b3c9377f3367367da472cd092e01450",
+    "mutants/m10/s1196.v": "feb43a473abc4434e0de1861d2241ed6aa5f7961965ad09d028b2c6179871777",
+    "mutants/m5/s1196.v": "978c875a25c28ca94d4ee89b84ea0aa8d00c6251c05615f6809cea001de98a33",
+    "mutants/m6/s1196.v": "cf7603b2e7309ccddf32bf11df343ddff9c6b2227ffec21ee77da2707823538a",
+    "mutants/m9/s1196.v": "a9dcf98d216d28ab084f6c529d34216aa212672a47d4a3c90993569e19a72ee5",
+    "tests/feature_rubric.json": "14d95443faebe7283bf533a3e0bb3c7bb9bce4700672d17c843ea727f084ce3b",
+    "tests/testplan_rubric.json": "e94b481f435fa8e6aac3da21548341a672b92fb0806dfebd226587ad8a0cbc3c",
+    "tests/model_interface.json": "30f1aa1fb4ce7ee15733a3b9edc2e242aa4cd75a84aba4e2b7e12e1c26e8e050",
+    "tests/requirements.json": "3d9c8c9e44f606b03d9a1dbcfec72b49e08c430bc3655e84256422a2fdb6f9c6",
+    "rtl/s1196.v": "a1b84e766bb0cc449a096eda132097331bc50ef651ad625e742ac67dad238999"
+  },
+  "rows": [
+    {
+      "name": "seed1",
+      "seed": 1,
+      "profile": "all-native-variants",
+      "top": "dvbench_top",
+      "total_points": 248829,
+      "replay": {
+        "file": "seed1/replay.sv.gz",
+        "gzip": true,
+        "sha256": "c1ae4776557408d77c22fc0908f523eeffcf48282cd08ee0c4036df0bae8c354",
+        "content_sha256": "7ed5aad4b9796659db66b3b78ed0b0a71fc20aa1b32c042c1a338a01b54fd600"
+      },
+      "runtime": {
+        "variant0.inputs": {
+          "file": "seed1/runtime/variant0.inputs.gz",
+          "gzip": true,
+          "sha256": "8e3b28a4df1ae5806203f3a1b8f30aecf8c729468fd9386c3e60e821e31f4c93",
+          "content_sha256": "18ebfcd4a98e4c0f3ab09e57f4fb3cbc9b914d4b981b09654c6cec4f5a29dfed"
+        }
+      },
+      "trusted": {
+        "variant0.outputs": {
+          "file": "seed1/trusted/variant0.outputs.gz",
+          "gzip": true,
+          "sha256": "f9666bb61af58dada6e70b8c46587532498a3c76908559cfef8b4e7b422adcf2",
+          "content_sha256": "4840f3429762e6444b5c83446cf27cd568cab059fa6c99fbcda9c9900f908eb6"
+        },
+        "metadata.json": {
+          "file": "seed1/trusted/metadata.json.gz",
+          "gzip": true,
+          "sha256": "80ea55792cb79171e42efad124bbfc7a2c7832973b663ec57d0ffa119fa5d1d3",
+          "content_sha256": "b59dfae2c2ba550631840abdd6cf8780ab47b555f81ceeea2905528cc6cb7a25"
+        }
+      },
+      "compile_flags": [
+        "+define+DVBENCH_REPLAY",
+        "+define+DVBENCH_REPLAY_MODEL"
+      ],
+      "simulation_plusargs": [
+        "+INPUT_DIR=/run",
+        "+OUTPUT_DIR=/run"
+      ]
+    },
+    {
+      "name": "seed7",
+      "seed": 7,
+      "profile": "all-native-variants",
+      "top": "dvbench_top",
+      "total_points": 248829,
+      "replay": {
+        "file": "seed7/replay.sv.gz",
+        "gzip": true,
+        "sha256": "c1ae4776557408d77c22fc0908f523eeffcf48282cd08ee0c4036df0bae8c354",
+        "content_sha256": "7ed5aad4b9796659db66b3b78ed0b0a71fc20aa1b32c042c1a338a01b54fd600"
+      },
+      "runtime": {
+        "variant0.inputs": {
+          "file": "seed7/runtime/variant0.inputs.gz",
+          "gzip": true,
+          "sha256": "ed4c0b25f66be78d47c412f29640506ffe1c179660ba1d3699d6d839cf94b91d",
+          "content_sha256": "e8356685b2f089caa490afd425a4df733cca75187d288a2d3d7d24c5fdd1a3a1"
+        }
+      },
+      "trusted": {
+        "variant0.outputs": {
+          "file": "seed7/trusted/variant0.outputs.gz",
+          "gzip": true,
+          "sha256": "6a1d05f3ca066ca6360e97c1bab68983a6daab4ae90fcb212d59876427fae5bf",
+          "content_sha256": "6dfd920528540b3e83a379319e8005ba598f4fca0b6cfee925ae5b29aed5774f"
+        },
+        "metadata.json": {
+          "file": "seed7/trusted/metadata.json.gz",
+          "gzip": true,
+          "sha256": "80ea55792cb79171e42efad124bbfc7a2c7832973b663ec57d0ffa119fa5d1d3",
+          "content_sha256": "b59dfae2c2ba550631840abdd6cf8780ab47b555f81ceeea2905528cc6cb7a25"
+        }
+      },
+      "compile_flags": [
+        "+define+DVBENCH_REPLAY",
+        "+define+DVBENCH_REPLAY_MODEL"
+      ],
+      "simulation_plusargs": [
+        "+INPUT_DIR=/run",
+        "+OUTPUT_DIR=/run"
+      ]
+    },
+    {
+      "name": "seed42",
+      "seed": 42,
+      "profile": "all-native-variants",
+      "top": "dvbench_top",
+      "total_points": 248829,
+      "replay": {
+        "file": "seed42/replay.sv.gz",
+        "gzip": true,
+        "sha256": "c1ae4776557408d77c22fc0908f523eeffcf48282cd08ee0c4036df0bae8c354",
+        "content_sha256": "7ed5aad4b9796659db66b3b78ed0b0a71fc20aa1b32c042c1a338a01b54fd600"
+      },
+      "runtime": {
+        "variant0.inputs": {
+          "file": "seed42/runtime/variant0.inputs.gz",
+          "gzip": true,
+          "sha256": "b1ba6d6df8597bc654c04fd638d47a637395acb5de7314ab7078f4f0f5bbea19",
+          "content_sha256": "7baf378ff1e22e737e1ba5771eb8bc117baee2630cccab8204c4a1c8e2ea3452"
+        }
+      },
+      "trusted": {
+        "variant0.outputs": {
+          "file": "seed42/trusted/variant0.outputs.gz",
+          "gzip": true,
+          "sha256": "2df04492779f83cd432a01afb03451fdff1b7699250e9d33196b8bb4c285ab49",
+          "content_sha256": "17dec062eda39f6d28d017430988c36da0500b31b3d362e0f183e1cba2f307db"
+        },
+        "metadata.json": {
+          "file": "seed42/trusted/metadata.json.gz",
+          "gzip": true,
+          "sha256": "80ea55792cb79171e42efad124bbfc7a2c7832973b663ec57d0ffa119fa5d1d3",
+          "content_sha256": "b59dfae2c2ba550631840abdd6cf8780ab47b555f81ceeea2905528cc6cb7a25"
+        }
+      },
+      "compile_flags": [
+        "+define+DVBENCH_REPLAY",
+        "+define+DVBENCH_REPLAY_MODEL"
+      ],
+      "simulation_plusargs": [
+        "+INPUT_DIR=/run",
+        "+OUTPUT_DIR=/run"
+      ]
+    }
+  ],
+  "comparators": {
+    "compare.py": {
+      "file": "comparators/compare.py",
+      "gzip": false,
+      "sha256": "709fe9d824d4b9aca325d9a03c69d99f93dbd720e5cab6734fe074e34a433a43",
+      "content_sha256": "709fe9d824d4b9aca325d9a03c69d99f93dbd720e5cab6734fe074e34a433a43"
+    }
+  },
+  "scope": "Original native variant traces, replay harness and public validity comparator; independent model receives input-only files",
+  "qualification": "MIGRATED_PENDING_FRESH_POSITIVE_AND_NEGATIVE_CONTROLS"
+}

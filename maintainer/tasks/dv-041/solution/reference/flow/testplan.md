@@ -89,3 +89,5 @@
   "implementation_id": "biom_scoreboard.compare",
   "source": "biom_pkg.sv:biom_sequence.body; biom_scoreboard.compare"
 }
+
+Maintenance reference additionally crosses every permitted command with all four sizes, all sixteen low address lanes and both signedness values; command7 remains confined to the legal reset/idle sequence.

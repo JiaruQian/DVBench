@@ -54,7 +54,7 @@ requirement_ids: ["dv-022/R04"]
 
 stimulus: Allocate, fill, and terminate 32 slots, and check each packet's final beat using a mix of visible/invisible routes and the three termination combinations; after output and clearing make slots available, allocate all 32 slots again to confirm wraparound and isolation from old data.
 
-expected: On the final beat, DONE for the corresponding route equals the final input DONE OR ERR, and ERR equals the final ERR; controls are 0 on non-final beats and inactive beats. Packets are cleared after ordered output, and cleared slots may be reallocated when EXT_TAG_VALID permits; all 32 slots may wrap around for multiple rounds. Invisible routes likewise consume and clear their packets and must not block subsequent visible routes.
+expected: On the final beat, DONE for the corresponding route equals the final input DONE OR ERR, and ERR equals the final ERR; controls are 0 on non-final beats and inactive beats, subject to the initial routing exception in R06. Packets are cleared after ordered output, and cleared slots may be reallocated when EXT_TAG_VALID permits; all 32 slots may wrap around for multiple rounds. Invisible routes likewise consume and clear their packets and must not block subsequent visible routes.
 
 checker: Independently compute the allocation/packet sequence or segmented arithmetic from input history, without reading actual DUT outputs to generate expected; sample inputs at CLK rising edges and compare after a #1 delay/NBA settling; valid payload is qualified by route/count from independent input history, not by guards determined from DUT outputs; separately cover reset synchrony between edges. Compare every valid port using four-state !==, and report UVM_ERROR for X/Z or mismatches; drain after legal stimulus ends, and report an error if the comparison count is 0.
 
@@ -86,7 +86,7 @@ requirement_ids: ["dv-022/R06"]
 
 stimulus: After synchronous reset, observe the undefined idle fields before the first activity; complete a legal visible-route packet, then observe activity and at least eight idle edges, checking valid fields and subsequent idle controls.
 
-expected: Post-edge controls are 0 after reset, but non-reset idle route count and ENG_DATA before the first output-ready packet may be uninitialized and must not be required to be 0. After the first packet establishes the route, count/DONE/ERR return to 0 on every inactive output edge; on active edges, exposed route/count, DONE/ERR, and valid DWs must be checked, and X/Z must not be masked during the active window.
+expected: Post-edge controls are 0 after reset, but non-reset idle route count, DONE, ERR and ENG_DATA before the first output-ready packet may be uninitialized and must not be required to be 0. After the first packet establishes the route, count/DONE/ERR return to 0 on every inactive output edge; on active edges, exposed route/count, DONE/ERR, and valid DWs must be checked, and X/Z must not be masked during the active window.
 
 checker: Independently compute the allocation/packet sequence or segmented arithmetic from input history, without reading actual DUT outputs to generate expected; sample inputs at CLK rising edges and compare after a #1 delay/NBA settling; valid payload is qualified by route/count from independent input history, not by guards determined from DUT outputs; separately cover reset synchrony between edges. Compare every valid port using four-state !==, and report UVM_ERROR for X/Z or mismatches; drain after legal stimulus ends, and report an error if the comparison count is 0.
 

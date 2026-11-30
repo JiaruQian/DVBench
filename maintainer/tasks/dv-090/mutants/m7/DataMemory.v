@@ -26,7 +26,7 @@
 // clocked.
 ////////////////////////////////////////////////////////////////////////////////
 
-module DataMemory(Address, WriteData, Clk, MemWrite, MemRead, ReadData,BHW,ExtendSign); 
+module DataMemory #(parameter FIXED_WORD_WRITE=0, FIXED_WORD_READ=0) (Address, WriteData, Clk, MemWrite, MemRead, ReadData,BHW,ExtendSign); 
 
     input [31:0] Address; 	// Input Address 
     input [31:0] WriteData; // Data that needs to be written into the address 
@@ -40,6 +40,11 @@ module DataMemory(Address, WriteData, Clk, MemWrite, MemRead, ReadData,BHW,Exten
     reg 	[31:0] 	Memory[0:63];	// stack pointer initialization depends on this
     integer word_index;
       
+generate if(FIXED_WORD_WRITE) begin: fixed_write
+always @(posedge Clk) begin
+ if (MemWrite==1 && BHW==2) Memory[Address>>2] = WriteData;
+end
+end else begin: generic_write
    		always 	@(posedge Clk)		   //Memory write
    		begin
    		
@@ -73,6 +78,13 @@ module DataMemory(Address, WriteData, Clk, MemWrite, MemRead, ReadData,BHW,Exten
 			end
    		end
    		
+end
+if(FIXED_WORD_READ) begin: fixed_read
+always @(Address or MemRead) begin
+ if (MemRead == 1 && BHW == 2) ReadData <= Memory[Address>>2];
+ if (MemRead !== 1'b1) ReadData <= 32'h00000000;
+end
+end else begin: generic_read
    		always @(Address or MemRead)
    		begin	
    			if	(MemRead == 1) begin
@@ -130,7 +142,8 @@ module DataMemory(Address, WriteData, Clk, MemWrite, MemRead, ReadData,BHW,Exten
 					
 					//$display("%h",Memory[Address]);
    		end 
-   		
+   		end endgenerate
+
 			initial begin
 				for (word_index = 0; word_index < 64; word_index = word_index + 1)
 					Memory[word_index] = 32'd0;

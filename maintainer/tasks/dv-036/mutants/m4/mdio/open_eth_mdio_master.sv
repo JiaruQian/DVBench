@@ -30,7 +30,7 @@ module open_eth_mdio_master (
 );
 
 reg [15:0] divider_count;
-reg [63:0] frame;
+reg [29:0] frame_payload;
 reg [5:0] bit_index;
 reg transaction_write;
 
@@ -38,7 +38,8 @@ reg transaction_write;
 // Writes drive the complete frame. MDIO is released whenever the master is
 // idle so another station-management entity cannot be disturbed.
 assign mdio_t = !busy || (!transaction_write && bit_index <= 6'd17);
-assign mdio_o = frame[bit_index];
+// Low bit of the shifted packed frame; no intermediate signal or extra delta.
+assign mdio_o = {32'hffff_ffff, 2'b01, frame_payload} >> bit_index;
 
 always @(posedge clk) begin
     done <= 1'b0;
@@ -46,7 +47,7 @@ always @(posedge clk) begin
 
     if (!resetn) begin
         divider_count <= 16'd0;
-        frame <= 64'hffff_ffff_6000_0000;
+        frame_payload <= 30'h2000_0000;
         bit_index <= 6'd63;
         transaction_write <= 1'b0;
         read_data <= 16'd0;
@@ -62,8 +63,7 @@ always @(posedge clk) begin
             busy <= 1'b1;
             // Preamble, ST=01, OP=(01 write/10 read), PHYAD, REGAD,
             // TA=(10 write/Z0 read), and sixteen data bits.
-            frame <= {32'hffff_ffff, 2'b01,
-                write_not_read ? 2'b01 : 2'b10,
+            frame_payload <= {write_not_read ? 2'b01 : 2'b10,
                 phy_addr, reg_addr,
                 write_not_read ? 2'b01 : 2'b00,
                 write_not_read ? write_data : 16'h0000};

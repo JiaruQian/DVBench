@@ -1,0 +1,294 @@
+{
+  "task_id": "dv-060",
+  "source_version": "d060-v1",
+  "source_index_sha256": "7e425b6a34e015b5ca061b95aaf9d7136bc4e7221dcb01d9978bba83c3395681",
+  "task_files": {
+    "mutant-names.json": "8ae379054cc948468aa85d6879c78a70a60a8c5cf5e906b5e6e282ebef50b1a5",
+    "mutants/m1/backfill/npu_coherence_defines.sv": "29856ac242304a3d21fdb8ae1baf829855ce981c5df0c53b1abbc490c1801935",
+    "mutants/m1/backfill/npu_debug_log.sv": "e188fc5825908d500813749c91c4f00fc31f749535935b2b8f6356421659e68b",
+    "mutants/m1/backfill/npu_defines.sv": "7479abe0d3d54e0f7bc7e2dec3b3522a604983f0fa6246b62dbf5a5abab761f6",
+    "mutants/m1/backfill/npu_message_service_defines.sv": "31a3e5b62557139a111e022ed5f7fbc74783c7fd6546c99df2f98487265cbae9",
+    "mutants/m1/backfill/npu_network_defines.sv": "2c18ecd197af063c045f05bfaef37330571e2896a4d95a0e1fe858c397f8de5d",
+    "mutants/m1/backfill/npu_synchronization_defines.sv": "6b7e4eacfc55f11f94108068a6542f41b48ef77eebe97ee4c35fbfc83750d60e",
+    "mutants/m1/backfill/npu_system_defines.sv": "1f46b4d3e67b5d53591f6d7413a0475872dc816ff3ad4c7caa6c259bcaa01246",
+    "mutants/m1/backfill/npu_user_defines.sv": "49f72963d7e7c99a39972d67a7edccc43adc7f33a010be6f4e3007751c6062c9",
+    "mutants/m1/directory_controller_stage3.sv": "f42d2928b220c760ed7b7a538de5913ecdc7e21cf3f5dc4ca2bd50815d03b7ca",
+    "mutants/m1/directory_protocol_rom.sv": "58620a7b819942e17a6dab28c1a1f75d5c49e46b21570ea54ed41b78413e4209",
+    "mutants/m1/idx_to_oh.sv": "0da64a35ef8839f9414b371c862b692db74b2fa95ce91f31799a3269eed69774",
+    "mutants/m10/backfill/npu_coherence_defines.sv": "29856ac242304a3d21fdb8ae1baf829855ce981c5df0c53b1abbc490c1801935",
+    "mutants/m10/backfill/npu_debug_log.sv": "e188fc5825908d500813749c91c4f00fc31f749535935b2b8f6356421659e68b",
+    "mutants/m10/backfill/npu_defines.sv": "7479abe0d3d54e0f7bc7e2dec3b3522a604983f0fa6246b62dbf5a5abab761f6",
+    "mutants/m10/backfill/npu_message_service_defines.sv": "31a3e5b62557139a111e022ed5f7fbc74783c7fd6546c99df2f98487265cbae9",
+    "mutants/m10/backfill/npu_network_defines.sv": "2c18ecd197af063c045f05bfaef37330571e2896a4d95a0e1fe858c397f8de5d",
+    "mutants/m10/backfill/npu_synchronization_defines.sv": "6b7e4eacfc55f11f94108068a6542f41b48ef77eebe97ee4c35fbfc83750d60e",
+    "mutants/m10/backfill/npu_system_defines.sv": "1f46b4d3e67b5d53591f6d7413a0475872dc816ff3ad4c7caa6c259bcaa01246",
+    "mutants/m10/backfill/npu_user_defines.sv": "49f72963d7e7c99a39972d67a7edccc43adc7f33a010be6f4e3007751c6062c9",
+    "mutants/m10/directory_controller_stage3.sv": "6a1e47bda210c74d9ccc7f4d66a9c2baab7a42211d5d8a79aa80c6978e84da17",
+    "mutants/m10/directory_protocol_rom.sv": "7fe94ecdcba0168852f980c7a3db3493633639991152008c6deaace20ff183b7",
+    "mutants/m10/idx_to_oh.sv": "0da64a35ef8839f9414b371c862b692db74b2fa95ce91f31799a3269eed69774",
+    "mutants/m2/backfill/npu_coherence_defines.sv": "29856ac242304a3d21fdb8ae1baf829855ce981c5df0c53b1abbc490c1801935",
+    "mutants/m2/backfill/npu_debug_log.sv": "e188fc5825908d500813749c91c4f00fc31f749535935b2b8f6356421659e68b",
+    "mutants/m2/backfill/npu_defines.sv": "7479abe0d3d54e0f7bc7e2dec3b3522a604983f0fa6246b62dbf5a5abab761f6",
+    "mutants/m2/backfill/npu_message_service_defines.sv": "31a3e5b62557139a111e022ed5f7fbc74783c7fd6546c99df2f98487265cbae9",
+    "mutants/m2/backfill/npu_network_defines.sv": "2c18ecd197af063c045f05bfaef37330571e2896a4d95a0e1fe858c397f8de5d",
+    "mutants/m2/backfill/npu_synchronization_defines.sv": "6b7e4eacfc55f11f94108068a6542f41b48ef77eebe97ee4c35fbfc83750d60e",
+    "mutants/m2/backfill/npu_system_defines.sv": "1f46b4d3e67b5d53591f6d7413a0475872dc816ff3ad4c7caa6c259bcaa01246",
+    "mutants/m2/backfill/npu_user_defines.sv": "49f72963d7e7c99a39972d67a7edccc43adc7f33a010be6f4e3007751c6062c9",
+    "mutants/m2/directory_controller_stage3.sv": "683bb4e10c585491a99d5739e118aa6771f9e4148436921dcec273740bd092b2",
+    "mutants/m2/directory_protocol_rom.sv": "7fe94ecdcba0168852f980c7a3db3493633639991152008c6deaace20ff183b7",
+    "mutants/m2/idx_to_oh.sv": "0da64a35ef8839f9414b371c862b692db74b2fa95ce91f31799a3269eed69774",
+    "mutants/m3/backfill/npu_coherence_defines.sv": "29856ac242304a3d21fdb8ae1baf829855ce981c5df0c53b1abbc490c1801935",
+    "mutants/m3/backfill/npu_debug_log.sv": "e188fc5825908d500813749c91c4f00fc31f749535935b2b8f6356421659e68b",
+    "mutants/m3/backfill/npu_defines.sv": "7479abe0d3d54e0f7bc7e2dec3b3522a604983f0fa6246b62dbf5a5abab761f6",
+    "mutants/m3/backfill/npu_message_service_defines.sv": "31a3e5b62557139a111e022ed5f7fbc74783c7fd6546c99df2f98487265cbae9",
+    "mutants/m3/backfill/npu_network_defines.sv": "2c18ecd197af063c045f05bfaef37330571e2896a4d95a0e1fe858c397f8de5d",
+    "mutants/m3/backfill/npu_synchronization_defines.sv": "6b7e4eacfc55f11f94108068a6542f41b48ef77eebe97ee4c35fbfc83750d60e",
+    "mutants/m3/backfill/npu_system_defines.sv": "1f46b4d3e67b5d53591f6d7413a0475872dc816ff3ad4c7caa6c259bcaa01246",
+    "mutants/m3/backfill/npu_user_defines.sv": "49f72963d7e7c99a39972d67a7edccc43adc7f33a010be6f4e3007751c6062c9",
+    "mutants/m3/directory_controller_stage3.sv": "74c9987eca5633205f18a8c3d7ed8b09a8aa0fdc616cfeec88d965abd35ba619",
+    "mutants/m3/directory_protocol_rom.sv": "7fe94ecdcba0168852f980c7a3db3493633639991152008c6deaace20ff183b7",
+    "mutants/m3/idx_to_oh.sv": "0da64a35ef8839f9414b371c862b692db74b2fa95ce91f31799a3269eed69774",
+    "mutants/m4/backfill/npu_coherence_defines.sv": "29856ac242304a3d21fdb8ae1baf829855ce981c5df0c53b1abbc490c1801935",
+    "mutants/m4/backfill/npu_debug_log.sv": "e188fc5825908d500813749c91c4f00fc31f749535935b2b8f6356421659e68b",
+    "mutants/m4/backfill/npu_defines.sv": "7479abe0d3d54e0f7bc7e2dec3b3522a604983f0fa6246b62dbf5a5abab761f6",
+    "mutants/m4/backfill/npu_message_service_defines.sv": "31a3e5b62557139a111e022ed5f7fbc74783c7fd6546c99df2f98487265cbae9",
+    "mutants/m4/backfill/npu_network_defines.sv": "2c18ecd197af063c045f05bfaef37330571e2896a4d95a0e1fe858c397f8de5d",
+    "mutants/m4/backfill/npu_synchronization_defines.sv": "6b7e4eacfc55f11f94108068a6542f41b48ef77eebe97ee4c35fbfc83750d60e",
+    "mutants/m4/backfill/npu_system_defines.sv": "1f46b4d3e67b5d53591f6d7413a0475872dc816ff3ad4c7caa6c259bcaa01246",
+    "mutants/m4/backfill/npu_user_defines.sv": "49f72963d7e7c99a39972d67a7edccc43adc7f33a010be6f4e3007751c6062c9",
+    "mutants/m4/directory_controller_stage3.sv": "34da3808cd8abbc3efd0ff53b7957ca7118e38a9645454ddf9c24d8b6092969f",
+    "mutants/m4/directory_protocol_rom.sv": "7fe94ecdcba0168852f980c7a3db3493633639991152008c6deaace20ff183b7",
+    "mutants/m4/idx_to_oh.sv": "0da64a35ef8839f9414b371c862b692db74b2fa95ce91f31799a3269eed69774",
+    "mutants/m5/backfill/npu_coherence_defines.sv": "29856ac242304a3d21fdb8ae1baf829855ce981c5df0c53b1abbc490c1801935",
+    "mutants/m5/backfill/npu_debug_log.sv": "e188fc5825908d500813749c91c4f00fc31f749535935b2b8f6356421659e68b",
+    "mutants/m5/backfill/npu_defines.sv": "7479abe0d3d54e0f7bc7e2dec3b3522a604983f0fa6246b62dbf5a5abab761f6",
+    "mutants/m5/backfill/npu_message_service_defines.sv": "31a3e5b62557139a111e022ed5f7fbc74783c7fd6546c99df2f98487265cbae9",
+    "mutants/m5/backfill/npu_network_defines.sv": "2c18ecd197af063c045f05bfaef37330571e2896a4d95a0e1fe858c397f8de5d",
+    "mutants/m5/backfill/npu_synchronization_defines.sv": "6b7e4eacfc55f11f94108068a6542f41b48ef77eebe97ee4c35fbfc83750d60e",
+    "mutants/m5/backfill/npu_system_defines.sv": "1f46b4d3e67b5d53591f6d7413a0475872dc816ff3ad4c7caa6c259bcaa01246",
+    "mutants/m5/backfill/npu_user_defines.sv": "49f72963d7e7c99a39972d67a7edccc43adc7f33a010be6f4e3007751c6062c9",
+    "mutants/m5/directory_controller_stage3.sv": "4f27300486d7688e30fb24d2ebb876ecb35426176097665917fb29b25e25931d",
+    "mutants/m5/directory_protocol_rom.sv": "7fe94ecdcba0168852f980c7a3db3493633639991152008c6deaace20ff183b7",
+    "mutants/m5/idx_to_oh.sv": "0da64a35ef8839f9414b371c862b692db74b2fa95ce91f31799a3269eed69774",
+    "mutants/m6/backfill/npu_coherence_defines.sv": "29856ac242304a3d21fdb8ae1baf829855ce981c5df0c53b1abbc490c1801935",
+    "mutants/m6/backfill/npu_debug_log.sv": "e188fc5825908d500813749c91c4f00fc31f749535935b2b8f6356421659e68b",
+    "mutants/m6/backfill/npu_defines.sv": "7479abe0d3d54e0f7bc7e2dec3b3522a604983f0fa6246b62dbf5a5abab761f6",
+    "mutants/m6/backfill/npu_message_service_defines.sv": "31a3e5b62557139a111e022ed5f7fbc74783c7fd6546c99df2f98487265cbae9",
+    "mutants/m6/backfill/npu_network_defines.sv": "2c18ecd197af063c045f05bfaef37330571e2896a4d95a0e1fe858c397f8de5d",
+    "mutants/m6/backfill/npu_synchronization_defines.sv": "6b7e4eacfc55f11f94108068a6542f41b48ef77eebe97ee4c35fbfc83750d60e",
+    "mutants/m6/backfill/npu_system_defines.sv": "1f46b4d3e67b5d53591f6d7413a0475872dc816ff3ad4c7caa6c259bcaa01246",
+    "mutants/m6/backfill/npu_user_defines.sv": "49f72963d7e7c99a39972d67a7edccc43adc7f33a010be6f4e3007751c6062c9",
+    "mutants/m6/directory_controller_stage3.sv": "463a994ca1e358f44c31c3eb83833b6daf3a611eb76cbc4bb63c58d81572cc6f",
+    "mutants/m6/directory_protocol_rom.sv": "7fe94ecdcba0168852f980c7a3db3493633639991152008c6deaace20ff183b7",
+    "mutants/m6/idx_to_oh.sv": "0da64a35ef8839f9414b371c862b692db74b2fa95ce91f31799a3269eed69774",
+    "mutants/m7/backfill/npu_coherence_defines.sv": "29856ac242304a3d21fdb8ae1baf829855ce981c5df0c53b1abbc490c1801935",
+    "mutants/m7/backfill/npu_debug_log.sv": "e188fc5825908d500813749c91c4f00fc31f749535935b2b8f6356421659e68b",
+    "mutants/m7/backfill/npu_defines.sv": "7479abe0d3d54e0f7bc7e2dec3b3522a604983f0fa6246b62dbf5a5abab761f6",
+    "mutants/m7/backfill/npu_message_service_defines.sv": "31a3e5b62557139a111e022ed5f7fbc74783c7fd6546c99df2f98487265cbae9",
+    "mutants/m7/backfill/npu_network_defines.sv": "2c18ecd197af063c045f05bfaef37330571e2896a4d95a0e1fe858c397f8de5d",
+    "mutants/m7/backfill/npu_synchronization_defines.sv": "6b7e4eacfc55f11f94108068a6542f41b48ef77eebe97ee4c35fbfc83750d60e",
+    "mutants/m7/backfill/npu_system_defines.sv": "1f46b4d3e67b5d53591f6d7413a0475872dc816ff3ad4c7caa6c259bcaa01246",
+    "mutants/m7/backfill/npu_user_defines.sv": "49f72963d7e7c99a39972d67a7edccc43adc7f33a010be6f4e3007751c6062c9",
+    "mutants/m7/directory_controller_stage3.sv": "95aa8f62a90dbaa0076d16dfcea2d41335e5b395b0c3c6fea584f06b65bd1d7c",
+    "mutants/m7/directory_protocol_rom.sv": "7fe94ecdcba0168852f980c7a3db3493633639991152008c6deaace20ff183b7",
+    "mutants/m7/idx_to_oh.sv": "0da64a35ef8839f9414b371c862b692db74b2fa95ce91f31799a3269eed69774",
+    "mutants/m8/backfill/npu_coherence_defines.sv": "29856ac242304a3d21fdb8ae1baf829855ce981c5df0c53b1abbc490c1801935",
+    "mutants/m8/backfill/npu_debug_log.sv": "e188fc5825908d500813749c91c4f00fc31f749535935b2b8f6356421659e68b",
+    "mutants/m8/backfill/npu_defines.sv": "7479abe0d3d54e0f7bc7e2dec3b3522a604983f0fa6246b62dbf5a5abab761f6",
+    "mutants/m8/backfill/npu_message_service_defines.sv": "31a3e5b62557139a111e022ed5f7fbc74783c7fd6546c99df2f98487265cbae9",
+    "mutants/m8/backfill/npu_network_defines.sv": "2c18ecd197af063c045f05bfaef37330571e2896a4d95a0e1fe858c397f8de5d",
+    "mutants/m8/backfill/npu_synchronization_defines.sv": "6b7e4eacfc55f11f94108068a6542f41b48ef77eebe97ee4c35fbfc83750d60e",
+    "mutants/m8/backfill/npu_system_defines.sv": "1f46b4d3e67b5d53591f6d7413a0475872dc816ff3ad4c7caa6c259bcaa01246",
+    "mutants/m8/backfill/npu_user_defines.sv": "49f72963d7e7c99a39972d67a7edccc43adc7f33a010be6f4e3007751c6062c9",
+    "mutants/m8/directory_controller_stage3.sv": "f26bb80314027aa9269c0c251f8e06b01b7b40a28b6a2c4bbb9c2251d48124d2",
+    "mutants/m8/directory_protocol_rom.sv": "7fe94ecdcba0168852f980c7a3db3493633639991152008c6deaace20ff183b7",
+    "mutants/m8/idx_to_oh.sv": "0da64a35ef8839f9414b371c862b692db74b2fa95ce91f31799a3269eed69774",
+    "mutants/m9/backfill/npu_coherence_defines.sv": "29856ac242304a3d21fdb8ae1baf829855ce981c5df0c53b1abbc490c1801935",
+    "mutants/m9/backfill/npu_debug_log.sv": "e188fc5825908d500813749c91c4f00fc31f749535935b2b8f6356421659e68b",
+    "mutants/m9/backfill/npu_defines.sv": "7479abe0d3d54e0f7bc7e2dec3b3522a604983f0fa6246b62dbf5a5abab761f6",
+    "mutants/m9/backfill/npu_message_service_defines.sv": "31a3e5b62557139a111e022ed5f7fbc74783c7fd6546c99df2f98487265cbae9",
+    "mutants/m9/backfill/npu_network_defines.sv": "2c18ecd197af063c045f05bfaef37330571e2896a4d95a0e1fe858c397f8de5d",
+    "mutants/m9/backfill/npu_synchronization_defines.sv": "6b7e4eacfc55f11f94108068a6542f41b48ef77eebe97ee4c35fbfc83750d60e",
+    "mutants/m9/backfill/npu_system_defines.sv": "1f46b4d3e67b5d53591f6d7413a0475872dc816ff3ad4c7caa6c259bcaa01246",
+    "mutants/m9/backfill/npu_user_defines.sv": "49f72963d7e7c99a39972d67a7edccc43adc7f33a010be6f4e3007751c6062c9",
+    "mutants/m9/directory_controller_stage3.sv": "c006255ae2855e2ca1634632ae97f3ebab974fc1a05e77f2aadbdc575d3b2862",
+    "mutants/m9/directory_protocol_rom.sv": "7fe94ecdcba0168852f980c7a3db3493633639991152008c6deaace20ff183b7",
+    "mutants/m9/idx_to_oh.sv": "0da64a35ef8839f9414b371c862b692db74b2fa95ce91f31799a3269eed69774",
+    "rtl/backfill/npu_coherence_defines.sv": "29856ac242304a3d21fdb8ae1baf829855ce981c5df0c53b1abbc490c1801935",
+    "rtl/backfill/npu_debug_log.sv": "e188fc5825908d500813749c91c4f00fc31f749535935b2b8f6356421659e68b",
+    "rtl/backfill/npu_defines.sv": "7479abe0d3d54e0f7bc7e2dec3b3522a604983f0fa6246b62dbf5a5abab761f6",
+    "rtl/backfill/npu_message_service_defines.sv": "31a3e5b62557139a111e022ed5f7fbc74783c7fd6546c99df2f98487265cbae9",
+    "rtl/backfill/npu_network_defines.sv": "2c18ecd197af063c045f05bfaef37330571e2896a4d95a0e1fe858c397f8de5d",
+    "rtl/backfill/npu_synchronization_defines.sv": "6b7e4eacfc55f11f94108068a6542f41b48ef77eebe97ee4c35fbfc83750d60e",
+    "rtl/backfill/npu_system_defines.sv": "1f46b4d3e67b5d53591f6d7413a0475872dc816ff3ad4c7caa6c259bcaa01246",
+    "rtl/backfill/npu_user_defines.sv": "49f72963d7e7c99a39972d67a7edccc43adc7f33a010be6f4e3007751c6062c9",
+    "rtl/directory_controller_stage3.sv": "f42d2928b220c760ed7b7a538de5913ecdc7e21cf3f5dc4ca2bd50815d03b7ca",
+    "rtl/directory_protocol_rom.sv": "7fe94ecdcba0168852f980c7a3db3493633639991152008c6deaace20ff183b7",
+    "rtl/idx_to_oh.sv": "0da64a35ef8839f9414b371c862b692db74b2fa95ce91f31799a3269eed69774",
+    "runtime-evaluation.json": "b050e89d943ee773acde90d441a5713fb3717d217f08e1aabc2195213a04e1e7",
+    "solution/reference/dvbench_top.sv": "d2c3ad245363252aa4102391c6dc8c7dfb71560c8217f05ad2561fe7e68dabf8",
+    "solution/reference/flow/features.json": "122561e71dbe43421ddf5c582cfffee6f1dcd4c528829500182926aceb201d86",
+    "solution/reference/flow/features.md": "758233d78696a7213f47beca5d7f2967ee88d4c93d9df578d773d8c9fdd02b2d",
+    "solution/reference/flow/testplan.json": "2bdc046f323193ccb0965535e00707168df811fe9aa31ad2abbb2bed044b998b",
+    "solution/reference/flow/testplan.md": "94735fa326372650ff7e5787dc47d0fa9b3394b0d04d3d9bb607bd29bcaac6c1",
+    "solution/reference/histories.svh": "fc4d63f269c56962753326c22961f3c1846673f7a84a74cac28c5f7490a44750",
+    "solution/reference/model/model.sv": "a770ee87790a3bbf09399a5b7b96474c6af34922ba40119c35d75bb3d6e195b9",
+    "solution/reference/port_if.sv": "98a82f435650165e3c5f1a47ed57c1659c832d7b68a1c3e737a774bdec624027",
+    "solution/reference/port_types.sv": "813baa005c8f9adf12cd9c56e4fcbdeb8400056c07e3988fd875423074bfcee3",
+    "solution/reference/ports-audit.json": "3f80437c7c956aa3d5f75449f767eb48b7257782c9cd9cd4d8af4a7c0760e463",
+    "solution/reference/reference_pkg.sv": "ababc74ec7689bf6cf7ae4b3d98afeef0917f0b5cba11a2d38dca5fda289f529",
+    "solution/reference/sources.f": "76e935e25624a03c11e3bddb65ee5f7260292bd90a88f343d2c96f04031d660f",
+    "task.json": "0c82aafae921ab9dae97940d4faceee2df27b0abec6135f9c58a8159f9f2bef7",
+    "tests/d-replay/dut_tb.sv": "fe3b9983dbf033794714b3a4d16394bda811816d715c1e10322a7d2864073dd4",
+    "tests/d-replay/model_tb.sv": "1fdbf5fff4a5625facd7f7ced1746a8018a3fc9168c0155db9cdeb1e6e5b2421",
+    "tests/feature_rubric.json": "782c95dc48ad8843389f6fafd35ec20a054a1264917e25e4356148831a6929b7",
+    "tests/model_interface.json": "6d782dcb6aabe498ff004024d1ac828d8cafc9ffae593d250b1941cbed6d5cb4",
+    "tests/native_d_tb.sv": "8f8f3fec879aefcc6e81d38d7fa3b9d484410e5914366fd490e430ddcfefdca1",
+    "tests/original-golden-tb/directory_controller_stage3_if.sv": "4a7cf6b621dab658dcb00b860e72c085c11b770bfaf2ceaabcf4be5a94cac342",
+    "tests/original-golden-tb/directory_controller_stage3_pkg.sv": "22de59e516bbc2dd528d5cccadb1a41bc0d9a6ee0e55f870e49e97d81c95e1fa",
+    "tests/original-golden-tb/tb_top.sv": "d885a1a069d853b663f46ed58a667b817de5b967f85127950e2990bf4bcf249f",
+    "tests/requirements.json": "c1d381d4df071f2ee3f767cdac2a400ed3a63b5c5073217cd483493fc569aa0f",
+    "tests/testplan_rubric.json": "327e1ffa444f01a45f1abe21252dc99be48dd7212215794971234e910dcc3476"
+  },
+  "scope": "Three distinct34795point native histories. All public outputs and invalid-enable payloads compared after public initialization; all golden sampled bits known. Old/new static memory-index specialization bridge plus actual three-seed complete-top equivalence; finite corroboration, not exhaustive proof.",
+  "rows": [
+    {
+      "name": "seed1",
+      "seed": 1,
+      "profile": null,
+      "runtime": {
+        "inputs.txt": {
+          "file": "seed1/runtime/inputs.txt.gz",
+          "gzip": true,
+          "sha256": "3d22ea5625201c9bef889b81cccf3c65d9a17b93ab5e09c572aec2332225bc3d",
+          "content_sha256": "8c40e3905f81d9bf07680623504a2c67c2ac447beffd5444ba08b7b5d924ccf5"
+        },
+        "samples.txt": {
+          "file": "seed1/runtime/samples.txt.gz",
+          "gzip": true,
+          "sha256": "8846bc290457bd0275d74c7b87d100ef099aab811e2e488f49d65fcd37437cbe",
+          "content_sha256": "f2e0a9d1e8c5cd820d7acc18ac521bec6160fb4f4aa811623f442c38bbb76b99"
+        }
+      },
+      "trusted": {
+        "history.json": {
+          "file": "seed1/trusted/history.json.gz",
+          "gzip": true,
+          "sha256": "7ce190b0b8947b221e93e0de5b028b2bfe64ddc815bf960cfcd0aa2b4e128b00",
+          "content_sha256": "e602a502d8d7b2c8cc04fbbaea545370902d2fb0dbdb7d51f3d544ff4e1cdb38"
+        },
+        "trusted-predictions.log": {
+          "file": "seed1/trusted/trusted-predictions.log.gz",
+          "gzip": true,
+          "sha256": "b3c7f90fb87b738efe1931dff92b1c0662feac965a0304b14e728673d85b9487",
+          "content_sha256": "947ca388dc9bbcfba48b72ed6175fde07ceea0f9a27528ac04abaf931943148a"
+        }
+      },
+      "top": "replay_top",
+      "total_points": 34795,
+      "replay": {
+        "file": "seed1/replay.sv.gz",
+        "gzip": true,
+        "sha256": "52c73a6fca640bac34d84f0c9609098e2f53c11ad719faf94fe72247deabba52",
+        "content_sha256": "7c0402fdd57e26ed70d6381fda766c98a93828dd296f895dd37f5ff7cd74b751"
+      }
+    },
+    {
+      "name": "seed7",
+      "seed": 7,
+      "profile": null,
+      "runtime": {
+        "inputs.txt": {
+          "file": "seed7/runtime/inputs.txt.gz",
+          "gzip": true,
+          "sha256": "d66788e4f914b13113484b9e250a93d303c225d3cc2475521dd1905e401c1b3f",
+          "content_sha256": "fd8e6a6a40e58fa8eb0730e1468bd29f434c8cd814cbc09eb9036676eba10966"
+        },
+        "samples.txt": {
+          "file": "seed7/runtime/samples.txt.gz",
+          "gzip": true,
+          "sha256": "8846bc290457bd0275d74c7b87d100ef099aab811e2e488f49d65fcd37437cbe",
+          "content_sha256": "f2e0a9d1e8c5cd820d7acc18ac521bec6160fb4f4aa811623f442c38bbb76b99"
+        }
+      },
+      "trusted": {
+        "history.json": {
+          "file": "seed7/trusted/history.json.gz",
+          "gzip": true,
+          "sha256": "ab55f92c5629d8b220493446783f90653b6bb857ff8e5fb0d39a37f46d5dade1",
+          "content_sha256": "5ac303209fc4336fe4fdd2cb13c29cfa53327bd92bb1d95d31bc9f42df7a82e6"
+        },
+        "trusted-predictions.log": {
+          "file": "seed7/trusted/trusted-predictions.log.gz",
+          "gzip": true,
+          "sha256": "d0978bbd130d678020897f6b62c3a8f97568a39f65ea8191356d2a4ba7b4a1bf",
+          "content_sha256": "f0096dd5db0feb6b566175f5a8c119c7554d4c5664ea627cd8818dac92700520"
+        }
+      },
+      "top": "replay_top",
+      "total_points": 34795,
+      "replay": {
+        "file": "seed7/replay.sv.gz",
+        "gzip": true,
+        "sha256": "52c73a6fca640bac34d84f0c9609098e2f53c11ad719faf94fe72247deabba52",
+        "content_sha256": "7c0402fdd57e26ed70d6381fda766c98a93828dd296f895dd37f5ff7cd74b751"
+      }
+    },
+    {
+      "name": "seed42",
+      "seed": 42,
+      "profile": null,
+      "runtime": {
+        "inputs.txt": {
+          "file": "seed42/runtime/inputs.txt.gz",
+          "gzip": true,
+          "sha256": "91938f590478fe55411622ca66ccd75f4e181e374c83363995721ebe51c1f38a",
+          "content_sha256": "bf55d4d10409a5a9d37ed467dabe736b4cfd63b4ac844efd0d4c465f1eddf912"
+        },
+        "samples.txt": {
+          "file": "seed42/runtime/samples.txt.gz",
+          "gzip": true,
+          "sha256": "8846bc290457bd0275d74c7b87d100ef099aab811e2e488f49d65fcd37437cbe",
+          "content_sha256": "f2e0a9d1e8c5cd820d7acc18ac521bec6160fb4f4aa811623f442c38bbb76b99"
+        }
+      },
+      "trusted": {
+        "history.json": {
+          "file": "seed42/trusted/history.json.gz",
+          "gzip": true,
+          "sha256": "6054615812fb5393bdfb54d0be4559ba616f0473da45ca5413e1dcd01e51d1bd",
+          "content_sha256": "8ee1457806636b5363e393e4aa532d50e41a5d26124be4db5a68ae83b76aa4ce"
+        },
+        "trusted-predictions.log": {
+          "file": "seed42/trusted/trusted-predictions.log.gz",
+          "gzip": true,
+          "sha256": "6ee650489eea0be86a88ddca457ec20df09d443c1eedd5efecd81586f2c7b3e3",
+          "content_sha256": "6e10cd13813a3e29e3cce5b45697d15c0a1dc2edf0e2678da0be65e9517b2690"
+        }
+      },
+      "top": "replay_top",
+      "total_points": 34795,
+      "replay": {
+        "file": "seed42/replay.sv.gz",
+        "gzip": true,
+        "sha256": "52c73a6fca640bac34d84f0c9609098e2f53c11ad719faf94fe72247deabba52",
+        "content_sha256": "7c0402fdd57e26ed70d6381fda766c98a93828dd296f895dd37f5ff7cd74b751"
+      }
+    }
+  ],
+  "comparators": {
+    "trusted_compare.py": {
+      "file": "comparators/trusted_compare.py",
+      "gzip": false,
+      "sha256": "d8435b49028c5f2f682c40150f8eba57e8c9eced5746a60c73c882b98770e7e7",
+      "content_sha256": "d8435b49028c5f2f682c40150f8eba57e8c9eced5746a60c73c882b98770e7e7"
+    },
+    "compare.py": {
+      "file": "comparators/compare.py",
+      "gzip": false,
+      "sha256": "ac11c7e9a3601b310ccce88052768db94f68c14de770ea230c673a2a334ec782",
+      "content_sha256": "ac11c7e9a3601b310ccce88052768db94f68c14de770ea230c673a2a334ec782"
+    }
+  },
+  "qualification": "MIGRATED_PENDING_FRESH_POSITIVE_AND_NEGATIVE_CONTROLS"
+}

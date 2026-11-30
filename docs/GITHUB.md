@@ -2,7 +2,11 @@
 
 For the step-by-step user workflow, start with [the README](../README.md). This document is for the person preparing the server that other users will run DVBench on. It describes the services that must be ready before users launch a task.
 
-The repository supplies questions, hidden task assets, launch scripts and clients. It does **not** include a complete, ready-to-start simulation and scoring service. You must connect your licensed tools and evaluation implementation to the supplied interfaces. This connecting program is called an **execution adapter**: it accepts a request such as “evaluate this run,” starts the appropriate work and returns its results.
+For the supplied golden feedback and E/coverage implementation, use the
+[built-in backend deployment commands](BUILTIN_BACKEND.md). Its independent D
+bundles are installed for all 95 tasks. The custom
+execution-adapter protocol below remains available for other deployments; it is
+not a substitute for running the supplied backend's qualification controls.
 
 ## What the server operator prepares
 
@@ -63,7 +67,9 @@ Configure a Docker network from which the agent can reach the model service and 
 
 ## Connect the feedback service
 
-**The server operator implements** a service that accepts the agent's current files, checks that they belong to the correct run and task, runs an allowed simulation and returns diagnostics. The public task's client expects:
+The built-in backend implements a service that accepts the agent's current files,
+binds them to the authenticated run and task, runs a golden simulation and returns
+filtered diagnostics. A custom service must implement the same public client protocol:
 
 - `POST /simulate`: an ordinary-file snapshot as `{"files":{"relative/path":"base64 content"}}`.
 - `POST /artifact`: `attempt`, `name` and `offset`; the response contains `offset`, `base64`, `bytes` and `eof`.
@@ -94,7 +100,11 @@ Use the model identifier accepted by your provider. The evaluation setup calls f
 
 ## Connect final evaluation
 
-The service must import the frozen answer and associate it with the task ID and run name. A direct `tools/run-claude.sh` run produces local files but does not register a job in your evaluation service. Provide and document that import step for your users; there is no universal import command supplied by this repository.
+The service must associate the frozen answer with its task ID and run name. With
+`DVBENCH_BACKEND_CONFIG` set, `tools/run-claude.sh` registers the run, issues its
+feedback token and freezes it in the built-in backend. Use the README's
+`main.py evaluate` and `export` commands for that run. An independently deployed
+service needs its own documented import command when this integration is not used.
 
 The service evaluates the documents, independent model, correct-design behavior, detection of ten fixed faulty designs and coverage using the same frozen files throughout. Final seeds are 1, 7 and 42. Mutant simulation has a limit of 1800 seconds per seed. The complete scoring conditions are in [the benchmark overview](BENCHMARK.md), with limits in [runtime configuration](RUNTIME.md).
 

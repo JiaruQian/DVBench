@@ -53,8 +53,7 @@ module prim_arbiter_ppc #(
 );
 
   // req_chk_i is used for gating assertions only.
-  logic unused_req_chk;
-  assign unused_req_chk = req_chk_i;
+
 
   `ASSERT_INIT(CheckNGreaterZero_A, N > 0)
 
@@ -89,7 +88,7 @@ module prim_arbiter_ppc #(
 
     // Grant Generation: Leading-One detector
     assign winner = ppc_out ^ {ppc_out[N-2:0], 1'b0};
-    assign gnt_o    = (ready_i) ? winner : '0;
+    assign gnt_o    = winner; // SRAM sink is permanently ready.
 
     assign valid_o = |req_i;
     // Mask Generation
@@ -97,12 +96,9 @@ module prim_arbiter_ppc #(
     always_ff @(posedge clk_i or negedge rst_ni) begin
       if (!rst_ni) begin
         mask <= '0;
-      end else if (valid_o && ready_i) begin
+      end else if (valid_o) begin
         // Latch only when requests accepted
         mask <= mask_next;
-      end else if (valid_o && !ready_i) begin
-        // Downstream isn't yet ready so, keep current request alive. (First come first serve)
-        mask <= ppc_out;
       end
     end
 

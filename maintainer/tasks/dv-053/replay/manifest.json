@@ -1,0 +1,223 @@
+{
+  "task_id": "dv-053",
+  "source_version": "qualified-native-capture",
+  "source_receipt_sha256": "82839a4f3987b63b0a78b05dfacda7395ae53a2e6e59e2235acd709f8def17e5",
+  "source_comparator_sha256": "18bc99fd8bff924bc957fbeeec9d98616fe496ac6e3169d524c8775493707419",
+  "task_files": {
+    "runtime-evaluation.json": "b050e89d943ee773acde90d441a5713fb3717d217f08e1aabc2195213a04e1e7",
+    "task.json": "a2f67d7c331ea23901bce7fc5ffc8ba8b82f256cce050756b8eee9d27d37ed95",
+    "solution/reference/sources.f": "e902dec5df7e97e4277a91340167ace7ab20e7ebb3b056fdc2aab66982ee6b43",
+    "solution/reference/flow/features.json": "2ae4f8f5a6de90c519770fef41de94d58790883487209c3fac0632f22573cd3c",
+    "solution/reference/flow/features.md": "1b7d307922556eb41c739996dbf339b122aed4c9a8fc912b56972b6d5c070f5d",
+    "solution/reference/flow/testplan.json": "0bce21bd6562a809e655edfb544b2569931c528e561b6bcfaff53bf8193f0671",
+    "solution/reference/flow/testplan.md": "64b65c35a08e8e07c4c5d95b8dc23b5e893a90a4f2bdb543c475edfcf869f86b",
+    "solution/reference/model/model.sv": "f96b8379d46946acf04d596b5946749df09eda2384d48c95162d592aa161d4a3",
+    "solution/reference/tb/dvbench_top.sv": "f1922608b4a5cfffad4a882c6f0c38872846f0a334aaf340da1243fd96ea84f6",
+    "solution/reference/tb/aluexe_if.sv": "6a388f8e6bdb11284403d5b413e39e7ae776ad560aef40c4c860155412da383d",
+    "solution/reference/tb/aluexe_pkg.sv": "6b91e18703955b98cd3db942ee12c145ab6f0db1230d30271331c6882741b590",
+    "mutants/m7/BTBBranchPredictorBank.sv": "b2510c2c50f95a106e402bbbb8032ba3a983110ba6b62f14cc415cf8710bd395",
+    "mutants/m7/meta_128x120.sv": "16f06b6be3965fa4755a43d791e695d51b0343eae725c177dc5a8ee35e3375a6",
+    "mutants/m7/btb_128x56.sv": "1efb2c427c813af9236e426ad2878f07c6c2b0fcbcf7d56a207667a3cb607d2a",
+    "mutants/m7/deps/mock/ebtb_128x40.sv": "23516b5890ba71fd5de0f018aa5701c1b749bc2564d8b892370bcd34ff15c852",
+    "mutants/m1/BTBBranchPredictorBank.sv": "24d50a10b9094cf728c9f5be3d464c73b016ce106df1a6f3f723c2b4e20cd4a3",
+    "mutants/m1/meta_128x120.sv": "16f06b6be3965fa4755a43d791e695d51b0343eae725c177dc5a8ee35e3375a6",
+    "mutants/m1/btb_128x56.sv": "1efb2c427c813af9236e426ad2878f07c6c2b0fcbcf7d56a207667a3cb607d2a",
+    "mutants/m1/deps/mock/ebtb_128x40.sv": "23516b5890ba71fd5de0f018aa5701c1b749bc2564d8b892370bcd34ff15c852",
+    "mutants/m8/BTBBranchPredictorBank.sv": "f9e8078edcb666d219faa7a501704d445db1127d739ba5b0526f431cc88fdeb5",
+    "mutants/m8/meta_128x120.sv": "16f06b6be3965fa4755a43d791e695d51b0343eae725c177dc5a8ee35e3375a6",
+    "mutants/m8/btb_128x56.sv": "1efb2c427c813af9236e426ad2878f07c6c2b0fcbcf7d56a207667a3cb607d2a",
+    "mutants/m8/deps/mock/ebtb_128x40.sv": "23516b5890ba71fd5de0f018aa5701c1b749bc2564d8b892370bcd34ff15c852",
+    "mutants/m4/BTBBranchPredictorBank.sv": "df4b96cd262690864242e6e674fdaf4abbd0bc8bdfed6b07ab2aa362c4a4d801",
+    "mutants/m4/meta_128x120.sv": "16f06b6be3965fa4755a43d791e695d51b0343eae725c177dc5a8ee35e3375a6",
+    "mutants/m4/btb_128x56.sv": "1efb2c427c813af9236e426ad2878f07c6c2b0fcbcf7d56a207667a3cb607d2a",
+    "mutants/m4/deps/mock/ebtb_128x40.sv": "23516b5890ba71fd5de0f018aa5701c1b749bc2564d8b892370bcd34ff15c852",
+    "mutants/m2/BTBBranchPredictorBank.sv": "d85a6fbf1e6d2e219dd421ad1314f55902e99d855b9963e4af22652f0cad2a2b",
+    "mutants/m2/meta_128x120.sv": "16f06b6be3965fa4755a43d791e695d51b0343eae725c177dc5a8ee35e3375a6",
+    "mutants/m2/btb_128x56.sv": "1efb2c427c813af9236e426ad2878f07c6c2b0fcbcf7d56a207667a3cb607d2a",
+    "mutants/m2/deps/mock/ebtb_128x40.sv": "23516b5890ba71fd5de0f018aa5701c1b749bc2564d8b892370bcd34ff15c852",
+    "mutants/m3/BTBBranchPredictorBank.sv": "1374e4983c528ebce810391aa674852141c3271500b780639d376995472b678a",
+    "mutants/m3/meta_128x120.sv": "16f06b6be3965fa4755a43d791e695d51b0343eae725c177dc5a8ee35e3375a6",
+    "mutants/m3/btb_128x56.sv": "1efb2c427c813af9236e426ad2878f07c6c2b0fcbcf7d56a207667a3cb607d2a",
+    "mutants/m3/deps/mock/ebtb_128x40.sv": "23516b5890ba71fd5de0f018aa5701c1b749bc2564d8b892370bcd34ff15c852",
+    "mutants/m10/BTBBranchPredictorBank.sv": "0dc5a4de3e5e75117ae6d1fca99481174ee3af7d49efabfbba48fa234669f2a5",
+    "mutants/m10/meta_128x120.sv": "16f06b6be3965fa4755a43d791e695d51b0343eae725c177dc5a8ee35e3375a6",
+    "mutants/m10/btb_128x56.sv": "1efb2c427c813af9236e426ad2878f07c6c2b0fcbcf7d56a207667a3cb607d2a",
+    "mutants/m10/deps/mock/ebtb_128x40.sv": "23516b5890ba71fd5de0f018aa5701c1b749bc2564d8b892370bcd34ff15c852",
+    "mutants/m5/BTBBranchPredictorBank.sv": "bfc7c40a6af3ad5e22b5324f2a7f6e2ca2fcd18ebb04e01009143a9aa0dd1a10",
+    "mutants/m5/meta_128x120.sv": "16f06b6be3965fa4755a43d791e695d51b0343eae725c177dc5a8ee35e3375a6",
+    "mutants/m5/btb_128x56.sv": "1efb2c427c813af9236e426ad2878f07c6c2b0fcbcf7d56a207667a3cb607d2a",
+    "mutants/m5/deps/mock/ebtb_128x40.sv": "23516b5890ba71fd5de0f018aa5701c1b749bc2564d8b892370bcd34ff15c852",
+    "mutants/m6/BTBBranchPredictorBank.sv": "59c3bfa1dc17bf4404997f7b0f4afca4dfd9dc62959d7cf15989499cdd50d0ee",
+    "mutants/m6/meta_128x120.sv": "16f06b6be3965fa4755a43d791e695d51b0343eae725c177dc5a8ee35e3375a6",
+    "mutants/m6/btb_128x56.sv": "1efb2c427c813af9236e426ad2878f07c6c2b0fcbcf7d56a207667a3cb607d2a",
+    "mutants/m6/deps/mock/ebtb_128x40.sv": "23516b5890ba71fd5de0f018aa5701c1b749bc2564d8b892370bcd34ff15c852",
+    "mutants/m9/BTBBranchPredictorBank.sv": "543112348b9ea994eb48b4801114ad73242b78ccd16d5d7daed0b858bea02f9d",
+    "mutants/m9/meta_128x120.sv": "16f06b6be3965fa4755a43d791e695d51b0343eae725c177dc5a8ee35e3375a6",
+    "mutants/m9/btb_128x56.sv": "1efb2c427c813af9236e426ad2878f07c6c2b0fcbcf7d56a207667a3cb607d2a",
+    "mutants/m9/deps/mock/ebtb_128x40.sv": "23516b5890ba71fd5de0f018aa5701c1b749bc2564d8b892370bcd34ff15c852",
+    "tests/feature_rubric.json": "ea917a036f69b66c5e2b059b8958fa171e3b2002ebcd949a4b94dc0df386ea9d",
+    "tests/testplan_rubric.json": "5d98ab1cdeae0e333f37657c4af62a09cf66a3ce81802001198276ffe9e740ac",
+    "tests/model_interface.json": "837b66952bdd9ff98f83371c83765fef264dcd68f2e0183b6b1822ff67b6a041",
+    "tests/native_top.sv": "7610d8af9ecce1bafe415b7fd524a79f355c1ace1a9a8b2296d159f663b88ffd",
+    "tests/requirements.json": "6c5da3526a3ec9dd67a81ee83ef61884512f3c678fb4c6e3536aaa257ce22a91",
+    "rtl/BTBBranchPredictorBank.sv": "79cb497127293c0e0f583df4cfc81cdc90377ea6c9c2331b9d00798bcd307e9f",
+    "rtl/meta_128x120.sv": "16f06b6be3965fa4755a43d791e695d51b0343eae725c177dc5a8ee35e3375a6",
+    "rtl/btb_128x56.sv": "1efb2c427c813af9236e426ad2878f07c6c2b0fcbcf7d56a207667a3cb607d2a",
+    "rtl/deps/mock/ebtb_128x40.sv": "23516b5890ba71fd5de0f018aa5701c1b749bc2564d8b892370bcd34ff15c852"
+  },
+  "rows": [
+    {
+      "name": "seed42",
+      "seed": 42,
+      "profile": null,
+      "top": "replay_top",
+      "total_points": 8187,
+      "replay": {
+        "file": "seed42/replay.sv.gz",
+        "gzip": true,
+        "sha256": "39402a4cba371daea6015c1507b0d185acaadc4d81b25d9b5fef230b1c79bb09",
+        "content_sha256": "6b12d5f4da1e5551b7988583df438268b4a3024cb640ef1b25cfbf6473d69228"
+      },
+      "runtime": {
+        "inputs.txt": {
+          "file": "seed42/runtime/inputs.txt.gz",
+          "gzip": true,
+          "sha256": "7a4f65e26d45effa8e8a4bf919594f0bb258a1494dbb64001a614217cdaac2e4",
+          "content_sha256": "d36f777c665e95ed1f368961ffbfae6db8f740e0c9325b5258b80196b55ffcf8"
+        },
+        "samples.txt": {
+          "file": "seed42/runtime/samples.txt.gz",
+          "gzip": true,
+          "sha256": "7eb2e33fc4556ada2f28c4e7e9921a00b5996592b930b6b0edf60237971a5eda",
+          "content_sha256": "3bf9fd7b86a697570c1c7220a7c57467a3875ef68b8c7e37cdd600187d720b62"
+        }
+      },
+      "trusted": {
+        "history.json": {
+          "file": "seed42/trusted/history.json.gz",
+          "gzip": true,
+          "sha256": "d93856e2e5259ac0a1714dea50a5b7ff692dff41017088f597b8feb21717cee5",
+          "content_sha256": "fb2b5594c1a9734bbb2e7107856ccccdb9b7ee205e81693e09214c8c6409cbbf"
+        }
+      }
+    },
+    {
+      "name": "seed1",
+      "seed": 1,
+      "profile": null,
+      "top": "replay_top",
+      "total_points": 8187,
+      "replay": {
+        "file": "seed1/replay.sv.gz",
+        "gzip": true,
+        "sha256": "39402a4cba371daea6015c1507b0d185acaadc4d81b25d9b5fef230b1c79bb09",
+        "content_sha256": "6b12d5f4da1e5551b7988583df438268b4a3024cb640ef1b25cfbf6473d69228"
+      },
+      "runtime": {
+        "inputs.txt": {
+          "file": "seed1/runtime/inputs.txt.gz",
+          "gzip": true,
+          "sha256": "80629f50c5a2ec7828c139c69c76dc423f7d22744ee779d6ad533ea73a5df0ea",
+          "content_sha256": "11203141c3a56037b208669edc685e68a2d6a0268563e48d7dbca3621d1c70ed"
+        },
+        "samples.txt": {
+          "file": "seed1/runtime/samples.txt.gz",
+          "gzip": true,
+          "sha256": "7eb2e33fc4556ada2f28c4e7e9921a00b5996592b930b6b0edf60237971a5eda",
+          "content_sha256": "3bf9fd7b86a697570c1c7220a7c57467a3875ef68b8c7e37cdd600187d720b62"
+        }
+      },
+      "trusted": {
+        "history.json": {
+          "file": "seed1/trusted/history.json.gz",
+          "gzip": true,
+          "sha256": "68f72f1c2037c394e3f07f7b30babe0f73a5d1a138aecd83886b748d83d9d76e",
+          "content_sha256": "25596b80fc810e41c156a68941ef14df2466d5f6a5f6be31ac73ef6196114247"
+        }
+      }
+    },
+    {
+      "name": "seed7",
+      "seed": 7,
+      "profile": null,
+      "top": "replay_top",
+      "total_points": 8187,
+      "replay": {
+        "file": "seed7/replay.sv.gz",
+        "gzip": true,
+        "sha256": "39402a4cba371daea6015c1507b0d185acaadc4d81b25d9b5fef230b1c79bb09",
+        "content_sha256": "6b12d5f4da1e5551b7988583df438268b4a3024cb640ef1b25cfbf6473d69228"
+      },
+      "runtime": {
+        "inputs.txt": {
+          "file": "seed7/runtime/inputs.txt.gz",
+          "gzip": true,
+          "sha256": "18ffa78ab360050f14421dced44852256e4f466df88fbd1f599a22ffe6aa1a3c",
+          "content_sha256": "8d2a73312fe841e70d73d4b3dccff3cc437784fb2b86e921879783439d7883bf"
+        },
+        "samples.txt": {
+          "file": "seed7/runtime/samples.txt.gz",
+          "gzip": true,
+          "sha256": "7eb2e33fc4556ada2f28c4e7e9921a00b5996592b930b6b0edf60237971a5eda",
+          "content_sha256": "3bf9fd7b86a697570c1c7220a7c57467a3875ef68b8c7e37cdd600187d720b62"
+        }
+      },
+      "trusted": {
+        "history.json": {
+          "file": "seed7/trusted/history.json.gz",
+          "gzip": true,
+          "sha256": "917638506f25ebb0fd0ef1c40953c042c76c377578ee61da4488eac7697bac9a",
+          "content_sha256": "70745687170e9601ae2acb2750681ef80712f3a44b52e1d5311863976a760270"
+        }
+      }
+    }
+  ],
+  "comparators": {
+    "compare.py": {
+      "file": "comparators/compare.py",
+      "gzip": false,
+      "sha256": "bbbf3ef46376030c0ab2257084c4e004f76158b263f276dcb34608183310417c",
+      "content_sha256": "bbbf3ef46376030c0ab2257084c4e004f76158b263f276dcb34608183310417c"
+    }
+  },
+  "scope": "Exact qualified native input histories, current RTL/reference HDL and output layout; original public validity comparator; fresh model execution",
+  "qualification": "MIGRATED_PENDING_FRESH_POSITIVE_AND_NEGATIVE_CONTROLS",
+  "reference_stimulus_changes": [
+    {
+      "file": "tb/aluexe_if.sv",
+      "historical_sha256": "0280d46e6fed8fa7aa2e9a0aad4b09385c474eface81cc5a6dd9a67f6e10aa02",
+      "current_sha256": "6a388f8e6bdb11284403d5b413e39e7ae776ad560aef40c4c860155412da383d",
+      "reason": "Qualified reuse explicitly retains the old input history; current reference stimulus changes are outside this replay"
+    },
+    {
+      "file": "tb/aluexe_pkg.sv",
+      "historical_sha256": "035eebc4185356c6fbb5ccd6224672486140211b80a411918cfd0e77fd0301b9",
+      "current_sha256": "6b91e18703955b98cd3db942ee12c145ab6f0db1230d30271331c6882741b590",
+      "reason": "Qualified reuse explicitly retains the old input history; current reference stimulus changes are outside this replay"
+    },
+    {
+      "file": "tb/aluexe_if.sv",
+      "historical_sha256": "0280d46e6fed8fa7aa2e9a0aad4b09385c474eface81cc5a6dd9a67f6e10aa02",
+      "current_sha256": "6a388f8e6bdb11284403d5b413e39e7ae776ad560aef40c4c860155412da383d",
+      "reason": "Qualified reuse explicitly retains the old input history; current reference stimulus changes are outside this replay"
+    },
+    {
+      "file": "tb/aluexe_pkg.sv",
+      "historical_sha256": "035eebc4185356c6fbb5ccd6224672486140211b80a411918cfd0e77fd0301b9",
+      "current_sha256": "6b91e18703955b98cd3db942ee12c145ab6f0db1230d30271331c6882741b590",
+      "reason": "Qualified reuse explicitly retains the old input history; current reference stimulus changes are outside this replay"
+    },
+    {
+      "file": "tb/aluexe_if.sv",
+      "historical_sha256": "0280d46e6fed8fa7aa2e9a0aad4b09385c474eface81cc5a6dd9a67f6e10aa02",
+      "current_sha256": "6a388f8e6bdb11284403d5b413e39e7ae776ad560aef40c4c860155412da383d",
+      "reason": "Qualified reuse explicitly retains the old input history; current reference stimulus changes are outside this replay"
+    },
+    {
+      "file": "tb/aluexe_pkg.sv",
+      "historical_sha256": "035eebc4185356c6fbb5ccd6224672486140211b80a411918cfd0e77fd0301b9",
+      "current_sha256": "6b91e18703955b98cd3db942ee12c145ab6f0db1230d30271331c6882741b590",
+      "reason": "Qualified reuse explicitly retains the old input history; current reference stimulus changes are outside this replay"
+    }
+  ]
+}

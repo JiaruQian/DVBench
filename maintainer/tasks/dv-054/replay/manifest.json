@@ -1,0 +1,235 @@
+{
+  "task_id": "dv-054",
+  "source_version": "qualified-native-capture",
+  "source_receipt_sha256": "d16972eaeba38d5bada1d68352ab8c45f206d62cc3c446b09d4fee01856badec",
+  "source_comparator_sha256": "18bc99fd8bff924bc957fbeeec9d98616fe496ac6e3169d524c8775493707419",
+  "task_files": {
+    "mutant-names.json": "536c45e566b14ee1b2247b4d22b2d591002f9e1e3eec17024bcfbc828fee2c9e",
+    "runtime-evaluation.json": "b050e89d943ee773acde90d441a5713fb3717d217f08e1aabc2195213a04e1e7",
+    "task.json": "4669ee7d8dd06cedc5627109a46aacc3966fdaf93fefd89d7142f7de7c99f6c1",
+    "solution/reference/port_if.sv": "8543ca1c570a90fb81b89fa93448161eb39d0bf53a89412d2823a74dd7915b7a",
+    "solution/reference/sources.f": "76e935e25624a03c11e3bddb65ee5f7260292bd90a88f343d2c96f04031d660f",
+    "solution/reference/ports-audit.json": "beec975cfbc7c3e16ab3c28ed09a7a14a5e434498d33e5bdbe1e45e7f21e638f",
+    "solution/reference/histories.svh": "be7263c3e3bd85e7e66bca79fdba1353162b508f71a3e5436706cf30f0897122",
+    "solution/reference/crc_width_witnesses.svh": "879cd07c84ac66d30aef55fb00b44b1c8dca7fb5288a9319320ebf524a75e110",
+    "solution/reference/reference_pkg.sv": "5deea3621165cd644f0b5073ab0286b6a07b0c2020939bb0ce57301ef990b73d",
+    "solution/reference/dvbench_top.sv": "ce2409843336f0cd6038cb5e6c706274dac72839d723130df23cd9c005054e28",
+    "solution/reference/port_types.sv": "f06fd72ab549b7e03ddaecd23a1c828598f4e7e303608a52b80cdc29438b9db6",
+    "solution/reference/flow/features.json": "b5f94d176c80de25bc5384854b36584d2ee7643dc4fd7291d938e05f4e6b1a56",
+    "solution/reference/flow/features.md": "a3c2e8b597f5ff195b97887dbeb6c551cd65768379bb01d7a765adf265eb975d",
+    "solution/reference/flow/testplan.json": "359be27191998b2d6c7470433cf4b9e895e3c439d162ffbe48aa242cc0cba01d",
+    "solution/reference/flow/testplan.md": "daa9a108475711a6334f8ceda10cf459955a98c273d1dbe400f93dd6fd28b8b2",
+    "solution/reference/model/model.sv": "ed1496c86931a0556a6c947ad4286732c856f6cf6afd7d3d6560ba0cc460e789",
+    "mutants/m7/verilog/eth_rxaddrcheck.v": "a60dceb8490b805e596d8d3edb2e4047fdff4b549c68f2e7c4ae708585554bab",
+    "mutants/m7/verilog/eth_rxcounters.v": "c14bae4079bafb649676400b055f1dc344bfb4061ac023b81d85f5f092370af3",
+    "mutants/m7/verilog/timescale.v": "374cf329495fc0c2706b96261db9f679153b8ab4c857b0578e9f4e5cb464e1ff",
+    "mutants/m7/verilog/eth_crc.v": "d5b61a54d292d00fe1e68cae8b98d91fca4bd991aa4b26d4acced01337d3c88e",
+    "mutants/m7/verilog/eth_rxstatem.v": "57b569c60106e3a8307963784234e8b5b9520c810d5dd14f512a33ce3af7ed9f",
+    "mutants/m7/verilog/eth_rxethmac.v": "52a4c40fd03087e83b853cb4f0b3dab5504866e24225c6ac83f71d90c27aad8c",
+    "mutants/m1/sources.f": "36b55a4bff3a40fd51d4ce78d237814e2eb441e43fb6e7a8d2e047e52e5da154",
+    "mutants/m1/verilog/eth_rxaddrcheck.v": "a60dceb8490b805e596d8d3edb2e4047fdff4b549c68f2e7c4ae708585554bab",
+    "mutants/m1/verilog/eth_rxcounters.v": "f53a80b386c428d75a7ecf2861c2960e6d1b81c6d6acf90b3bcc1871089667f4",
+    "mutants/m1/verilog/timescale.v": "374cf329495fc0c2706b96261db9f679153b8ab4c857b0578e9f4e5cb464e1ff",
+    "mutants/m1/verilog/eth_crc.v": "f079cc1373c65522be80056534db3fef35cc86ecac5ecb09662b19381b5fd0f9",
+    "mutants/m1/verilog/eth_rxstatem.v": "57b569c60106e3a8307963784234e8b5b9520c810d5dd14f512a33ce3af7ed9f",
+    "mutants/m1/verilog/eth_rxethmac.v": "52a4c40fd03087e83b853cb4f0b3dab5504866e24225c6ac83f71d90c27aad8c",
+    "mutants/m8/verilog/eth_rxaddrcheck.v": "a60dceb8490b805e596d8d3edb2e4047fdff4b549c68f2e7c4ae708585554bab",
+    "mutants/m8/verilog/eth_rxcounters.v": "f53a80b386c428d75a7ecf2861c2960e6d1b81c6d6acf90b3bcc1871089667f4",
+    "mutants/m8/verilog/timescale.v": "374cf329495fc0c2706b96261db9f679153b8ab4c857b0578e9f4e5cb464e1ff",
+    "mutants/m8/verilog/eth_crc.v": "d5b61a54d292d00fe1e68cae8b98d91fca4bd991aa4b26d4acced01337d3c88e",
+    "mutants/m8/verilog/eth_rxstatem.v": "1ac48d7efccfbf0ebe698ee3082bbf2fef7601bd307d772ad748919df26d0af7",
+    "mutants/m8/verilog/eth_rxethmac.v": "52a4c40fd03087e83b853cb4f0b3dab5504866e24225c6ac83f71d90c27aad8c",
+    "mutants/m4/verilog/eth_rxaddrcheck.v": "a60dceb8490b805e596d8d3edb2e4047fdff4b549c68f2e7c4ae708585554bab",
+    "mutants/m4/verilog/eth_rxcounters.v": "f53a80b386c428d75a7ecf2861c2960e6d1b81c6d6acf90b3bcc1871089667f4",
+    "mutants/m4/verilog/timescale.v": "374cf329495fc0c2706b96261db9f679153b8ab4c857b0578e9f4e5cb464e1ff",
+    "mutants/m4/verilog/eth_crc.v": "d5b61a54d292d00fe1e68cae8b98d91fca4bd991aa4b26d4acced01337d3c88e",
+    "mutants/m4/verilog/eth_rxstatem.v": "088fbfd3c9c6f034160d48bf7e911b2876ec176ee7c6b7e6ad78985b1e01ae81",
+    "mutants/m4/verilog/eth_rxethmac.v": "52a4c40fd03087e83b853cb4f0b3dab5504866e24225c6ac83f71d90c27aad8c",
+    "mutants/m2/verilog/eth_rxaddrcheck.v": "3171d8ecf83223e60ccecf2534b9bb290401bc6f57786f2f0a4b6a137995c992",
+    "mutants/m2/verilog/eth_rxcounters.v": "f53a80b386c428d75a7ecf2861c2960e6d1b81c6d6acf90b3bcc1871089667f4",
+    "mutants/m2/verilog/timescale.v": "374cf329495fc0c2706b96261db9f679153b8ab4c857b0578e9f4e5cb464e1ff",
+    "mutants/m2/verilog/eth_crc.v": "d5b61a54d292d00fe1e68cae8b98d91fca4bd991aa4b26d4acced01337d3c88e",
+    "mutants/m2/verilog/eth_rxstatem.v": "57b569c60106e3a8307963784234e8b5b9520c810d5dd14f512a33ce3af7ed9f",
+    "mutants/m2/verilog/eth_rxethmac.v": "52a4c40fd03087e83b853cb4f0b3dab5504866e24225c6ac83f71d90c27aad8c",
+    "mutants/m3/verilog/eth_rxaddrcheck.v": "a60dceb8490b805e596d8d3edb2e4047fdff4b549c68f2e7c4ae708585554bab",
+    "mutants/m3/verilog/eth_rxcounters.v": "f53a80b386c428d75a7ecf2861c2960e6d1b81c6d6acf90b3bcc1871089667f4",
+    "mutants/m3/verilog/timescale.v": "374cf329495fc0c2706b96261db9f679153b8ab4c857b0578e9f4e5cb464e1ff",
+    "mutants/m3/verilog/eth_crc.v": "4eda955603489f365681b3af4918a39ab037d26efaea23dd836da7f59b3d8d00",
+    "mutants/m3/verilog/eth_rxstatem.v": "57b569c60106e3a8307963784234e8b5b9520c810d5dd14f512a33ce3af7ed9f",
+    "mutants/m3/verilog/eth_rxethmac.v": "52a4c40fd03087e83b853cb4f0b3dab5504866e24225c6ac83f71d90c27aad8c",
+    "mutants/m10/verilog/eth_rxaddrcheck.v": "a60dceb8490b805e596d8d3edb2e4047fdff4b549c68f2e7c4ae708585554bab",
+    "mutants/m10/verilog/eth_rxcounters.v": "f53a80b386c428d75a7ecf2861c2960e6d1b81c6d6acf90b3bcc1871089667f4",
+    "mutants/m10/verilog/timescale.v": "374cf329495fc0c2706b96261db9f679153b8ab4c857b0578e9f4e5cb464e1ff",
+    "mutants/m10/verilog/eth_crc.v": "d5b61a54d292d00fe1e68cae8b98d91fca4bd991aa4b26d4acced01337d3c88e",
+    "mutants/m10/verilog/eth_rxstatem.v": "2e100d7ff1c0a0dfdbc6c9ba6dbc8bc9cc12adfef2a8d22344fc44456d49287c",
+    "mutants/m10/verilog/eth_rxethmac.v": "52a4c40fd03087e83b853cb4f0b3dab5504866e24225c6ac83f71d90c27aad8c",
+    "mutants/m5/verilog/eth_rxaddrcheck.v": "a60dceb8490b805e596d8d3edb2e4047fdff4b549c68f2e7c4ae708585554bab",
+    "mutants/m5/verilog/eth_rxcounters.v": "069e1e9f4d7f5f70b89e05dfbaa8e64102bf8f9743b37ef43a54b28c8de01e6e",
+    "mutants/m5/verilog/timescale.v": "374cf329495fc0c2706b96261db9f679153b8ab4c857b0578e9f4e5cb464e1ff",
+    "mutants/m5/verilog/eth_crc.v": "d5b61a54d292d00fe1e68cae8b98d91fca4bd991aa4b26d4acced01337d3c88e",
+    "mutants/m5/verilog/eth_rxstatem.v": "57b569c60106e3a8307963784234e8b5b9520c810d5dd14f512a33ce3af7ed9f",
+    "mutants/m5/verilog/eth_rxethmac.v": "52a4c40fd03087e83b853cb4f0b3dab5504866e24225c6ac83f71d90c27aad8c",
+    "mutants/m6/verilog/eth_rxaddrcheck.v": "a60dceb8490b805e596d8d3edb2e4047fdff4b549c68f2e7c4ae708585554bab",
+    "mutants/m6/verilog/eth_rxcounters.v": "6e3b53db439346d6024d4279b2a598c213f9623583e9ad54cb0db06a5f4d180e",
+    "mutants/m6/verilog/timescale.v": "374cf329495fc0c2706b96261db9f679153b8ab4c857b0578e9f4e5cb464e1ff",
+    "mutants/m6/verilog/eth_crc.v": "d5b61a54d292d00fe1e68cae8b98d91fca4bd991aa4b26d4acced01337d3c88e",
+    "mutants/m6/verilog/eth_rxstatem.v": "57b569c60106e3a8307963784234e8b5b9520c810d5dd14f512a33ce3af7ed9f",
+    "mutants/m6/verilog/eth_rxethmac.v": "52a4c40fd03087e83b853cb4f0b3dab5504866e24225c6ac83f71d90c27aad8c",
+    "mutants/m9/verilog/eth_rxaddrcheck.v": "a60dceb8490b805e596d8d3edb2e4047fdff4b549c68f2e7c4ae708585554bab",
+    "mutants/m9/verilog/eth_rxcounters.v": "f53a80b386c428d75a7ecf2861c2960e6d1b81c6d6acf90b3bcc1871089667f4",
+    "mutants/m9/verilog/timescale.v": "374cf329495fc0c2706b96261db9f679153b8ab4c857b0578e9f4e5cb464e1ff",
+    "mutants/m9/verilog/eth_crc.v": "d5b61a54d292d00fe1e68cae8b98d91fca4bd991aa4b26d4acced01337d3c88e",
+    "mutants/m9/verilog/eth_rxstatem.v": "57b569c60106e3a8307963784234e8b5b9520c810d5dd14f512a33ce3af7ed9f",
+    "mutants/m9/verilog/eth_rxethmac.v": "5ff02401b46a46b4082f96311e61e5233a90869956c61ba5a91241a1e4eaf901",
+    "tests/feature_rubric.json": "ae55bddbbd036f05388dfa3a7631cdb349bc744a9b584a968d16261ee96cc05f",
+    "tests/testplan_rubric.json": "20d47523f94a9f75d6681f933917e9d49809b19de7bf0ef4b2c6d3f54958df7b",
+    "tests/model_interface.json": "5aaaddc9ad9c9e13788473d3ac97ebfac27e94b864966ef600d39b7e1e41f8b0",
+    "tests/requirements.json": "b3623f8c5bd5db36b6a4c52864deafdaabccf05a48a0ddfd4841efb0a0695cb6",
+    "tests/native_d_tb.sv": "489ffbf4714be459903ea2217ec769b904b84e9dafff3058b46a4c021900f458",
+    "tests/d-replay/model_tb.sv": "06348296744a5d10899f5f24d34e46c6009a201c47eebd9158822fef3a3704bf",
+    "tests/d-replay/dut_tb.sv": "51fd4f41ce9d7e975ec20de10ce6d265d8e414ee349793c0fe32cb17a4ef3e07",
+    "rtl/verilog/eth_rxaddrcheck.v": "a60dceb8490b805e596d8d3edb2e4047fdff4b549c68f2e7c4ae708585554bab",
+    "rtl/verilog/eth_rxcounters.v": "f53a80b386c428d75a7ecf2861c2960e6d1b81c6d6acf90b3bcc1871089667f4",
+    "rtl/verilog/timescale.v": "374cf329495fc0c2706b96261db9f679153b8ab4c857b0578e9f4e5cb464e1ff",
+    "rtl/verilog/eth_crc.v": "d5b61a54d292d00fe1e68cae8b98d91fca4bd991aa4b26d4acced01337d3c88e",
+    "rtl/verilog/eth_rxstatem.v": "57b569c60106e3a8307963784234e8b5b9520c810d5dd14f512a33ce3af7ed9f",
+    "rtl/verilog/eth_rxethmac.v": "52a4c40fd03087e83b853cb4f0b3dab5504866e24225c6ac83f71d90c27aad8c"
+  },
+  "rows": [
+    {
+      "name": "seed1",
+      "seed": 1,
+      "profile": null,
+      "top": "replay_top",
+      "total_points": 174504,
+      "replay": {
+        "file": "seed1/replay.sv.gz",
+        "gzip": true,
+        "sha256": "65e0d16d46ad7bda1f05342b04b3c1dbbbf3d132f44fb1253a108d05509bd663",
+        "content_sha256": "91fa4d5913ff1282c69e7ad8359d098f466f88ffc3f362fc81bb67edabc9446f"
+      },
+      "runtime": {
+        "inputs.txt": {
+          "file": "seed1/runtime/inputs.txt.gz",
+          "gzip": true,
+          "sha256": "7afd0fdf493e8449f32e4e5acf63596b29afc44cc54816fdca911fd8c07923a3",
+          "content_sha256": "bb725d4cd4692c780596a4e0e24688fe846505af2853a4db3795fed3cf41cda3"
+        },
+        "samples.txt": {
+          "file": "seed1/runtime/samples.txt.gz",
+          "gzip": true,
+          "sha256": "5f088948bf551c545062a618307d4a0ce59b75bbf87bf2721e8f55c2aba630f5",
+          "content_sha256": "003d73fbdd5505a27dcbeee847252f5db51f7a3b8cd31d08f3db6c6c0ebbf7ec"
+        }
+      },
+      "trusted": {
+        "history.json": {
+          "file": "seed1/trusted/history.json.gz",
+          "gzip": true,
+          "sha256": "06a2e83e51b14685cb33c0632a8140d395402151e3a22f2a64e8f4c237f576da",
+          "content_sha256": "6bd0d637268f5ca56f1ce60a81746766c617462df1927702f4694f28dd4bb66b"
+        }
+      }
+    },
+    {
+      "name": "seed7",
+      "seed": 7,
+      "profile": null,
+      "top": "replay_top",
+      "total_points": 169428,
+      "replay": {
+        "file": "seed7/replay.sv.gz",
+        "gzip": true,
+        "sha256": "65e0d16d46ad7bda1f05342b04b3c1dbbbf3d132f44fb1253a108d05509bd663",
+        "content_sha256": "91fa4d5913ff1282c69e7ad8359d098f466f88ffc3f362fc81bb67edabc9446f"
+      },
+      "runtime": {
+        "inputs.txt": {
+          "file": "seed7/runtime/inputs.txt.gz",
+          "gzip": true,
+          "sha256": "1dfa2bf53283c2359a16a26452ec87d865a6357ee4b4101876c06ae98afa8a78",
+          "content_sha256": "7b752764fdc401a3b8397a86edb09a1d3ad03d077717a442eebc5aab0d453d0d"
+        },
+        "samples.txt": {
+          "file": "seed7/runtime/samples.txt.gz",
+          "gzip": true,
+          "sha256": "ee2f9b538d31eeedb6897e698d4d2483681beee723db356e5406ea10e90038f6",
+          "content_sha256": "564849f7cba8e8f1d2ef10c9c11ab38e8ea6bf1d64d29866c13444b093bbfcb4"
+        }
+      },
+      "trusted": {
+        "history.json": {
+          "file": "seed7/trusted/history.json.gz",
+          "gzip": true,
+          "sha256": "a5f9b71edcf89721b41889b29c0f3e260ea108597810d97169a99a54a7a6bb73",
+          "content_sha256": "d930d2326cdfd234331b80bd4b14b166f793b566bc4e373fc0083af336f4c788"
+        }
+      }
+    },
+    {
+      "name": "seed42",
+      "seed": 42,
+      "profile": null,
+      "top": "replay_top",
+      "total_points": 173176,
+      "replay": {
+        "file": "seed42/replay.sv.gz",
+        "gzip": true,
+        "sha256": "65e0d16d46ad7bda1f05342b04b3c1dbbbf3d132f44fb1253a108d05509bd663",
+        "content_sha256": "91fa4d5913ff1282c69e7ad8359d098f466f88ffc3f362fc81bb67edabc9446f"
+      },
+      "runtime": {
+        "inputs.txt": {
+          "file": "seed42/runtime/inputs.txt.gz",
+          "gzip": true,
+          "sha256": "d65422a5b853a8469a5cfd76ee7f7be5f470471f48912e88675693d22af87be8",
+          "content_sha256": "0500634fc6934522fc85f937a65179cd194d6b57681e79c5af8c1b95f0c6454e"
+        },
+        "samples.txt": {
+          "file": "seed42/runtime/samples.txt.gz",
+          "gzip": true,
+          "sha256": "cd0fed8e9453e2078d8cedb3cc2fdb7fda158f6c95bfbd70bcb2803aeb2c9017",
+          "content_sha256": "33106294879f0c31827a9c749543eb9e090ad36442464957be443c50504064da"
+        }
+      },
+      "trusted": {
+        "history.json": {
+          "file": "seed42/trusted/history.json.gz",
+          "gzip": true,
+          "sha256": "af1cba57dd152cb582f8f420626df1637819a1979465ddb86ca9daea2ee34133",
+          "content_sha256": "740e9d635237776d58e0cbb41bafc031925a6ded28de22c2dd756428b00dd5a6"
+        }
+      }
+    }
+  ],
+  "comparators": {
+    "compare.py": {
+      "file": "comparators/compare.py",
+      "gzip": false,
+      "sha256": "bbbf3ef46376030c0ab2257084c4e004f76158b263f276dcb34608183310417c",
+      "content_sha256": "bbbf3ef46376030c0ab2257084c4e004f76158b263f276dcb34608183310417c"
+    }
+  },
+  "scope": "Exact qualified native input histories, current RTL/reference HDL and output layout; original public validity comparator; fresh model execution",
+  "qualification": "MIGRATED_PENDING_FRESH_POSITIVE_AND_NEGATIVE_CONTROLS",
+  "reference_stimulus_changes": [
+    {
+      "file": "histories.svh",
+      "historical_sha256": "3fcd9dfcf8d5e78edffa1a56822a31cc5d495a0f3323876c467b57984f566fe5",
+      "current_sha256": "be7263c3e3bd85e7e66bca79fdba1353162b508f71a3e5436706cf30f0897122",
+      "reason": "Qualified reuse explicitly retains the old input history; current reference stimulus changes are outside this replay"
+    },
+    {
+      "file": "histories.svh",
+      "historical_sha256": "3fcd9dfcf8d5e78edffa1a56822a31cc5d495a0f3323876c467b57984f566fe5",
+      "current_sha256": "be7263c3e3bd85e7e66bca79fdba1353162b508f71a3e5436706cf30f0897122",
+      "reason": "Qualified reuse explicitly retains the old input history; current reference stimulus changes are outside this replay"
+    },
+    {
+      "file": "histories.svh",
+      "historical_sha256": "3fcd9dfcf8d5e78edffa1a56822a31cc5d495a0f3323876c467b57984f566fe5",
+      "current_sha256": "be7263c3e3bd85e7e66bca79fdba1353162b508f71a3e5436706cf30f0897122",
+      "reason": "Qualified reuse explicitly retains the old input history; current reference stimulus changes are outside this replay"
+    }
+  ]
+}

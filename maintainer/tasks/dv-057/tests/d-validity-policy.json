@@ -1,0 +1,10 @@
+{
+  "schema": "repair85-trusted-D-validity-v1",
+  "task_id": "dv-057",
+  "validity_source": "Trusted maintenance model replay on exactly the candidate input history, bound by SHA256; never candidate-generated validity or X bits",
+  "comparison_tool": "/home/OT007/jiawru/AI+\u82af\u7247\u8bbe\u8ba1/authoring-work/repair85-20261126/v1/batches/batch-056-060/tools/validity_compare.py",
+  "comparison_tool_sha256": "f2d8cf8bb77bd577332f404f95bea8308ae5256dfd5f46ea8b9f0dd14f5937ae",
+  "regression": "/home/OT007/jiawru/AI+\u82af\u7247\u8bbe\u8ba1/authoring-work/repair85-20261126/v1/batches/batch-056-060/tasks/dv-057/D-validity-recheck.json",
+  "public_contract_changed": false,
+  "status": "PRIVATE_VALIDATED_PENDING_SHARED_INTEGRATION"
+}

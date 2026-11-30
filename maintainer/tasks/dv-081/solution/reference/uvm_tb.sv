@@ -28,13 +28,21 @@ package dvbench_pkg;
     endtask
     task body();
       drive({1'b0,32'b0},4);
-      for(int wall_cycle=0;wall_cycle<8000;wall_cycle++) begin
-        if(wall_cycle%950<64)
-          drive({(wall_cycle%950>3),(wall_cycle<950 ? 32'h13579bdf : 32'h0)});
+      for(int wall_cycle=0;wall_cycle<20000;wall_cycle++) begin
+        if(wall_cycle%2000<64)
+          drive({(wall_cycle%2000>3),(wall_cycle<2000 ? 32'h13579bdf : 32'h0)});
         else
-          drive({(wall_cycle%950>3),$urandom});
+          drive({(wall_cycle%2000>3),$urandom});
       end
       drive({1'b1,32'h80000000},1000);
+      // Sweep public reset across instruction execution, including RAM stores.
+      // Keep each reset away from the sampling edge; no internal observations.
+      for(int reset_offset=4;reset_offset<=256;reset_offset++) begin
+        drive({1'b0,32'b0},4);
+        drive({1'b1,$urandom},reset_offset);
+      end
+      drive({1'b0,32'b0},4);
+      drive({1'b1,32'h13579bdf},2000);
     endtask
   endclass
   class native_driver extends uvm_driver #(drive_item);

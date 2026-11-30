@@ -140,11 +140,11 @@ wire wr_count_next_is_4 = wr_popping ? 1'b0 :
                                           wr_count_next_no_wr_popping_is_4;
 wire [2:0] wr_limit_muxed; // muxed with simulation/emulation overrides
 wire [2:0] wr_limit_reg = wr_limit_muxed;
-// VCS coverage off
+
 assign wr_busy_next = wr_count_next_is_4 || // busy next cycle?
                           (wr_limit_reg != 3'd0 && // check wr_limit if != 0
                            wr_count_next >= wr_limit_reg) ;
-// VCS coverage on
+
 assign wr_busy_in_int = wr_req_in && wr_busy_int;
 always @( posedge wr_clk_wr_mgated or negedge wr_reset_ ) begin
     if ( !wr_reset_ ) begin
@@ -511,7 +511,7 @@ assign wr_limit_muxed = 3'd0;
 assign wr_limit_muxed = 3'd0;
 `else
 // RTL Simulation Plusarg Override
-// VCS coverage off
+
 reg wr_limit_override;
 reg [2:0] wr_limit_override_value;
 assign wr_limit_muxed = wr_limit_override ? wr_limit_override_value : 3'd0;
@@ -534,7 +534,7 @@ initial begin
         $value$plusargs( "NV_NVDLA_CSB_MASTER_falcon2csb_fifo_wr_limit=%d", wr_limit_override_value);
     end
 end
-// VCS coverage on
+
 `endif
 `endif
 `endif
@@ -542,7 +542,7 @@ end
 // synopsys translate_off
 `ifndef SYNTH_LEVEL1_COMPILE
 `ifndef SYNTHESIS
-// VCS coverage off
+
 // leda W339 OFF -- Non synthesizable operator
 // leda W372 OFF -- Undefined PLI task
 // leda W373 OFF -- Undefined PLI function
@@ -620,11 +620,11 @@ always @( negedge wr_clk_dft_mgated or negedge wr_reset_ ) begin
     end
 end
 assign wr_pause_rand = (stall_cycles_left !== 0) ;
-// VCS coverage on
+
 `endif
 `endif
 // synopsys translate_on
-// VCS coverage on
+
 // leda W339 ON
 // leda W372 ON
 // leda W373 ON
@@ -715,7 +715,7 @@ reg prand_no_rollpli0;
 `endif
 `endif
 function [31:0] prand_inst0;
-//VCS coverage off
+
     input [31:0] min;
     input [31:0] max;
     reg [32:0] diff;
@@ -751,7 +751,7 @@ function [31:0] prand_inst0;
 `endif
 `endif
     end
-//VCS coverage on
+
 endfunction
 `ifdef SYNTH_LEVEL1_COMPILE
 `else
@@ -766,7 +766,7 @@ reg prand_no_rollpli1;
 `endif
 `endif
 function [31:0] prand_inst1;
-//VCS coverage off
+
     input [31:0] min;
     input [31:0] max;
     reg [32:0] diff;
@@ -802,7 +802,7 @@ function [31:0] prand_inst1;
 `endif
 `endif
     end
-//VCS coverage on
+
 endfunction
 endmodule // NV_NVDLA_CSB_MASTER_falcon2csb_fifo
 //
@@ -913,9 +913,9 @@ always @(*) begin
     2'd1: dout = ram_ff1;
     2'd2: dout = ram_ff2;
     2'd3: dout = ram_ff3;
-//VCS coverage off
+
     default: dout = {50{`x_or_0}};
-//VCS coverage on
+
     endcase
 end
 `endif // EMU

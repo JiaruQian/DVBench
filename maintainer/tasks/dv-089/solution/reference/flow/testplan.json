@@ -79,7 +79,7 @@
         "R-dv-089-006"
       ],
       "stimulus": "Establish equal, positive/negative, and reverse-ordered unsigned operands, place identifiable side effects at skipped locations, and output link values through STORE. Cover all six branch types taken/not taken, positive and negative offsets, J/JAL/JR/JALR, link rd boundaries, and aligned and unaligned jump targets.",
-      "expected": "An independent ISA interpreter calculates the next PC, link values, and exceptions; compare fetch addresses, retirement sequences, and valid STORE operations, confirming that flushed instructions have no side effects.",
+      "expected": "The target of a taken BRANCH is (byte PC + 4*sign_extend(imm15)) modulo 2^32; J/JAL use imm22 instead. For example PC=4 and displacement=2 yields target=12, and PC=64 with displacement=-2 yields target=56. The independent interpreter also calculates link PC+4, JR/JALR alignment exceptions and flush effects; compare accepted fetch targets, retirement sequences and public STORE effects after settling.",
       "checker": "Record inputs and acceptance conditions before the rising edge, sample all valid native outputs using four-state logic 1ns after the edge, and compare them against an independent model generated solely from input history; report UVM_ERROR on any mismatch. The asynchronous inter-edge short-pulse test also observes state retention during the pulse and before the next edge; activity counts prevent vacuity.",
       "implementation_id": "V-6",
       "source": "cpu_reference_pkg.sv:native_monitor/native_scoreboard; model/model.sv:dvbench_model"
@@ -107,7 +107,7 @@
         "R-dv-089-008"
       ],
       "stimulus": "First set tvec, then use a legal peer to return illegal encodings, fetch errors, and unaligned operations separately. Cover individual errors and combinations of fetch error with legal unaligned/trap encodings; cover different low address bits for byte/halfword/word accesses.",
-      "expected": "The interpreter calculates priority and cause/badaddr/EPC from input encodings/error bits, compares trap cycle by cycle, and confirms that the instruction produces no retire/data side effects.",
+      "expected": "The interpreter calculates priority and cause/badaddr/EPC from input encodings/error bits, compares trap cycle by cycle, and confirms that the instruction produces no retire/data side effects. Explicitly return fetch error with a syntactically legal CSRR at address 0x0b and CSRW at address 0x01; both must report cause=1 and badaddr=that instruction, whereas malformed encodings under fetch error retain cause=3 and badaddr=the fetch PC.",
       "checker": "Record inputs and acceptance conditions before the rising edge, sample all valid native outputs using four-state logic 1ns after the edge, and compare them against an independent model generated solely from input history; report UVM_ERROR on any mismatch. The asynchronous inter-edge short-pulse test also observes state retention during the pulse and before the next edge; activity counts prevent vacuity.",
       "implementation_id": "V-8",
       "source": "cpu_reference_pkg.sv:native_monitor/native_scoreboard; model/model.sv:dvbench_model"

@@ -238,10 +238,10 @@ package dpc_pkg;
       if(!uvm_config_db#(virtual dpc_if)::get(this,"","vif",vif)) `uvm_fatal("NOVIF","missing interface")
     endfunction
     function void write(dpc_obs o);
-      if(!o.rst_n) settling=0; else settling++;
-      if(settling>=16) begin
+      settling=vif.released_edges;
+      begin
         compared++;
-        if(o.odata!==vif.expected_data || o.osync!==vif.expected_sync) begin
+        if((settling>=16 && o.odata!==vif.expected_data) || o.osync!==vif.expected_sync) begin
           errors++;
           if(errors<=12) `uvm_error("DPC_COMPARE",$sformatf("point=%0d actual=%h/%b expected=%h/%b",compared,o.odata,o.osync,vif.expected_data,vif.expected_sync))
         end

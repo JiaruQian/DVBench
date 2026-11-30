@@ -15,7 +15,8 @@ The prompt, CLI tools, gateway and evaluation profile are part of an experiment'
 | Golden feedback calls | 50 |
 | Debug seed | 1 |
 | Compilation | 900 seconds |
-| Golden and candidate-model simulation | 600 seconds per seed |
+| Golden feedback and E baseline simulation | 600 seconds per seed |
+| Independent D model replay | Qualified per-history budget in the replay manifest; see [backend guide](BUILTIN_BACKEND.md) |
 | Mutant simulation | 1800 seconds per seed |
 | Feedback transport timeout | 3660 seconds |
 | Final seeds | 1, 7, 42 |

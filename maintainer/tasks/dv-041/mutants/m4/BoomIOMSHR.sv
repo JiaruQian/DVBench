@@ -614,6 +614,14 @@ module BoomIOMSHR(
   wire         _atomics_T_14 = req_uop_mem_cmd == 5'hE;
   wire         _atomics_T_16 = req_uop_mem_cmd == 5'hF;
   `ifndef SYNTHESIS
+    generate if ((`ASSERT_VERBOSE_COND_) === 1 && (`STOP_COND_) === 1) begin : gen_default_assert
+    always @(posedge clock) begin
+      if (~reset & ~(_io_req_ready_output | req_uop_mem_cmd != 5'h7)) begin
+          $error("Assertion failed\n    at mshrs.scala:454 assert(state === s_idle || req.uop.mem_cmd =/= M_XSC)\n");
+          $fatal;
+      end
+    end // always @(posedge)
+    end else begin : gen_custom_assert
     always @(posedge clock) begin
       if (~reset & ~(_io_req_ready_output | req_uop_mem_cmd != 5'h7)) begin
         if (`ASSERT_VERBOSE_COND_)
@@ -622,6 +630,7 @@ module BoomIOMSHR(
           $fatal;
       end
     end // always @(posedge)
+    end endgenerate
   `endif // not def SYNTHESIS
   wire         _io_mem_access_valid_output = state == 2'h1;
   wire         _send_resp_T_7 = req_uop_mem_cmd == 5'h4;
@@ -834,7 +843,7 @@ module BoomIOMSHR(
   assign io_mem_access_bits_opcode = _io_mem_access_bits_T_16 ? (_atomics_T_16 | _atomics_T_14 | _atomics_T_12 | _atomics_T_10 | _atomics_T_8 ? 3'h2 : _GEN ? 3'h3 : 3'h0) : {_io_mem_access_bits_T_41, 2'h0};
   assign io_mem_access_bits_param = _io_mem_access_bits_T_16 ? (_atomics_T_16 ? 3'h3 : _atomics_T_14 ? 3'h2 : _atomics_T_12 ? 3'h1 : _atomics_T_10 ? 3'h0 : _atomics_T_8 ? 3'h4 : _atomics_T_6 ? 3'h2 : _atomics_T_4 ? 3'h1 : _atomics_T_2 | ~_atomics_T ? 3'h0 : 3'h3) : 3'h0;
   assign io_mem_access_bits_size = _GEN_0 ? {2'h0, size} : 4'h0;
-  assign io_mem_access_bits_source = ~_io_mem_access_bits_T_16 | _atomics_T_16 | _atomics_T_14 | _atomics_T_12 | _atomics_T_10 | _atomics_T_8 | _GEN ? 4'h9 : 4'h0;
+  assign io_mem_access_bits_source = {4{(~_io_mem_access_bits_T_16 | _atomics_T_16 | _atomics_T_14 | _atomics_T_12 | _atomics_T_10 | _atomics_T_8 | _GEN)}} & 4'h9;
   assign io_mem_access_bits_address = _GEN_0 ? req_addr[32:0] : 33'h0;
   assign io_mem_access_bits_mask =
     _io_mem_access_bits_T_16

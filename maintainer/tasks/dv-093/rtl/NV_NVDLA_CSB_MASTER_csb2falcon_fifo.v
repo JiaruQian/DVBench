@@ -115,11 +115,11 @@ wire wr_count_next_is_2 = wr_popping ? 1'b0 :
                                           wr_count_next_no_wr_popping_is_2;
 wire [1:0] wr_limit_muxed; // muxed with simulation/emulation overrides
 wire [1:0] wr_limit_reg = wr_limit_muxed;
-// VCS coverage off
+
 assign wr_busy_next = wr_count_next_is_2 || // busy next cycle?
                           (wr_limit_reg != 2'd0 && // check wr_limit if != 0
                            wr_count_next >= wr_limit_reg) ;
-// VCS coverage on
+
 assign wr_busy_in_int = wr_req_in && wr_busy_int;
 always @( posedge wr_clk_wr_mgated or negedge wr_reset_ ) begin
     if ( !wr_reset_ ) begin
@@ -450,7 +450,7 @@ assign wr_limit_muxed = 2'd0;
 assign wr_limit_muxed = 2'd0;
 `else
 // RTL Simulation Plusarg Override
-// VCS coverage off
+
 reg wr_limit_override;
 reg [1:0] wr_limit_override_value;
 assign wr_limit_muxed = wr_limit_override ? wr_limit_override_value : 2'd0;
@@ -473,7 +473,7 @@ initial begin
         $value$plusargs( "NV_NVDLA_CSB_MASTER_csb2falcon_fifo_wr_limit=%d", wr_limit_override_value);
     end
 end
-// VCS coverage on
+
 `endif
 `endif
 `endif
@@ -645,9 +645,9 @@ always @(*) begin
     case( ra ) // synopsys infer_mux_override
     1'd0: dout = ram_ff0;
     1'd1: dout = ram_ff1;
-//VCS coverage off
+
     default: dout = {34{`x_or_0}};
-//VCS coverage on
+
     endcase
 end
 `endif // EMU

@@ -61,6 +61,24 @@
     "asdrlspkb1p64x16cm2sw0_sigmoid.v"
   ],
   "data_root": "runtime_data",
+  "runtime_data_files": [
+    "samples/Conv_Bias_arranged.txt",
+    "samples/Conv_Weight_arranged_0.txt",
+    "samples/Conv_Weight_arranged_1.txt",
+    "samples/Conv_Weight_arranged_2.txt",
+    "samples/Conv_Weight_arranged_3.txt",
+    "samples/Conv_Weight_arranged_4.txt",
+    "samples/Conv_Weight_arranged_5.txt",
+    "samples/Conv_Weight_arranged_6.txt",
+    "samples/Conv_Weight_arranged_7.txt",
+    "samples/DWConv_Bias_arranged.txt",
+    "samples/DWConv_Weight_arranged.txt",
+    "samples/Linear_Weight_arranged.txt",
+    "samples/PWConv_Bias_arranged.txt",
+    "samples/PWConv_Weight_arranged_0.txt",
+    "samples/PWConv_Weight_arranged_1.txt",
+    "samples/sigmoid_lookup_table.txt"
+  ],
   "mutant_root": "mutants/{variant}",
   "mutants": [
     "m1",

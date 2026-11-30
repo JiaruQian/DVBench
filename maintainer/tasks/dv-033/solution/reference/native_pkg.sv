@@ -151,6 +151,30 @@ serial_strobe='0;
           SPI_SS_IO=1;advance(400);
         end
       end
+      // Exercise the full public byte domain, including upper bits previously
+      // absent from RTC, image-size, analog, keyboard and mouse histories.
+      // Keep all native SPI/sys/sd periods and inter-frame gaps unchanged.
+      for(integer pass=0;pass<3;pass++) begin
+        logic [7:0] pattern;
+        pattern=pass==1 ? 8'hff : 8'h00;
+        scenario=24;
+        conf_chr=pattern;conf_str=pattern[1:0];sd_lba={4{pattern}};
+        sd_conf=pattern[0];sd_sdhc=pattern[0];advance(100);
+        SPI_SS_IO=0;advance(100);spi_byte(8'h16);repeat(8)spi_byte(0);SPI_SS_IO=1;advance(400);
+        SPI_SS_IO=0;advance(100);spi_byte(8'h14);repeat(2)spi_byte(0);SPI_SS_IO=1;advance(400);
+        SPI_SS_IO=0;advance(100);spi_byte(8'h01);spi_byte(pattern);SPI_SS_IO=1;advance(400);
+        for(integer axis=0;axis<2;axis++) begin
+          SPI_SS_IO=0;advance(100);spi_byte(8'h1a);spi_byte(axis);spi_byte(pattern);spi_byte(pattern);SPI_SS_IO=1;advance(400);
+        end
+        SPI_SS_IO=0;advance(100);spi_byte(8'h1e);repeat(4)spi_byte(pattern);SPI_SS_IO=1;advance(400);
+        SPI_SS_IO=0;advance(100);spi_byte(8'h21);spi_byte(pattern);SPI_SS_IO=1;advance(400);
+        SPI_SS_IO=0;advance(100);spi_byte(8'h22);repeat(8)spi_byte(pattern);SPI_SS_IO=1;advance(400);
+        SPI_SS_IO=0;advance(100);spi_byte(8'h1d);repeat(4)spi_byte(pattern);SPI_SS_IO=1;advance(400);
+        SPI_SS_IO=0;advance(100);spi_byte(8'h05);spi_byte(pattern);SPI_SS_IO=1;advance(400);
+        for(integer mouse=0;mouse<2;mouse++) begin
+          SPI_SS_IO=0;advance(100);spi_byte(8'h70+mouse);repeat(4)spi_byte(pattern);SPI_SS_IO=1;advance(400);
+        end
+      end
     endtask
   endclass
 
@@ -225,7 +249,7 @@ serial_strobe='0;
   class native_coverage extends uvm_subscriber #(native_transaction);
     `uvm_component_utils(native_coverage)
     covergroup scenarios with function sample(integer scenario);
-      histories: coverpoint scenario { bins histories[]={[0:22]}; }
+      histories: coverpoint scenario { bins histories[]={[0:24]}; }
     endgroup
     function new(string name,uvm_component parent); super.new(name,parent); scenarios=new(); endfunction
     function void write(native_transaction transaction); scenarios.sample(transaction.scenario); endfunction

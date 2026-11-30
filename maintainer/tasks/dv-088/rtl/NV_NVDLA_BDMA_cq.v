@@ -89,11 +89,13 @@ wire wr_count_next_is_20 = wr_popping ? 1'b0 :
                                           wr_count_next_no_wr_popping_is_20;
 wire [4:0] wr_limit_muxed; // muxed with simulation/emulation overrides
 wire [4:0] wr_limit_reg = wr_limit_muxed;
-// VCS coverage off
-assign ld2st_wr_busy_next = wr_count_next_is_20 || // busy next cycle?
+assign ld2st_wr_busy_next = wr_count_next_is_20 
+`ifndef PRAND_OFF
+|| // busy next cycle?
                           (wr_limit_reg != 5'd0 && // check ld2st_wr_limit if != 0
-                           wr_count_next >= wr_limit_reg) ;
-// VCS coverage on
+                           wr_count_next >= wr_limit_reg)
+`endif
+ ;
 assign wr_busy_in_int = ld2st_wr_pvld_in && ld2st_wr_busy_int;
 always @( posedge nvdla_core_clk_mgated or negedge nvdla_core_rstn ) begin
     if ( !nvdla_core_rstn ) begin
@@ -101,15 +103,17 @@ always @( posedge nvdla_core_clk_mgated or negedge nvdla_core_rstn ) begin
         ld2st_wr_count <= 5'd0;
     end else begin
  ld2st_wr_busy_int <= ld2st_wr_busy_next;
- if ( wr_reserving ^ wr_popping ) begin
-     ld2st_wr_count <= wr_count_next;
-        end
+ case (wr_reserving ^ wr_popping)
+1'b1: begin
+ld2st_wr_count <= wr_count_next;
+end
 //synopsys translate_off
-            else if ( !(wr_reserving ^ wr_popping) ) begin
-        end else begin
-            ld2st_wr_count <= {5{`x_or_0}};
-        end
+1'b0: begin end
+default: begin
+ld2st_wr_count <= {5{`x_or_0}};
+end
 //synopsys translate_on
+endcase
     end
 end
 wire wr_pushing = wr_reserving; // data pushed same cycle as ld2st_wr_pvld_in
@@ -191,15 +195,17 @@ always @( posedge nvdla_core_clk_mgated or negedge nvdla_core_rstn ) begin
     if ( !nvdla_core_rstn ) begin
         ld2st_rd_count_p <= 5'd0;
     end else begin
-        if ( rd_pushing || rd_popping ) begin
-     ld2st_rd_count_p <= rd_count_p_next;
-        end
+        case (rd_pushing || rd_popping)
+1'b1: begin
+ld2st_rd_count_p <= rd_count_p_next;
+end
 //synopsys translate_off
-            else if ( !(rd_pushing || rd_popping ) ) begin
-        end else begin
-            ld2st_rd_count_p <= {5{`x_or_0}};
-        end
+1'b0: begin end
+default: begin
+ld2st_rd_count_p <= {5{`x_or_0}};
+end
 //synopsys translate_on
+endcase
     end
 end
 reg [160:0] ld2st_rd_pd; // output data register
@@ -212,15 +218,17 @@ always @( posedge nvdla_core_clk_mgated or negedge nvdla_core_rstn ) begin
     end
 end
 always @( posedge nvdla_core_clk_mgated ) begin
-    if ( (rd_popping) ) begin
-        ld2st_rd_pd <= ld2st_rd_pd_p;
-    end
+    case ((rd_popping))
+1'b1: begin
+ld2st_rd_pd <= ld2st_rd_pd_p;
+end
 //synopsys translate_off
-        else if ( !((rd_popping)) ) begin
-    end else begin
-        ld2st_rd_pd <= {161{`x_or_0}};
-    end
+1'b0: begin end
+default: begin
+ld2st_rd_pd <= {161{`x_or_0}};
+end
 //synopsys translate_on
+endcase
 end
 //
 // Read-side Idle Calculation
@@ -241,14 +249,17 @@ reg master_clk_gating_disabled; initial master_clk_gating_disabled = $test$plusa
 `endif
 `endif
 // synopsys translate_on
-assign nvdla_core_clk_mgated_enable = ((wr_reserving || wr_pushing || wr_popping || (ld2st_wr_pvld_in && !ld2st_wr_busy_int) || (ld2st_wr_busy_int != ld2st_wr_busy_next)) || (rd_pushing || rd_popping || (ld2st_rd_pvld_int && ld2st_rd_prdy)) || (wr_pushing))
+assign nvdla_core_clk_mgated_enable = (wr_reserving || rd_popping || (ld2st_wr_busy_int != ld2st_wr_busy_next) || (ld2st_rd_pvld_int && ld2st_rd_prdy))
                                `ifdef FIFOGEN_MASTER_CLK_GATING_DISABLED
                                || 1'b1
                                `endif
 // synopsys translate_off
           `ifndef SYNTH_LEVEL1_COMPILE
           `ifndef SYNTHESIS
-                               || master_clk_gating_disabled
+                               `ifndef PRAND_OFF
+|| master_clk_gating_disabled
+`endif
+
           `endif
           `endif
 // synopsys translate_on
@@ -277,10 +288,13 @@ assign wr_limit_muxed = 5'd0;
 assign wr_limit_muxed = 5'd0;
 `else
 // RTL Simulation Plusarg Override
-// VCS coverage off
 reg wr_limit_override;
 reg [4:0] wr_limit_override_value;
+`ifdef PRAND_OFF
+assign wr_limit_muxed = 5'd0;
+`else
 assign wr_limit_muxed = wr_limit_override ? wr_limit_override_value : 5'd0;
+`endif
 `ifdef NV_ARCHPRO
 event reinit;
 initial begin
@@ -300,7 +314,6 @@ initial begin
         $value$plusargs( "NV_NVDLA_BDMA_cq_wr_limit=%d", wr_limit_override_value);
     end
 end
-// VCS coverage on
 `endif
 `endif
 `endif
@@ -565,9 +578,7 @@ always @(*) begin
     5'd18: dout = ram_ff18;
     5'd19: dout = ram_ff19;
     5'd20: dout = di_d;
-//VCS coverage off
     default: dout = {161{`x_or_0}};
-//VCS coverage on
     endcase
 end
 `endif // EMU

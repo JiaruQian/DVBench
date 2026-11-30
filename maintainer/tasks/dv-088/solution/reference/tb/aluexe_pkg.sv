@@ -18,7 +18,7 @@ class aluexe_sequence extends uvm_sequence #(aluexe_item);
   `uvm_object_utils(aluexe_sequence)
   function new(string name="aluexe_sequence"); super.new(name); endfunction
   task body();
-    for(int index=0;index<203896;index++) begin
+    for(int index=0;index<597112;index++) begin
       aluexe_item item=aluexe_item::type_id::create("item");
       if(stop_requested) break;
       start_item(item); item.index=index; finish_item(item);
@@ -109,7 +109,7 @@ class aluexe_scoreboard extends uvm_component;
   endfunction
   function void check_phase(uvm_phase phase);
     super.check_phase(phase);
-    if(observations<203896 && mismatches==0) `uvm_error("VACUITY",$sformatf("only %0d observations",observations))
+    if(observations<597112 && mismatches==0) `uvm_error("VACUITY",$sformatf("only %0d observations",observations))
     if(mismatches==0 && hardening_requests!=65537) `uvm_error("LONG_LOAD_VACUITY",$sformatf("expected 65537 requests, observed %0d",hardening_requests))
     if(mismatches==0 && (performance_completions!=2 || wide_counter_reads!=4)) `uvm_error("PERFORMANCE_VACUITY",$sformatf("completions=%0d wide_counter_reads=%0d",performance_completions,wide_counter_reads))
     `uvm_info("CHECK_SUMMARY",$sformatf("observations=%0d mismatches=%0d",observations,mismatches),UVM_LOW)
@@ -117,7 +117,7 @@ class aluexe_scoreboard extends uvm_component;
   function void report_phase(uvm_phase phase);
     uvm_report_server server;
     super.report_phase(phase); server=uvm_report_server::get_server();
-    if(observations>=203896 && mismatches==0 && server.get_severity_count(UVM_ERROR)==0 && server.get_severity_count(UVM_FATAL)==0) $display("DVBench_COMPLETED");
+    if(observations>=597112 && mismatches==0 && server.get_severity_count(UVM_ERROR)==0 && server.get_severity_count(UVM_FATAL)==0) $display("DVBench_COMPLETED");
   endfunction
 endclass
 class aluexe_agent extends uvm_agent;

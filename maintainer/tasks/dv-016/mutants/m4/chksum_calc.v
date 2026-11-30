@@ -47,7 +47,7 @@ output  [15:0]                          result                      ;
 reg     [31:0]                          sum_reg                     ;
 wire    [15:0]                          result                      ;
 wire    [31:0]                          sum_reg2                    ;
-wire    [31:0]                          sum_reg3                    ;
+wire    [16:0]                          sum_reg3                    ;
 wire    [31:0]                          next_sum_reg                ;
 wire    [15:0]                          data_reg                    ;
 

@@ -11,15 +11,18 @@ module ap_sensor_slave #(parameter SLAVE_ADDR=7'h1e)(
  initial begin stops=0;read_bytes=0;if(!$value$plusargs("SEED=%d",seed))begin if(!$value$plusargs("ntb_random_seed=%d",seed))seed=1;end end
  function automatic logic[7:0] sensor_register(input logic[7:0] addr);
   integer proximity_value,als_value,profile;
-  profile=(round_index+(seed^(seed>>2)))%3;
+  profile=(round_index+(seed^(seed>>2)))%6;
   case(profile)
-   0:begin proximity_value=15;als_value=65535;end
-   1:begin proximity_value=16;als_value=10000;end
-   default:begin proximity_value=128;als_value=12345;end
+   0:begin proximity_value=15;als_value=0;end
+   1:begin proximity_value=16;als_value=55;end
+   2:begin proximity_value=127;als_value=680;end
+   3:begin proximity_value=128;als_value=1303;end
+   4:begin proximity_value=511;als_value=1655;end
+   default:begin proximity_value=1023;als_value=65535;end
   endcase
   case(addr)
-   8'h0e:return proximity_value & 15;
-   8'h0f:return (proximity_value>>4)&63;
+   8'h0e:return (proximity_value & 15) | ((round_index%2) ? 8'hc0 : 0);
+   8'h0f:return ((proximity_value>>4)&63) | ((round_index%2) ? 8'hc0 : 0);
    8'h0c:return als_value & 255;
    8'h0d:return (als_value>>8)&255;
    default:return 0;
@@ -50,7 +53,15 @@ module ap_sensor_slave #(parameter SLAVE_ADDR=7'h1e)(
  end
  always @(negedge scl)if(rst_n && active)begin
   case(phase)
-   1:if(!ack_clocked)pull_low=addressed;
+   1:if(!ack_clocked)begin
+     // Last data-bit falling edge precedes native master release by1us.
+     // Assert ACK only after that release; preserve setup before ACK sampling.
+     fork begin
+      #1000.001;
+      if(rst_n && active && phase==1 && !ack_clocked)
+       pull_low=addressed && (round_index%2==0);
+     end join_none
+    end
      else begin
       pull_low=0;
       if(send_after_ack)begin phase=2;send_count=0;send_value=sensor_register(pointer);pull_low=!send_value[7];end

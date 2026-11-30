@@ -12,7 +12,7 @@ class aluexe_sequence extends uvm_sequence #(aluexe_item);
   `uvm_object_utils(aluexe_sequence)
   function new(string name="aluexe_sequence"); super.new(name); endfunction
   task body();
-    for(int index=0;index<13312;index++) begin
+    for(int index=0;index<17408;index++) begin
       aluexe_item item=aluexe_item::type_id::create("item");
       start_item(item); item.index=index; finish_item(item);
     end
@@ -32,7 +32,7 @@ class aluexe_driver extends uvm_driver #(aluexe_item);
       aluexe_item item;
       seq_item_port.get_next_item(item);
       @(negedge vif.clk); vif.prepare(item.index);
-      if(item.index>=12288) begin
+      if(item.index>=12288 && item.index<13312) begin
         if((item.index-12288)%32==6) begin
           fork
             begin
