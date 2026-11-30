@@ -3,7 +3,7 @@ function automatic logic[127:0]rk();return {$urandom,$urandom,$urandom,$urandom}
 function automatic logic[63:0]rd();return {$urandom,$urandom};endfunction
 task history;
  int seed,unused;logic[319:0]s;logic[127:0]k;logic[63:0]d;
- if(!$value$plusargs("ntb_random_seed=%d",seed))seed=1;unused=$urandom(seed);
+ if(!$value$plusargs("SEED=%d",seed))seed=1;unused=$urandom(seed);
  drive({1'b0,1'b0,1'b0,320'b0,128'b0,64'b0});drive({1'b0,1'b0,1'b0,320'b0,128'b0,64'b0});
  for(int session=0;session<16;session++)begin
   s=rs();k=rk();d=rd();drive({1'b1,1'b1,1'b0,s,k,d});

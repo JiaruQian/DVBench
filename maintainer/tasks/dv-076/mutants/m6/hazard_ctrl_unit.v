@@ -29,11 +29,43 @@ module hazards_ctrl #(
 
 );
 
-    always @(i_ie_src_0 or i_im_dst or i_im_we or i_iwb_dst or i_iwb_we)
-        o_ie_forward_0 <= 2'b00;
-    always @(i_ie_src_1 or i_im_dst or i_im_we or i_iwb_dst or i_iwb_we)
-        o_ie_forward_1 <= 2'b00;
+    // Forwarding Logic Operant 0 
 
+    always @(*) begin
+        if (((i_ie_src_0 == i_im_dst ) & i_im_we) & (i_ie_src_0 != 'b0))
+            begin
+                o_ie_forward_0 <= 2'b01; 
+            end
+        else if (((i_ie_src_0 == i_iwb_dst ) & i_iwb_we) & (i_ie_src_0 != 'b0))
+            begin
+                o_ie_forward_0 <= 2'b10;
+            end
+        else 
+            begin
+                o_ie_forward_0 <= 2'b00;
+            end
+    end
+
+
+    // Forwarding Logic Operant 1 
+
+    always @(*) begin
+        if (((i_ie_src_1 == i_im_dst ) & i_im_we) & (i_ie_src_1 != 'b0))
+            begin
+                o_ie_forward_1 <= 2'b01; 
+            end
+        else if (((i_ie_src_1 == i_iwb_dst ) & i_iwb_we) & (i_ie_src_1 != 'b0))
+            begin
+                o_ie_forward_1 <= 2'b10;
+            end
+        else 
+            begin
+                o_ie_forward_1 <= 2'b00;
+            end
+    end
+
+    
+    
     assign lw_stall =  (i_ie_wb_src == 3'b001) & ((i_id_src_0 == i_ie_dst) | (i_id_src_1 == i_ie_dst));
     
     

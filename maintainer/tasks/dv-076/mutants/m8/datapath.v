@@ -13,7 +13,7 @@ module pipelined_riscv_datapath #(
     // Instruction Memory Interface 
     
     input wire [`I_WIDTH    - 1 : 0]            i_instr_mem_out,
-    output wire [8:0]           o_instr_add,
+    output wire [`I_ADD_SIZE - 1 : 0]           o_instr_add,
 
     // Date Memory Interface 
     input  wire [`WIDTH - 1 : 0]                i_r_data,
@@ -25,12 +25,14 @@ module pipelined_riscv_datapath #(
 
     // Fetch - Decode signals 
 
-    wire [8:0]          if_id_pc_out   ;
+    wire [WIDTH  - 1 : 0 ]          if_id_pc_out   ;
+    wire [WIDTH  - 1 : 0 ]          if_id_pc_plus_4;
     wire [WIDTH  - 1 : 0 ]          if_id_instr    ;
 
     // Decode - Execute signals
     
-    wire [8:0]           id_ie_pc       ;
+    wire [WIDTH - 1 : 0 ]           id_ie_pc       ;
+    wire [WIDTH - 1 : 0 ]           id_ie_pc_plus4 ;
     wire                            id_ie_branch;         
     wire                            id_ie_jump  ;         
     wire                            id_ie_alu_op_src_ctrl;
@@ -51,25 +53,31 @@ module pipelined_riscv_datapath #(
     // Execute - Memory signals 
 
 
+    wire    [WIDTH - 1 : 0]         ie_im_bu_next_dest_jb;
     wire    [WIDTH - 1 : 0]         ie_im_alu_out        ;
     wire    [WIDTH - 1 : 0]         ie_im_write_data     ;
     wire                            ie_im_mem_we         ;
     wire                            ie_im_rf_we_ctrl     ;
     wire    [2:0]                   ie_im_rf_wb_src_ctrl ;
+    wire    [WIDTH - 1 : 0]         ie_im_sx_data        ;
+    wire    [WIDTH - 1 : 0]         ie_im_pc_plus_4      ;
     wire    [`RF_ADD_SIZE -1 : 0]   ie_im_dst            ;
 
 
     // Memory - WriteBack signals 
 
+    wire    [WIDTH - 1 : 0]         im_iwb_bu_next_dest_jb ;
     wire    [WIDTH - 1 : 0]         im_iwb_alu_out         ;
     wire    [WIDTH - 1 : 0]         im_iwb_r_mem           ;
     wire                            im_iwb_rf_we_ctrl      ;
     wire    [2:0]                   im_iwb_rf_wb_src_ctrl  ;
+    wire    [WIDTH - 1 : 0]         im_iwb_sx_data         ;
+    wire    [WIDTH - 1 : 0]         im_iwb_pc_plus_4       ;
     wire    [`RF_ADD_SIZE - 1 : 0]  im_iwb_dst             ;
 
     // Execute Signals 
 
-    wire [8:0]            ie_bu_next_dest_jb;
+    wire [WIDTH - 1 : 0]            ie_bu_next_dest_jb;
     wire                            ie_nxt_pc_src;
     
     // WriteBack Signals 
@@ -110,6 +118,7 @@ module pipelined_riscv_datapath #(
         .o_instr_add            (o_instr_add), 
         
         .o_id_pc_out            (if_id_pc_out),
+        .o_id_pc_plus_4         (if_id_pc_plus_4),
         .o_id_instr             (if_id_instr)
     );
 
@@ -126,12 +135,14 @@ module pipelined_riscv_datapath #(
 
         .i_id_instr             (if_id_instr),
         .i_id_pc                (if_id_pc_out),
+        .i_id_pc_plus4          (if_id_pc_plus_4), 
         
         // Hazard Control Signals 
         .i_ie_flush             (ie_flush), 
         
         // Pipelined Signals
         .o_ie_pc                (id_ie_pc),
+        .o_ie_pc_plus4          (id_ie_pc_plus4), 
         .o_ie_branch            (id_ie_branch), 
         .o_ie_jump              (id_ie_jump), 
         .o_ie_alu_op_src_ctrl   (id_ie_alu_op_src_ctrl), 
@@ -172,15 +183,19 @@ module pipelined_riscv_datapath #(
         .i_ie_rf_src_1_data     (id_ie_rf_src_1),
         .i_ie_sx_data           (id_ie_sx_data),
         .i_ie_pc                (id_ie_pc),
+        .i_ie_pc_plus_4         (id_ie_pc_plus4), 
 
         .o_nxt_pc_src           (ie_nxt_pc_src),
         .o_bu_next_dest_jb      (ie_bu_next_dest_jb),
         
+        .o_im_bu_next_dest_jb   (ie_im_bu_next_dest_jb),
         .o_im_alu_out           (ie_im_alu_out),
         .o_im_write_data        (ie_im_write_data),
         .o_im_mem_we            (ie_im_mem_we), 
         .o_im_rf_we_ctrl        (ie_im_rf_we_ctrl),
         .o_im_rf_wb_src_ctrl    (ie_im_rf_wb_src_ctrl),
+        .o_im_sx_data           (ie_im_sx_data),
+        .o_im_pc_plus_4         (ie_im_pc_plus_4), 
         .o_im_dst               (ie_im_dst)
     ); 
 
@@ -192,25 +207,34 @@ module pipelined_riscv_datapath #(
         .o_d_add                (o_d_add),
         .o_w_data               (o_w_data),
 
+        .i_im_bu_next_dest_jb   (ie_im_bu_next_dest_jb),
         .i_im_alu_out           (ie_im_alu_out),
         .i_im_rf_we_ctrl        (ie_im_rf_we_ctrl),
         .i_im_rf_wb_src_ctrl    (ie_im_rf_wb_src_ctrl),
+        .i_im_sx_data           (ie_im_sx_data),
+        .i_im_pc_plus_4         (ie_im_pc_plus_4),
         .i_im_dst               (ie_im_dst),
         .i_im_mem_we            (ie_im_mem_we),
         .i_im_write_data        (ie_im_write_data),
         
+        .o_iwb_bu_next_dest_jb  (im_iwb_bu_next_dest_jb),
         .o_iwb_alu_out          (im_iwb_alu_out),
         .o_iwb_r_mem            (im_iwb_r_mem),
         .o_iwb_rf_we_ctrl       (im_iwb_rf_we_ctrl),
         .o_iwb_rf_wb_src_ctrl   (im_iwb_rf_wb_src_ctrl),
+        .o_iwb_sx_data          (im_iwb_sx_data),
+        .o_iwb_pc_plus_4        (im_iwb_pc_plus_4),
         .o_iwb_dst              (im_iwb_dst)
     ); 
 
     iwb_stage u4_iwb(
 
 
+        .i_iwb_bu_next_dest_jb  (im_iwb_bu_next_dest_jb),
         .i_iwb_alu_out          (im_iwb_alu_out),
         .i_iwb_rf_wb_src_ctrl   (im_iwb_rf_wb_src_ctrl),
+        .i_iwb_sx_data          (im_iwb_sx_data),
+        .i_iwb_pc_plus_4        (im_iwb_pc_plus_4),
         .i_iwb_r_mem            (im_iwb_r_mem), 
         .o_iwb_wb_data          (iwb_out) 
     );

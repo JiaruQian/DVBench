@@ -42,11 +42,17 @@ module theta (
     // ----------------------------------------
     // ROT: 64-bit left rotation
     // ----------------------------------------
-    // Every call rotates by one; retain shift/OR four-state behavior.
     function [63:0] ROT;
         input [63:0] val;
+        input [5:0]  n;
+        reg   [6:0]  rshift;
         begin
-            ROT = (val << 1) | (val >> 63);
+            if (n == 6'd0)
+                ROT = val;
+            else begin
+                rshift = 7'd64 - {1'b0, n};
+                ROT    = (val << n) | (val >> rshift);
+            end
         end
     endfunction
 
@@ -148,11 +154,11 @@ module theta (
         // Step 2: Mixing
         // D[x]=C[x-1]^ROT(C[x+1],1)
         // ==========================
-        D0=C4^ROT(C1);
-        D1=C0^ROT(C2);
-        D2=C1^ROT(C3);
-        D3=C2^ROT(C4);
-        D4=C3^ROT(C0);
+        D0=C4^ROT(C1,6'd1);
+        D1=C0^ROT(C2,6'd1);
+        D2=C1^ROT(C3,6'd1);
+        D3=C2^ROT(C4,6'd1);
+        D4=C3^ROT(C0,6'd1);
 
         // ==========================
         // Step 3: Apply to all lanes

@@ -34,56 +34,32 @@ module VGASyncModule_TopLevel (
 	output wire [9: 0] OutCounter
     );
 
-localparam Zero = 1'b0;
-localparam One = 1'b1;
-localparam true = 1'b1;
-localparam false = 1'b0;
-localparam [8:0] visible = 9'b111100000;
-localparam [8:0] fp = 9'b111101010;
-localparam [8:0] sp = 9'b111101100;
-localparam [9:0] bp = 10'b1000001101;
-localparam [9:0] max = 10'b1000001100;
-localparam [3:0] capacity = 4'b1010;
-localparam VGASyncModule_L55F92T93_Expr = 1'b0;
-localparam VGASyncModule_L55F113T114_Expr = 1'b1;
-localparam [9:0] State_counterDefault = 10'b0000000001;
-localparam signed  [10:0] VGASyncModule_L54F31T51_ExprRhs = { {1{1'b0}}, max }/*expand*/;
-localparam signed  [10:0] VGASyncModule_L57F35T58_ExprRhs = { {2{1'b0}}, visible }/*expand*/;
-localparam signed  [10:0] VGASyncModule_L58F30T54_ExprRhs = { {2{1'b0}}, visible }/*expand*/;
-localparam signed  [10:0] VGASyncModule_L58F58T76_ExprRhs = { {2{1'b0}}, fp }/*expand*/;
-localparam signed  [10:0] VGASyncModule_L59F30T49_ExprRhs = { {2{1'b0}}, fp }/*expand*/;
-localparam signed  [10:0] VGASyncModule_L59F53T71_ExprRhs = { {2{1'b0}}, sp }/*expand*/;
-localparam signed  [10:0] VGASyncModule_L60F30T49_ExprRhs = { {2{1'b0}}, sp }/*expand*/;
-localparam signed  [10:0] VGASyncModule_L60F53T71_ExprRhs = { {1{1'b0}}, bp }/*expand*/;
-localparam signed  [11:0] VGASyncModule_L55F97T114_Expr_2 = { {11{1'b0}}, VGASyncModule_L55F113T114_Expr }/*expand*/;
-localparam VGASyncModule_L55F76T94_Source = VGASyncModule_L55F113T114_Expr;
-localparam [9:0] VGASyncModule_L55F60T114_Lookup2 = { {9{1'b0}}, VGASyncModule_L55F76T94_Source }/*expand*/;
 // [BEGIN USER SIGNALS]
 // [END USER SIGNALS]
 localparam HiSignal = 1'b1;
 localparam LoSignal = 1'b0;
-
-
-
-
-
-
-
-
-
-
-
-
+wire  Zero = 1'b0;
+wire  One = 1'b1;
+wire  true = 1'b1;
+wire  false = 1'b0;
+wire  [8:0] visible = 9'b111100000;
+wire  [8:0] fp = 9'b111101010;
+wire  [8:0] sp = 9'b111101100;
+wire  [9:0] bp = 10'b1000001101;
+wire  [9:0] max = 10'b1000001100;
+wire  [3:0] capacity = 4'b1010;
+wire  VGASyncModule_L55F92T93_Expr = 1'b0;
+wire  VGASyncModule_L55F113T114_Expr = 1'b1;
 wire  Inputs_Enabled;
 reg  [9:0] NextState_counter;
 wire  internalIsMax;
 wire  [9:0] internalNextCounter;
 wire  [9:0] VGASyncModule_L55F44T115_Source;
-
+wire  VGASyncModule_L55F76T94_Source;
 wire  [9:0] VGASyncModule_L55F44T133_Resize;
 wire  [9:0] VGASyncModule_L55F44T144_SignChange;
 reg  [9:0] State_counter = 10'b0000000000;
-
+wire  [9:0] State_counterDefault = 10'b0000000001;
 wire  VGASyncModule_L58F30T76_Expr;
 wire  VGASyncModule_L58F30T76_Expr_1;
 wire  VGASyncModule_L58F30T76_Expr_2;
@@ -95,35 +71,35 @@ wire  VGASyncModule_L60F30T71_Expr_1;
 wire  VGASyncModule_L60F30T71_Expr_2;
 wire  [11:0] VGASyncModule_L55F97T114_Expr;
 wire signed  [11:0] VGASyncModule_L55F97T114_Expr_1;
-
+wire signed  [11:0] VGASyncModule_L55F97T114_Expr_2;
 wire  VGASyncModule_L54F31T51_Expr;
 wire signed  [10:0] VGASyncModule_L54F31T51_ExprLhs;
-
+wire signed  [10:0] VGASyncModule_L54F31T51_ExprRhs;
 wire  VGASyncModule_L57F35T58_Expr;
 wire signed  [10:0] VGASyncModule_L57F35T58_ExprLhs;
-
+wire signed  [10:0] VGASyncModule_L57F35T58_ExprRhs;
 wire  VGASyncModule_L58F30T54_Expr;
 wire signed  [10:0] VGASyncModule_L58F30T54_ExprLhs;
-
+wire signed  [10:0] VGASyncModule_L58F30T54_ExprRhs;
 wire  VGASyncModule_L58F58T76_Expr;
 wire signed  [10:0] VGASyncModule_L58F58T76_ExprLhs;
-
+wire signed  [10:0] VGASyncModule_L58F58T76_ExprRhs;
 wire  VGASyncModule_L59F30T49_Expr;
 wire signed  [10:0] VGASyncModule_L59F30T49_ExprLhs;
-
+wire signed  [10:0] VGASyncModule_L59F30T49_ExprRhs;
 wire  VGASyncModule_L59F53T71_Expr;
 wire signed  [10:0] VGASyncModule_L59F53T71_ExprLhs;
-
+wire signed  [10:0] VGASyncModule_L59F53T71_ExprRhs;
 wire  VGASyncModule_L60F30T49_Expr;
 wire signed  [10:0] VGASyncModule_L60F30T49_ExprLhs;
-
+wire signed  [10:0] VGASyncModule_L60F30T49_ExprRhs;
 wire  VGASyncModule_L60F53T71_Expr;
 wire signed  [10:0] VGASyncModule_L60F53T71_ExprLhs;
-
+wire signed  [10:0] VGASyncModule_L60F53T71_ExprRhs;
 reg  [9:0] VGASyncModule_L55F60T114_Lookup;
 wire  VGASyncModule_L55F60T114_LookupMultiplexerAddress;
 wire  [9:0] VGASyncModule_L55F60T114_Lookup1;
-
+wire  [9:0] VGASyncModule_L55F60T114_Lookup2;
 always @(posedge Clock)
 begin
 if ( Reset == 1 ) begin
@@ -166,21 +142,21 @@ end
 
 end
 assign VGASyncModule_L54F31T51_ExprLhs = { {1{1'b0}}, State_counter }/*expand*/;
-
+assign VGASyncModule_L54F31T51_ExprRhs = { {1{1'b0}}, max }/*expand*/;
 assign VGASyncModule_L57F35T58_ExprLhs = { {1{1'b0}}, State_counter }/*expand*/;
-
+assign VGASyncModule_L57F35T58_ExprRhs = { {2{1'b0}}, visible }/*expand*/;
 assign VGASyncModule_L58F30T54_ExprLhs = { {1{1'b0}}, State_counter }/*expand*/;
-
+assign VGASyncModule_L58F30T54_ExprRhs = { {2{1'b0}}, visible }/*expand*/;
 assign VGASyncModule_L58F58T76_ExprLhs = { {1{1'b0}}, State_counter }/*expand*/;
-
+assign VGASyncModule_L58F58T76_ExprRhs = { {2{1'b0}}, fp }/*expand*/;
 assign VGASyncModule_L59F30T49_ExprLhs = { {1{1'b0}}, State_counter }/*expand*/;
-
+assign VGASyncModule_L59F30T49_ExprRhs = { {2{1'b0}}, fp }/*expand*/;
 assign VGASyncModule_L59F53T71_ExprLhs = { {1{1'b0}}, State_counter }/*expand*/;
-
+assign VGASyncModule_L59F53T71_ExprRhs = { {2{1'b0}}, sp }/*expand*/;
 assign VGASyncModule_L60F30T49_ExprLhs = { {1{1'b0}}, State_counter }/*expand*/;
-
+assign VGASyncModule_L60F30T49_ExprRhs = { {2{1'b0}}, sp }/*expand*/;
 assign VGASyncModule_L60F53T71_ExprLhs = { {1{1'b0}}, State_counter }/*expand*/;
-
+assign VGASyncModule_L60F53T71_ExprRhs = { {1{1'b0}}, bp }/*expand*/;
 assign VGASyncModule_L58F30T76_Expr_1 = VGASyncModule_L58F30T54_Expr;
 assign VGASyncModule_L58F30T76_Expr_2 = VGASyncModule_L58F58T76_Expr;
 assign VGASyncModule_L59F30T71_Expr_1 = VGASyncModule_L59F30T49_Expr;
@@ -188,10 +164,10 @@ assign VGASyncModule_L59F30T71_Expr_2 = VGASyncModule_L59F53T71_Expr;
 assign VGASyncModule_L60F30T71_Expr_1 = VGASyncModule_L60F30T49_Expr;
 assign VGASyncModule_L60F30T71_Expr_2 = VGASyncModule_L60F53T71_Expr;
 assign VGASyncModule_L55F97T114_Expr_1 = { {2{1'b0}}, State_counter }/*expand*/;
-
+assign VGASyncModule_L55F97T114_Expr_2 = { {11{1'b0}}, VGASyncModule_L55F113T114_Expr }/*expand*/;
 assign Inputs_Enabled = Enabled;
 assign internalIsMax = VGASyncModule_L54F31T51_Expr;
-
+assign VGASyncModule_L55F76T94_Source = VGASyncModule_L55F113T114_Expr;
 assign VGASyncModule_L55F44T115_Source = VGASyncModule_L55F60T114_Lookup;
 assign VGASyncModule_L55F44T133_Resize = VGASyncModule_L55F44T115_Source;
 assign VGASyncModule_L55F44T144_SignChange = VGASyncModule_L55F44T133_Resize;
@@ -203,7 +179,7 @@ assign OutBP = VGASyncModule_L60F30T71_Expr;
 assign OutMax = internalIsMax;
 assign OutCounter = State_counter;
 assign VGASyncModule_L55F60T114_Lookup1 = VGASyncModule_L55F97T114_Expr[9:0]/*truncate*/;
-
+assign VGASyncModule_L55F60T114_Lookup2 = { {9{1'b0}}, VGASyncModule_L55F76T94_Source }/*expand*/;
 assign VGASyncModule_L55F60T114_LookupMultiplexerAddress = internalIsMax;
 // [BEGIN USER ARCHITECTURE]
 // [END USER ARCHITECTURE]

@@ -31,6 +31,7 @@ module IEEE802TX(
 	reg [3:0] r4CntrPreamble = 4'd0;									//счетчик числа байт преамбулы 0
 	reg [10:0] r11DataCounter;							//счетчик данных из фифо
 	reg [2:0] diag;
+	reg [8:0] addrCnt;
 	reg [1:0] clkDiv = 2'd0;
 	
 	assign Addres = r11DataCounter[9:1];				//состояние адресной шину меняем через такт
@@ -69,6 +70,16 @@ module IEEE802TX(
 			end
 	///////////////////////////////////////////////////////////////////////////////////////////////////
 	//////////////сброс и заполнение регистра преамбулы числом 0х55///////////////////////////////////
+    reg [7:0] r8PreambleData = 8'd0;
+	always @(posedge Clk)
+		if (Reset)
+			r8PreambleData <= 8'd0;
+		else if (clk_en)
+			begin							
+				r8PreambleData <= 8'h00;
+				if (state == StatePreamble)
+					r8PreambleData <= 8'h55;								//заполнение меандром
+				end
    ///////////////////////////////////////////////////////////////////////////////////////////////////// 
 	// block for control header state
 	reg [3:0] r4CntrHeader = 4'd0;	  
@@ -93,8 +104,57 @@ module IEEE802TX(
 					end
 			end
 	
+			reg [7:0] r8HeaderData = 8'd0;
+			always @(posedge Clk)
+			if (Reset)
+				r8HeaderData <= 8'd0;
+			else if (clk_en)
+				begin 
+					r8HeaderData <= 8'h00;
+					if(state == StateHeader)
+					case (r4CntrHeader)
+						4'd0:			  
+							r8HeaderData <= 8'h12;
+						4'd1:
+							r8HeaderData <= 8'h34;
+						4'd2:					  
+							r8HeaderData <= 8'h56;
+						4'd3:					  
+							r8HeaderData <= 8'h78;
+						4'd4:
+							r8HeaderData <= 8'h9A;
+						4'd5:					  
+							r8HeaderData <= 8'hBC;
+						4'd6:					  
+							r8HeaderData <= 8'hC8;
+						4'd7:					  
+							r8HeaderData <= 8'h60;
+						4'd8:					  
+							r8HeaderData <= 8'h00;
+						4'd9:					  
+							r8HeaderData <= 8'h98;
+						4'd10:					  
+							r8HeaderData <= 8'hCC;
+						4'd11:					  
+							r8HeaderData <= 8'hBE;
+					endcase
+				end
+				
+	
 	// block SFD
+	reg [7:0] r8SFD = 8'd0;
+	always @(posedge Clk)
+		if (Reset)
+			r8SFD <= 8'd0;
+		else if (clk_en) 
+			begin	
+				r8SFD <= 8'd0;
+				if (state == StateSFD)
+					r8SFD <= 8'hd5;				///?
+			end
+		
 	// block data transfer
+	reg [15:0] rFIFOData;  								//данные из фифо
 
 	reg rReadFifo = 1'b0;
 	
@@ -146,6 +206,15 @@ module IEEE802TX(
 			end
 /////////////////////////////////////////////////////////////////////////////////////////////
 ///////////////////тут считывание байта со входа////////////////////////////////////////////	
+	always @(posedge Clk)
+		if (Reset)
+			rFIFOData <= 16'd0;
+		else if (clk_en)
+			begin				 
+				rFIFOData <= 8'd0;
+				if (state == StateData)// (rReadFifo)
+					rFIFOData <= i8Data;										/////перезапись данных со входа
+			end																	//нужно сделать с 16 битного входа
 //////////////////////////////////////////////////////////////////////////////////////////////	
 	// block FCS	
 	reg tx_en;

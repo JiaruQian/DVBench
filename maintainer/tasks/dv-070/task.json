@@ -12,11 +12,12 @@
   ],
   "submission_top": "dvbench_top",
   "uvm_test": "dvbench_test",
-  "reference_top": "dvbench_top",
-  "reference_test": "dvbench_test",
+  "reference_top": "tb_top",
+  "reference_test": "t_main",
   "reference_sources": [
-    "model/model.sv",
-    "uvm_tb.sv"
+    "elev_if.sv",
+    "elev_pkg.sv",
+    "tb_top.sv"
   ],
   "mutants": [
     "m1",
@@ -277,14 +278,13 @@
     42
   ],
   "compile_timeout_seconds": 900,
-  "simulation_timeout_seconds": 7200,
-  "mutant_simulation_timeout_seconds": 7200,
+  "simulation_timeout_seconds": 600,
+  "mutant_simulation_timeout_seconds": 1800,
   "rtl_compile_files": [
     "clk_divider.v",
     "debouncer.v",
     "elevator.v",
     "ssd.v",
     "top_module.v"
-  ],
-  "reference_submission": "solution/reference"
+  ]
 }

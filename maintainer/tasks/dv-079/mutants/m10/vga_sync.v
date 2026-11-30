@@ -4,7 +4,7 @@ module vga_sync(
 	input clk,rst_n, //clock must be 25MHz for 640x480 
 	output hsync,vsync,
 	output reg video_on,
-	output[9:0] pixel_x,pixel_y
+	output[11:0] pixel_x,pixel_y
     );		
 	 //640x480 parameters
 	 localparam HD=640, //Horizontal Display
@@ -17,8 +17,8 @@ module vga_sync(
 					VRet=2, //Vertical Retrace
 					VT=33; //Top Border
 					
-	reg[9:0] vctr_q=0,vctr_d; //counter for vertical scan
-	reg[9:0] hctr_q=0,hctr_d; //counter for vertical scan
+	reg[11:0] vctr_q=0,vctr_d; //counter for vertical scan
+	reg[11:0] hctr_q=0,hctr_d; //counter for vertical scan
 	reg hsync_q=0,hsync_d; //horizontal sync is buffered for a glitchless output
 	reg vsync_q=0,vsync_d; //vertical sync is buffered for a glitchless output
 	

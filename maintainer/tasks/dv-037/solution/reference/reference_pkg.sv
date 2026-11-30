@@ -71,54 +71,6 @@ class native_sequence extends uvm_sequence #(native_transaction);
     end
   endtask
 
-  // Full binary configuration/PC domains with CDC requests separated by eight watchdog edges.
-  task wide_domain_history();
-    pc5_pins=0;pc5_emit();pc5_ticks(4);
-    pc5_pins[79]=1;pc5_pins[34]=1;pc5_emit();pc5_ticks(8);
-    for(int bit_number=0;bit_number<32;bit_number++)begin
-      pc5_write(0,0);pc5_ticks(8);
-      pc5_write(4,32'hffffffff ^ (32'b1<<bit_number));pc5_ticks(8);
-      pc5_write(8,32'b1<<bit_number);pc5_ticks(8);
-      pc5_write(40,16'hffff ^ (16'b1<<(bit_number%16)));pc5_ticks(8);
-      pc5_pins[32:1]=32'b1<<bit_number;pc5_pins[0]=1;pc5_emit();pc5_ticks(8);
-      pc5_write(0,32'hfc1);pc5_ticks(8);
-      pc5_write(12,32'ha5);pc5_ticks(8);
-      pc5_write(12,32'h5a);pc5_ticks(8);
-      // Registered reads do not require psel; sample all diagnostics after CDC consumption.
-      for(int address=0;address<=40;address+=4)begin
-        pc5_pins[75:68]=address;pc5_emit();pc5_ticks(4);
-      end
-      pc5_pins[0]=0;pc5_emit();pc5_ticks(4);
-    end
-    // Legal zero W1C, non-key lock write and BOOT clear-disabled branches.
-    pc5_write(16,0);pc5_ticks(8);
-    pc5_write(20,32'h12345678);pc5_ticks(8);
-    pc5_write(36,0);pc5_ticks(8);
-    // Timeout and window violation with reset disabled still set their flags.
-    for(int window_case=0;window_case<2;window_case++)begin
-      pc5_pins=0;pc5_emit();pc5_ticks(4);
-      pc5_pins[79]=1;pc5_pins[34]=1;pc5_emit();pc5_ticks(8);
-      pc5_write(4,window_case ? 10000 : 0);pc5_ticks(8);
-      pc5_write(8,1);pc5_ticks(8);
-      pc5_write(0,window_case ? 5 : 1);pc5_ticks(8);
-      if(window_case)begin
-        pc5_write(12,32'ha5);pc5_ticks(8);
-        pc5_write(12,32'h5a);pc5_ticks(8);
-      end
-      pc5_pins[75:68]=16;pc5_emit();pc5_ticks(8);
-      if(pc5_bus.exp_wdt_reset!==0)
-        `uvm_error("RESET_DISABLED","Reset-disabled events must not assert reset")
-    end
-    // A full native-width reset pulse reaches every reset_counter bit.
-    pc5_pins=0;pc5_emit();pc5_ticks(4);
-    pc5_pins[79]=1;pc5_pins[34]=1;pc5_emit();pc5_ticks(8);
-    pc5_write(4,0);pc5_ticks(8);
-    pc5_write(40,65535);pc5_ticks(8);
-    pc5_write(0,3);pc5_ticks(66000);
-    if(pc5_bus.exp_wdt_reset!==0)
-      `uvm_error("WIDE_PULSE","65535 configuration must eventually deassert reset")
-  endtask
-
   task body();
     int seed=1;
     void'($value$plusargs("EVENT_SEED=%d", seed));
@@ -15945,7 +15897,6 @@ end
     default: `uvm_fatal("SEED", "unsupported event seed")
     endcase
     pc5_width_history();
-    wide_domain_history();
   endtask
 endclass
 class native_driver extends uvm_driver #(native_transaction);

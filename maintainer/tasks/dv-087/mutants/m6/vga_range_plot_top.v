@@ -516,36 +516,30 @@ module vga_range_plot_top #(
     localparam [15:0] RING2_MM = (R_MAX_MM / 4) * 3;    // 75% of range
 
     // scale distance → [0..255] like tof_plot_point_writer
-    localparam [23:0] ring0_mult = RING0_MM * 8'd255;
-    localparam [23:0] ring1_mult = RING1_MM * 8'd255;
-    localparam [23:0] ring2_mult = RING2_MM * 8'd255;
+    wire [23:0] ring0_mult = RING0_MM * 8'd255;
+    wire [23:0] ring1_mult = RING1_MM * 8'd255;
+    wire [23:0] ring2_mult = RING2_MM * 8'd255;
 
-    localparam [7:0] ring0_scaled = (R_MAX_MM == 0) ? 8'd0 : ring0_mult / R_MAX_MM;
-    localparam [7:0] ring1_scaled = (R_MAX_MM == 0) ? 8'd0 : ring1_mult / R_MAX_MM;
-    localparam [7:0] ring2_scaled = (R_MAX_MM == 0) ? 8'd0 : ring2_mult / R_MAX_MM;
+    wire [7:0] ring0_scaled = (R_MAX_MM == 0) ? 8'd0 : ring0_mult / R_MAX_MM;
+    wire [7:0] ring1_scaled = (R_MAX_MM == 0) ? 8'd0 : ring1_mult / R_MAX_MM;
+    wire [7:0] ring2_scaled = (R_MAX_MM == 0) ? 8'd0 : ring2_mult / R_MAX_MM;
 
     // y_fb = 255 - scaled  (near bottom, far top)
-    localparam [7:0] ring0_y_fb = 8'd255 - ring0_scaled;
-    localparam [7:0] ring1_y_fb = 8'd255 - ring1_scaled;
-    localparam [7:0] ring2_y_fb = 8'd255 - ring2_scaled;
+    wire [7:0] ring0_y_fb = 8'd255 - ring0_scaled;
+    wire [7:0] ring1_y_fb = 8'd255 - ring1_scaled;
+    wire [7:0] ring2_y_fb = 8'd255 - ring2_scaled;
 
     // Convert framebuffer Y (0..255) to screen Y (PLOT_Y0..PLOT_Y1)
-    localparam [9:0] ring0_y_screen = PLOT_Y0 + {2'b00, ring0_y_fb};
-    localparam [9:0] ring1_y_screen = PLOT_Y0 + {2'b00, ring1_y_fb};
-    localparam [9:0] ring2_y_screen = PLOT_Y0 + {2'b00, ring2_y_fb};
+    wire [9:0] ring0_y_screen = PLOT_Y0 + {2'b00, ring0_y_fb};
+    wire [9:0] ring1_y_screen = PLOT_Y0 + {2'b00, ring1_y_fb};
+    wire [9:0] ring2_y_screen = PLOT_Y0 + {2'b00, ring2_y_fb};
 
     // Horizontal range rings: full width of plot box
     wire ring0_px = in_plot_box && (vcount == ring0_y_screen);
     wire ring1_px = in_plot_box && (vcount == ring1_y_screen);
     wire ring2_px = in_plot_box && (vcount == ring2_y_screen);
 
-    wire any_ring_px;
-    generate if ((ring0_y_screen == ring1_y_screen) &&
-                 (ring0_y_screen == ring2_y_screen)) begin: coincident_rings
-        assign any_ring_px = ring0_px;
-    end else begin: separate_rings
-        assign any_ring_px = ring0_px | ring1_px | ring2_px;
-    end endgenerate
+    wire any_ring_px = ring0_px | ring1_px | ring2_px;
 
     // Simple axes:
     //   - Horizontal baseline at dist=0 (bottom of plot box).

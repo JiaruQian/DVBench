@@ -6,7 +6,6 @@ package native_pkg;
     logic [20:0] inputs;
     logic [155:0] actual;
     integer scenario;
-    integer bulk_pixel_cycles=0, bulk_mode=0;
     function new(string name="native_transaction"); super.new(name); endfunction
   endclass
   class native_sequence extends uvm_sequence #(native_transaction);
@@ -93,82 +92,6 @@ endtask
       end
     endtask
 
-    task bulk_pixels(integer cycles,integer mode=0);
-      native_transaction transaction;
-      // Only native public pins are driven. The model sees every real clock edge.
-      clk=0;i_pix_clk=0;
-      transaction=native_transaction::type_id::create("bulk_native_clocks");
-      start_item(transaction);
-      transaction.inputs={clk,i_camera_reset,i_clk_locked,i_enable,i_hsync,i_image_debug_en,i_memory_ready,i_pix_clk,i_pix_data,i_reset_counts,i_rfifo_activate,i_rfifo_strobe,i_vsync,rst};
-      transaction.scenario=scenario;transaction.bulk_pixel_cycles=cycles;transaction.bulk_mode=mode;
-      finish_item(transaction);
-      clk=0;i_pix_clk=0;time_index=0;
-    endtask
-    task native_counter_history();
-      scenario=27;pc5_reset();
-      // Publish high pixel-count bits without allocating or writing a frame.
-      i_enable=0;i_memory_ready=0;i_vsync=1;i_hsync=1;
-      bulk_pixels((1<<29)-1);
-      i_hsync=0;advance(140);
-      // Count one-pixel rows using real high/low hsync histories, then publish.
-      scenario=28;i_vsync=0;advance(140);
-      i_reset_counts=1;advance(140);i_reset_counts=0;
-      i_vsync=1;i_hsync=1;
-      bulk_pixels(2*((1<<29)-1),1);
-      i_hsync=0;i_vsync=0;advance(140);
-      i_reset_counts=1;advance(140);i_reset_counts=0;
-      // Each physical bank holds a long line; write pointers wrap naturally.
-      // All 24 count bits become one before publication, then clear on release.
-      scenario=29;pc5_reset();i_enable=1;i_memory_ready=1;advance(140);
-      i_pix_data=8'ha5;i_image_debug_en=0;i_vsync=1;
-      for(int bank=0;bank<2;bank++) begin
-        i_hsync=1;bulk_pixels(4*((1<<24)-1));
-        i_hsync=0;advance(280);
-      end
-      i_vsync=0;advance(280);
-      for(int bank=0;bank<2;bank++) begin
-        i_rfifo_activate=1;advance(100);
-        i_rfifo_strobe=1;advance(1000);
-        i_rfifo_strobe=0;advance(50);i_rfifo_activate=0;advance(700);
-      end
-      pc5_reset();
-    endtask
-    task native_word_wrap_history();
-      scenario=30;pc5_reset();i_enable=1;i_memory_ready=1;advance(140);
-      i_image_debug_en=1;i_pix_data=8'h3c;i_vsync=1;i_hsync=1;
-      bulk_pixels(4*(1<<24));
-      i_hsync=0;advance(280);
-      if(pc5_pins.expected_debug[4:3]===2'b00 || pc5_pins.expected_o_rfifo_ready!==0)
-        `uvm_error("NONVACUITY","Zero wrapped word count must retain the active bank without publication")
-      i_hsync=1;bulk_pixels(4);i_hsync=0;advance(280);
-      if(pc5_pins.expected_o_rfifo_ready!==1 || pc5_pins.expected_o_rfifo_size!==24'd1)
-        `uvm_error("NONVACUITY","Resumed word must publish size one after release")
-      i_rfifo_activate=1;advance(100);i_rfifo_strobe=1;advance(100);
-      i_rfifo_strobe=0;advance(50);i_rfifo_activate=0;advance(700);
-      pc5_reset();
-    endtask
-    task slow_reader_histories();
-      // Independent legal clock rates make both write publications visible together.
-      for(int ratio=0;ratio<8;ratio++) begin
-        scenario=31+ratio;pc5_reset();
-        i_enable=1;i_memory_ready=1;advance(280);
-        system_halfperiod=127+ratio*53;pixel_halfperiod=1+ratio%3;
-        i_vsync=1;
-        for(int line_no=0;line_no<2;line_no++) begin
-          i_hsync=1;
-          for(int byte_no=0;byte_no<8;byte_no++)pc5_pixel(seed+line_no*71+byte_no*29);
-          i_hsync=0;advance(16*pixel_halfperiod);
-        end
-        i_vsync=0;advance(24*system_halfperiod);
-        for(int bank=0;bank<2;bank++) begin
-          i_rfifo_activate=1;advance(6*system_halfperiod);
-          i_rfifo_strobe=1;advance(12*system_halfperiod);
-          i_rfifo_strobe=0;advance(4*system_halfperiod);
-          i_rfifo_activate=0;advance(24*system_halfperiod);
-        end
-      end
-      pc5_reset();
-    endtask
     task body();
       clk='0;
 i_camera_reset='0;
@@ -261,9 +184,6 @@ rst='0;
         i_reset_counts=1;i_hsync=1;advance(28);i_hsync=0;advance(14);i_reset_counts=0;advance(280);
       end
       pc5_pipeline_histories();
-      native_counter_history();
-      native_word_wrap_history();
-      slow_reader_histories();
     endtask
   endclass
 
@@ -279,28 +199,6 @@ rst='0;
         seq_item_port.get_next_item(req);
         {pins.clk,pins.i_camera_reset,pins.i_clk_locked,pins.i_enable,pins.i_hsync,pins.i_image_debug_en,pins.i_memory_ready,pins.i_pix_clk,pins.i_pix_data,pins.i_reset_counts,pins.i_rfifo_activate,pins.i_rfifo_strobe,pins.i_vsync,pins.rst}=req.inputs; pins.scenario=req.scenario;
         #0.1; pins.sample_toggle=~pins.sample_toggle; #0.9;
-        if(req.bulk_pixel_cycles>0) begin
-          fork
-            begin
-              repeat((14*64'(req.bulk_pixel_cycles))/5) begin #5; pins.clk=~pins.clk; end
-            end
-            begin
-              for(integer pixel=0;pixel<req.bulk_pixel_cycles;pixel++) begin
-                // Controls are stable for a full half-cycle before the rising edge.
-                if(req.bulk_mode==1) pins.i_hsync=(pixel%2)==0;
-                #7; pins.i_pix_clk=1;
-                if(pixel<16 || pixel%1048576==0 || pixel==req.bulk_pixel_cycles-1) begin
-                  #0.1;pins.sample_toggle=~pins.sample_toggle;#6.9;
-                end else #7;
-                pins.i_pix_clk=0;
-                if(pixel%16777216==0)
-                  `uvm_info("NATIVE_PROGRESS",$sformatf("scenario=%0d pixel_edges=%0d/%0d",req.scenario,pixel+1,req.bulk_pixel_cycles),UVM_NONE)
-              end
-            end
-          join
-          #5;pins.clk=0;pins.i_pix_clk=0;
-          #0.1;pins.sample_toggle=~pins.sample_toggle;#0.9;
-        end
         seq_item_port.item_done();
       end
     endtask

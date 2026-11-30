@@ -425,6 +425,5 @@
     "ram_2x81.sv",
     "TLMonitor_5.sv",
     "plusarg_reader.v"
-  ],
-  "d_comparison_policy": "tlbuffer_input_history_initialized_slots_v1"
+  ]
 }

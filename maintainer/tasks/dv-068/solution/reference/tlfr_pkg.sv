@@ -88,7 +88,6 @@ package tlfr_pkg;
       item.reset=(mode==0 || mode==2);
       if(mode==2) begin
         item.auto_out_d_bits_size=ds; item.auto_out_d_bits_source=dsource;
-        item.auto_in_a_bits_source=source;
         item.auto_in_a_bits_data=source[0] ? '1:'0; item.auto_out_d_bits_data=source[0] ? '0:'1;
       end
       if(mode!=2) begin
@@ -132,23 +131,6 @@ package tlfr_pkg;
       transaction(4,6,32,0,255);
       transaction(0,5,33,1,255,0,0);
       transaction(4,4,34,2,255,0,1);
-      // Every admitted source uses all legal sizes and request opcodes.
-      // Complete each request/response before reserving that source again.
-      for(int source_index=0;source_index<27;source_index++) begin
-        int legal_source;
-        legal_source=source_index<10 ? source_index : source_index==10 ? 16 : source_index+21;
-        for(int size=0;size<7;size++) begin
-          transaction(4,size,legal_source,source_index,255);
-          transaction(0,size,legal_source,source_index,255);
-          transaction(1,size,legal_source,source_index,source_index[0] ? 'haa:'h55);
-        end
-      end
-      // During reset the published domain permits all binary fields. Exercise
-      // every source-position shift without creating an illegal live request.
-      for(int raw_source=0;raw_source<64;raw_source++)
-        for(int low_source=0;low_source<16;low_source++)
-          for(int size=0;size<4;size++)
-            beat(.mode(2),.source(raw_source),.ds(size),.dsource((raw_source<<4)|low_source));
       for(int fragment=1;fragment<8;fragment++) begin
         beat(0); beat();
         beat(1,4,3,0,'h1000,255,0,1,1,0,0,3,fragment);

@@ -119,9 +119,3 @@ Expected: In either Data phase with n=2, unicast acceptance takes the equality o
 Checks: An independent input-history predictor computes all native outputs according to the defined priorities, using four-state actual!==expected comparisons 1ns after rising edges, 1ns after falling edges, and 0.5ns after asynchronous Reset; expected values read only reset, inputs, and history, not DUT results. Any mismatch reports UVM_ERROR and identifies the seed/cycle/port. Record the actual stimulus, comparison count, and boundary hits for this scenario; report an error for an empty scenario. Functional coverage cannot replace error detection. Rejection uses old acceptance, so the first decision at n=7 may reflect only the first five unicast comparisons, and subsequent edges can decide again; it does not read the last-byte result just completed on this edge.
 
 Implementation: reference_pkg.sv:port_scoreboard.write; histories.svh:histories
-
-## T-maintenance-full-domain
-
-Existing frame histories now vary all 48 MAC bits. Additional legal Preamble history holds MRxDV=1 and MRxD=3 for 65540 clocks after reset and Idle preparation, crossing the complete 16-bit byte counter including wraparound; no internal forcing or shortened timing. A nine-nibble data segment followed by DV deassertion tests the dribble end phase. Every cycle is still checked by the independent model; original CRC residue/width histories remain.
-
-The existing independent predictor and scoreboard check all outputs in their public valid domain. Any mismatch fails.

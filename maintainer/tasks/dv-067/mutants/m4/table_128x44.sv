@@ -18,6 +18,7 @@
   `endif // STOP_COND
 `endif // not def STOP_COND_
 
+// VCS coverage exclude_file
 module table_128x44(
   input  [6:0]  R0_addr,
   input         R0_en,

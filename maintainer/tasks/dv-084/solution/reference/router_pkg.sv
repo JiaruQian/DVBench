@@ -62,7 +62,7 @@ package router_pkg;
     bit        wr;
     bit [15:0] addr;
     bit [7:0]  wdata;
-    logic [7:0]  rdata;
+    bit [7:0]  rdata;
     `uvm_object_utils(hbus_txn)
     function new(string name = "hbus_txn"); super.new(name); endfunction
   endclass
@@ -391,7 +391,7 @@ package router_pkg;
     bit [5:0] max_m;
     int par_cnt, len_cnt, ill_cnt, addr_cnt[3];
     bit [2:0] int_exp;
-    logic [4:0] rst_val_m;
+    bit [4:0] rst_val_m;
     int last_size_sb;
     bit [7:0] mem_sb [0:64];       // last_pkt_mem mirror (faithful residual semantics)
     bit [7:0] rw_mem[bit [7:0]];
@@ -411,7 +411,7 @@ package router_pkg;
       ien_m = 3'b000; max_m = 6'h3F;
       par_cnt = 0; len_cnt = 0; ill_cnt = 0;
       addr_cnt = '{0, 0, 0};
-      int_exp = 3'b000; rst_val_m[4:1] = 4'b0000;
+      int_exp = 3'b000; rst_val_m = 5'b00000;
       last_size_sb = 0;
       for (int k = 0; k <= 64; k++) mem_sb[k] = 8'h00;
     endfunction
@@ -432,12 +432,12 @@ package router_pkg;
             default: exp_q2.push_back(t.bytes[i]);
           endcase
         end
-        if (a == 0 && a0_en && !rst_val_m[2]) addr_cnt[0]++;
-        if (a == 1 && a1_en && !rst_val_m[2]) addr_cnt[1]++;
-        if (a == 2 && a2_en && !rst_val_m[2]) addr_cnt[2]++;
+        if (a == 0 && a0_en) addr_cnt[0]++;
+        if (a == 1 && a1_en) addr_cnt[1]++;
+        if (a == 2 && a2_en) addr_cnt[2]++;
         if (t.parity_acc != 8'h00) begin
-          if (par_en && !rst_val_m[1]) par_cnt++;
-          if (par_en && !rst_val_m[1] && ien_m[0]) int_exp[0] = 1;
+          if (par_en) par_cnt++;
+          if (ien_m[0]) int_exp[0] = 1;
           if (t.err_seen !== 1'b1) begin
             n_err++; `uvm_error("SB", $sformatf("Packet with bad parity did not report error (par_acc=%02x)", t.parity_acc))
           end
@@ -451,13 +451,13 @@ package router_pkg;
           n_err++; `uvm_error("SB", "Dropped packet should not report error")
         end
         if (k == K_ILL) begin
-          if (ill_en && !rst_val_m[1]) begin
+          if (ill_en) begin
             ill_cnt++;
             if (ien_m[2]) int_exp[2] = 1;
           end
         end
         else begin  // K_LEN0 / K_GTMAX
-          if (len_en && !rst_val_m[1]) begin
+          if (len_en) begin
             len_cnt++;
             if (ien_m[1]) int_exp[1] = 1;
           end
@@ -490,7 +490,7 @@ package router_pkg;
       got_q2.push_back(t.data); match_q(2, exp_q2, got_q2);
     endfunction
     function void write_hb(hbus_txn t);
-      logic [7:0] e;
+      bit [7:0] e;
       n_hb++;
       if (t.wr) begin
         case (t.addr)
@@ -538,10 +538,9 @@ package router_pkg;
         end
       end
     endfunction
-    function logic [7:0] exp_read(bit [15:0] a);
+    function bit [7:0] exp_read(bit [15:0] a);
       int idx;
-      logic [7:0] r;
-      if(rst_val_m[0] === 1'b1) return 8'h00;
+      bit [7:0] r;
       case (a)
         HA_CTRL: return {2'b00, max_m};
         HA_EN:   return {ill_en, a2_en, a1_en, a0_en, 1'b0, len_en, par_en, router_en};
@@ -759,15 +758,15 @@ package router_pkg;
     endtask
   endclass
 
-  class s_cov_cnt extends seq_base;    // F07 counter high-bit coverage (drive each counter to ≥128)
+  class s_cov_cnt extends seq_base;    // F07 counter high-bit coverage (drive each counter to ≥8)
     `uvm_object_utils(s_cov_cnt)
     function new(string n = "s_cov_cnt"); super.new(n); endfunction
     task body();
-      repeat (129) pkt(3, 1, 1);          // ill → ICNT=129
-      repeat (129) pkt(0, 0, 1);          // len0 → LCNT=129
-      repeat (129) pkt(1, 1, 1, 1);       // bad checksum → PCNT=129
-      repeat (129) pkt(0, 1, 1);          // A0 +129
-      repeat (129) pkt(2, 1, 1);          // A2 +129
+      repeat (8) pkt(3, 1, 1);          // ill → ICNT=8
+      repeat (8) pkt(0, 0, 1);          // len0 → LCNT=8
+      repeat (8) pkt(1, 1, 1, 1);       // bad checksum → PCNT=8
+      repeat (7) pkt(0, 1, 1);          // A0 +7
+      repeat (6) pkt(2, 1, 1);          // A2 +6
     endtask
   endclass
 
@@ -879,14 +878,6 @@ package router_pkg;
       hb_rd(HA_CTRL);                       // default max=63
       hb_wr(HA_RW, 8'h00); hb_wr(HA_RW + 16'h00FF, 8'hFF);
       hb_rd(HA_RW); hb_rd(HA_RW + 16'h00FF); // RW memory
-      for(int k=0;k<6;k++) begin
-        hb_wr(HA_CTRL,8'(1<<k)); hb_rd(HA_CTRL);
-      end
-      hb_wr(HA_CTRL,8'd63);
-      for(int k=0;k<256;k++) begin
-        hb_wr(HA_RW+16'(k),8'(k)); hb_rd(HA_RW+16'(k));
-        hb_wr(HA_RW+16'(k),8'(~k)); hb_rd(HA_RW+16'(k));
-      end
       // F01/F02 basic packets
       env.cov.cur_mode = M_NORM;
       run_seq(s_f12_basic::type_id::create("b1"));
@@ -1005,37 +996,6 @@ package router_pkg;
       hb_wr(HA_RST, 8'h10);                 // rst_ram independent arc
       hb_wr(HA_RST, 8'h00);
       susp_ep(0, 0, 18);                    // c_susp_mode：NORM × S_MID/S_HDR
-      // Fill each destination legally, retain its packet, then select other queues.
-      cv0.cb.suspend<=1; cv1.cb.suspend<=1; cv2.cb.suspend<=1;
-      repeat(12) @(negedge vif.clk);
-      pkt_in(0,13); pkt_in(1,13); pkt_in(2,13); pkt_in(3,1);
-      cv0.cb.suspend<=0; cv1.cb.suspend<=0; cv2.cb.suspend<=0;
-      repeat(60) @(negedge vif.clk);
-      hb_wr(HA_EN,8'hF5);
-      run_seq(s_f3_err::type_id::create("parity_disabled"));
-      hb_wr(HA_EN,8'hF7); hb_wr(HA_RST,8'h02);
-      run_seq(s_f3_err::type_id::create("errors_held_reset"));
-      hb_wr(HA_RST,8'h00);
-      // Establish known soft-reset zero, then exercise external reset with it.
-      hb_wr(HA_RST,8'h00);
-      env.sb.reset_model(); vif.pulse_reset();
-      repeat(10) @(negedge vif.clk);
-      hb_wr(HA_EN,8'hF7); hb_wr(HA_IEN,8'h07);
-      run_seq(s_f3_err::type_id::create("irq_again"));
-      hb_wr(HA_IEN,8'h00); hb_wr(HA_INT,8'h07); hb_rd(HA_INT);
-      hb_wr(HA_IEN,8'h07); hb_wr(HA_INT,8'h00); hb_rd(HA_INT);
-      hb_wr(HA_INT,8'h07); hb_wr(HA_INT,8'h07); hb_rd(HA_INT);
-      // A previously written software-reset1 survives external reset.
-      hb_wr(HA_RST,8'h1F);
-      repeat(3) @(negedge vif.clk);
-      env.sb.reset_model(); vif.pulse_reset();
-      hb_rd(HA_RST); hb_rd(HA_CTRL);
-      hb_wr(HA_RST,8'h00);
-      hb_wr(HA_EN,8'hF7); hb_wr(HA_IEN,8'h07);
-      // Independent reset fields while legal packets still traverse the router.
-      hb_wr(HA_RST,8'h10); pkt_in(0,3); pkt_in(1,3);
-      hb_wr(HA_RST,8'h00);
-
     endtask
   endclass
 

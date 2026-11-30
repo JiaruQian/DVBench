@@ -189,7 +189,7 @@ import adbg_jsp_16550_pkg::*;
 
 
   // RST SFF
-  syncflop #(.D_SET_FIXED_ZERO(1)) rst_sff (
+  syncflop rst_sff (
     .RESET     ( rst_i      ),
     .DEST_CLK  ( PCLK       ),
     .D_SET     ( 1'b0       ),
@@ -200,7 +200,7 @@ import adbg_jsp_16550_pkg::*;
 
 
   // WEN SFF
-  syncflop #(.D_SET_FIXED_ZERO(1)) wen_sff (
+  syncflop wen_sff (
     .RESET     ( rst_i       ),
     .DEST_CLK  ( PCLK        ),
     .D_SET     ( 1'b0        ),
@@ -210,7 +210,7 @@ import adbg_jsp_16550_pkg::*;
   );
    
   // REN SFF
-  syncflop #(.D_SET_FIXED_ZERO(1)) ren_sff (
+  syncflop ren_sff (
     .RESET     ( rst_i       ),
     .DEST_CLK  ( PCLK        ),
     .D_SET     ( 1'b0        ),

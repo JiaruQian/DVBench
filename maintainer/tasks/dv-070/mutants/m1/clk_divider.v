@@ -14,8 +14,7 @@ module clk_divider(
     );
 
 parameter toggle_value = 1000000;
-localparam COUNT_WIDTH = (toggle_value >= 0 && toggle_value < 33554432) ? ((toggle_value == 0) ? 1 : $clog2(toggle_value+1)) : 25;
-reg [COUNT_WIDTH-1:0] cnt;
+reg [24:0] cnt;
 
 always@(posedge clk_in or posedge rst)
 begin

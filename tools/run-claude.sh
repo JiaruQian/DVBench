@@ -9,10 +9,6 @@ task_id=$1
 run_name=$2
 [[ "$task_id" =~ ^dv-[0-9]{3}$ ]] || exit 2
 [[ "$run_name" =~ ^[A-Za-z0-9][A-Za-z0-9_.-]{0,95}$ ]] || exit 2
-if [[ "$(id -u)" -eq 0 ]]; then
-  echo 'Run the answering-agent launcher from a dedicated non-root account with Docker access.' >&2
-  exit 2
-fi
 : "${ANTHROPIC_API_KEY:?Set the Claude Code model key}"
 : "${DVBENCH_CLAUDE_MODEL:?Set the answering model}"
 : "${DVBENCH_CLAUDE_IMAGE:?Set the Claude Code image}"
@@ -20,9 +16,7 @@ fi
 : "${DVBENCH_SKILLS_DIR:?Set the skills directory}"
 : "${DVBENCH_SKILL:?Set the skill directory name}"
 : "${DVBENCH_FEEDBACK_URL:?Set the task feedback URL}"
-if [[ -z "${DVBENCH_BACKEND_CONFIG:-}" ]]; then
-  : "${DVBENCH_FEEDBACK_TOKEN:?Set the run-scoped feedback token or DVBENCH_BACKEND_CONFIG}"
-fi
+: "${DVBENCH_FEEDBACK_TOKEN:?Set the run-scoped feedback token}"
 [[ "$DVBENCH_SKILL" =~ ^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$ ]] || exit 2
 [[ "$DVBENCH_DOCKER_NETWORK" != host ]] || exit 2
 [[ "$DVBENCH_CLAUDE_IMAGE" != -* ]] || exit 2
@@ -50,13 +44,6 @@ PY
 )
 mkdir "$run_directory"
 mkdir "$run_directory/submission"
-if [[ -n "${DVBENCH_BACKEND_CONFIG:-}" ]]; then
-  python3 -B "$benchmark_root/maintainer/backend/main.py" \
-    --config "$DVBENCH_BACKEND_CONFIG" register --run "$run_name" --task "$task_id" \
-    --token-file "$run_directory/feedback-token"
-  DVBENCH_FEEDBACK_TOKEN=$(cat "$run_directory/feedback-token")
-  export DVBENCH_FEEDBACK_TOKEN
-fi
 python3 -B - "$benchmark_root" "$run_directory" "$DVBENCH_SKILL" <<'PY'
 import json
 from pathlib import Path
@@ -98,7 +85,7 @@ docker run --rm --name "$container_name" \
   --tmpfs /tmp:rw,nosuid,nodev,size=1g,mode=1777 \
   --tmpfs "/home/agent:rw,nosuid,nodev,size=512m,mode=0700,uid=$(id -u),gid=$(id -g)" \
   --mount "type=bind,src=$public_directory,dst=/public,readonly" \
-  --mount "type=bind,src=$skills_root/$DVBENCH_SKILL,dst=/opt/dvbench-skills/$DVBENCH_SKILL,readonly" \
+  --mount "type=bind,src=$skills_root,dst=/opt/dvbench-skills,readonly" \
   --mount "type=bind,src=$run_directory/submission,dst=/submission" \
   --mount "type=bind,src=$run_directory/prompt.txt,dst=/run/prompt.txt,readonly" \
   --mount "type=bind,src=$run_directory/settings.json,dst=/run/settings.json,readonly" \
@@ -117,11 +104,6 @@ agent_exit=$?
 set -e
 cleanup
 trap - EXIT
-if [[ -n "${DVBENCH_BACKEND_CONFIG:-}" ]]; then
-  python3 -B "$benchmark_root/maintainer/backend/main.py" \
-    --config "$DVBENCH_BACKEND_CONFIG" freeze --run "$run_name" \
-    --submission "$run_directory/submission"
-fi
 python3 -B - "$benchmark_root" "$run_directory" "$task_id" "$agent_exit" <<'PY'
 import json
 import os

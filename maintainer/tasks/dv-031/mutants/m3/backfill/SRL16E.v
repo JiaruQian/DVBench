@@ -35,15 +35,14 @@ module SRL16E #(
 )(
   output reg Q,
   
+  input A0,
+  input A1,
+  input A2,
+  input A3,
+  input CE,
   input CLK,
   input D
 );
-  localparam A0 = 1'b0;
-  localparam A1 = 1'b1;
-  localparam A2 = 1'b0;
-  localparam A3 = 1'b0;
-  localparam CE = 1'b1;
-
 
 `ifdef XIL_TIMING
   wire CE_dly;
@@ -51,12 +50,12 @@ module SRL16E #(
   wire D_dly;
 `endif
 
-  reg [2:0] data = INIT[2:0];
+  reg  [15:0] data = INIT;
   reg first_time = 1'b1;
 
   initial
   begin
-    assign  data = INIT[2:0];
+    assign  data = INIT;
     assign  Q = INIT[{A3, A2, A1, A0}];
     first_time <= #100000 1'b0;
 `ifdef XIL_TIMING
@@ -64,49 +63,43 @@ module SRL16E #(
             ((CLK_dly !== 1'b1) && (IS_CLK_INVERTED == 1'b1))) &&
            (first_time == 1'b1)) #1000;
 `else
-    if (IS_CLK_INVERTED === 1'b0) begin
-      while (CLK !== 1'b0) #1000;
-    end else begin
     while ((((CLK !== 1'b0) && (IS_CLK_INVERTED == 1'b0)) ||
             ((CLK !== 1'b1) && (IS_CLK_INVERTED == 1'b1))) &&
            (first_time == 1'b1)) #1000;
-    end
 `endif
     deassign data;
     deassign  Q;
   end
 
-generate if (IS_CLK_INVERTED !== 1'b0) begin : active_negative_polarity
 `ifdef XIL_TIMING
   always @(negedge (CLK_dly && IS_CLK_INVERTED)) begin
     if (CE_dly == 1'b1) begin
-      data[2:0] <= #100 {data[1:0], D_dly};
+      data[15:0] <= #100 {data[14:0], D_dly};
     end
   end
 `else
   always @(negedge (CLK && IS_CLK_INVERTED)) begin
-    begin
-      data[2:0] <= #100 {data[1:0], D};
+    if (CE == 1'b1) begin
+      data[15:0] <= #100 {data[14:0], D};
     end
   end
 `endif
-end endgenerate
 `ifdef XIL_TIMING
   always @(posedge (CLK_dly && ~IS_CLK_INVERTED)) begin
     if (CE_dly == 1'b1) begin
-      data[2:0] <= #100 {data[1:0], D_dly};
+      data[15:0] <= #100 {data[14:0], D_dly};
     end
   end
 `else
   always @(posedge (CLK && ~IS_CLK_INVERTED)) begin
-    begin
-      data[2:0] <= #100 {data[1:0], D};
+    if (CE == 1'b1) begin
+      data[15:0] <= #100 {data[14:0], D};
     end
   end
 `endif
 
   always @ (data or A3 or A2 or A1 or A0) begin
-    Q = data[{A3, A2, A1, A0}]; //    Q = data[A_in];
+    if (Q !== data[{A3, A2, A1, A0}]) Q = data[{A3, A2, A1, A0}]; //    Q = data[A_in];
   end
 
 `ifdef XIL_TIMING
@@ -127,12 +120,20 @@ end endgenerate
   assign sh_ce_clk_en_n = CE && IS_CLK_INVERTED;
 
   specify
+    (A0 => Q) = (0:0:0, 0:0:0);
+    (A1 => Q) = (0:0:0, 0:0:0);
+    (A2 => Q) = (0:0:0, 0:0:0);
+    (A3 => Q) = (0:0:0, 0:0:0);
     (CLK => Q) = (0:0:0, 0:0:0);
     $period (negedge CLK, 0:0:0, notifier);
     $period (posedge CLK, 0:0:0, notifier);
+    $setuphold (negedge CLK, negedge CE, 0:0:0, 0:0:0, notifier,sh_clk_en_n,sh_clk_en_n,CLK_dly,CE_dly);
     $setuphold (negedge CLK, negedge D, 0:0:0, 0:0:0, notifier,sh_ce_clk_en_n,sh_ce_clk_en_n,CLK_dly,D_dly);
+    $setuphold (negedge CLK, posedge CE, 0:0:0, 0:0:0, notifier,sh_clk_en_n,sh_clk_en_n,CLK_dly,CE_dly);
     $setuphold (negedge CLK, posedge D, 0:0:0, 0:0:0, notifier,sh_ce_clk_en_n,sh_ce_clk_en_n,CLK_dly,D_dly);
+    $setuphold (posedge CLK, negedge CE, 0:0:0, 0:0:0, notifier,sh_clk_en_p,sh_clk_en_p,CLK_dly,CE_dly);
     $setuphold (posedge CLK, negedge D, 0:0:0, 0:0:0, notifier,sh_ce_clk_en_p,sh_ce_clk_en_p,CLK_dly,D_dly);
+    $setuphold (posedge CLK, posedge CE, 0:0:0, 0:0:0, notifier,sh_clk_en_p,sh_clk_en_p,CLK_dly,CE_dly);
     $setuphold (posedge CLK, posedge D, 0:0:0, 0:0:0, notifier,sh_ce_clk_en_p,sh_ce_clk_en_p,CLK_dly,D_dly);
     $width (negedge CLK, 0:0:0, 0, notifier);
     $width (posedge CLK, 0:0:0, 0, notifier);

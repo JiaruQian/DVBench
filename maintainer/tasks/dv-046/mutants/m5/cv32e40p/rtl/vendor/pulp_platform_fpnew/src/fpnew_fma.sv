@@ -324,6 +324,7 @@ module fpnew_fma #(
   // ------------------
   logic [PRECISION_BITS-1:0]   mantissa_a, mantissa_b, mantissa_c;
   logic [2*PRECISION_BITS-1:0] product;             // the p*p product is 2p bits wide
+  logic [3*PRECISION_BITS+3:0] product_shifted;     // addends are 3p+4 bit wide (including G/R)
 
   // Add implicit bits to mantissae
   assign mantissa_a = {info_a.is_normal, operand_a.mantissa};
@@ -336,6 +337,7 @@ module fpnew_fma #(
   // Product is placed into a 3p+4 bit wide vector, padded with 2 bits for round and sticky:
   // | 000...000 | product | RS |
   //  <-  p+2  -> <-  2p -> < 2>
+  assign product_shifted = product << 2; // constant shift
 
   // -----------------
   // Addend data path
@@ -373,7 +375,7 @@ module fpnew_fma #(
   logic                        final_sign;
 
   //Mantissa adder (ab+c). In normal addition, it cannot overflow.
-  assign sum_raw = { {(PRECISION_BITS+2){1'b0}}, product, 2'b00 } + addend_shifted + inject_carry_in;
+  assign sum_raw = product_shifted + addend_shifted + inject_carry_in;
   assign sum_carry = sum_raw[3*PRECISION_BITS+4];
 
   // Complement negative sum (can only happen in subtraction -> overflows for positive results)

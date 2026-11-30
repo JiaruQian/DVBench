@@ -10,17 +10,12 @@ module Program_Memory #(parameter PROGRAM_FILE = "") (
     assign instruction = memory[addr];
 
     integer word_index;
-    generate
-    if (PROGRAM_FILE != "") begin : file_program
-        initial begin
+    initial begin
         for (word_index = 0; word_index < 2**`A_SIZE; word_index = word_index + 1)
             memory[word_index] = 16'd0;
+        if (PROGRAM_FILE != "") begin
             $readmemh(PROGRAM_FILE, memory);
-        end
-    end else begin : builtin_program
-        initial begin
-        for (word_index = 0; word_index < 2**`A_SIZE; word_index = word_index + 1)
-            memory[word_index] = 16'd0;
+        end else begin
         memory[00] = {`NOP, 9'b0};
         memory[01] = {`LOADC, `R1, 8'd150};
         memory[02] = {`LOADC, `R2, 8'd100};
@@ -90,6 +85,5 @@ module Program_Memory #(parameter PROGRAM_FILE = "") (
         memory[362] = {`HALT, 12'b0};
         end
     end
-    endgenerate
 
 endmodule

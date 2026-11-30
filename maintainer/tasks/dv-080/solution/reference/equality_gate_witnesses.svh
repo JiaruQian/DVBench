@@ -205,30 +205,3 @@ task idle_priority_witnesses();
  if(completed_cases!=48 || differentiating_cases!=20)`uvm_error("RR_VACUITY","Idle priority sweep incomplete")
  `uvm_info("RR_WITNESSES",$sformatf("cases=%0d distinguishing=%0d",completed_cases,differentiating_cases),UVM_LOW)
 endtask
-
-// AW and W channels may be presented together; each is held until its handshake.
-task early_miss_write_witnesses();
- bit address_done,data_done,response_done;
- bit take_address,take_data,take_response;
- for(int source_port=0;source_port<4;source_port++)begin
-  witness_reset();
-  rr_prepare_address(2*source_port);
-  witness_pins[source_port]=1;
-  witness_pins[24+source_port]=1;
-  witness_pins[8+source_port*4+:4]=15;
-  witness_pins[28+source_port*32+:32]=32'hc35a1087 ^ source_port;
-  address_done=0;data_done=0;response_done=0;
-  repeat(40)begin
-   take_address=witness_vif.expected_s_axi_awready[source_port] && !address_done;
-   take_data=witness_vif.expected_s_axi_wready[source_port] && !data_done;
-   take_response=witness_vif.expected_s_axi_bvalid[source_port];
-   witness_tick();
-   if(take_address)begin address_done=1;witness_pins[164+source_port]=0;end
-   if(take_data)begin data_done=1;witness_pins[source_port]=0;end
-   if(take_response)response_done=1;
-   if(address_done && data_done && response_done)break;
-  end
-  if(!(address_done && data_done && response_done))`uvm_fatal("EARLY_MISS_W","Required legal miss transaction did not complete")
-  repeat(8)witness_tick();
- end
-endtask

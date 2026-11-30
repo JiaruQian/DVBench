@@ -1,7 +1,10 @@
 module main_control(
-    input  wire [4:0] opcode,
+    input  wire [6:0] opcode,
     output reg RegWrite,
     output reg ALUSrc,
+    output reg MemRead,
+    output reg MemWrite,
+    output reg MemtoReg,
     output reg Branch,
     output reg Jump,
     output reg Jalr,
@@ -9,18 +12,21 @@ module main_control(
     output reg [1:0] ALUOp
 );
 
-    localparam OP_RTYPE  = 5'b01100;
-    localparam OP_ITYPE  = 5'b00100;
-    localparam OP_LOAD   = 5'b00000;
-    localparam OP_STORE  = 5'b01000;
-    localparam OP_BRANCH = 5'b11000;
-    localparam OP_JAL    = 5'b11011;
-    localparam OP_JALR   = 5'b11001;
-    localparam OP_LUI    = 5'b01101;
+    localparam OP_RTYPE  = 7'b0110011;
+    localparam OP_ITYPE  = 7'b0010011;
+    localparam OP_LOAD   = 7'b0000011;
+    localparam OP_STORE  = 7'b0100011;
+    localparam OP_BRANCH = 7'b1100011;
+    localparam OP_JAL    = 7'b1101111;
+    localparam OP_JALR   = 7'b1100111;
+    localparam OP_LUI    = 7'b0110111;
 
     always @(*) begin
         RegWrite = 1'b0;
         ALUSrc   = 1'b0;
+        MemRead  = 1'b0;
+        MemWrite = 1'b0;
+        MemtoReg = 1'b0;
         Branch   = 1'b0;
         Jump     = 1'b0;
         Jalr     = 1'b0;
@@ -28,6 +34,11 @@ module main_control(
         ALUOp    = 2'b00;
 
         case (opcode)
+            OP_RTYPE: begin
+                RegWrite = 1'b1;
+                ALUSrc   = 1'b0;
+                ALUOp    = 2'b10;
+            end
 
             OP_ITYPE: begin
                 RegWrite = 1'b1;
@@ -35,7 +46,19 @@ module main_control(
                 ALUOp    = 2'b11;
             end
 
+            OP_LOAD: begin
+                RegWrite = 1'b1;
+                ALUSrc   = 1'b1;
+                MemRead  = 1'b1;
+                MemtoReg = 1'b1;
+                ALUOp    = 2'b00;
+            end
 
+            OP_STORE: begin
+                ALUSrc   = 1'b1;
+                MemWrite = 1'b1;
+                ALUOp    = 2'b00;
+            end
 
             OP_BRANCH: begin
                 Branch   = 1'b1;
@@ -60,7 +83,18 @@ module main_control(
                 Lui      = 1'b1;
             end
 
-            default: begin end
+            default: begin
+                RegWrite = 1'b0;
+                ALUSrc   = 1'b0;
+                MemRead  = 1'b0;
+                MemWrite = 1'b0;
+                MemtoReg = 1'b0;
+                Branch   = 1'b0;
+                Jump     = 1'b0;
+                Jalr     = 1'b0;
+                Lui      = 1'b0;
+                ALUOp    = 2'b00;
+            end
         endcase
     end
 endmodule

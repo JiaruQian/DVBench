@@ -215,51 +215,62 @@ module RAMB36E2 #(
   parameter integer WRITE_WIDTH_A = 0,
   parameter integer WRITE_WIDTH_B = 0
 )(
-  output [23:0] DOUTADOUT,
-  output [23:0] DOUTBDOUT,
+  output [31:0] CASDOUTA,
+  output [31:0] CASDOUTB,
+  output [3:0] CASDOUTPA,
+  output [3:0] CASDOUTPB,
+  output CASOUTDBITERR,
+  output CASOUTSBITERR,
+  output DBITERR,
+  output [31:0] DOUTADOUT,
+  output [31:0] DOUTBDOUT,
+  output [3:0] DOUTPADOUTP,
+  output [3:0] DOUTPBDOUTP,
+  output [7:0] ECCPARITY,
+  output [8:0] RDADDRECC,
+  output SBITERR,
 
   input [14:0] ADDRARDADDR,
   input [14:0] ADDRBWRADDR,
+  input ADDRENA,
+  input ADDRENB,
+  input CASDIMUXA,
+  input CASDIMUXB,
+  input [31:0] CASDINA,
+  input [31:0] CASDINB,
+  input [3:0] CASDINPA,
+  input [3:0] CASDINPB,
+  input CASDOMUXA,
+  input CASDOMUXB,
+  input CASDOMUXEN_A,
+  input CASDOMUXEN_B,
+  input CASINDBITERR,
+  input CASINSBITERR,
+  input CASOREGIMUXA,
+  input CASOREGIMUXB,
+  input CASOREGIMUXEN_A,
+  input CASOREGIMUXEN_B,
   input CLKARDCLK,
   input CLKBWRCLK,
   input [31:0] DINADIN,
   input [31:0] DINBDIN,
+  input [3:0] DINPADINP,
+  input [3:0] DINPBDINP,
+  input ECCPIPECE,
+  input ENARDEN,
+  input ENBWREN,
+  input INJECTDBITERR,
+  input INJECTSBITERR,
+  input REGCEAREGCE,
+  input REGCEB,
   input RSTRAMARSTRAM,
   input RSTRAMB,
+  input RSTREGARSTREG,
+  input RSTREGB,
   input SLEEP,
   input [3:0] WEA,
   input [7:0] WEBWE
 );
-  localparam ADDRENA = 1'b0;
-  localparam ADDRENB = 1'b0;
-  localparam CASDIMUXA = 1'b0;
-  localparam CASDIMUXB = 1'b0;
-  localparam [31:0] CASDINA = {1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0};
-  localparam [31:0] CASDINB = {1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0,1'b0};
-  localparam [3:0] CASDINPA = {1'b0,1'b0,1'b0,1'b0};
-  localparam [3:0] CASDINPB = {1'b0,1'b0,1'b0,1'b0};
-  localparam CASDOMUXA = 1'b0;
-  localparam CASDOMUXB = 1'b0;
-  localparam CASDOMUXEN_A = 1'b0;
-  localparam CASDOMUXEN_B = 1'b0;
-  localparam CASINDBITERR = 1'b0;
-  localparam CASINSBITERR = 1'b0;
-  localparam CASOREGIMUXA = 1'b0;
-  localparam CASOREGIMUXB = 1'b0;
-  localparam CASOREGIMUXEN_A = 1'b0;
-  localparam CASOREGIMUXEN_B = 1'b0;
-  localparam [3:0] DINPADINP = {1'b0,1'b0,1'b0,1'b0};
-  localparam [3:0] DINPBDINP = {1'b0,1'b0,1'b0,1'b0};
-  localparam ECCPIPECE = 1'b0;
-  localparam ENARDEN = 1'b1;
-  localparam ENBWREN = 1'b1;
-  localparam INJECTDBITERR = 1'b0;
-  localparam INJECTSBITERR = 1'b0;
-  localparam REGCEAREGCE = 1'b0;
-  localparam REGCEB = 1'b0;
-  localparam RSTREGARSTREG = 1'b0;
-  localparam RSTREGB = 1'b0;
-
   
 // define constants
   localparam MODULE_NAME = "RAMB36E2";
@@ -526,40 +537,38 @@ module RAMB36E2 #(
   localparam [6:0] WRITE_WIDTH_B_REG = WRITE_WIDTH_B;
 `endif
 
-  localparam COMPACT_ZERO_INIT = INIT_A_REG == 36'b0 && INIT_B_REG == 36'b0 && SRVAL_A_REG == 36'b0 && SRVAL_B_REG == 36'b0;
-  localparam COMPACT_DORMANT_REGS = COMPACT_ZERO_INIT && CASCADE_ORDER_A_REG == "NONE" && CASCADE_ORDER_B_REG == "NONE" && DOA_REG == 0 && DOB_REG == 0 && EN_ECC_PIPE_REG == "FALSE" && EN_ECC_WRITE_REG == "FALSE" && READ_WIDTH_A == 36 && WRITE_WIDTH_B == 36;
-  localparam COMPACT_TDP_UPPER = COMPACT_DORMANT_REGS && READ_WIDTH_B == 36 && WRITE_WIDTH_A == 36 && EN_ECC_READ_REG == "FALSE";
   wire [1:0] CASCADE_ORDER_A_BIN;
   wire [1:0] CASCADE_ORDER_B_BIN;
-
-
-
-
+  wire CLOCK_DOMAINS_BIN;
+  wire DOA_REG_BIN;
+  wire DOB_REG_BIN;
   wire ENADDRENA_BIN;
   wire ENADDRENB_BIN;
-
-
-
+  wire EN_ECC_PIPE_BIN;
+  wire EN_ECC_READ_BIN;
+  wire EN_ECC_WRITE_BIN;
   wire [255:0] INITP_BIN [0:15];
   wire [255:0] INIT_BIN [0:127];
-  wire [(COMPACT_ZERO_INIT ? 1 : 36)-1:0] INIT_A_BIN;
-  wire [(COMPACT_ZERO_INIT ? 1 : 36)-1:0] INIT_B_BIN;
+  wire [35:0] INIT_A_BIN;
+  wire [35:0] INIT_B_BIN;
   wire IS_CLKARDCLK_INVERTED_BIN;
   wire IS_CLKBWRCLK_INVERTED_BIN;
   wire IS_ENARDEN_INVERTED_BIN;
   wire IS_ENBWREN_INVERTED_BIN;
   wire IS_RSTRAMARSTRAM_INVERTED_BIN;
   wire IS_RSTRAMB_INVERTED_BIN;
-
-
-
+  wire IS_RSTREGARSTREG_INVERTED_BIN;
+  wire IS_RSTREGB_INVERTED_BIN;
+  wire RDADDRCHANGEA_BIN;
+  wire RDADDRCHANGEB_BIN;
   wire [6:0] READ_WIDTH_A_BIN;
   wire [6:0] READ_WIDTH_B_BIN;
-
-
-
-  wire [(COMPACT_ZERO_INIT ? 1 : 36)-1:0] SRVAL_A_BIN;
-  wire [(COMPACT_ZERO_INIT ? 1 : 36)-1:0] SRVAL_B_BIN;
+  wire RSTREG_PRIORITY_A_BIN;
+  wire RSTREG_PRIORITY_B_BIN;
+  wire [1:0] SIM_COLLISION_CHECK_BIN;
+  wire SLEEP_ASYNC_BIN;
+  wire [35:0] SRVAL_A_BIN;
+  wire [35:0] SRVAL_B_BIN;
   wire [1:0] WRITE_MODE_A_BIN;
   wire [1:0] WRITE_MODE_B_BIN;
   wire [6:0] WRITE_WIDTH_A_BIN;
@@ -567,51 +576,64 @@ module RAMB36E2 #(
   reg INIT_MEM = 0;
 
 `ifdef XIL_ATTR_TEST
-  localparam attr_test = 1'b1;
+  reg attr_test = 1'b1;
 `else
-  localparam attr_test = 1'b0;
+  reg attr_test = 1'b0;
 `endif
   reg attr_err = 1'b0;
   tri0 glblGSR = glbl.GSR || INIT_MEM;
 
-  reg [23:0] DOUTADOUT_out;
-  reg [23:0] DOUTBDOUT_out;
-
-
+  wire CASOUTDBITERR_out;
+  wire CASOUTSBITERR_out;
+  reg DBITERR_out;
+  reg SBITERR_out;
+  wire [31:0] CASDOUTA_out;
+  wire [31:0] CASDOUTB_out;
+  reg [31:0] DOUTADOUT_out;
+  reg [31:0] DOUTBDOUT_out;
+  wire [3:0] CASDOUTPA_out;
+  wire [3:0] CASDOUTPB_out;
+  reg [3:0] DOUTPADOUTP_out;
+  reg [3:0] DOUTPBDOUTP_out;
+  wire [7:0] ECCPARITY_out;
+  wire [8:0] RDADDRECC_out;
 
   wire ADDRENA_in;
   wire ADDRENB_in;
-
-
-
-
-
-
+  wire CASDIMUXA_in;
+  wire CASDIMUXB_in;
+  wire CASDOMUXA_in;
+  wire CASDOMUXB_in;
+  wire CASDOMUXEN_A_in;
+  wire CASDOMUXEN_B_in;
+  wire CASINDBITERR_in;
+  wire CASINSBITERR_in;
+  wire CASOREGIMUXA_in;
+  wire CASOREGIMUXB_in;
+  wire CASOREGIMUXEN_A_in;
+  wire CASOREGIMUXEN_B_in;
   wire CLKARDCLK_in;
   wire CLKBWRCLK_in;
-
-
+  wire ECCPIPECE_in;
   wire ENARDEN_in;
   wire ENBWREN_in;
-
-
-
+  wire INJECTDBITERR_in;
+  wire INJECTSBITERR_in;
+  wire REGCEAREGCE_in;
+  wire REGCEB_in;
   wire RSTRAMARSTRAM_in;
   wire RSTRAMB_in;
-
-
-
-
+  wire RSTREGARSTREG_in;
+  wire RSTREGB_in;
+  wire SLEEP_in;
   reg [14:0] ADDRARDADDR_in;
   reg [14:0] ADDRBWRADDR_in;
-
-
-
+  wire [31:0] CASDINA_in;
+  wire [31:0] CASDINB_in;
   reg [31:0] DINADIN_in;
   reg [31:0] DINBDIN_in;
-
-
-
+  wire [3:0] CASDINPA_in;
+  wire [3:0] CASDINPB_in;
   reg [3:0] DINPADINP_in;
   reg [3:0] DINPBDINP_in;
   wire [3:0] WEA_in;
@@ -620,255 +642,168 @@ module RAMB36E2 #(
 `ifdef XIL_TIMING
   wire ADDRENA_delay;
   wire ADDRENB_delay;
-
-
-
-
-
-
-
-
-
-
-
-
-
+  wire CASDIMUXA_delay;
+  wire CASDIMUXB_delay;
+  wire CASDOMUXA_delay;
+  wire CASDOMUXB_delay;
+  wire CASDOMUXEN_A_delay;
+  wire CASDOMUXEN_B_delay;
+  wire CASINDBITERR_delay;
+  wire CASINSBITERR_delay;
+  wire CASOREGIMUXA_delay;
+  wire CASOREGIMUXB_delay;
+  wire CASOREGIMUXEN_A_delay;
+  wire CASOREGIMUXEN_B_delay;
   wire CLKARDCLK_delay;
   wire CLKBWRCLK_delay;
-
-
+  wire ECCPIPECE_delay;
   wire ENARDEN_delay;
   wire ENBWREN_delay;
-
-
-
-
-
+  wire INJECTDBITERR_delay;
+  wire INJECTSBITERR_delay;
+  wire REGCEAREGCE_delay;
+  wire REGCEB_delay;
   wire RSTRAMARSTRAM_delay;
   wire RSTRAMB_delay;
-
-
-
+  wire RSTREGARSTREG_delay;
+  wire RSTREGB_delay;
   wire SLEEP_delay;
   wire [14:0] ADDRARDADDR_delay;
   wire [14:0] ADDRBWRADDR_delay;
-
-
-
+  wire [31:0] CASDINA_delay;
+  wire [31:0] CASDINB_delay;
   wire [31:0] DINADIN_delay;
   wire [31:0] DINBDIN_delay;
-
-
-
+  wire [3:0] CASDINPA_delay;
+  wire [3:0] CASDINPB_delay;
   wire [3:0] DINPADINP_delay;
   wire [3:0] DINPBDINP_delay;
   wire [3:0] WEA_delay;
   wire [7:0] WEBWE_delay;
 `endif
 
+  assign CASDOUTA = CASDOUTA_out;
+  assign CASDOUTB = CASDOUTB_out;
+  assign CASDOUTPA = CASDOUTPA_out;
+  assign CASDOUTPB = CASDOUTPB_out;
+  assign CASOUTDBITERR = CASOUTDBITERR_out;
+  assign CASOUTSBITERR = CASOUTSBITERR_out;
+  assign DBITERR = DBITERR_out;
   assign DOUTADOUT = DOUTADOUT_out;
   assign DOUTBDOUT = DOUTBDOUT_out;
-
+  assign DOUTPADOUTP = DOUTPADOUTP_out;
+  assign DOUTPBDOUTP = DOUTPBDOUTP_out;
+  assign ECCPARITY = ECCPARITY_out;
+  assign RDADDRECC = RDADDRECC_out;
+  assign SBITERR = SBITERR_out;
 
 `ifdef XIL_TIMING
   always @ (*) ADDRARDADDR_in = ADDRARDADDR_delay;
   always @ (*) ADDRBWRADDR_in = ADDRBWRADDR_delay;
-  assign ADDRENA_in = ADDRENA_delay; // rv 1
-  assign ADDRENB_in = ADDRENB_delay; // rv 1
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 1
-  
- // rv 1
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 1
-  
- // rv 1
-  assign CLKARDCLK_in = (CLKARDCLK !== 1'bz) && (^{CLKARDCLK_delay, IS_CLKARDCLK_INVERTED_BIN}); // rv 0
-  assign CLKBWRCLK_in = (CLKBWRCLK !== 1'bz) && (^{CLKBWRCLK_delay, IS_CLKBWRCLK_INVERTED_BIN}); // rv 0
+  assign ADDRENA_in = (ADDRENA === 1'bz) || ADDRENA_delay; // rv 1
+  assign ADDRENB_in = (ADDRENB === 1'bz) || ADDRENB_delay; // rv 1
+  assign CASDIMUXA_in = (CASDIMUXA !== 1'bz) && CASDIMUXA_delay; // rv 0
+  assign CASDIMUXB_in = (CASDIMUXB !== 1'bz) && CASDIMUXB_delay; // rv 0
+  assign CASDINA_in[0] = (CASDINA[0] !== 1'bz) && CASDINA_delay[0]; // rv 0
+  assign CASDINA_in[10] = (CASDINA[10] !== 1'bz) && CASDINA_delay[10]; // rv 0
+  assign CASDINA_in[11] = (CASDINA[11] !== 1'bz) && CASDINA_delay[11]; // rv 0
+  assign CASDINA_in[12] = (CASDINA[12] !== 1'bz) && CASDINA_delay[12]; // rv 0
+  assign CASDINA_in[13] = (CASDINA[13] !== 1'bz) && CASDINA_delay[13]; // rv 0
+  assign CASDINA_in[14] = (CASDINA[14] !== 1'bz) && CASDINA_delay[14]; // rv 0
+  assign CASDINA_in[15] = (CASDINA[15] !== 1'bz) && CASDINA_delay[15]; // rv 0
+  assign CASDINA_in[16] = (CASDINA[16] !== 1'bz) && CASDINA_delay[16]; // rv 0
+  assign CASDINA_in[17] = (CASDINA[17] !== 1'bz) && CASDINA_delay[17]; // rv 0
+  assign CASDINA_in[18] = (CASDINA[18] !== 1'bz) && CASDINA_delay[18]; // rv 0
+  assign CASDINA_in[19] = (CASDINA[19] !== 1'bz) && CASDINA_delay[19]; // rv 0
+  assign CASDINA_in[1] = (CASDINA[1] !== 1'bz) && CASDINA_delay[1]; // rv 0
+  assign CASDINA_in[20] = (CASDINA[20] !== 1'bz) && CASDINA_delay[20]; // rv 0
+  assign CASDINA_in[21] = (CASDINA[21] !== 1'bz) && CASDINA_delay[21]; // rv 0
+  assign CASDINA_in[22] = (CASDINA[22] !== 1'bz) && CASDINA_delay[22]; // rv 0
+  assign CASDINA_in[23] = (CASDINA[23] !== 1'bz) && CASDINA_delay[23]; // rv 0
+  assign CASDINA_in[24] = (CASDINA[24] !== 1'bz) && CASDINA_delay[24]; // rv 0
+  assign CASDINA_in[25] = (CASDINA[25] !== 1'bz) && CASDINA_delay[25]; // rv 0
+  assign CASDINA_in[26] = (CASDINA[26] !== 1'bz) && CASDINA_delay[26]; // rv 0
+  assign CASDINA_in[27] = (CASDINA[27] !== 1'bz) && CASDINA_delay[27]; // rv 0
+  assign CASDINA_in[28] = (CASDINA[28] !== 1'bz) && CASDINA_delay[28]; // rv 0
+  assign CASDINA_in[29] = (CASDINA[29] !== 1'bz) && CASDINA_delay[29]; // rv 0
+  assign CASDINA_in[2] = (CASDINA[2] !== 1'bz) && CASDINA_delay[2]; // rv 0
+  assign CASDINA_in[30] = (CASDINA[30] !== 1'bz) && CASDINA_delay[30]; // rv 0
+  assign CASDINA_in[31] = (CASDINA[31] !== 1'bz) && CASDINA_delay[31]; // rv 0
+  assign CASDINA_in[3] = (CASDINA[3] !== 1'bz) && CASDINA_delay[3]; // rv 0
+  assign CASDINA_in[4] = (CASDINA[4] !== 1'bz) && CASDINA_delay[4]; // rv 0
+  assign CASDINA_in[5] = (CASDINA[5] !== 1'bz) && CASDINA_delay[5]; // rv 0
+  assign CASDINA_in[6] = (CASDINA[6] !== 1'bz) && CASDINA_delay[6]; // rv 0
+  assign CASDINA_in[7] = (CASDINA[7] !== 1'bz) && CASDINA_delay[7]; // rv 0
+  assign CASDINA_in[8] = (CASDINA[8] !== 1'bz) && CASDINA_delay[8]; // rv 0
+  assign CASDINA_in[9] = (CASDINA[9] !== 1'bz) && CASDINA_delay[9]; // rv 0
+  assign CASDINB_in[0] = (CASDINB[0] !== 1'bz) && CASDINB_delay[0]; // rv 0
+  assign CASDINB_in[10] = (CASDINB[10] !== 1'bz) && CASDINB_delay[10]; // rv 0
+  assign CASDINB_in[11] = (CASDINB[11] !== 1'bz) && CASDINB_delay[11]; // rv 0
+  assign CASDINB_in[12] = (CASDINB[12] !== 1'bz) && CASDINB_delay[12]; // rv 0
+  assign CASDINB_in[13] = (CASDINB[13] !== 1'bz) && CASDINB_delay[13]; // rv 0
+  assign CASDINB_in[14] = (CASDINB[14] !== 1'bz) && CASDINB_delay[14]; // rv 0
+  assign CASDINB_in[15] = (CASDINB[15] !== 1'bz) && CASDINB_delay[15]; // rv 0
+  assign CASDINB_in[16] = (CASDINB[16] !== 1'bz) && CASDINB_delay[16]; // rv 0
+  assign CASDINB_in[17] = (CASDINB[17] !== 1'bz) && CASDINB_delay[17]; // rv 0
+  assign CASDINB_in[18] = (CASDINB[18] !== 1'bz) && CASDINB_delay[18]; // rv 0
+  assign CASDINB_in[19] = (CASDINB[19] !== 1'bz) && CASDINB_delay[19]; // rv 0
+  assign CASDINB_in[1] = (CASDINB[1] !== 1'bz) && CASDINB_delay[1]; // rv 0
+  assign CASDINB_in[20] = (CASDINB[20] !== 1'bz) && CASDINB_delay[20]; // rv 0
+  assign CASDINB_in[21] = (CASDINB[21] !== 1'bz) && CASDINB_delay[21]; // rv 0
+  assign CASDINB_in[22] = (CASDINB[22] !== 1'bz) && CASDINB_delay[22]; // rv 0
+  assign CASDINB_in[23] = (CASDINB[23] !== 1'bz) && CASDINB_delay[23]; // rv 0
+  assign CASDINB_in[24] = (CASDINB[24] !== 1'bz) && CASDINB_delay[24]; // rv 0
+  assign CASDINB_in[25] = (CASDINB[25] !== 1'bz) && CASDINB_delay[25]; // rv 0
+  assign CASDINB_in[26] = (CASDINB[26] !== 1'bz) && CASDINB_delay[26]; // rv 0
+  assign CASDINB_in[27] = (CASDINB[27] !== 1'bz) && CASDINB_delay[27]; // rv 0
+  assign CASDINB_in[28] = (CASDINB[28] !== 1'bz) && CASDINB_delay[28]; // rv 0
+  assign CASDINB_in[29] = (CASDINB[29] !== 1'bz) && CASDINB_delay[29]; // rv 0
+  assign CASDINB_in[2] = (CASDINB[2] !== 1'bz) && CASDINB_delay[2]; // rv 0
+  assign CASDINB_in[30] = (CASDINB[30] !== 1'bz) && CASDINB_delay[30]; // rv 0
+  assign CASDINB_in[31] = (CASDINB[31] !== 1'bz) && CASDINB_delay[31]; // rv 0
+  assign CASDINB_in[3] = (CASDINB[3] !== 1'bz) && CASDINB_delay[3]; // rv 0
+  assign CASDINB_in[4] = (CASDINB[4] !== 1'bz) && CASDINB_delay[4]; // rv 0
+  assign CASDINB_in[5] = (CASDINB[5] !== 1'bz) && CASDINB_delay[5]; // rv 0
+  assign CASDINB_in[6] = (CASDINB[6] !== 1'bz) && CASDINB_delay[6]; // rv 0
+  assign CASDINB_in[7] = (CASDINB[7] !== 1'bz) && CASDINB_delay[7]; // rv 0
+  assign CASDINB_in[8] = (CASDINB[8] !== 1'bz) && CASDINB_delay[8]; // rv 0
+  assign CASDINB_in[9] = (CASDINB[9] !== 1'bz) && CASDINB_delay[9]; // rv 0
+  assign CASDINPA_in[0] = (CASDINPA[0] !== 1'bz) && CASDINPA_delay[0]; // rv 0
+  assign CASDINPA_in[1] = (CASDINPA[1] !== 1'bz) && CASDINPA_delay[1]; // rv 0
+  assign CASDINPA_in[2] = (CASDINPA[2] !== 1'bz) && CASDINPA_delay[2]; // rv 0
+  assign CASDINPA_in[3] = (CASDINPA[3] !== 1'bz) && CASDINPA_delay[3]; // rv 0
+  assign CASDINPB_in[0] = (CASDINPB[0] !== 1'bz) && CASDINPB_delay[0]; // rv 0
+  assign CASDINPB_in[1] = (CASDINPB[1] !== 1'bz) && CASDINPB_delay[1]; // rv 0
+  assign CASDINPB_in[2] = (CASDINPB[2] !== 1'bz) && CASDINPB_delay[2]; // rv 0
+  assign CASDINPB_in[3] = (CASDINPB[3] !== 1'bz) && CASDINPB_delay[3]; // rv 0
+  assign CASDOMUXA_in = (CASDOMUXA !== 1'bz) && CASDOMUXA_delay; // rv 0
+  assign CASDOMUXB_in = (CASDOMUXB !== 1'bz) && CASDOMUXB_delay; // rv 0
+  assign CASDOMUXEN_A_in = (CASDOMUXEN_A === 1'bz) || CASDOMUXEN_A_delay; // rv 1
+  assign CASDOMUXEN_B_in = (CASDOMUXEN_B === 1'bz) || CASDOMUXEN_B_delay; // rv 1
+  assign CASINDBITERR_in = (CASINDBITERR !== 1'bz) && CASINDBITERR_delay; // rv 0
+  assign CASINSBITERR_in = (CASINSBITERR !== 1'bz) && CASINSBITERR_delay; // rv 0
+  assign CASOREGIMUXA_in = (CASOREGIMUXA !== 1'bz) && CASOREGIMUXA_delay; // rv 0
+  assign CASOREGIMUXB_in = (CASOREGIMUXB !== 1'bz) && CASOREGIMUXB_delay; // rv 0
+  assign CASOREGIMUXEN_A_in = (CASOREGIMUXEN_A === 1'bz) || CASOREGIMUXEN_A_delay; // rv 1
+  assign CASOREGIMUXEN_B_in = (CASOREGIMUXEN_B === 1'bz) || CASOREGIMUXEN_B_delay; // rv 1
+  assign CLKARDCLK_in = (CLKARDCLK !== 1'bz) && (CLKARDCLK_delay ^ IS_CLKARDCLK_INVERTED_BIN); // rv 0
+  assign CLKBWRCLK_in = (CLKBWRCLK !== 1'bz) && (CLKBWRCLK_delay ^ IS_CLKBWRCLK_INVERTED_BIN); // rv 0
   always @ (*) DINADIN_in = DINADIN_delay;
   always @ (*) DINBDIN_in = DINBDIN_delay;
   always @ (*) DINPADINP_in = DINPADINP_delay;
   always @ (*) DINPBDINP_in = DINPBDINP_delay;
-  
- // rv 1
-  assign ENARDEN_in = (^{ENARDEN_delay, IS_ENARDEN_INVERTED_BIN}); // rv 0
-  assign ENBWREN_in = (^{ENBWREN_delay, IS_ENBWREN_INVERTED_BIN}); // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 1
-  
- // rv 1
-  assign RSTRAMARSTRAM_in = (RSTRAMARSTRAM !== 1'bz) && (^{RSTRAMARSTRAM_delay, IS_RSTRAMARSTRAM_INVERTED_BIN}); // rv 0
-  assign RSTRAMB_in = (RSTRAMB !== 1'bz) && (^{RSTRAMB_delay, IS_RSTRAMB_INVERTED_BIN}); // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
+  assign ECCPIPECE_in = (ECCPIPECE === 1'bz) || ECCPIPECE_delay; // rv 1
+  assign ENARDEN_in = (ENARDEN !== 1'bz) && (ENARDEN_delay ^ IS_ENARDEN_INVERTED_BIN); // rv 0
+  assign ENBWREN_in = (ENBWREN !== 1'bz) && (ENBWREN_delay ^ IS_ENBWREN_INVERTED_BIN); // rv 0
+  assign INJECTDBITERR_in = (INJECTDBITERR !== 1'bz) && INJECTDBITERR_delay; // rv 0
+  assign INJECTSBITERR_in = (INJECTSBITERR !== 1'bz) && INJECTSBITERR_delay; // rv 0
+  assign REGCEAREGCE_in = (REGCEAREGCE === 1'bz) || REGCEAREGCE_delay; // rv 1
+  assign REGCEB_in = (REGCEB === 1'bz) || REGCEB_delay; // rv 1
+  assign RSTRAMARSTRAM_in = (RSTRAMARSTRAM !== 1'bz) && (RSTRAMARSTRAM_delay ^ IS_RSTRAMARSTRAM_INVERTED_BIN); // rv 0
+  assign RSTRAMB_in = (RSTRAMB !== 1'bz) && (RSTRAMB_delay ^ IS_RSTRAMB_INVERTED_BIN); // rv 0
+  assign RSTREGARSTREG_in = (RSTREGARSTREG !== 1'bz) && (RSTREGARSTREG_delay ^ IS_RSTREGARSTREG_INVERTED_BIN); // rv 0
+  assign RSTREGB_in = (RSTREGB !== 1'bz) && (RSTREGB_delay ^ IS_RSTREGB_INVERTED_BIN); // rv 0
+  assign SLEEP_in = (SLEEP !== 1'bz) && SLEEP_delay; // rv 0
   assign WEA_in[0] = (WEA[0] === 1'bz) || WEA_delay[0]; // rv 1
   assign WEA_in[1] = (WEA[1] === 1'bz) || WEA_delay[1]; // rv 1
   assign WEA_in[2] = (WEA[2] === 1'bz) || WEA_delay[2]; // rv 1
@@ -877,178 +812,94 @@ module RAMB36E2 #(
 `else
   always @ (*) ADDRARDADDR_in = ADDRARDADDR;
   always @ (*) ADDRBWRADDR_in = ADDRBWRADDR;
-  assign ADDRENA_in = ADDRENA; // rv 1
-  assign ADDRENB_in = ADDRENB; // rv 1
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 1
-  
- // rv 1
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 1
-  
- // rv 1
-  assign CLKARDCLK_in = (CLKARDCLK !== 1'bz) && (^{CLKARDCLK, IS_CLKARDCLK_INVERTED_BIN}); // rv 0
-  assign CLKBWRCLK_in = (CLKBWRCLK !== 1'bz) && (^{CLKBWRCLK, IS_CLKBWRCLK_INVERTED_BIN}); // rv 0
+  assign ADDRENA_in = (ADDRENA === 1'bz) || ADDRENA; // rv 1
+  assign ADDRENB_in = (ADDRENB === 1'bz) || ADDRENB; // rv 1
+  assign CASDIMUXA_in = (CASDIMUXA !== 1'bz) && CASDIMUXA; // rv 0
+  assign CASDIMUXB_in = (CASDIMUXB !== 1'bz) && CASDIMUXB; // rv 0
+  assign CASDINA_in[0] = (CASDINA[0] !== 1'bz) && CASDINA[0]; // rv 0
+  assign CASDINA_in[10] = (CASDINA[10] !== 1'bz) && CASDINA[10]; // rv 0
+  assign CASDINA_in[11] = (CASDINA[11] !== 1'bz) && CASDINA[11]; // rv 0
+  assign CASDINA_in[12] = (CASDINA[12] !== 1'bz) && CASDINA[12]; // rv 0
+  assign CASDINA_in[13] = (CASDINA[13] !== 1'bz) && CASDINA[13]; // rv 0
+  assign CASDINA_in[14] = (CASDINA[14] !== 1'bz) && CASDINA[14]; // rv 0
+  assign CASDINA_in[15] = (CASDINA[15] !== 1'bz) && CASDINA[15]; // rv 0
+  assign CASDINA_in[16] = (CASDINA[16] !== 1'bz) && CASDINA[16]; // rv 0
+  assign CASDINA_in[17] = (CASDINA[17] !== 1'bz) && CASDINA[17]; // rv 0
+  assign CASDINA_in[18] = (CASDINA[18] !== 1'bz) && CASDINA[18]; // rv 0
+  assign CASDINA_in[19] = (CASDINA[19] !== 1'bz) && CASDINA[19]; // rv 0
+  assign CASDINA_in[1] = (CASDINA[1] !== 1'bz) && CASDINA[1]; // rv 0
+  assign CASDINA_in[20] = (CASDINA[20] !== 1'bz) && CASDINA[20]; // rv 0
+  assign CASDINA_in[21] = (CASDINA[21] !== 1'bz) && CASDINA[21]; // rv 0
+  assign CASDINA_in[22] = (CASDINA[22] !== 1'bz) && CASDINA[22]; // rv 0
+  assign CASDINA_in[23] = (CASDINA[23] !== 1'bz) && CASDINA[23]; // rv 0
+  assign CASDINA_in[24] = (CASDINA[24] !== 1'bz) && CASDINA[24]; // rv 0
+  assign CASDINA_in[25] = (CASDINA[25] !== 1'bz) && CASDINA[25]; // rv 0
+  assign CASDINA_in[26] = (CASDINA[26] !== 1'bz) && CASDINA[26]; // rv 0
+  assign CASDINA_in[27] = (CASDINA[27] !== 1'bz) && CASDINA[27]; // rv 0
+  assign CASDINA_in[28] = (CASDINA[28] !== 1'bz) && CASDINA[28]; // rv 0
+  assign CASDINA_in[29] = (CASDINA[29] !== 1'bz) && CASDINA[29]; // rv 0
+  assign CASDINA_in[2] = (CASDINA[2] !== 1'bz) && CASDINA[2]; // rv 0
+  assign CASDINA_in[30] = (CASDINA[30] !== 1'bz) && CASDINA[30]; // rv 0
+  assign CASDINA_in[31] = (CASDINA[31] !== 1'bz) && CASDINA[31]; // rv 0
+  assign CASDINA_in[3] = (CASDINA[3] !== 1'bz) && CASDINA[3]; // rv 0
+  assign CASDINA_in[4] = (CASDINA[4] !== 1'bz) && CASDINA[4]; // rv 0
+  assign CASDINA_in[5] = (CASDINA[5] !== 1'bz) && CASDINA[5]; // rv 0
+  assign CASDINA_in[6] = (CASDINA[6] !== 1'bz) && CASDINA[6]; // rv 0
+  assign CASDINA_in[7] = (CASDINA[7] !== 1'bz) && CASDINA[7]; // rv 0
+  assign CASDINA_in[8] = (CASDINA[8] !== 1'bz) && CASDINA[8]; // rv 0
+  assign CASDINA_in[9] = (CASDINA[9] !== 1'bz) && CASDINA[9]; // rv 0
+  assign CASDINB_in[0] = (CASDINB[0] !== 1'bz) && CASDINB[0]; // rv 0
+  assign CASDINB_in[10] = (CASDINB[10] !== 1'bz) && CASDINB[10]; // rv 0
+  assign CASDINB_in[11] = (CASDINB[11] !== 1'bz) && CASDINB[11]; // rv 0
+  assign CASDINB_in[12] = (CASDINB[12] !== 1'bz) && CASDINB[12]; // rv 0
+  assign CASDINB_in[13] = (CASDINB[13] !== 1'bz) && CASDINB[13]; // rv 0
+  assign CASDINB_in[14] = (CASDINB[14] !== 1'bz) && CASDINB[14]; // rv 0
+  assign CASDINB_in[15] = (CASDINB[15] !== 1'bz) && CASDINB[15]; // rv 0
+  assign CASDINB_in[16] = (CASDINB[16] !== 1'bz) && CASDINB[16]; // rv 0
+  assign CASDINB_in[17] = (CASDINB[17] !== 1'bz) && CASDINB[17]; // rv 0
+  assign CASDINB_in[18] = (CASDINB[18] !== 1'bz) && CASDINB[18]; // rv 0
+  assign CASDINB_in[19] = (CASDINB[19] !== 1'bz) && CASDINB[19]; // rv 0
+  assign CASDINB_in[1] = (CASDINB[1] !== 1'bz) && CASDINB[1]; // rv 0
+  assign CASDINB_in[20] = (CASDINB[20] !== 1'bz) && CASDINB[20]; // rv 0
+  assign CASDINB_in[21] = (CASDINB[21] !== 1'bz) && CASDINB[21]; // rv 0
+  assign CASDINB_in[22] = (CASDINB[22] !== 1'bz) && CASDINB[22]; // rv 0
+  assign CASDINB_in[23] = (CASDINB[23] !== 1'bz) && CASDINB[23]; // rv 0
+  assign CASDINB_in[24] = (CASDINB[24] !== 1'bz) && CASDINB[24]; // rv 0
+  assign CASDINB_in[25] = (CASDINB[25] !== 1'bz) && CASDINB[25]; // rv 0
+  assign CASDINB_in[26] = (CASDINB[26] !== 1'bz) && CASDINB[26]; // rv 0
+  assign CASDINB_in[27] = (CASDINB[27] !== 1'bz) && CASDINB[27]; // rv 0
+  assign CASDINB_in[28] = (CASDINB[28] !== 1'bz) && CASDINB[28]; // rv 0
+  assign CASDINB_in[29] = (CASDINB[29] !== 1'bz) && CASDINB[29]; // rv 0
+  assign CASDINB_in[2] = (CASDINB[2] !== 1'bz) && CASDINB[2]; // rv 0
+  assign CASDINB_in[30] = (CASDINB[30] !== 1'bz) && CASDINB[30]; // rv 0
+  assign CASDINB_in[31] = (CASDINB[31] !== 1'bz) && CASDINB[31]; // rv 0
+  assign CASDINB_in[3] = (CASDINB[3] !== 1'bz) && CASDINB[3]; // rv 0
+  assign CASDINB_in[4] = (CASDINB[4] !== 1'bz) && CASDINB[4]; // rv 0
+  assign CASDINB_in[5] = (CASDINB[5] !== 1'bz) && CASDINB[5]; // rv 0
+  assign CASDINB_in[6] = (CASDINB[6] !== 1'bz) && CASDINB[6]; // rv 0
+  assign CASDINB_in[7] = (CASDINB[7] !== 1'bz) && CASDINB[7]; // rv 0
+  assign CASDINB_in[8] = (CASDINB[8] !== 1'bz) && CASDINB[8]; // rv 0
+  assign CASDINB_in[9] = (CASDINB[9] !== 1'bz) && CASDINB[9]; // rv 0
+  assign CASDINPA_in[0] = (CASDINPA[0] !== 1'bz) && CASDINPA[0]; // rv 0
+  assign CASDINPA_in[1] = (CASDINPA[1] !== 1'bz) && CASDINPA[1]; // rv 0
+  assign CASDINPA_in[2] = (CASDINPA[2] !== 1'bz) && CASDINPA[2]; // rv 0
+  assign CASDINPA_in[3] = (CASDINPA[3] !== 1'bz) && CASDINPA[3]; // rv 0
+  assign CASDINPB_in[0] = (CASDINPB[0] !== 1'bz) && CASDINPB[0]; // rv 0
+  assign CASDINPB_in[1] = (CASDINPB[1] !== 1'bz) && CASDINPB[1]; // rv 0
+  assign CASDINPB_in[2] = (CASDINPB[2] !== 1'bz) && CASDINPB[2]; // rv 0
+  assign CASDINPB_in[3] = (CASDINPB[3] !== 1'bz) && CASDINPB[3]; // rv 0
+  assign CASDOMUXA_in = (CASDOMUXA !== 1'bz) && CASDOMUXA; // rv 0
+  assign CASDOMUXB_in = (CASDOMUXB !== 1'bz) && CASDOMUXB; // rv 0
+  assign CASDOMUXEN_A_in = (CASDOMUXEN_A === 1'bz) || CASDOMUXEN_A; // rv 1
+  assign CASDOMUXEN_B_in = (CASDOMUXEN_B === 1'bz) || CASDOMUXEN_B; // rv 1
+  assign CASINDBITERR_in = (CASINDBITERR !== 1'bz) && CASINDBITERR; // rv 0
+  assign CASINSBITERR_in = (CASINSBITERR !== 1'bz) && CASINSBITERR; // rv 0
+  assign CASOREGIMUXA_in = (CASOREGIMUXA !== 1'bz) && CASOREGIMUXA; // rv 0
+  assign CASOREGIMUXB_in = (CASOREGIMUXB !== 1'bz) && CASOREGIMUXB; // rv 0
+  assign CASOREGIMUXEN_A_in = (CASOREGIMUXEN_A === 1'bz) || CASOREGIMUXEN_A; // rv 1
+  assign CASOREGIMUXEN_B_in = (CASOREGIMUXEN_B === 1'bz) || CASOREGIMUXEN_B; // rv 1
+  assign CLKARDCLK_in = (CLKARDCLK !== 1'bz) && (CLKARDCLK ^ IS_CLKARDCLK_INVERTED_BIN); // rv 0
+  assign CLKBWRCLK_in = (CLKBWRCLK !== 1'bz) && (CLKBWRCLK ^ IS_CLKBWRCLK_INVERTED_BIN); // rv 0
 //  always @ (CLKARDCLK) begin
 //    if ((CLKARDCLK === 1'bz) || // rv 0
 //        (CLKARDCLK === IS_CLKARDCLK_INVERTED_BIN)) CLKARDCLK_in = 1'b0;
@@ -1063,26 +914,18 @@ module RAMB36E2 #(
   always @ (*) DINBDIN_in = DINBDIN;
   always @ (*) DINPADINP_in = DINPADINP;
   always @ (*) DINPBDINP_in = DINPBDINP;
-  
- // rv 1
-  assign ENARDEN_in = (^{ENARDEN, IS_ENARDEN_INVERTED_BIN}); // rv 0
-  assign ENBWREN_in = (^{ENBWREN, IS_ENBWREN_INVERTED_BIN}); // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 1
-  
- // rv 1
-  assign RSTRAMARSTRAM_in = (RSTRAMARSTRAM !== 1'bz) && (^{RSTRAMARSTRAM, IS_RSTRAMARSTRAM_INVERTED_BIN}); // rv 0
-  assign RSTRAMB_in = (RSTRAMB !== 1'bz) && (^{RSTRAMB, IS_RSTRAMB_INVERTED_BIN}); // rv 0
-  
- // rv 0
-  
- // rv 0
-  
- // rv 0
+  assign ECCPIPECE_in = (ECCPIPECE === 1'bz) || ECCPIPECE; // rv 1
+  assign ENARDEN_in = (ENARDEN !== 1'bz) && (ENARDEN ^ IS_ENARDEN_INVERTED_BIN); // rv 0
+  assign ENBWREN_in = (ENBWREN !== 1'bz) && (ENBWREN ^ IS_ENBWREN_INVERTED_BIN); // rv 0
+  assign INJECTDBITERR_in = (INJECTDBITERR !== 1'bz) && INJECTDBITERR; // rv 0
+  assign INJECTSBITERR_in = (INJECTSBITERR !== 1'bz) && INJECTSBITERR; // rv 0
+  assign REGCEAREGCE_in = (REGCEAREGCE === 1'bz) || REGCEAREGCE; // rv 1
+  assign REGCEB_in = (REGCEB === 1'bz) || REGCEB; // rv 1
+  assign RSTRAMARSTRAM_in = (RSTRAMARSTRAM !== 1'bz) && (RSTRAMARSTRAM ^ IS_RSTRAMARSTRAM_INVERTED_BIN); // rv 0
+  assign RSTRAMB_in = (RSTRAMB !== 1'bz) && (RSTRAMB ^ IS_RSTRAMB_INVERTED_BIN); // rv 0
+  assign RSTREGARSTREG_in = (RSTREGARSTREG !== 1'bz) && (RSTREGARSTREG ^ IS_RSTREGARSTREG_INVERTED_BIN); // rv 0
+  assign RSTREGB_in = (RSTREGB !== 1'bz) && (RSTREGB ^ IS_RSTREGB_INVERTED_BIN); // rv 0
+  assign SLEEP_in = (SLEEP !== 1'bz) && SLEEP; // rv 0
   assign WEA_in[0] = (WEA[0] === 1'bz) || WEA[0]; // rv 1
   assign WEA_in[1] = (WEA[1] === 1'bz) || WEA[1]; // rv 1
   assign WEA_in[2] = (WEA[2] === 1'bz) || WEA[2]; // rv 1
@@ -1111,9 +954,11 @@ module RAMB36E2 #(
                               (tmp_mem_width < 36) ? 2 :
                               (tmp_mem_width < 72) ? 4 : 8;
   localparam tmp_mem_depth = mem_size/(tmp_mem_width-tmp_memp_width);
-
-
-
+  reg [tmp_mem_width-1:0] tmp_mem_tmp = 0;
+  integer t_coll_min = 50;
+  integer t_coll_max = 500 - 99;
+  reg [255:0] INITP_TMP;
+  reg [255:0] INIT_TMP;
   integer i=0;
   integer j=0;
   integer k=0;
@@ -1132,38 +977,54 @@ module RAMB36E2 #(
   integer wr_loops_b = 1;
   localparam max_rd_loops = D_WIDTH;
   localparam max_wr_loops = D_WIDTH;
-
-
+  wire WREN_ecc;
+  wire SLEEP_A_int;
+  wire SLEEP_B_int;
+  reg  [1:0] SLEEP_A_reg = 2'b0;
+  reg  [1:0] SLEEP_B_reg = 2'b0;
+  wire RSTREG_A_int;
+  wire REGCE_A_int;
   wire ADDRENA_int;
   wire ADDRENB_int;
-
-
-
-
-  wire [(COMPACT_ZERO_INIT ? 2 : INIT_WIDTH)-1:0] INIT_A_int;
-  wire [(COMPACT_ZERO_INIT ? 2 : INIT_WIDTH)-1:0] SRVAL_A_int;
-  wire [(COMPACT_ZERO_INIT ? 1 : INIT_WIDTH/2)-1:0] INIT_B_int;
-  wire [(COMPACT_ZERO_INIT ? 1 : INIT_WIDTH/2)-1:0] SRVAL_B_int;
+  wire RSTREG_B_int;
+  wire REGCE_B_int;
+  reg CASDOMUXA_reg = 1'b0;
+  reg CASOREGIMUXA_reg = 1'b0;
+  reg CASDOMUXB_reg = 1'b0;
+  reg CASOREGIMUXB_reg = 1'b0;
+  wire CASDOMUXB_int;
+  wire INJECTDBITERR_int;
+  wire INJECTSBITERR_int;
+  reg [6:0] error_bit = 7'b0;
+  reg [DP_WIDTH-1:0] eccparity_reg = 8'h00;
+  wire [INIT_WIDTH-1:0] INIT_A_int;
+  wire [INIT_WIDTH-1:0] SRVAL_A_int;
+  wire [INIT_WIDTH/2-1:0] INIT_B_int;
+  wire [INIT_WIDTH/2-1:0] SRVAL_B_int;
 
   wire mem_wr_en_a;
   reg mem_wr_en_a_wf = 1'b0;
   reg [D_WIDTH/2-1:0] mem_we_a;
   reg [DP_WIDTH/2-1:0] memp_we_a;
   wire [D_WIDTH/2-1:0] mem_rm_doutb;
-
-
+  wire [DP_WIDTH/2-1:0] memp_rm_doutb;
+  wire [D_WIDTH-1:0] mem_rm_a;
+  wire [D_WIDTH-1:0] mem_rm_b;
+  wire [D_WIDTH-1:0] mem_wm_a;
+  wire [D_WIDTH-1:0] mem_wm_b;
+  reg wr_data_matches = 0;
+  reg wr_a_data_matches_rd_b_data = 0;
+  reg wr_b_data_matches_rd_a_data = 0;
   wire mem_wr_en_b;
   reg mem_wr_en_b_wf = 1'b0;
-  reg [(COMPACT_TDP_UPPER ? D_WIDTH/2 : D_WIDTH)-1:0] mem_we_b;
-
-
-  wire [(COMPACT_TDP_UPPER ? D_WIDTH/2 : D_WIDTH)-1:0] mem_rm_douta;
-
-
+  reg [D_WIDTH-1:0] mem_we_b;
+  reg [DP_WIDTH-1:0] memp_we_b;
+  wire [D_WIDTH-1:0] mem_rm_douta;
+  wire [DP_WIDTH-1:0] memp_rm_douta;
   wire mem_rd_en_a;
   wire mem_rst_a;
   reg mem_is_rst_a = 1'b0;
-
+  reg first_read = 1'b0;
   wire mem_rd_en_b;
   wire mem_rst_b;
   reg mem_is_rst_b = 1'b0;
@@ -1172,58 +1033,199 @@ module RAMB36E2 #(
   reg [D_WIDTH/2-1 : 0]  mem_wr_a;
   reg  wr_a_event = 1'b0;
   reg  wr_a_wf_event = 1'b0;
-
-  reg [23:0] ram_rd_a;
-
-  reg [23:0] mem_rd_a_wf;
-  reg [(COMPACT_TDP_UPPER ? D_WIDTH/2 : D_WIDTH)-1:0]  mem_wr_b;
+  reg  [D_WIDTH-1 : 0]  ram_rd_a;
+  reg  [D_WIDTH-1 : 0]  mem_rd_a_wf;
+  reg [D_WIDTH-1 : 0]  mem_wr_b;
   reg  wr_b_event = 1'b0;
   reg  wr_b_wf_event = 1'b0;
-
-  reg [23:0] mem_rd_b;
-
-  reg [23:0] mem_rd_b_wf;
-
-  reg [23:0] mem_a_lat;
-
-  reg [23:0] mem_b_lat;
-
-
-  reg [(COMPACT_TDP_UPPER ? DP_WIDTH/2 : DP_WIDTH)-1:0] memp_wr_a;
-
-
-
+  reg  [D_WIDTH-1 : 0]  mem_rd_b;
+  reg  [D_WIDTH-1 : 0]  mem_rd_b_rf;
+  reg  [D_WIDTH-1 : 0]  mem_rd_b_wf;
+  reg  [D_WIDTH-1 : 0]  mem_a_reg;
+  reg [D_WIDTH-1 : 0]  mem_a_reg_mux;
+  reg  [D_WIDTH-1 : 0]  mem_a_lat;
+  reg  [D_WIDTH-1 : 0]  mem_a_pipe;
+  reg  [D_WIDTH/2-1 : 0]  mem_b_reg;
+  reg [D_WIDTH/2-1 : 0]  mem_b_reg_mux;
+  reg  [D_WIDTH/2-1 : 0]  mem_b_lat;
+  reg                     memp     [0 : memp_depth+memp_pad-1];
+  reg [DP_WIDTH-1 : 0] memp_wr_a;
+  reg  [DP_WIDTH-1 : 0] ramp_rd_a;
+  reg  [DP_WIDTH-1 : 0] memp_rd_a_wf;
+  reg [DP_WIDTH-1 : 0] memp_wr_b;
+  reg  [DP_WIDTH-1 : 0] memp_rd_b;
+  reg  [DP_WIDTH-1 : 0] memp_rd_b_rf;
+  reg  [DP_WIDTH-1 : 0] memp_rd_b_wf;
+  reg  [DP_WIDTH-1 : 0]  memp_a_reg;
+  reg [DP_WIDTH-1 : 0]  memp_a_reg_mux;
+  reg  [DP_WIDTH-1 : 0]  memp_a_lat;
+  reg [DP_WIDTH-1 : 0]  memp_a_out;
+  reg  [DP_WIDTH-1 : 0]  memp_a_pipe;
+  reg  [DP_WIDTH/2-1 : 0]  memp_b_reg;
+  reg [DP_WIDTH/2-1 : 0]  memp_b_reg_mux;
+  reg  [DP_WIDTH/2-1 : 0]  memp_b_lat;
+  reg [DP_WIDTH/2-1 : 0]  memp_b_out;
+  wire dbit_int;
+  wire sbit_int;
+  reg dbit_lat = 0;
+  reg sbit_lat = 0;
+  reg dbit_pipe = 0;
+  reg sbit_pipe = 0;
+  reg dbit_reg = 0;
+  reg sbit_reg = 0;
+  wire [8:0] r_a_ecc_ecc;
+  reg [8:0] r_a_ecc_lat = 9'b0;
+  reg [8:0] r_a_ecc_pipe = 9'b0;
+  reg [8:0] r_a_ecc_reg = 9'b0;
+  reg dbit_ecc;
+  reg sbit_ecc;
   wire [ADDR_WIDTH-1:0] rd_addr_a_mask;
   wire [ADDR_WIDTH-1:0] rd_addr_b_mask;
   wire [ADDR_WIDTH-1:0] wr_addr_a_mask;
   wire [ADDR_WIDTH-1:0] wr_addr_b_mask;
   reg [ADDR_WIDTH-1:0] rd_addr_a = 0;
-
-
-
-
+  reg [ADDR_WIDTH-1:0] wr_addr_a_last = 0;
+  reg [ADDR_WIDTH-1:0] rd_addr_a_last = 0;
+  reg rd_addr_a_valid = 0;
+  reg rd_addr_a_nochange = 0;
+  reg [63:0] rd_addr_a_count = 0;
+  reg [63:0] rd_addr_a_nocount = 0;
   reg [ADDR_WIDTH-1:0] rd_addr_b = 0;
   reg [ADDR_WIDTH-1:0] wr_addr_a = 0;
-
-
-
-
+  reg [ADDR_WIDTH-1:0] wr_addr_b_last = 0;
+  reg [ADDR_WIDTH-1:0] rd_addr_b_last = 0;
+  reg rd_addr_b_valid = 0;
+  reg rd_addr_b_nochange = 0;
+  reg [63:0] rd_addr_b_count = 0;
+  reg [63:0] rd_addr_b_nocount = 0;
   reg [ADDR_WIDTH-1:0] wr_addr_b = 0;
-  localparam wr_a_rd_b_addr_coll = 1'b0;
-
-
-  localparam wr_b_rd_a_addr_coll = 1'b0;
-
+  reg wr_a_rd_b_addr_coll = 1'b0;
+  reg wr_addr_coll = 1'b0;
+  reg wr_b_rd_a_addr_coll = 1'b0;
+  reg [7:0] synd_wr;
+  reg [7:0] synd_rd;
+  reg [7:0] synd_ecc;
 
   wire sdp_mode;
   wire sdp_mode_wr;
   wire sdp_mode_rd;
 
+// clk period for collision window variables
+integer t_max_a=3000, t_max_b=3000;
+integer clk_period_a=10000, clk_period_b=10000;
+reg [63:0] total_clks_a=1, total_clks_b=1;
+reg clka_toggled=1'b0, clkb_toggled=1'b0;
+reg clka_done=1'b0, clkb_done=1'b0;
+reg clka_timeout=0, clkb_timeout=0;
+reg clka_changed = 1'b0;
+reg clkb_changed = 1'b0;
+wire clks_done;
+reg en_clk_sync = 1'b0;
+
 // define tasks, functions
 
-generate if (EN_ECC_READ_REG == "TRUE" || EN_ECC_WRITE_REG == "TRUE") begin : native_ecc_functions
-end endgenerate
+function [7:0] fn_ecc (
+   input encode,
+   input [63:0] d_i,
+   input [7:0] dp_i
+   );
+   reg ecc_7;
+begin
+   fn_ecc[0] = d_i[0]   ^  d_i[1]   ^  d_i[3]   ^  d_i[4]   ^  d_i[6]   ^
+               d_i[8]   ^  d_i[10]  ^  d_i[11]  ^  d_i[13]  ^  d_i[15]  ^
+               d_i[17]  ^  d_i[19]  ^  d_i[21]  ^  d_i[23]  ^  d_i[25]  ^
+               d_i[26]  ^  d_i[28]  ^  d_i[30]  ^  d_i[32]  ^  d_i[34]  ^
+               d_i[36]  ^  d_i[38]  ^  d_i[40]  ^  d_i[42]  ^  d_i[44]  ^
+               d_i[46]  ^  d_i[48]  ^  d_i[50]  ^  d_i[52]  ^  d_i[54]  ^
+               d_i[56]  ^  d_i[57]  ^  d_i[59]  ^  d_i[61]  ^  d_i[63];
 
+   fn_ecc[1] = d_i[0]   ^  d_i[2]   ^  d_i[3]   ^  d_i[5]   ^  d_i[6]   ^
+               d_i[9]   ^  d_i[10]  ^  d_i[12]  ^  d_i[13]  ^  d_i[16]  ^
+               d_i[17]  ^  d_i[20]  ^  d_i[21]  ^  d_i[24]  ^  d_i[25]  ^
+               d_i[27]  ^  d_i[28]  ^  d_i[31]  ^  d_i[32]  ^  d_i[35]  ^
+               d_i[36]  ^  d_i[39]  ^  d_i[40]  ^  d_i[43]  ^  d_i[44]  ^
+               d_i[47]  ^  d_i[48]  ^  d_i[51]  ^  d_i[52]  ^  d_i[55]  ^
+               d_i[56]  ^  d_i[58]  ^  d_i[59]  ^  d_i[62]  ^  d_i[63];
+
+   fn_ecc[2] = d_i[1]   ^  d_i[2]   ^  d_i[3]   ^  d_i[7]   ^  d_i[8]   ^
+               d_i[9]   ^  d_i[10]  ^  d_i[14]  ^  d_i[15]  ^  d_i[16]  ^
+               d_i[17]  ^  d_i[22]  ^  d_i[23]  ^  d_i[24]  ^  d_i[25]  ^
+               d_i[29]  ^  d_i[30]  ^  d_i[31]  ^  d_i[32]  ^  d_i[37]  ^
+               d_i[38]  ^  d_i[39]  ^  d_i[40]  ^  d_i[45]  ^  d_i[46]  ^
+               d_i[47]  ^  d_i[48]  ^  d_i[53]  ^  d_i[54]  ^  d_i[55]  ^
+               d_i[56]  ^  d_i[60]  ^  d_i[61]  ^  d_i[62]  ^  d_i[63];
+
+   fn_ecc[3] = d_i[4]   ^  d_i[5]   ^  d_i[6]   ^  d_i[7]   ^  d_i[8]   ^
+               d_i[9]   ^  d_i[10]  ^  d_i[18]  ^  d_i[19]  ^  d_i[20]  ^
+               d_i[21]  ^  d_i[22]  ^  d_i[23]  ^  d_i[24]  ^  d_i[25]  ^
+               d_i[33]  ^  d_i[34]  ^  d_i[35]  ^  d_i[36]  ^  d_i[37]  ^
+               d_i[38]  ^  d_i[39]  ^  d_i[40]  ^  d_i[49]  ^  d_i[50]  ^
+               d_i[51]  ^  d_i[52]  ^  d_i[53]  ^  d_i[54]  ^  d_i[55]  ^
+               d_i[56];
+
+   fn_ecc[4] = d_i[11]  ^  d_i[12]  ^  d_i[13]  ^  d_i[14]  ^  d_i[15]  ^
+               d_i[16]  ^  d_i[17]  ^  d_i[18]  ^  d_i[19]  ^  d_i[20]  ^
+               d_i[21]  ^  d_i[22]  ^  d_i[23]  ^  d_i[24]  ^  d_i[25]  ^
+               d_i[41]  ^  d_i[42]  ^  d_i[43]  ^  d_i[44]  ^  d_i[45]  ^
+               d_i[46]  ^  d_i[47]  ^  d_i[48]  ^  d_i[49]  ^  d_i[50]  ^
+               d_i[51]  ^  d_i[52]  ^  d_i[53]  ^  d_i[54]  ^  d_i[55]  ^
+               d_i[56];
+
+   fn_ecc[5] = d_i[26]  ^  d_i[27]  ^  d_i[28]  ^  d_i[29]  ^  d_i[30]  ^
+               d_i[31]  ^  d_i[32]  ^  d_i[33]  ^  d_i[34]  ^  d_i[35]  ^
+               d_i[36]  ^  d_i[37]  ^  d_i[38]  ^  d_i[39]  ^  d_i[40]  ^
+               d_i[41]  ^  d_i[42]  ^  d_i[43]  ^  d_i[44]  ^  d_i[45]  ^
+               d_i[46]  ^  d_i[47]  ^  d_i[48]  ^  d_i[49]  ^  d_i[50]  ^
+               d_i[51]  ^  d_i[52]  ^  d_i[53]  ^  d_i[54]  ^  d_i[55]  ^
+               d_i[56];
+
+   fn_ecc[6] = d_i[57]  ^  d_i[58]  ^  d_i[59]  ^  d_i[60]  ^  d_i[61]  ^
+               d_i[62]  ^  d_i[63];
+
+   ecc_7 = d_i[0]   ^  d_i[1]   ^  d_i[2]   ^  d_i[3]   ^ d_i[4]   ^
+           d_i[5]   ^  d_i[6]   ^  d_i[7]   ^  d_i[8]   ^ d_i[9]   ^
+           d_i[10]  ^  d_i[11]  ^  d_i[12]  ^  d_i[13]  ^ d_i[14]  ^
+           d_i[15]  ^  d_i[16]  ^  d_i[17]  ^  d_i[18]  ^ d_i[19]  ^
+           d_i[20]  ^  d_i[21]  ^  d_i[22]  ^  d_i[23]  ^ d_i[24]  ^
+           d_i[25]  ^  d_i[26]  ^  d_i[27]  ^  d_i[28]  ^ d_i[29]  ^
+           d_i[30]  ^  d_i[31]  ^  d_i[32]  ^  d_i[33]  ^ d_i[34]  ^
+           d_i[35]  ^  d_i[36]  ^  d_i[37]  ^  d_i[38]  ^ d_i[39]  ^
+           d_i[40]  ^  d_i[41]  ^  d_i[42]  ^  d_i[43]  ^ d_i[44]  ^
+           d_i[45]  ^  d_i[46]  ^  d_i[47]  ^  d_i[48]  ^ d_i[49]  ^
+           d_i[50]  ^  d_i[51]  ^  d_i[52]  ^  d_i[53]  ^ d_i[54]  ^
+           d_i[55]  ^  d_i[56]  ^  d_i[57]  ^  d_i[58]  ^ d_i[59]  ^
+           d_i[60]  ^  d_i[61]  ^  d_i[62]  ^  d_i[63];
+
+   if (encode) begin
+      fn_ecc[7] = ecc_7 ^
+                  fn_ecc[0] ^ fn_ecc[1] ^ fn_ecc[2] ^ fn_ecc[3] ^
+                  fn_ecc[4] ^ fn_ecc[5] ^ fn_ecc[6];
+      end
+   else begin
+      fn_ecc[7] = ecc_7 ^
+                  dp_i[0] ^ dp_i[1] ^ dp_i[2] ^ dp_i[3] ^
+                  dp_i[4] ^ dp_i[5] ^ dp_i[6];
+      end
+end
+endfunction // fn_ecc
+
+function [71:0] fn_cor_bit (
+   input [6:0] error_bit,
+   input [63:0] d_i,
+   input [7:0] dp_i
+   );
+   reg [71:0] cor_int;
+begin
+   cor_int = {d_i[63:57], dp_i[6], d_i[56:26], dp_i[5], d_i[25:11], dp_i[4],
+              d_i[10:4], dp_i[3], d_i[3:1], dp_i[2], d_i[0], dp_i[1:0],
+              dp_i[7]};
+   cor_int[error_bit] = ~cor_int[error_bit];
+   fn_cor_bit = {cor_int[0], cor_int[64], cor_int[32], cor_int[16],
+                 cor_int[8], cor_int[4], cor_int[2:1], cor_int[71:65],
+                 cor_int[63:33], cor_int[31:17], cor_int[15:9],
+                 cor_int[7:5], cor_int[3]};
+end
+endfunction // fn_cor_bit
 
 task read_init_file;
 reg [tmp_mem_width-1:0] tmp_mem [0:tmp_mem_depth-1];
@@ -1231,13 +1233,13 @@ integer w,d;
 begin
   $readmemh (INIT_FILE_REG, tmp_mem);
   for (d=0;d<tmp_mem_depth;d=d+1) begin
-
+    tmp_mem_tmp = tmp_mem[d];
     for (w=0;w<tmp_mem_width-tmp_memp_width;w=w+1) begin
       mem[d*(tmp_mem_width-tmp_memp_width)+w] = tmp_mem[d][w];
     end
     if (tmp_memp_width > 0) begin
       for (w=0;w<tmp_memp_width;w=w+1) begin
-;
+        memp[d*tmp_memp_width+w] = tmp_mem[d][tmp_mem_width-tmp_memp_width+w];
       end
     end
   end
@@ -1341,49 +1343,68 @@ endtask // is_cas_b_connected
 
   assign mem_rst_a = RSTRAMARSTRAM_in;
   assign mem_rst_b = sdp_mode ? RSTRAMARSTRAM_in : RSTRAMB_in;
-  
-
-  
-
-
-
-  
-
-  generate if (CASCADE_ORDER_A_REG == "NONE" && CASCADE_ORDER_B_REG == "NONE" && DOA_REG == 0 && DOB_REG == 0 && EN_ECC_PIPE_REG == "FALSE" && EN_ECC_WRITE_REG == "FALSE" && READ_WIDTH_A == 36 && WRITE_WIDTH_B == 36) begin : fixed_native_mux_0
-always @(CASCADE_ORDER_A_BIN or DINADIN_in) begin
-    
+  assign INJECTDBITERR_int = (EN_ECC_WRITE_BIN == EN_ECC_WRITE_FALSE) ? 1'b0 :
+                            INJECTDBITERR_in;
+  assign INJECTSBITERR_int = (EN_ECC_WRITE_BIN == EN_ECC_WRITE_FALSE) ? 1'b0 :
+                            INJECTSBITERR_in || INJECTDBITERR_in;
+  wire [35:0] bit_err_pat;
+  assign bit_err_pat = INJECTDBITERR_int ? 36'h400000004 : INJECTSBITERR_int ? 36'h000000004 : 36'h0;
+  always @ (*) begin
+    if (((CASCADE_ORDER_A_BIN == CASCADE_ORDER_A_LAST) ||
+         (CASCADE_ORDER_A_BIN == CASCADE_ORDER_A_MIDDLE)) && CASDIMUXA_in)
+       mem_wr_a = {32'h0, CASDINA_in};
+    else
        mem_wr_a = {32'h0, DINADIN_in};
   end
-end else begin : generic_native_mux_0
-end endgenerate
-  generate if (CASCADE_ORDER_A_REG == "NONE" && CASCADE_ORDER_B_REG == "NONE" && DOA_REG == 0 && DOB_REG == 0 && EN_ECC_PIPE_REG == "FALSE" && EN_ECC_WRITE_REG == "FALSE" && READ_WIDTH_A == 36 && WRITE_WIDTH_B == 36) begin : fixed_native_mux_1
-always @(CASCADE_ORDER_A_BIN or DINPADINP_in) begin
-    
+  always @ (*) begin
+    if (((CASCADE_ORDER_A_BIN == CASCADE_ORDER_A_LAST) ||
+         (CASCADE_ORDER_A_BIN == CASCADE_ORDER_A_MIDDLE)) && CASDIMUXA_in)
+       memp_wr_a = {4'h0, CASDINPA_in};
+    else
        memp_wr_a = {4'h0, DINPADINP_in};
   end
-end else begin : generic_native_mux_1
-end endgenerate
-  generate if (CASCADE_ORDER_A_REG == "NONE" && CASCADE_ORDER_B_REG == "NONE" && DOA_REG == 0 && DOB_REG == 0 && EN_ECC_PIPE_REG == "FALSE" && EN_ECC_WRITE_REG == "FALSE" && READ_WIDTH_A == 36 && WRITE_WIDTH_B == 36) begin : fixed_native_mux_2
-if (SIM_COLLISION_CHECK_REG == "NONE" && EN_ECC_WRITE_REG == "FALSE" && EN_ECC_PIPE_REG == "FALSE") begin : fixed_dormant_guards_0
-always @(CASCADE_ORDER_B_BIN or DINBDIN_in) begin
-      begin
-      
+  always @ (*) begin
+    if (INJECTDBITERR_int || INJECTSBITERR_int) begin
+      if (((CASCADE_ORDER_B_BIN == CASCADE_ORDER_B_LAST) ||
+           (CASCADE_ORDER_B_BIN == CASCADE_ORDER_B_MIDDLE)) && CASDIMUXB_in)
+         mem_wr_b = {CASDINB_in, CASDINA_in} ^ {bit_err_pat, 28'h0};
+      else
+         mem_wr_b = {DINBDIN_in, DINADIN_in} ^ {bit_err_pat, 28'h0};
+    end
+    else if (WRITE_WIDTH_B_BIN == WRITE_WIDTH_B_72) begin
+      if (((CASCADE_ORDER_B_BIN == CASCADE_ORDER_B_LAST) ||
+           (CASCADE_ORDER_B_BIN == CASCADE_ORDER_B_MIDDLE)) && CASDIMUXB_in)
+         mem_wr_b = {CASDINB_in, CASDINA_in};
+      else
+         mem_wr_b = {DINBDIN_in, DINADIN_in};
+    end
+    else begin
+      if (((CASCADE_ORDER_B_BIN == CASCADE_ORDER_B_LAST) ||
+           (CASCADE_ORDER_B_BIN == CASCADE_ORDER_B_MIDDLE)) && CASDIMUXB_in)
+         mem_wr_b = {32'h0, CASDINB_in};
+      else
          mem_wr_b = {32'b0, DINBDIN_in};
     end
   end
-end else begin : native_dormant_guards_0
-end
-end else begin : generic_native_mux_2
-end endgenerate
-  generate if (CASCADE_ORDER_A_REG == "NONE" && CASCADE_ORDER_B_REG == "NONE" && DOA_REG == 0 && DOB_REG == 0 && EN_ECC_PIPE_REG == "FALSE" && EN_ECC_WRITE_REG == "FALSE" && READ_WIDTH_A == 36 && WRITE_WIDTH_B == 36) begin : fixed_native_mux_3
-always @(CASCADE_ORDER_B_BIN) begin
-      begin
-      
-;
+  always @ (*) begin
+    if (EN_ECC_WRITE_BIN == EN_ECC_WRITE_TRUE) begin
+         memp_wr_b = synd_wr;
+    end
+    else if (WRITE_WIDTH_B_BIN == WRITE_WIDTH_B_72) begin
+      if (((CASCADE_ORDER_B_BIN == CASCADE_ORDER_B_LAST) ||
+           (CASCADE_ORDER_B_BIN == CASCADE_ORDER_B_MIDDLE)) && CASDIMUXB_in)
+         memp_wr_b = {CASDINPB_in, CASDINPA_in};
+      else
+         memp_wr_b = {DINPBDINP_in, DINPADINP_in};
+    end
+    else begin
+      if (((CASCADE_ORDER_B_BIN == CASCADE_ORDER_B_LAST) ||
+           (CASCADE_ORDER_B_BIN == CASCADE_ORDER_B_MIDDLE)) && CASDIMUXB_in)
+         memp_wr_b = {32'h0, CASDINPB_in};
+      else
+         memp_wr_b = {32'b0, DINPBDINP_in};
     end
   end
-end else begin : generic_native_mux_3
-end endgenerate
 
   assign mem_wr_en_a = ~sdp_mode && ENARDEN_in && |WEA_in;
   assign mem_rd_en_a = (WRITE_MODE_A_BIN == WRITE_MODE_A_NO_CHANGE) ?
@@ -1408,14 +1429,20 @@ end endgenerate
     (CASCADE_ORDER_B_REG == "MIDDLE") ? CASCADE_ORDER_B_MIDDLE :
      CASCADE_ORDER_B_NONE;
 
-  
+  assign CLOCK_DOMAINS_BIN =
+    (CLOCK_DOMAINS_REG == "INDEPENDENT") ? CLOCK_DOMAINS_INDEPENDENT :
+    (CLOCK_DOMAINS_REG == "COMMON") ? CLOCK_DOMAINS_COMMON :
+     CLOCK_DOMAINS_INDEPENDENT;
 
+  assign DOA_REG_BIN =
+    (DOA_REG_REG == 1) ? DOA_REG_1 :
+    (DOA_REG_REG == 0) ? DOA_REG_0 :
+     DOA_REG_1;
 
-  
-
-
-  
-
+  assign DOB_REG_BIN =
+    (DOB_REG_REG == 1) ? DOB_REG_1 :
+    (DOB_REG_REG == 0) ? DOB_REG_0 :
+     DOB_REG_1;
 
   assign ENADDRENA_BIN =
     (ENADDRENA_REG == "FALSE") ? ENADDRENA_FALSE :
@@ -1427,14 +1454,20 @@ end endgenerate
     (ENADDRENB_REG == "TRUE") ? ENADDRENB_TRUE :
      ENADDRENB_FALSE;
 
-  
+  assign EN_ECC_PIPE_BIN =
+    (EN_ECC_PIPE_REG == "FALSE") ? EN_ECC_PIPE_FALSE :
+    (EN_ECC_PIPE_REG == "TRUE") ? EN_ECC_PIPE_TRUE :
+     EN_ECC_PIPE_FALSE;
 
+  assign EN_ECC_READ_BIN =
+    (EN_ECC_READ_REG == "FALSE") ? EN_ECC_READ_FALSE :
+    (EN_ECC_READ_REG == "TRUE") ? EN_ECC_READ_TRUE :
+     EN_ECC_READ_FALSE;
 
-  
-
-
-  
-
+  assign EN_ECC_WRITE_BIN =
+    (EN_ECC_WRITE_REG == "FALSE") ? EN_ECC_WRITE_FALSE :
+    (EN_ECC_WRITE_REG == "TRUE") ? EN_ECC_WRITE_TRUE :
+     EN_ECC_WRITE_FALSE;
 
   assign INITP_BIN['h00] = INITP_00_REG;
 
@@ -1744,17 +1777,19 @@ end endgenerate
 
   assign IS_RSTRAMB_INVERTED_BIN = IS_RSTRAMB_INVERTED_REG;
 
-  
+  assign IS_RSTREGARSTREG_INVERTED_BIN = IS_RSTREGARSTREG_INVERTED_REG;
 
+  assign IS_RSTREGB_INVERTED_BIN = IS_RSTREGB_INVERTED_REG;
 
-  
+  assign RDADDRCHANGEA_BIN =
+    (RDADDRCHANGEA_REG == "FALSE") ? RDADDRCHANGEA_FALSE :
+    (RDADDRCHANGEA_REG == "TRUE") ? RDADDRCHANGEA_TRUE :
+     RDADDRCHANGEA_FALSE;
 
-
-  
-
-
-  
-
+  assign RDADDRCHANGEB_BIN =
+    (RDADDRCHANGEB_REG == "FALSE") ? RDADDRCHANGEB_FALSE :
+    (RDADDRCHANGEB_REG == "TRUE") ? RDADDRCHANGEB_TRUE :
+     RDADDRCHANGEB_FALSE;
 
   assign READ_WIDTH_A_BIN =
     (READ_WIDTH_A_REG == 0) ? READ_WIDTH_A_0 :
@@ -1777,17 +1812,27 @@ end endgenerate
     (READ_WIDTH_B_REG == 36) ? READ_WIDTH_B_36 :
      READ_WIDTH_B_0;
 
-  
+  assign RSTREG_PRIORITY_A_BIN =
+    (RSTREG_PRIORITY_A_REG == "RSTREG") ? RSTREG_PRIORITY_A_RSTREG :
+    (RSTREG_PRIORITY_A_REG == "REGCE") ? RSTREG_PRIORITY_A_REGCE :
+     RSTREG_PRIORITY_A_RSTREG;
 
+  assign RSTREG_PRIORITY_B_BIN =
+    (RSTREG_PRIORITY_B_REG == "RSTREG") ? RSTREG_PRIORITY_B_RSTREG :
+    (RSTREG_PRIORITY_B_REG == "REGCE") ? RSTREG_PRIORITY_B_REGCE :
+     RSTREG_PRIORITY_B_RSTREG;
 
-  
+  assign SIM_COLLISION_CHECK_BIN =
+    (SIM_COLLISION_CHECK_REG == "ALL") ? SIM_COLLISION_CHECK_ALL :
+    (SIM_COLLISION_CHECK_REG == "GENERATE_X_ONLY") ? SIM_COLLISION_CHECK_GENERATE_X_ONLY :
+    (SIM_COLLISION_CHECK_REG == "NONE") ? SIM_COLLISION_CHECK_NONE :
+    (SIM_COLLISION_CHECK_REG == "WARNING_ONLY") ? SIM_COLLISION_CHECK_WARNING_ONLY :
+     SIM_COLLISION_CHECK_ALL;
 
-
-  
-
-
-  
-
+  assign SLEEP_ASYNC_BIN =
+    (SLEEP_ASYNC_REG == "FALSE") ? SLEEP_ASYNC_FALSE :
+    (SLEEP_ASYNC_REG == "TRUE") ? SLEEP_ASYNC_TRUE :
+     SLEEP_ASYNC_FALSE;
 
   assign SRVAL_A_BIN = SRVAL_A_REG;
 
@@ -1833,112 +1878,6 @@ end endgenerate
     trig_attr = 1'b0;
   end
 
-  generate if (!(
-      ((attr_test == 1'b1) ||
-        ((CASCADE_ORDER_A_REG != "NONE") &&
-         (CASCADE_ORDER_A_REG != "FIRST") &&
-         (CASCADE_ORDER_A_REG != "LAST") &&
-         (CASCADE_ORDER_A_REG != "MIDDLE")))
-      || ((attr_test == 1'b1) ||
-        ((CASCADE_ORDER_B_REG != "NONE") &&
-         (CASCADE_ORDER_B_REG != "FIRST") &&
-         (CASCADE_ORDER_B_REG != "LAST") &&
-         (CASCADE_ORDER_B_REG != "MIDDLE")))
-      || ((attr_test == 1'b1) ||
-        ((CLOCK_DOMAINS_REG != "INDEPENDENT") &&
-         (CLOCK_DOMAINS_REG != "COMMON")))
-      || ((attr_test == 1'b1) ||
-        ((DOA_REG_REG != 1) &&
-         (DOA_REG_REG != 0)))
-      || ((attr_test == 1'b1) ||
-        ((DOB_REG_REG != 1) &&
-         (DOB_REG_REG != 0)))
-      || ((attr_test == 1'b1) ||
-        ((ENADDRENA_REG != "FALSE") &&
-         (ENADDRENA_REG != "TRUE")))
-      || ((attr_test == 1'b1) ||
-        ((ENADDRENB_REG != "FALSE") &&
-         (ENADDRENB_REG != "TRUE")))
-      || ((attr_test == 1'b1) ||
-        ((EN_ECC_PIPE_REG != "FALSE") &&
-         (EN_ECC_PIPE_REG != "TRUE")))
-      || ((attr_test == 1'b1) ||
-        ((EN_ECC_READ_REG != "FALSE") &&
-         (EN_ECC_READ_REG != "TRUE")))
-      || ((attr_test == 1'b1) ||
-        ((EN_ECC_WRITE_REG != "FALSE") &&
-         (EN_ECC_WRITE_REG != "TRUE")))
-      || ((attr_test == 1'b1) ||
-        ((RDADDRCHANGEA_REG != "FALSE") &&
-         (RDADDRCHANGEA_REG != "TRUE")))
-      || ((attr_test == 1'b1) ||
-        ((RDADDRCHANGEB_REG != "FALSE") &&
-         (RDADDRCHANGEB_REG != "TRUE")))
-      || ((attr_test == 1'b1) ||
-        ((READ_WIDTH_A_REG != 0) &&
-         (READ_WIDTH_A_REG != 1) &&
-         (READ_WIDTH_A_REG != 2) &&
-         (READ_WIDTH_A_REG != 4) &&
-         (READ_WIDTH_A_REG != 9) &&
-         (READ_WIDTH_A_REG != 18) &&
-         (READ_WIDTH_A_REG != 36) &&
-         (READ_WIDTH_A_REG != 72)))
-      || ((attr_test == 1'b1) ||
-        ((READ_WIDTH_B_REG != 0) &&
-         (READ_WIDTH_B_REG != 1) &&
-         (READ_WIDTH_B_REG != 2) &&
-         (READ_WIDTH_B_REG != 4) &&
-         (READ_WIDTH_B_REG != 9) &&
-         (READ_WIDTH_B_REG != 18) &&
-         (READ_WIDTH_B_REG != 36)))
-      || ((attr_test == 1'b1) ||
-        ((RSTREG_PRIORITY_A_REG != "RSTREG") &&
-         (RSTREG_PRIORITY_A_REG != "REGCE")))
-      || ((attr_test == 1'b1) ||
-        ((RSTREG_PRIORITY_B_REG != "RSTREG") &&
-         (RSTREG_PRIORITY_B_REG != "REGCE")))
-      || ((attr_test == 1'b1) ||
-        ((SIM_COLLISION_CHECK_REG != "ALL") &&
-         (SIM_COLLISION_CHECK_REG != "GENERATE_X_ONLY") &&
-         (SIM_COLLISION_CHECK_REG != "NONE") &&
-         (SIM_COLLISION_CHECK_REG != "WARNING_ONLY")))
-      || ((attr_test == 1'b1) ||
-        ((SLEEP_ASYNC_REG != "FALSE") &&
-         (SLEEP_ASYNC_REG != "TRUE")))
-      || ((attr_test == 1'b1) ||
-        ((WRITE_MODE_A_REG != "NO_CHANGE") &&
-         (WRITE_MODE_A_REG != "READ_FIRST") &&
-         (WRITE_MODE_A_REG != "WRITE_FIRST")))
-      || ((attr_test == 1'b1) ||
-        ((WRITE_MODE_B_REG != "NO_CHANGE") &&
-         (WRITE_MODE_B_REG != "READ_FIRST") &&
-         (WRITE_MODE_B_REG != "WRITE_FIRST")))
-      || ((attr_test == 1'b1) ||
-        ((WRITE_WIDTH_A_REG != 0) &&
-         (WRITE_WIDTH_A_REG != 1) &&
-         (WRITE_WIDTH_A_REG != 2) &&
-         (WRITE_WIDTH_A_REG != 4) &&
-         (WRITE_WIDTH_A_REG != 9) &&
-         (WRITE_WIDTH_A_REG != 18) &&
-         (WRITE_WIDTH_A_REG != 36)))
-      || ((attr_test == 1'b1) ||
-        ((WRITE_WIDTH_B_REG != 0) &&
-         (WRITE_WIDTH_B_REG != 1) &&
-         (WRITE_WIDTH_B_REG != 2) &&
-         (WRITE_WIDTH_B_REG != 4) &&
-         (WRITE_WIDTH_B_REG != 9) &&
-         (WRITE_WIDTH_B_REG != 18) &&
-         (WRITE_WIDTH_B_REG != 36) &&
-         (WRITE_WIDTH_B_REG != 72)))
-      || ((CASCADE_ORDER_A_REG == "LAST") ||
-        (CASCADE_ORDER_A_REG == "MIDDLE"))
-      || ((CASCADE_ORDER_B_REG == "LAST") ||
-        (CASCADE_ORDER_B_REG == "MIDDLE")))) begin : valid_static_attributes
-    always @(posedge trig_attr) begin
-      INIT_MEM <= #100 1'b1;
-      INIT_MEM <= #200 1'b0;
-    end
-  end else begin : checked_attributes
   always @ (posedge trig_attr) begin
     INIT_MEM  <= #100 1'b1;
     INIT_MEM  <= #200 1'b0;
@@ -2142,8 +2081,6 @@ end endgenerate
     if (attr_err == 1'b1) #100 $finish;
   end
 
-  end endgenerate
-
   initial begin
     INIT_MEM  <= #100 1'b1;
     INIT_MEM  <= #200 1'b0;
@@ -2202,389 +2139,933 @@ end endgenerate
   always @(WRITE_WIDTH_A_BIN) wr_loops_a <= WRITE_WIDTH_A_BIN;
   always @(WRITE_WIDTH_B_BIN) wr_loops_b <= WRITE_WIDTH_B_BIN;
 
-generate if (SIM_COLLISION_CHECK_REG != "NONE" || RDADDRCHANGEA_REG != "FALSE" || RDADDRCHANGEB_REG != "FALSE") begin : native_clock_characterization
-end endgenerate
-    
+// determine clk period for collision window.
+assign clks_done = clka_done && clkb_done;
+always @(posedge trig_attr or posedge clka_changed or posedge clkb_changed) begin
+  clka_timeout = 0;
+  clka_done = 0;
+  if (glblGSR) @(negedge glblGSR);
+  @(posedge CLKARDCLK_in);
+  @(posedge CLKARDCLK_in);
+  @(posedge CLKARDCLK_in);
+  clka_timeout <= #6000 1;
+  @(posedge CLKARDCLK_in or posedge clka_timeout);
+  if (~clka_timeout) begin
+    t_max_a = $time/1.0;
+    @ (negedge CLKARDCLK_in) t_max_a = $time/1.0 - t_max_a;
+  end else begin
+    t_max_a = 2000;
+  end
+  clka_done = 1;
+end
 
+always @(posedge trig_attr or posedge clka_changed or posedge clkb_changed) begin
+  @(posedge CLKARDCLK_in)
+  @(posedge CLKARDCLK_in)
+  @(posedge CLKARDCLK_in)
+  @(posedge CLKARDCLK_in)
+  clk_period_a = $time/1.0;
+  @(posedge CLKARDCLK_in)
+  clk_period_a = $time/1.0 - clk_period_a;
+  clka_toggled = 1'b1;
+end
 
-    
+always @(posedge trig_attr or posedge clka_changed or posedge clkb_changed) begin
+  @(posedge CLKBWRCLK_in)
+  @(posedge CLKBWRCLK_in)
+  @(posedge CLKBWRCLK_in)
+  @(posedge CLKBWRCLK_in)
+  clk_period_b = $time/1.0;
+  @(posedge CLKBWRCLK_in)
+  clk_period_b = $time/1.0 - clk_period_b;
+  clkb_toggled = 1'b1;
+end
 
+always @(posedge trig_attr or posedge clka_changed or posedge clkb_changed) begin
+  clkb_timeout = 0;
+  clkb_done = 0;
+  if (glblGSR) @(negedge glblGSR);
+  @(posedge CLKBWRCLK_in);
+  @(posedge CLKBWRCLK_in);
+  @(posedge CLKBWRCLK_in);
+  clkb_timeout <= #6000 1;
+  @(posedge CLKBWRCLK_in or posedge clkb_timeout);
+  if (~clkb_timeout) begin
+    t_max_b = $time;
+    @ (negedge CLKBWRCLK_in) t_max_b = $time - t_max_b;
+  end else begin
+    t_max_b = 2000;
+  end
+  clkb_done = 1;
+end
 
-    
+always @(posedge trig_attr or posedge clka_changed or posedge clkb_changed) begin
+ @(posedge clks_done);
+ if (((t_max_a > 50) && (t_max_a <= 1500)) &&
+     ((t_max_b == 0) || (t_max_a <= t_max_b))) t_coll_max = 2 * t_max_a - 99;
+ if (((t_max_b > 50) && (t_max_b <= 1500)) &&
+     ((t_max_a == 0) || (t_max_b <  t_max_a))) t_coll_max = 2 * t_max_b - 99;
+ if ((t_max_a <= 50)  && (t_max_b <= 50))      t_coll_max = 500 -99;
+ if ((t_max_a > 1500) && (t_max_b > 1500))     t_coll_max = 3000 -99;
+end
 
-    
+    always @ (posedge CLKARDCLK_in) begin
+      if (glblGSR) begin
+          SLEEP_A_reg <= 2'b0;
+      end
+      else begin
+          SLEEP_A_reg <= {SLEEP_A_reg[0], SLEEP_in};
+      end
+    end
 
+    always @ (posedge CLKBWRCLK_in) begin
+      if (glblGSR) begin
+          SLEEP_B_reg <= 2'b0;
+      end
+      else begin
+          SLEEP_B_reg <= {SLEEP_B_reg[0], SLEEP_in};
+      end
+    end
+
+    assign SLEEP_A_int = SLEEP_A_reg[1] || SLEEP_A_reg[0] || SLEEP_in;
+    assign SLEEP_B_int = SLEEP_B_reg[1] || SLEEP_B_reg[0] || SLEEP_in;
 
     assign sdp_mode_wr = (WRITE_WIDTH_B_BIN == WRITE_WIDTH_B_72) ? 1'b1 : 1'b0;
     assign sdp_mode_rd = (READ_WIDTH_A_BIN == READ_WIDTH_A_72) ? 1'b1 : 1'b0;
    assign sdp_mode = sdp_mode_rd || sdp_mode_wr;
-   
-
-   
-
-   
-
-   
-
+   assign REGCE_A_int = REGCEAREGCE_in;
+   assign REGCE_B_int = REGCEB_in;
+   assign RSTREG_A_int = (RSTREG_PRIORITY_A_BIN == RSTREG_PRIORITY_A_RSTREG) ?
+                         RSTREGARSTREG_in : (RSTREGARSTREG_in && REGCEAREGCE_in);
+   assign RSTREG_B_int = (RSTREG_PRIORITY_B_BIN == RSTREG_PRIORITY_B_RSTREG) ?
+                         RSTREGB_in : (RSTREGB_in && REGCEB_in);
   assign ADDRENA_int = (ENADDRENA_BIN == ENADDRENA_TRUE) ? ADDRENA_in : 1'b1;
   assign ADDRENB_int = (ENADDRENB_BIN == ENADDRENB_TRUE) ? ADDRENB_in : 1'b1;
-   
-
-   generate if (CASCADE_ORDER_A_REG == "NONE" && CASCADE_ORDER_B_REG == "NONE" && DOA_REG == 0 && DOB_REG == 0 && EN_ECC_PIPE_REG == "FALSE" && EN_ECC_WRITE_REG == "FALSE" && READ_WIDTH_A == 36 && WRITE_WIDTH_B == 36) begin : fixed_native_mux_4
-
-end else begin : generic_native_mux_4
-
-end endgenerate
-   generate if (CASCADE_ORDER_A_REG == "NONE" && CASCADE_ORDER_B_REG == "NONE" && DOA_REG == 0 && DOB_REG == 0 && EN_ECC_PIPE_REG == "FALSE" && EN_ECC_WRITE_REG == "FALSE" && READ_WIDTH_A == 36 && WRITE_WIDTH_B == 36) begin : fixed_native_mux_5
-always @(CASCADE_ORDER_A_BIN or mem_a_lat or mem_rd_a_wf or mem_rm_douta or mem_wr_en_a_wf) begin
-       if (mem_wr_en_a_wf) begin
-       DOUTADOUT_out = mem_rd_a_wf ^ {mem_rm_douta[29:24], mem_rm_douta[21:16], mem_rm_douta[13:8], mem_rm_douta[5:0]};
-;
+   assign WREN_ecc = ECCPIPECE_in && (EN_ECC_PIPE_BIN == EN_ECC_PIPE_TRUE) && first_read;
+   assign ECCPARITY_out = eccparity_reg;
+   assign RDADDRECC_out = (DOA_REG_BIN == DOA_REG_1) ? r_a_ecc_reg : r_a_ecc_ecc;
+   always @ (*) begin
+     if (((CASCADE_ORDER_A_BIN == CASCADE_ORDER_A_LAST) ||
+          (CASCADE_ORDER_A_BIN == CASCADE_ORDER_A_MIDDLE)) && CASDOMUXA_reg) begin
+       SBITERR_out = CASINSBITERR_in;
+       DBITERR_out = CASINDBITERR_in;
      end
-     else  begin
-       DOUTADOUT_out = mem_a_lat ^ {mem_rm_douta[29:24], mem_rm_douta[21:16], mem_rm_douta[13:8], mem_rm_douta[5:0]};
-;
+     else if (DOA_REG_BIN == DOA_REG_1) begin
+       SBITERR_out = sbit_reg;
+       DBITERR_out = dbit_reg;
+     end
+     else if (EN_ECC_PIPE_BIN == EN_ECC_PIPE_TRUE) begin
+       SBITERR_out = sbit_pipe;
+       DBITERR_out = dbit_pipe;
+     end
+     else begin
+       SBITERR_out = sbit_lat;
+       DBITERR_out = dbit_lat;
      end
    end
-end else begin : generic_native_mux_5
-end endgenerate
-   generate if (CASCADE_ORDER_A_REG == "NONE" && CASCADE_ORDER_B_REG == "NONE" && DOA_REG == 0 && DOB_REG == 0 && EN_ECC_PIPE_REG == "FALSE" && EN_ECC_WRITE_REG == "FALSE" && READ_WIDTH_A == 36 && WRITE_WIDTH_B == 36) begin : fixed_native_mux_6
-always @(CASCADE_ORDER_B_BIN or mem_b_lat or mem_rd_b_wf or mem_rm_doutb or mem_wr_en_b_wf) begin
-       begin
-        if (mem_wr_en_b_wf) begin
-         DOUTBDOUT_out = mem_rd_b_wf ^ {mem_rm_doutb[29:24], mem_rm_doutb[21:16], mem_rm_doutb[13:8], mem_rm_doutb[5:0]};
-;
+   always @ (*) begin
+     if (((CASCADE_ORDER_A_BIN == CASCADE_ORDER_A_LAST) ||
+          (CASCADE_ORDER_A_BIN == CASCADE_ORDER_A_MIDDLE)) && CASDOMUXA_reg) begin
+       DOUTADOUT_out = CASDINA_in;
+       DOUTPADOUTP_out = CASDINPA_in;
+     end
+     else if (DOA_REG_BIN == DOA_REG_1) begin
+       DOUTADOUT_out = mem_a_reg ^ mem_rm_douta;
+       DOUTPADOUTP_out = memp_a_reg ^ memp_rm_douta;
+     end
+     else if (mem_wr_en_a_wf) begin
+       DOUTADOUT_out = mem_rd_a_wf ^ mem_rm_douta;
+       DOUTPADOUTP_out = memp_rd_a_wf ^ memp_rm_douta;
+     end
+     else if (EN_ECC_PIPE_BIN == EN_ECC_PIPE_TRUE) begin
+       DOUTADOUT_out = mem_a_pipe ^ mem_rm_douta;
+       DOUTPADOUTP_out = memp_a_pipe ^ memp_rm_douta;
+     end
+     else begin
+       DOUTADOUT_out = mem_a_lat ^ mem_rm_douta;
+       DOUTPADOUTP_out = memp_a_lat ^ memp_rm_douta;
+     end
+   end
+   always @ (*) begin
+     if (((CASCADE_ORDER_B_BIN == CASCADE_ORDER_B_LAST) ||
+          (CASCADE_ORDER_B_BIN == CASCADE_ORDER_B_MIDDLE)) && CASDOMUXB_int) begin
+          DOUTBDOUT_out = CASDINB_in;
+          DOUTPBDOUTP_out = CASDINPB_in;
+     end
+     else if (sdp_mode_rd) begin
+       if (DOA_REG_BIN == DOA_REG_1) begin
+         DOUTBDOUT_out = mem_a_reg[63:32] ^ mem_rm_douta[63:32];
+         DOUTPBDOUTP_out = memp_a_reg[7:4] ^ memp_rm_douta[7:4];
+       end
+       else if (mem_wr_en_a_wf) begin
+         DOUTBDOUT_out = mem_rd_a_wf[63:32] ^ mem_rm_douta[63:32];
+         DOUTPBDOUTP_out = memp_rd_a_wf[7:4] ^ memp_rm_douta[7:4];
+       end
+       else if (EN_ECC_PIPE_BIN == EN_ECC_PIPE_TRUE) begin
+         DOUTBDOUT_out = mem_a_pipe[63:32] ^ mem_rm_douta[63:32];
+         DOUTPBDOUTP_out = memp_a_pipe[7:4] ^ memp_rm_douta[7:4];
        end
        else begin
-         DOUTBDOUT_out = mem_b_lat ^ {mem_rm_doutb[29:24], mem_rm_doutb[21:16], mem_rm_doutb[13:8], mem_rm_doutb[5:0]};
-;
+         DOUTBDOUT_out = mem_a_lat[63:32] ^ mem_rm_douta[63:32];
+         DOUTPBDOUTP_out = memp_a_lat[7:4] ^ memp_rm_douta[7:4];
+       end
+     end
+     else begin
+       if (DOB_REG_BIN == DOB_REG_1) begin
+         DOUTBDOUT_out = mem_b_reg ^ mem_rm_doutb;
+         DOUTPBDOUTP_out = memp_b_reg ^ memp_rm_doutb;
+       end
+       else if (mem_wr_en_b_wf) begin
+         DOUTBDOUT_out = mem_rd_b_wf ^ mem_rm_doutb;
+         DOUTPBDOUTP_out = memp_rd_b_wf ^ memp_rm_doutb;
+       end
+       else begin
+         DOUTBDOUT_out = mem_b_lat ^ mem_rm_doutb;
+         DOUTPBDOUTP_out = memp_b_lat ^ memp_rm_doutb;
        end
      end
    end
-end else begin : generic_native_mux_6
-end endgenerate
 
-   generate if (CASCADE_ORDER_A_REG == "NONE" && CASCADE_ORDER_B_REG == "NONE" && DOA_REG == 0 && DOB_REG == 0 && EN_ECC_PIPE_REG == "FALSE" && EN_ECC_WRITE_REG == "FALSE" && READ_WIDTH_A == 36 && WRITE_WIDTH_B == 36) begin : fixed_native_mux_7
+   always @ (*) begin
+     if (((CASCADE_ORDER_A_BIN == CASCADE_ORDER_A_LAST) ||
+          (CASCADE_ORDER_A_BIN == CASCADE_ORDER_A_MIDDLE)) &&
+          CASOREGIMUXA_reg) dbit_ecc = CASINDBITERR_in;
+     else if (EN_ECC_PIPE_BIN == EN_ECC_PIPE_TRUE) dbit_ecc =  dbit_pipe;
+     else dbit_ecc = dbit_lat;
+   end
+   always @ (*) begin
+     if (((CASCADE_ORDER_A_BIN == CASCADE_ORDER_A_LAST) ||
+          (CASCADE_ORDER_A_BIN == CASCADE_ORDER_A_MIDDLE)) &&
+          CASOREGIMUXA_reg) sbit_ecc = CASINSBITERR_in;
+     if (EN_ECC_PIPE_BIN == EN_ECC_PIPE_TRUE) sbit_ecc =  sbit_pipe;
+     else sbit_ecc = sbit_lat;
+   end
+   assign r_a_ecc_ecc = (EN_ECC_PIPE_BIN == EN_ECC_PIPE_TRUE) ? r_a_ecc_pipe : r_a_ecc_lat;
+   assign INIT_A_int =
+    (READ_WIDTH_A_BIN <= READ_WIDTH_A_9)  ? {{8{INIT_A_BIN[8]}},     {8{INIT_A_BIN[7:0]}}} :
+    (READ_WIDTH_A_BIN == READ_WIDTH_A_18) ? {{4{INIT_A_BIN[17:16]}}, {4{INIT_A_BIN[15:0]}}} :
+    (READ_WIDTH_A_BIN == READ_WIDTH_A_36) ? {{2{INIT_A_BIN[35:32]}}, {2{INIT_A_BIN[31:0]}}} :
+          {INIT_B_BIN[35:32],INIT_A_BIN[35:32],INIT_B_BIN[31:0],INIT_A_BIN[31:0]};
 
-end else begin : generic_native_mux_7
+   assign INIT_B_int =
+    (READ_WIDTH_B_BIN <= READ_WIDTH_B_9)  ? {{4{INIT_B_BIN[8]}}, {4{INIT_B_BIN[7:0]}}} :
+    (READ_WIDTH_B_BIN == READ_WIDTH_B_18) ? {{2{INIT_B_BIN[17:16]}}, {2{INIT_B_BIN[15:0]}}} :
+                                            INIT_B_BIN;
 
-end endgenerate
-   generate if (CASCADE_ORDER_A_REG == "NONE" && CASCADE_ORDER_B_REG == "NONE" && DOA_REG == 0 && DOB_REG == 0 && EN_ECC_PIPE_REG == "FALSE" && EN_ECC_WRITE_REG == "FALSE" && READ_WIDTH_A == 36 && WRITE_WIDTH_B == 36) begin : fixed_native_mux_8
-
-end else begin : generic_native_mux_8
-
-end endgenerate
-
- generate if (COMPACT_ZERO_INIT) begin : compact_zero_initialization
-  assign INIT_A_int = {(((READ_WIDTH_A_BIN <= READ_WIDTH_A_9) || (READ_WIDTH_A_BIN == READ_WIDTH_A_18) || (READ_WIDTH_A_BIN == READ_WIDTH_A_36)) ? INIT_A_BIN[0] : INIT_B_BIN[0]), INIT_A_BIN[0]};
-  assign INIT_B_int = INIT_B_BIN[0];
-  assign SRVAL_A_int = {(((READ_WIDTH_A_BIN <= READ_WIDTH_A_9) || (READ_WIDTH_A_BIN == READ_WIDTH_A_18) || (READ_WIDTH_A_BIN == READ_WIDTH_A_36)) ? SRVAL_A_BIN[0] : SRVAL_B_BIN[0]), SRVAL_A_BIN[0]};
-  assign SRVAL_B_int = SRVAL_B_BIN[0];
-end else begin : generic_initialization
-end endgenerate
-
- 
-
- 
- 
+   assign SRVAL_A_int =
+    (READ_WIDTH_A_BIN <= READ_WIDTH_A_9)  ? {{8{SRVAL_A_BIN[8]}},     {8{SRVAL_A_BIN[7:0]}}} :
+    (READ_WIDTH_A_BIN == READ_WIDTH_A_18) ? {{4{SRVAL_A_BIN[17:16]}}, {4{SRVAL_A_BIN[15:0]}}} :
+    (READ_WIDTH_A_BIN == READ_WIDTH_A_36) ? {{2{SRVAL_A_BIN[35:32]}}, {2{SRVAL_A_BIN[31:0]}}} :
+          {SRVAL_B_BIN[35:32],SRVAL_A_BIN[35:32],SRVAL_B_BIN[31:0],SRVAL_A_BIN[31:0]};
+   assign SRVAL_B_int =
+    (READ_WIDTH_B_BIN <= READ_WIDTH_B_9)  ? {{4{SRVAL_B_BIN[8]}}, {4{SRVAL_B_BIN[7:0]}}} :
+    (READ_WIDTH_B_BIN == READ_WIDTH_B_18) ? {{2{SRVAL_B_BIN[17:16]}}, {2{SRVAL_B_BIN[15:0]}}} :
+                                            SRVAL_B_BIN;
 // cascade out
+   assign CASDOUTA_out = ((CASCADE_ORDER_A_BIN == CASCADE_ORDER_A_FIRST) ||
+                           (CASCADE_ORDER_A_BIN == CASCADE_ORDER_A_MIDDLE)) ?
+                          DOUTADOUT_out : {D_WIDTH-1{1'b0}};
+   assign CASDOUTPA_out = ((CASCADE_ORDER_A_BIN == CASCADE_ORDER_A_FIRST) ||
+                           (CASCADE_ORDER_A_BIN == CASCADE_ORDER_A_MIDDLE)) ?
+                          DOUTPADOUTP_out : {DP_WIDTH-1{1'b0}};
+   assign CASDOUTB_out = ((CASCADE_ORDER_B_BIN == CASCADE_ORDER_B_FIRST) ||
+                           (CASCADE_ORDER_B_BIN == CASCADE_ORDER_B_MIDDLE)) ?
+                          DOUTBDOUT_out : {D_WIDTH-1{1'b0}};
+   assign CASDOUTPB_out = ((CASCADE_ORDER_B_BIN == CASCADE_ORDER_B_FIRST) ||
+                           (CASCADE_ORDER_B_BIN == CASCADE_ORDER_B_MIDDLE)) ?
+                          DOUTPBDOUTP_out : {DP_WIDTH-1{1'b0}};
+   assign CASOUTDBITERR_out = ((CASCADE_ORDER_A_BIN == CASCADE_ORDER_A_FIRST) ||
+                               (CASCADE_ORDER_A_BIN == CASCADE_ORDER_A_MIDDLE)) ?
+                               DBITERR_out : 1'b0;
+   assign CASOUTSBITERR_out = ((CASCADE_ORDER_A_BIN == CASCADE_ORDER_A_FIRST) ||
+                               (CASCADE_ORDER_A_BIN == CASCADE_ORDER_A_MIDDLE)) ?
+                               SBITERR_out : 1'b0;
 // start model internals
 
 // cascade control
-   
+   always @ (posedge CLKARDCLK_in) begin
+      if (glblGSR) CASDOMUXA_reg <= 1'b0;
+      else if (CASDOMUXEN_A_in == 1'b1) CASDOMUXA_reg <= CASDOMUXA_in;
+      end
 
+   always @ (posedge CLKARDCLK_in) begin
+      if (glblGSR) CASOREGIMUXA_reg <= 1'b0;
+      else if (CASOREGIMUXEN_A_in == 1'b1) CASOREGIMUXA_reg <= CASOREGIMUXA_in;
+      end
 
-   
+   assign CASDOMUXB_int = (READ_WIDTH_A_BIN == READ_WIDTH_A_72) ?
+                          CASDOMUXA_reg : CASDOMUXB_reg;
+   always @ (posedge CLKBWRCLK_in) begin
+      if (glblGSR || sdp_mode) CASDOMUXB_reg <= 1'b0;
+      else if (CASDOMUXEN_B_in == 1'b1) CASDOMUXB_reg <= CASDOMUXB_in;
+      end
 
-
-   
-
-   
-
-
-   
-
+   always @ (posedge CLKBWRCLK_in) begin
+      if (glblGSR || sdp_mode) CASOREGIMUXB_reg <= 1'b0;
+      else if (CASOREGIMUXEN_B_in == 1'b1) CASOREGIMUXB_reg <= CASOREGIMUXB_in;
+      end
 
 // collison detection
-localparam coll_win_wr_clk_a_min = 1'b0;
-localparam coll_win_wr_clk_b_min = 1'b0;
-localparam coll_win_rd_clk_a_min = 1'b0;
-localparam coll_win_rd_clk_b_min = 1'b0;
-localparam coll_win_wr_clk_a_max = 1'b0;
-localparam coll_win_wr_clk_b_max = 1'b0;
-localparam coll_win_rd_clk_a_max = 1'b0;
-localparam coll_win_rd_clk_b_max = 1'b0;
-localparam wr_b_wr_a_coll = 1'b0;
-localparam wr_b_rd_a_coll = 1'b0;
-localparam rd_b_wr_a_coll = 1'b0;
-localparam wr_a_wr_b_coll = 1'b0;
-localparam wr_a_rd_b_coll = 1'b0;
-localparam rd_a_wr_b_coll = 1'b0;
+reg coll_win_wr_clk_a_min = 1'b0;
+reg coll_win_wr_clk_b_min = 1'b0;
+reg coll_win_rd_clk_a_min = 1'b0;
+reg coll_win_rd_clk_b_min = 1'b0;
+reg coll_win_wr_clk_a_max = 1'b0;
+reg coll_win_wr_clk_b_max = 1'b0;
+reg coll_win_rd_clk_a_max = 1'b0;
+reg coll_win_rd_clk_b_max = 1'b0;
+reg wr_b_wr_a_coll = 1'b0;
+reg wr_b_rd_a_coll = 1'b0;
+reg rd_b_wr_a_coll = 1'b0;
+reg wr_a_wr_b_coll = 1'b0;
+reg wr_a_rd_b_coll = 1'b0;
+reg rd_a_wr_b_coll = 1'b0;
 
-
-localparam coll_wr_b_rd_a_sim = 1'b0;
-localparam coll_wr_b_rd_a = 1'b0;
+wire coll_wr_sim;
+wire coll_wr_b_wr_a;
+wire coll_wr_b_rd_a_sim;
+wire coll_wr_b_rd_a;
 //wire coll_rd_b_wr_a_sim;
-localparam coll_rd_b_wr_a = 1'b0;
-
-
-localparam coll_wr_a_rd_b_sim = 1'b0;
-localparam coll_wr_a_rd_b = 1'b0;
+wire coll_rd_b_wr_a;
+wire coll_wr_a_wr_b;
+wire coll_wr_a_rd_b_sim;
+wire coll_wr_a_rd_b;
 //wire coll_rd_a_wr_b_sim;
-localparam coll_rd_a_wr_b = 1'b0;
+wire coll_rd_a_wr_b;
 
-
-
-
-
-
+assign coll_wr_sim = wr_addr_coll && coll_win_wr_clk_a_min && coll_win_wr_clk_b_min;
+assign coll_wr_b_wr_a = wr_addr_coll && coll_win_wr_clk_b_min && ~coll_win_wr_clk_a_min && coll_win_wr_clk_a_max;
+assign coll_wr_b_rd_a_sim = wr_b_rd_a_addr_coll && coll_win_wr_clk_b_min && coll_win_rd_clk_a_min;
 //assign coll_rd_a_wr_b_sim = wr_b_rd_a_addr_coll && coll_win_rd_clk_a_min && coll_win_wr_clk_b_min;
-
+assign coll_wr_a_rd_b_sim = wr_a_rd_b_addr_coll && coll_win_wr_clk_a_min && coll_win_rd_clk_b_min;
 //assign coll_rd_b_wr_a_sim = wr_a_rd_b_addr_coll && coll_win_rd_clk_b_min && coll_win_wr_clk_a_min; 
+assign coll_wr_b_rd_a = wr_b_rd_a_addr_coll && coll_win_wr_clk_b_min && ~coll_win_rd_clk_a_min && coll_win_rd_clk_a_max;
+assign coll_rd_b_wr_a = wr_a_rd_b_addr_coll && coll_win_rd_clk_b_min && ~coll_win_wr_clk_a_min && coll_win_wr_clk_a_max;
+assign coll_wr_a_wr_b = wr_addr_coll && coll_win_wr_clk_a_min && ~coll_win_wr_clk_b_min && coll_win_wr_clk_b_max;
+assign coll_wr_a_rd_b = wr_a_rd_b_addr_coll && coll_win_wr_clk_a_min && ~coll_win_rd_clk_b_min && coll_win_rd_clk_b_max;
+assign coll_rd_a_wr_b = wr_b_rd_a_addr_coll && coll_win_rd_clk_a_min && ~coll_win_wr_clk_b_min && coll_win_wr_clk_b_max;
 
-
-
-
-
-
-
-generate if (SIM_COLLISION_CHECK_REG != "NONE") begin : enabled_collision_engines
-end endgenerate
-generate if (CASCADE_ORDER_A_REG == "NONE" && CASCADE_ORDER_B_REG == "NONE" && DOA_REG == 0 && DOB_REG == 0 && EN_ECC_PIPE_REG == "FALSE" && EN_ECC_WRITE_REG == "FALSE" && READ_WIDTH_A == 36 && WRITE_WIDTH_B == 36) begin : fixed_native_mux_9
-
-
-end else begin : generic_native_mux_9
-end endgenerate
-   generate if (CASCADE_ORDER_A_REG == "NONE" && CASCADE_ORDER_B_REG == "NONE" && DOA_REG == 0 && DOB_REG == 0 && EN_ECC_PIPE_REG == "FALSE" && EN_ECC_WRITE_REG == "FALSE" && READ_WIDTH_A == 36 && WRITE_WIDTH_B == 36) begin : fixed_native_mux_10
-
-
-end else begin : generic_native_mux_10
-end endgenerate
-
-   if (SIM_COLLISION_CHECK_REG == "NONE" && EN_ECC_WRITE_REG == "FALSE" && EN_ECC_PIPE_REG == "FALSE") begin : fixed_dormant_guards_1
-
-
-end else begin : native_dormant_guards_1
+always @(posedge CLKARDCLK_in) begin
+  if (mem_wr_en_a === 1'b1 && ~glblGSR && clkb_toggled && (SIM_COLLISION_CHECK_BIN != SIM_COLLISION_CHECK_NONE) & ~sdp_mode) begin
+    if (coll_win_wr_clk_a_max) begin
+      coll_win_wr_clk_a_max = 1'b0;
+      if (clks_done) clka_changed = 1'b1;
+    end else if (clks_done) begin
+      clka_changed = 1'b0;
+      coll_win_wr_clk_a_min <= #1 1'b1;
+      coll_win_wr_clk_a_max <= #99 1'b1;
+      coll_win_wr_clk_a_min <= #(t_coll_min) 1'b0;
+      coll_win_wr_clk_a_max <= #(t_coll_max) 1'b0;
+    end
+  end
 end
 
-   generate if (CASCADE_ORDER_A_REG == "NONE" && CASCADE_ORDER_B_REG == "NONE" && DOA_REG == 0 && DOB_REG == 0 && EN_ECC_PIPE_REG == "FALSE" && EN_ECC_WRITE_REG == "FALSE" && READ_WIDTH_A == 36 && WRITE_WIDTH_B == 36) begin : fixed_native_mux_11
-
-
-end else begin : generic_native_mux_11
-end endgenerate
-   generate if (CASCADE_ORDER_A_REG == "NONE" && CASCADE_ORDER_B_REG == "NONE" && DOA_REG == 0 && DOB_REG == 0 && EN_ECC_PIPE_REG == "FALSE" && EN_ECC_WRITE_REG == "FALSE" && READ_WIDTH_A == 36 && WRITE_WIDTH_B == 36) begin : fixed_native_mux_12
-
-
-end else begin : generic_native_mux_12
-end endgenerate
-   if (SIM_COLLISION_CHECK_REG == "NONE" && EN_ECC_WRITE_REG == "FALSE" && EN_ECC_PIPE_REG == "FALSE") begin : fixed_dormant_guards_2
-
-
-end else begin : native_dormant_guards_2
+always @(posedge coll_wr_sim) begin
+  if (~wr_data_matches) begin
+    if(SIM_COLLISION_CHECK_BIN == SIM_COLLISION_CHECK_ALL) begin
+       $display("Error: [Unisim %s-1] Memory Collision at time %.3f ns.\nA simultaneous WRITE occured on port A (addr:%h data:%h) and port B (addr:%h data:%h).\nMemory contents at those locations have been corrupted. Instance: %m", MODULE_NAME, $time/1000.0, wr_addr_a, mem_wr_a, wr_addr_b, mem_wr_b);
+      wr_a_wr_b_coll <= #10  1'b1;
+      wr_a_wr_b_coll <= #100 1'b0;
+    end
+    else if(SIM_COLLISION_CHECK_BIN == SIM_COLLISION_CHECK_WARNING_ONLY)
+       $display("Error: [Unisim %s-2] Memory Collision at time %.3f ns.\nA simultaneous WRITE occured on port A (addr:%h data:%h) and port B (addr:%h data:%h). Instance: %m", MODULE_NAME, $time/1000.0, wr_addr_a, mem_wr_a, wr_addr_b, mem_wr_b);
+    else if(SIM_COLLISION_CHECK_BIN == SIM_COLLISION_CHECK_GENERATE_X_ONLY) begin
+      wr_a_wr_b_coll <= #10  1'b1;
+      wr_a_wr_b_coll <= #100 1'b0;
+    end
+  end
 end
+
+always @(posedge coll_wr_a_wr_b) begin
+  if (~wr_data_matches) begin
+    if(SIM_COLLISION_CHECK_BIN == SIM_COLLISION_CHECK_ALL) begin
+      $display("Error: [Unisim %s-3] Memory Collision at time %.3f ns.\nA WRITE on port A (%h) occured during the WRITE window on port B (%h).\nMemory contents at those locations have been corrupted. Instance: %m", MODULE_NAME, $time/1000.0, wr_addr_a, wr_addr_b_last);
+      wr_a_wr_b_coll <= #10  1'b1;
+      wr_a_wr_b_coll <= #100 1'b0;
+    end
+    else if(SIM_COLLISION_CHECK_BIN == SIM_COLLISION_CHECK_WARNING_ONLY)
+      $display("Error: [Unisim %s-4] Memory Collision at time %.3f ns.\nA WRITE on port A (%h) occured during the WRITE window on port B (%h). Instance: %m", MODULE_NAME, $time/1000.0, wr_addr_a, wr_addr_b_last);
+    else if(SIM_COLLISION_CHECK_BIN == SIM_COLLISION_CHECK_GENERATE_X_ONLY) begin
+      wr_a_wr_b_coll <= #10  1'b1;
+      wr_a_wr_b_coll <= #100 1'b0;
+    end
+  end
+end
+
+always @(posedge coll_wr_a_rd_b_sim) begin
+  if (~wr_a_data_matches_rd_b_data && (WRITE_MODE_A_BIN != WRITE_MODE_A_READ_FIRST)) begin
+    if(SIM_COLLISION_CHECK_BIN == SIM_COLLISION_CHECK_ALL) begin
+      $display("Error: [Unisim %s-5] Memory Collision at time %.3f ns.\nA simultaneous WRITE on port A (%h) and a READ on port B (%h) occured.\nThe WRITE was successful but the READ may be corrupted. Instance: %m", MODULE_NAME, $time/1000.0, wr_addr_a, rd_addr_b);
+      wr_a_rd_b_coll <= #10  1'b1;
+      wr_a_rd_b_coll <= #100 1'b0;
+    end
+    else if(SIM_COLLISION_CHECK_BIN == SIM_COLLISION_CHECK_WARNING_ONLY)
+      $display("Error: [Unisim %s-6] Memory Collision at time %.3f ns.\nA simultaneous WRITE on port A (%h) occured during a READ on port B (%h). Instance: %m", MODULE_NAME, $time/1000.0, wr_addr_a, rd_addr_b);
+    else if (SIM_COLLISION_CHECK_BIN == SIM_COLLISION_CHECK_GENERATE_X_ONLY) begin
+      wr_a_rd_b_coll <= #10  1'b1;
+      wr_a_rd_b_coll <= #100 1'b0;
+    end
+  end
+end
+
+always @(posedge coll_wr_a_rd_b) begin
+  if (~wr_a_data_matches_rd_b_data) begin
+    if(SIM_COLLISION_CHECK_BIN == SIM_COLLISION_CHECK_ALL) begin
+      $display("Error: [Unisim %s-7] Memory Collision at time %.3f ns.\nA WRITE on port A (%h) occured during the READ window on port B (%h).\nThe WRITE was successful but the READ may be corrupted. Instance: %m", MODULE_NAME, $time/1000.0, wr_addr_a, rd_addr_b_last);
+      wr_a_rd_b_coll <= #10 1'b1;
+      wr_a_rd_b_coll <= #100 1'b0;
+    end
+    else if(SIM_COLLISION_CHECK_BIN == SIM_COLLISION_CHECK_WARNING_ONLY)
+      $display("Error: [Unisim %s-8] Memory Collision at time %.3f ns.\nA WRITE on port A (%h) occured during the READ window on port B (%h). Instance: %m", MODULE_NAME, $time/1000.0, wr_addr_a, rd_addr_b_last);
+    else if(SIM_COLLISION_CHECK_BIN == SIM_COLLISION_CHECK_GENERATE_X_ONLY) begin
+      wr_a_rd_b_coll <= #10 1'b1;
+      wr_a_rd_b_coll <= #100 1'b0;
+    end
+  end
+end
+
+always @(posedge CLKBWRCLK_in) begin
+  if (mem_wr_en_b === 1'b1 && ~glblGSR && clka_toggled && (SIM_COLLISION_CHECK_BIN != SIM_COLLISION_CHECK_NONE)) begin
+    if (coll_win_wr_clk_b_max) begin
+      coll_win_wr_clk_b_max = 1'b0;
+      if (clks_done) clkb_changed = 1'b1;
+    end else if (clks_done) begin
+      clkb_changed = 1'b0;
+      coll_win_wr_clk_b_min <= #1 1'b1;
+      coll_win_wr_clk_b_max <= #99 1'b1;
+      coll_win_wr_clk_b_min <= #(t_coll_min) 1'b0;
+      coll_win_wr_clk_b_max <= #(t_coll_max) 1'b0;
+    end
+  end
+end
+
+
+always @(posedge coll_wr_b_wr_a) begin
+  if (~wr_data_matches) begin
+    if(SIM_COLLISION_CHECK_BIN == SIM_COLLISION_CHECK_ALL) begin
+      $display("Error: [Unisim %s-9] Memory Collision at time %.3f ns.\nA WRITE on port B (%h) occured during the WRITE window on port A (%h).\nMemory contents at those locations have been corrupted. Instance: %m", MODULE_NAME, $time/1000.0, wr_addr_b, wr_addr_a_last);
+      wr_b_wr_a_coll <= #10  1'b1;
+      wr_b_wr_a_coll <= #100 1'b0;
+    end
+    else if(SIM_COLLISION_CHECK_BIN == SIM_COLLISION_CHECK_WARNING_ONLY)
+      $display("Error: [Unisim %s-10] Memory Collision at time %.3f ns.\nA WRITE on port B (%h) occured during the WRITE window on port A (%h). Instance: %m", MODULE_NAME, $time/1000.0, wr_addr_b, wr_addr_a_last);
+    else if(SIM_COLLISION_CHECK_BIN == SIM_COLLISION_CHECK_GENERATE_X_ONLY) begin
+      wr_b_wr_a_coll <= #10  1'b1;
+      wr_b_wr_a_coll <= #100 1'b0;
+    end
+  end
+end
+
+always @(posedge coll_wr_b_rd_a_sim) begin
+  if (~wr_b_data_matches_rd_a_data && (WRITE_MODE_B_BIN != WRITE_MODE_B_READ_FIRST)) begin
+    if(SIM_COLLISION_CHECK_BIN == SIM_COLLISION_CHECK_ALL) begin
+      $display("Error: [Unisim %s-11] Memory Collision at time %.3f ns.\nA simultaneous WRITE on port B (%h) and READ on port A (%h) occured.\nThe WRITE was successful but the READ may be corrupted. Instance: %m", MODULE_NAME, $time/1000.0, wr_addr_b, rd_addr_a);
+      wr_b_rd_a_coll <= #10  1'b1;
+      wr_b_rd_a_coll <= #100 1'b0;
+    end
+    else if(SIM_COLLISION_CHECK_BIN == SIM_COLLISION_CHECK_WARNING_ONLY)
+      $display("Error: [Unisim %s-12] Memory Collision at time %.3f ns.\nA simultaneous WRITE on port B (%h) occured during a READ on port A (%h). Instance: %m", MODULE_NAME, $time/1000.0, wr_addr_b, rd_addr_a);
+    else if (SIM_COLLISION_CHECK_BIN == SIM_COLLISION_CHECK_GENERATE_X_ONLY) begin
+      wr_b_rd_a_coll <= #10  1'b1;
+      wr_b_rd_a_coll <= #100 1'b0;
+    end
+  end
+end
+
+always @(posedge coll_wr_b_rd_a) begin
+  if (~wr_b_data_matches_rd_a_data) begin
+    if(SIM_COLLISION_CHECK_BIN == SIM_COLLISION_CHECK_ALL) begin
+      $display("Error: [Unisim %s-13] Memory Collision at time %.3f ns.\nA WRITE on port B (%h) occured during the READ window on port A (%h).\nThe WRITE was successful but the READ may be corrupted. Instance: %m", MODULE_NAME, $time/1000.0, wr_addr_b, rd_addr_a_last);
+      wr_b_rd_a_coll <= #10 1'b1;
+      wr_b_rd_a_coll <= #100 1'b0;
+    end
+    else if(SIM_COLLISION_CHECK_BIN == SIM_COLLISION_CHECK_WARNING_ONLY)
+      $display("Error: [Unisim %s-14] Memory Collision at time %.3f ns.\nA WRITE on port B (%h) occured during the READ window on port A (%h). Instance: %m", MODULE_NAME, $time/1000.0, wr_addr_b, rd_addr_a_last);
+    else if(SIM_COLLISION_CHECK_BIN == SIM_COLLISION_CHECK_GENERATE_X_ONLY) begin
+      wr_b_rd_a_coll <= #10 1'b1;
+      wr_b_rd_a_coll <= #100 1'b0;
+    end
+  end
+end
+
+always @(posedge CLKARDCLK_in) begin
+  if (mem_rd_en_a === 1'b1 && ~glblGSR && clkb_toggled && (SIM_COLLISION_CHECK_BIN != SIM_COLLISION_CHECK_NONE)) begin
+    if (coll_win_rd_clk_a_max) begin
+      coll_win_rd_clk_a_max = 1'b0;
+      if (clks_done) clka_changed = 1'b1;
+    end else if (clks_done) begin
+      clka_changed = 1'b0;
+      coll_win_rd_clk_a_min <= #1 1'b1;
+      coll_win_rd_clk_a_max <= #99 1'b1;
+      coll_win_rd_clk_a_min <= #(t_coll_min) 1'b0;
+      coll_win_rd_clk_a_max <= #(t_coll_max) 1'b0;
+    end
+  end
+end
+
+//always @(posedge coll_rd_a_wr_b_sim) begin
+//  if (~wr_b_data_matches_rd_a_data && (WRITE_MODE_B_BIN != WRITE_MODE_B_READ_FIRST)) begin
+//    if(SIM_COLLISION_CHECK_BIN == SIM_COLLISION_CHECK_ALL) begin
+//      $display("Error: [Unisim %s-15] Memory Collision at time %.3f ns.\nA simultaneous READ on port A (%h) occured during a WRITE on port B (%h).\nThe WRITE was successful but the READ may be corrupted. Instance: %m", MODULE_NAME, $time/1000.0, rd_addr_a, wr_addr_b);
+//      rd_a_wr_b_coll <= #10  1'b1;
+//      rd_a_wr_b_coll <= #100 1'b0;
+//    end
+//    else if(SIM_COLLISION_CHECK_BIN == SIM_COLLISION_CHECK_WARNING_ONLY)
+//      $display("Error: [Unisim %s-16] Memory Collision at time %.3f ns.\nA simultaneous READ on port A (%h) occured during a WRITE on port B (%h). Instance: %m", MODULE_NAME, $time/1000.0, rd_addr_a, wr_addr_b);
+//    if(SIM_COLLISION_CHECK_BIN == SIM_COLLISION_CHECK_GENERATE_X_ONLY) begin
+//      rd_a_wr_b_coll <= #10  1'b1;
+//      rd_a_wr_b_coll <= #100 1'b0;
+//    end
+//  end
+//end
+
+always @(posedge coll_rd_a_wr_b) begin
+  if (~wr_b_data_matches_rd_a_data) begin
+    if(SIM_COLLISION_CHECK_BIN == SIM_COLLISION_CHECK_ALL) begin
+      $display("Error: [Unisim %s-17] Memory Collision at time %.3f ns.\nA READ on port A (%h) occured during the WRITE window on port B (%h).\nThe WRITE was successful but the READ may be corrupted. Instance: %m", MODULE_NAME, $time/1000.0, rd_addr_a, wr_addr_b_last);
+      rd_a_wr_b_coll <= #10 1'b1;
+      rd_a_wr_b_coll <= #100 1'b0;
+    end
+    else if(SIM_COLLISION_CHECK_BIN == SIM_COLLISION_CHECK_WARNING_ONLY)
+      $display("Error: [Unisim %s-18] Memory Collision at time %.3f ns.\nA READ on port A (%h) occured during the WRITE window on port B (%h). Instance: %m", MODULE_NAME, $time/1000.0, rd_addr_a, wr_addr_b_last);
+    else if(SIM_COLLISION_CHECK_BIN == SIM_COLLISION_CHECK_GENERATE_X_ONLY) begin
+      rd_a_wr_b_coll <= #10 1'b1;
+      rd_a_wr_b_coll <= #100 1'b0;
+    end
+  end
+end
+
+always @(posedge CLKBWRCLK_in) begin
+  if (mem_rd_en_b === 1'b1 && ~glblGSR && clka_toggled && (SIM_COLLISION_CHECK_BIN != SIM_COLLISION_CHECK_NONE) && ~sdp_mode) begin
+    if (coll_win_rd_clk_b_max) begin
+      coll_win_rd_clk_b_max = 1'b0;
+      if (clks_done) clkb_changed = 1'b1;
+    end else if (clks_done) begin
+      clkb_changed = 1'b0;
+      coll_win_rd_clk_b_min <= #1 1'b1;
+      coll_win_rd_clk_b_max <= #99 1'b1;
+      coll_win_rd_clk_b_min <= #(t_coll_min) 1'b0;
+      coll_win_rd_clk_b_max <= #(t_coll_max) 1'b0;
+    end
+  end
+end
+
+
+always @(posedge coll_rd_b_wr_a) begin
+  if (~wr_a_data_matches_rd_b_data) begin
+    if(SIM_COLLISION_CHECK_BIN == SIM_COLLISION_CHECK_ALL) begin
+      $display("Error: [Unisim %s-21] Memory Collision at time %.3f ns.\nA READ on port B (%h) occured during the WRITE window on port A (%h).\nThe WRITE was successful but the READ may be corrupted. Instance: %m", MODULE_NAME, $time/1000.0, rd_addr_b, wr_addr_a_last);
+      rd_b_wr_a_coll <= #10  1'b1;
+      rd_b_wr_a_coll <= #100 1'b0;
+    end
+    else if(SIM_COLLISION_CHECK_BIN == SIM_COLLISION_CHECK_WARNING_ONLY)
+      $display("Error: [Unisim %s-22] Memory Collision at time %.3f ns.\nA READ on port B (%h) occured during the WRITE window on port A (%h). Instance: %m", MODULE_NAME, $time/1000.0, rd_addr_b, wr_addr_a_last);
+    else if(SIM_COLLISION_CHECK_BIN == SIM_COLLISION_CHECK_GENERATE_X_ONLY) begin
+      rd_b_wr_a_coll <= #10  1'b1;
+      rd_b_wr_a_coll <= #100 1'b0;
+    end
+  end
+end
+
+// output register
+   always @ (*) begin
+     if (((CASCADE_ORDER_A_BIN == CASCADE_ORDER_A_LAST) ||
+          (CASCADE_ORDER_A_BIN == CASCADE_ORDER_A_MIDDLE)) &&
+          CASOREGIMUXA_reg) mem_a_reg_mux = {CASDINB_in, CASDINA_in};
+     else if (mem_wr_en_a_wf) mem_a_reg_mux = mem_rd_a_wf;
+     else if (EN_ECC_PIPE_BIN == EN_ECC_PIPE_TRUE) mem_a_reg_mux = mem_a_pipe;
+     else mem_a_reg_mux = mem_a_lat;
+   end
+   always @ (*) begin
+     if  (((CASCADE_ORDER_A_BIN == CASCADE_ORDER_A_LAST) ||
+           (CASCADE_ORDER_A_BIN == CASCADE_ORDER_A_MIDDLE)) &&
+          CASOREGIMUXA_reg) memp_a_reg_mux = {CASDINPB_in, CASDINPA_in};
+     else if (mem_wr_en_a_wf) memp_a_reg_mux = memp_rd_a_wf;
+     else if (EN_ECC_PIPE_BIN == EN_ECC_PIPE_TRUE) memp_a_reg_mux = memp_a_pipe;
+     else memp_a_reg_mux = memp_a_lat;
+   end
+
+   always @ (posedge CLKARDCLK_in or posedge INIT_MEM or glblGSR) begin
+      if (glblGSR || INIT_MEM) begin
+         {memp_a_reg, mem_a_reg} <= #100 INIT_A_int;
+         end
+      else if (RSTREG_A_int) begin
+         {memp_a_reg, mem_a_reg} <= #100 SRVAL_A_int;
+         end
+      else if (REGCE_A_int) begin
+         mem_a_reg <= #100 mem_a_reg_mux;
+         memp_a_reg <= #100 memp_a_reg_mux;
+         end
+      end
+
+   always @ (*) begin
+     if (((CASCADE_ORDER_B_BIN == CASCADE_ORDER_B_LAST) ||
+          (CASCADE_ORDER_B_BIN == CASCADE_ORDER_B_MIDDLE)) &&
+         CASOREGIMUXB_reg) mem_b_reg_mux = CASDINB_in;
+     else if (mem_wr_en_b_wf) mem_b_reg_mux = mem_rd_b_wf;
+     else mem_b_reg_mux = mem_b_lat;
+   end
+   always @ (*) begin
+     if (((CASCADE_ORDER_B_BIN == CASCADE_ORDER_B_LAST) ||
+          (CASCADE_ORDER_B_BIN == CASCADE_ORDER_B_MIDDLE)) &&
+         CASOREGIMUXB_reg) memp_b_reg_mux = CASDINPB_in;
+     else if (mem_wr_en_b_wf) memp_b_reg_mux = memp_rd_b_wf;
+     else memp_b_reg_mux = memp_b_lat;
+   end
+   always @ (posedge CLKBWRCLK_in or posedge INIT_MEM or glblGSR) begin
+      if (glblGSR || INIT_MEM || sdp_mode) begin
+         {memp_b_reg, mem_b_reg} <= #100 INIT_B_int;
+         end
+      else if (RSTREG_B_int) begin
+         {memp_b_reg, mem_b_reg} <= #100 SRVAL_B_int;
+         end
+      else if (REGCE_B_int) begin
+         mem_b_reg <= #100 mem_b_reg_mux;
+         memp_b_reg <= #100 memp_b_reg_mux;
+         end
+      end
 
 // bit err reg
-   if (SIM_COLLISION_CHECK_REG == "NONE" && EN_ECC_WRITE_REG == "FALSE" && EN_ECC_PIPE_REG == "FALSE") begin : fixed_dormant_guards_3
-
-end else begin : native_dormant_guards_3
-
-end
+   always @ (posedge CLKARDCLK_in or glblGSR) begin
+      if (glblGSR || mem_rst_a) begin
+         dbit_reg <= 1'b0;
+         sbit_reg <= 1'b0;
+         r_a_ecc_reg <= 9'h0;
+         end
+      else if (REGCE_A_int) begin
+         dbit_reg <= dbit_ecc;
+         sbit_reg <= sbit_ecc;
+         r_a_ecc_reg <= r_a_ecc_ecc;
+         end
+      end
 
 // ecc pipe register
-   if (SIM_COLLISION_CHECK_REG == "NONE" && EN_ECC_WRITE_REG == "FALSE" && EN_ECC_PIPE_REG == "FALSE") begin : fixed_dormant_guards_4
-
-end else begin : native_dormant_guards_4
-end
+   always @ (posedge CLKARDCLK_in or posedge INIT_MEM or glblGSR) begin
+      if (glblGSR || INIT_MEM) begin
+         {memp_a_pipe, mem_a_pipe} <= #100 INIT_A_int;
+         dbit_pipe <= #100 1'b0;
+         sbit_pipe <= #100 1'b0;
+         r_a_ecc_pipe <= #100 9'b0;
+         end
+      else if (WREN_ecc) begin
+         mem_a_pipe <= #100 mem_a_lat;
+         memp_a_pipe <= #100 memp_a_lat;
+         dbit_pipe <= #100 dbit_lat;
+         sbit_pipe <= #100 sbit_lat;
+         r_a_ecc_pipe <= #100 r_a_ecc_lat;
+         end
+      end
 
 // read engine
    always @ (posedge CLKARDCLK_in) begin
-      begin
+     if ((WRITE_MODE_A_BIN == WRITE_MODE_A_WRITE_FIRST) && ~sdp_mode && mem_rd_en_a && ~glblGSR) begin
        mem_wr_en_a_wf <= mem_wr_en_a && ~mem_rst_a;
      end
    end
 
    always @ (posedge CLKBWRCLK_in) begin
-      begin
+     if ((WRITE_MODE_B_BIN == WRITE_MODE_B_WRITE_FIRST) && mem_rd_en_b && ~glblGSR) begin
        mem_wr_en_b_wf <= mem_wr_en_b && ~mem_rst_b;
      end
    end
 
-   if (SIM_COLLISION_CHECK_REG == "NONE" && EN_ECC_WRITE_REG == "FALSE" && EN_ECC_PIPE_REG == "FALSE") begin : fixed_dormant_guards_5
-always @ (wr_a_wf_event or INIT_MEM) begin
-       if (~(coll_rd_a_wr_b || coll_wr_b_rd_a || coll_wr_b_rd_a_sim)) begin
-         for (raw=0;raw<(rd_loops_f-2*(rd_loops_f/8));raw=raw+1) begin
-            mem_rd_a_wf[raw] <= mem [rd_addr_a+raw+2*(raw/6)];
+   always @ (wr_a_wf_event or INIT_MEM) begin
+      if (coll_wr_sim || coll_wr_b_wr_a || coll_wr_a_wr_b) begin
+         for (raw=0;raw<rd_loops_f;raw=raw+1) begin
+            mem_rd_a_wf[raw] <= 1'bx;
          end
-         begin end
+         if (rd_loops_f >= 8) begin
+           for (raw=0;raw<rd_loops_f/8;raw=raw+1) begin
+             memp_rd_a_wf[raw] <= 1'bx;
+           end
+         end
+      end else if (~(coll_rd_a_wr_b || coll_wr_b_rd_a || coll_wr_b_rd_a_sim)) begin
+         for (raw=0;raw<rd_loops_f;raw=raw+1) begin
+            mem_rd_a_wf[raw] <= mem [rd_addr_a+raw];
+         end
+         if (rd_loops_f >= 8) begin
+           for (raw=0;raw<rd_loops_f/8;raw=raw+1) begin
+             memp_rd_a_wf[raw] <= memp [(rd_addr_a/8)+raw];
+           end
+         end
       end
    end
-end else begin : native_dormant_guards_5
-end
 
 //   always @ (rd_addr_a or mem_rd_en_a or mem_rst_a or wr_a_event or wr_b_event or posedge coll_win_rd_clk_b_min or INIT_MEM) begin
 //   always @ (rd_addr_a or mem_rd_en_a or mem_rst_a or wr_a_event or wr_b_event or posedge wr_b_wr_a_coll or INIT_MEM) begin
    always @ (rd_addr_a or mem_rd_en_a or mem_rst_a or wr_a_event or wr_b_event or INIT_MEM) begin
       if ((mem_rd_en_a || INIT_MEM) && ~mem_rst_a) begin
-         for (raa=0;raa<(rd_loops_a-2*(rd_loops_a/8));raa=raa+1) begin
-           ram_rd_a[raa] = mem [rd_addr_a+raa+2*(raa/6)];
+         for (raa=0;raa<rd_loops_a;raa=raa+1) begin
+           ram_rd_a[raa] = mem [rd_addr_a+raa];
          end
-         begin end
-      end
-   end
-
-   generate if (EN_ECC_READ_REG == "FALSE") begin : ecc_disabled_read_latch
-if (SIM_COLLISION_CHECK_REG == "NONE" && EN_ECC_WRITE_REG == "FALSE" && EN_ECC_PIPE_REG == "FALSE") begin : fixed_dormant_guards_6
-always @(posedge CLKARDCLK_in or posedge INIT_MEM or posedge glblGSR or posedge wr_b_rd_a_coll or posedge rd_a_wr_b_coll or posedge wr_a_wr_b_coll or posedge wr_b_wr_a_coll) begin
-      if (glblGSR || INIT_MEM) begin
-         mem_is_rst_a <= 1'b0;
-         for (ra=0;ra<(rd_loops_a-2*(rd_loops_a/8));ra=ra+1) begin
-            mem_a_lat[ra] <= #100 (COMPACT_ZERO_INIT ? {{4{INIT_A_int[1]}},{4{INIT_A_int[0]}},{32{INIT_A_int[1]}},{32{INIT_A_int[0]}}} : INIT_A_int) >> (ra+2*(ra/6));
-            begin end
-         end
-         ;
-      end
-      else  if (mem_rst_a) begin
-         if (~mem_is_rst_a) begin
-           mem_is_rst_a <= 1'b1;
-           for (ra=0;ra<(rd_loops_a-2*(rd_loops_a/8));ra=ra+1) begin
-             mem_a_lat[ra] <= #100 (COMPACT_ZERO_INIT ? {{4{SRVAL_A_int[1]}},{4{SRVAL_A_int[0]}},{32{SRVAL_A_int[1]}},{32{SRVAL_A_int[0]}}} : SRVAL_A_int) >> (ra+2*(ra/6));
-             begin end
+         if (rd_loops_a >= 8) begin
+           for (raa=0;raa<rd_loops_a/8;raa=raa+1) begin
+             ramp_rd_a[raa] = memp [(rd_addr_a/8)+raa];
            end
          end
       end
-      else   begin
-        mem_is_rst_a <= 1'b0;
-        begin
-           begin
-            mem_a_lat   <= #100 ram_rd_a;
-;
+   end
+
+   always @(posedge CLKARDCLK_in or posedge INIT_MEM or posedge glblGSR or posedge wr_b_rd_a_coll or posedge rd_a_wr_b_coll or posedge wr_a_wr_b_coll or posedge wr_b_wr_a_coll) begin
+      if (glblGSR || INIT_MEM) begin
+         mem_is_rst_a <= 1'b0;
+         for (ra=0;ra<rd_loops_a;ra=ra+1) begin
+            mem_a_lat[ra] <= #100 INIT_A_int >> ra;
+            if (ra<rd_loops_a/8) begin
+               memp_a_lat[ra] <= #100 INIT_A_int >> (D_WIDTH+ra);
+            end
+         end
+         first_read <= 1'b0;
+      end
+      else if (SLEEP_A_int && mem_rd_en_a) begin
+         $display("Error: [Unisim %s-23] DRC : READ on port A attempted while in SLEEP mode at time %.3f ns. Instance: %m.", MODULE_NAME, $time/1000.0);
+         mem_is_rst_a <= 1'b0;
+         for (ra=0;ra<rd_loops_a;ra=ra+1) begin
+            mem_a_lat[ra] <= #100 1'bx;
+            if (ra<rd_loops_a/8) begin
+               memp_a_lat[ra] <= #100 1'bx;
+            end
+         end
+      end
+      else if (mem_rst_a && mem_rd_en_a) begin
+         if (~mem_is_rst_a) begin
+           mem_is_rst_a <= 1'b1;
+           for (ra=0;ra<rd_loops_a;ra=ra+1) begin
+             mem_a_lat[ra] <= #100 SRVAL_A_int >> ra;
+             if (ra<rd_loops_a/8) begin
+               memp_a_lat[ra]  <= #100 SRVAL_A_int >> (D_WIDTH+ra);
+             end
+           end
+         end
+      end
+      else if (rd_a_wr_b_coll || wr_b_rd_a_coll || wr_a_wr_b_coll || wr_b_wr_a_coll) begin
+        if (~wr_b_data_matches_rd_a_data &&
+            ((SIM_COLLISION_CHECK_BIN == SIM_COLLISION_CHECK_ALL) ||
+             (SIM_COLLISION_CHECK_BIN == SIM_COLLISION_CHECK_GENERATE_X_ONLY))) begin
+          mem_is_rst_a <= 1'b0;
+          for (ra=0;ra<rd_loops_a;ra=ra+1) begin
+             mem_a_lat[ra] <= #100 1'bx;
+             if (ra<rd_loops_a/8) begin
+                memp_a_lat[ra] <= #100 1'bx;
+             end
           end
         end
-         ;
+      end
+      else if (mem_rd_en_a) begin
+        mem_is_rst_a <= 1'b0;
+        if ((EN_ECC_READ_BIN == EN_ECC_READ_TRUE) && sbit_int) begin
+          if (wr_b_rd_a_addr_coll && coll_win_wr_clk_b_min && sdp_mode && (WRITE_MODE_B_BIN == WRITE_MODE_B_READ_FIRST)) begin
+//          if (coll_wr_b_rd_a_sim && sdp_mode && (WRITE_MODE_B_BIN == WRITE_MODE_B_READ_FIRST)) begin
+            {memp_a_lat, mem_a_lat} <= #100 fn_cor_bit(synd_ecc[6:0], mem_rd_b_rf, memp_rd_b_rf);
+          end
+          else begin
+            {memp_a_lat, mem_a_lat} <= #100 fn_cor_bit(synd_ecc[6:0], ram_rd_a, ramp_rd_a);
+          end
+        end
+        else begin
+          if (wr_b_rd_a_addr_coll && coll_win_wr_clk_b_min && sdp_mode && (WRITE_MODE_B_BIN == WRITE_MODE_B_READ_FIRST)) begin
+//          if (coll_wr_b_rd_a_sim && sdp_mode && (WRITE_MODE_B_BIN == WRITE_MODE_B_READ_FIRST)) begin
+            mem_a_lat   <= #100 mem_rd_b_rf;
+            memp_a_lat  <= #100 memp_rd_b_rf;
+          end
+          else begin
+            mem_a_lat   <= #100 ram_rd_a;
+            memp_a_lat  <= #100 ramp_rd_a;
+          end
+        end
+         first_read <= 1'b1;
       end
    end
-end else begin : native_dormant_guards_6
-end
-end else begin : ecc_disabled_read_latch_generic
-end endgenerate
 
-   if (SIM_COLLISION_CHECK_REG == "NONE" && EN_ECC_WRITE_REG == "FALSE" && EN_ECC_PIPE_REG == "FALSE") begin : fixed_dormant_guards_8
-always @ (wr_b_wf_event) begin
-       if (~(coll_rd_b_wr_a || coll_wr_a_rd_b || coll_wr_a_rd_b_sim)) begin
-        for (rbw=0;rbw<(rd_loops_f-2*(rd_loops_f/8));rbw=rbw+1) begin
-          mem_rd_b_wf[rbw] <= mem [rd_addr_b+rbw+2*(rbw/6)];
-          begin end
+   always @ (wr_b_wf_event) begin
+      if (coll_wr_sim || coll_wr_b_wr_a || coll_wr_a_wr_b) begin
+         for (rbw=0;rbw<rd_loops_f;rbw=rbw+1) begin
+            mem_rd_b_wf[rbw] <= 1'bx;
+         end
+         if (rd_loops_f >= 8) begin
+           for (rbw=0;rbw<rd_loops_f/8;rbw=rbw+1) begin
+             memp_rd_b_wf[rbw] <= 1'bx;
+           end
+         end
+      end else if (~(coll_rd_b_wr_a || coll_wr_a_rd_b || coll_wr_a_rd_b_sim)) begin
+        for (rbw=0;rbw<rd_loops_f;rbw=rbw+1) begin
+          mem_rd_b_wf[rbw] <= mem [rd_addr_b+rbw];
+          if (rbw<rd_loops_f/8) begin
+            memp_rd_b_wf[rbw] <= memp [(rd_addr_b/8)+rbw];
+          end
         end
       end
    end
-end else begin : native_dormant_guards_8
-end
 
    always @ (rd_addr_b or mem_rd_en_b or mem_rst_b or wr_b_event or wr_a_event or INIT_MEM) begin
       if ((mem_rd_en_b || INIT_MEM) && ~mem_rst_b) begin
-        for (rbb=0;rbb<(rd_loops_b-2*(rd_loops_b/8));rbb=rbb+1) begin
-          mem_rd_b[rbb] <= mem [rd_addr_b+rbb+2*(rbb/6)];
-          begin end
+        for (rbb=0;rbb<rd_loops_b;rbb=rbb+1) begin
+          mem_rd_b[rbb] <= mem [rd_addr_b+rbb];
+          if (rbb<rd_loops_b/8) begin
+            memp_rd_b[rbb] <= memp [(rd_addr_b/8)+rbb];
+          end
         end
       end
    end
 
-   if (SIM_COLLISION_CHECK_REG == "NONE" && EN_ECC_WRITE_REG == "FALSE" && EN_ECC_PIPE_REG == "FALSE") begin : fixed_dormant_guards_9
-always @(posedge CLKBWRCLK_in or posedge INIT_MEM or posedge glblGSR or posedge wr_a_rd_b_coll or posedge rd_b_wr_a_coll or posedge wr_a_wr_b_coll or posedge  wr_b_wr_a_coll) begin
+   always @(posedge CLKBWRCLK_in or posedge INIT_MEM or posedge glblGSR or posedge wr_a_rd_b_coll or posedge rd_b_wr_a_coll or posedge wr_a_wr_b_coll or posedge  wr_b_wr_a_coll) begin
       if (glblGSR || INIT_MEM) begin
          mem_is_rst_b <= 1'b0;
-         for (rb=0;rb<(rd_loops_b-2*(rd_loops_b/8));rb=rb+1) begin
-            mem_b_lat[rb] <= #100 (COMPACT_ZERO_INIT ? {36{INIT_B_int[0]}} : INIT_B_int) >> (rb+2*(rb/6));
-            begin end
+         for (rb=0;rb<rd_loops_b;rb=rb+1) begin
+            mem_b_lat[rb] <= #100 INIT_B_int >> rb;
+            if (rb<rd_loops_b/8) begin
+               memp_b_lat[rb] <= #100 INIT_B_int >> (D_WIDTH/2+rb);
+            end
          end
       end
-      else  if (mem_rst_b) begin
+      else if (SLEEP_B_int && mem_rd_en_b && ~sdp_mode) begin
+         $display("Error: [Unisim %s-24] DRC : READ on port B attempted while in SLEEP mode at time %.3f ns. Instance: %m.", MODULE_NAME, $time/1000.0);
+         mem_is_rst_b <= 1'b0;
+         for (rb=0;rb<rd_loops_b;rb=rb+1) begin
+            mem_b_lat[rb] <= #100 1'bx;
+            if (rb<rd_loops_b/8) begin
+               memp_b_lat[rb] <= #100 1'bx;
+            end
+         end
+      end
+      else if (mem_rst_b && mem_rd_en_b && ~sdp_mode) begin
          if (~mem_is_rst_b) begin
            mem_is_rst_b <= 1'b1;
-           for (rb=0;rb<(rd_loops_b-2*(rd_loops_b/8));rb=rb+1) begin
-              mem_b_lat[rb] <= #100 (COMPACT_ZERO_INIT ? {36{SRVAL_B_int[0]}} : SRVAL_B_int) >> (rb+2*(rb/6));
-              begin end
+           for (rb=0;rb<rd_loops_b;rb=rb+1) begin
+              mem_b_lat[rb] <= #100 SRVAL_B_int >> rb;
+              if (rb<rd_loops_b/8) begin
+                 memp_b_lat[rb] <= #100 SRVAL_B_int >> (D_WIDTH/2+rb);
+              end
            end
          end
       end
-      else   begin
+      else if (rd_b_wr_a_coll || wr_a_rd_b_coll || wr_a_wr_b_coll || wr_b_wr_a_coll) begin
         mem_is_rst_b <= 1'b0;
-        mem_b_lat <= #100 mem_rd_b;
-;
+        if (~wr_a_data_matches_rd_b_data &&
+            ((SIM_COLLISION_CHECK_BIN == SIM_COLLISION_CHECK_ALL) ||
+             (SIM_COLLISION_CHECK_BIN == SIM_COLLISION_CHECK_GENERATE_X_ONLY))) begin
+          for (rb=0;rb<rd_loops_b;rb=rb+1) begin
+             mem_b_lat[rb] <= #100 1'bx;
+             if (rb<rd_loops_b/8) begin
+                memp_b_lat[rb] <= #100 1'bx;
+             end
+          end
+        end
+      end
+      else if (mem_rd_en_b && ~sdp_mode) begin
+        mem_is_rst_b <= 1'b0;
+        mem_b_lat <= #100 mem_rd_b[D_WIDTH/2-1:0];
+        memp_b_lat <= #100 memp_rd_b[DP_WIDTH/2-1:0];
       end
    end
-end else begin : native_dormant_guards_9
-end
 
 // write engine
-   if (SIM_COLLISION_CHECK_REG == "NONE" && EN_ECC_WRITE_REG == "FALSE" && EN_ECC_PIPE_REG == "FALSE") begin : fixed_dormant_guards_10
-always @ (CLKARDCLK_in or mem_wr_a or memp_wr_a or mem_we_a or memp_we_a or wr_addr_a or mem_wr_en_a or posedge wr_a_wr_b_coll) begin
-      if (CLKARDCLK_in && mem_wr_en_a && ~glblGSR && ~sdp_mode) begin
-        begin
+   always @ (CLKARDCLK_in or mem_wr_a or memp_wr_a or mem_we_a or memp_we_a or wr_addr_a or mem_wr_en_a or posedge wr_a_wr_b_coll) begin
+     if (wr_a_wr_b_coll && ~glblGSR) begin
+       if (~wr_data_matches) begin
+         for (wa=0;wa<wr_loops_a;wa=wa+1) begin
+           if (mem_we_a[wa]) mem [wr_addr_a+wa] <= {mem_width{1'bx}};
+           if (wa<wr_loops_a/8) begin
+             if (memp_we_a[wa]) memp [(wr_addr_a/8)+wa] <= {memp_width{1'bx}};
+           end
+         end
+       end
+     end
+     else if (CLKARDCLK_in && mem_wr_en_a && ~glblGSR && ~sdp_mode) begin
+       if (SLEEP_A_int) begin
+         $display("Error: [Unisim %s-25] DRC : WRITE on port A attempted while in SLEEP mode at time %.3f ns. Instance: %m.", MODULE_NAME, $time/1000.0);
+       end
+       else begin
          for (wa=0;wa<wr_loops_a;wa=wa+1) begin
            if (mem_we_a[wa]) begin
              mem [wr_addr_a+wa] <= mem_wr_a[wa];
            end
          end
-         begin end
+         if (wr_loops_a >= 8) begin
+           for (wa=0;wa<wr_loops_a/8;wa=wa+1) begin
+             if (memp_we_a[wa]) begin
+               memp [(wr_addr_a/8)+wa] <= memp_wr_a[wa];
+             end
+           end
+         end
          wr_a_event <= ~wr_a_event;
          if (WRITE_MODE_A_BIN == WRITE_MODE_A_WRITE_FIRST) wr_a_wf_event <= ~wr_a_wf_event;
        end
      end
    end
-end else begin : native_dormant_guards_10
-end
 
-   generate if (READ_WIDTH_A_REG == 36 && READ_WIDTH_B_REG == 36 && WRITE_WIDTH_A_REG == 36 && WRITE_WIDTH_B_REG == 36 && INIT_FILE_REG == "NONE") begin : settled_native_write_b
-if (WRITE_MODE_B_REG == "WRITE_FIRST") begin : write_first_mode
-if (SIM_COLLISION_CHECK_REG == "NONE" && EN_ECC_WRITE_REG == "FALSE" && EN_ECC_PIPE_REG == "FALSE") begin : fixed_dormant_guards_11
-always @ (posedge CLKBWRCLK_in or posedge INIT_MEM or posedge wr_b_wr_a_coll) begin
+   always @ (posedge CLKBWRCLK_in or posedge INIT_MEM or posedge wr_b_wr_a_coll) begin
      if (INIT_MEM == 1'b1) begin
 // initialize memory
-       begin
+       if (INIT_FILE_REG != "NONE") begin
+         if (READ_WIDTH_A != READ_WIDTH_A_REG) begin
+          $display("Error: [Unisim %s-27] DRC : READ_WIDTH_A (%d) has been changed (%d) through write_attr function. In order to initialize memory via INIT_FILE (%s), the READ_WIDTH must be set by a static parameter. Instance: %m.", MODULE_NAME, READ_WIDTH_A, READ_WIDTH_A_REG, INIT_FILE_REG);
+         end else if (READ_WIDTH_B != READ_WIDTH_B_REG) begin
+          $display("Error: [Unisim %s-28] DRC : READ_WIDTH_B (%d) has been changed (%d) through write_attr function. In order to initialize memory via INIT_FILE (%s), the READ_WIDTH must be set by a static parameter. Instance: %m.", MODULE_NAME, READ_WIDTH_B, READ_WIDTH_B_REG, INIT_FILE_REG);
+         end else begin
+          read_init_file; 
+         end
+       end else begin
          for (j=0;j<128;j=j+1) begin
+           INIT_TMP = INIT_BIN[j];
            for (i=0;i<256;i=i+1) begin
-             mem [j*256+i] <= INIT_BIN[j][i];
+             mem [j*256+i] <= INIT_TMP[i];
            end
          end
        end
 // initialize memory p
        for (j=0;j<16;j=j+1) begin
+         INITP_TMP = INITP_BIN[j];
          for (i=0;i<256;i=i+1) begin
-;
+           memp [j*256+i] <= INITP_TMP[i];
          end
        end
      end
-     else  if (mem_wr_en_b) begin
-        begin
+     else if (wr_b_wr_a_coll && ~glblGSR) begin
+       if (~wr_data_matches) begin
+         for (wb=0;wb<wr_loops_b;wb=wb+1) begin
+           if (mem_we_b[wb]) mem [wr_addr_b+wb] <= {mem_width{1'bx}};
+           if (wb<wr_loops_b/8) begin
+             if (memp_we_b[wb]) memp [(wr_addr_b/8)+wb] <= {memp_width{1'bx}};
+           end
+         end
+       end
+     end
+     else if (mem_wr_en_b && ~glblGSR) begin
+       if (SLEEP_B_int) begin
+         $display("Error: [Unisim %s-26] DRC : WRITE on port B attempted while in SLEEP mode at time %.3f ns. Instance: %m.", MODULE_NAME, $time/1000.0);
+       end
+       else begin
 //         for (wb=0;wb<max_rd_loops;wb=wb+1) begin
-         begin end
+         for (wb=0;wb<rd_loops_f;wb=wb+1) begin
+           mem_rd_b_rf[wb]    <= mem [rd_addr_b+wb];
+//           if (wb<max_rd_loops/8) begin
+           if (wb<rd_loops_f/8) begin
+               memp_rd_b_rf[wb]        <= memp [rd_addr_b/8+wb];
+           end
+         end
          for (wb=0;wb<wr_loops_b;wb=wb+1) begin
            if (mem_we_b[wb]) begin
              mem [wr_addr_b+wb] <= mem_wr_b[wb];
            end
          end
-         begin
-           begin end
+         if (WRITE_WIDTH_B_BIN > WRITE_WIDTH_B_4) begin
+           for (wb=0;wb<wr_loops_b/8;wb=wb+1) begin
+             if (memp_we_b[wb]) begin
+               memp [(wr_addr_b/8)+wb] <= memp_wr_b[wb];
+             end
+           end
          end
          wr_b_event <= ~wr_b_event;
-         wr_b_wf_event <= ~wr_b_wf_event;
+         if (WRITE_MODE_B_BIN == WRITE_MODE_B_WRITE_FIRST) wr_b_wf_event <= ~wr_b_wf_event;
        end
      end
    end
-end else begin : native_dormant_guards_11
-end
-end else begin : other_write_mode
-end
-end else begin : generic_native_write_b
-end endgenerate
 
   assign mem_rm_douta = sdp_mode_rd ? {D_WIDTH{1'b0}} : {D_WIDTH{1'bx}}<<rd_loops_a;
-  
-
+  assign memp_rm_douta = sdp_mode_rd ? {DP_WIDTH{1'b0}} : {DP_WIDTH{1'bx}}<<rd_loops_a/8;
   assign mem_rm_doutb = sdp_mode_rd ? {D_WIDTH/2{1'b0}} : {D_WIDTH{1'bx}}<<rd_loops_b;
-  
-
+  assign memp_rm_doutb = sdp_mode_rd ? {DP_WIDTH/2{1'b0}} : {DP_WIDTH/2{1'bx}}<<rd_loops_b/8;
 
   always @(ADDRARDADDR_in or ADDRENA_int) begin
     if (ADDRENA_int == 1'b1) begin
@@ -2593,14 +3074,44 @@ end endgenerate
     end
   end
 
-  
+  always @(posedge CLKARDCLK_in or glblGSR) begin
+    if (mem_wr_en_a) begin
+      wr_addr_a_last <= wr_addr_a;
+    end
+    if (mem_rd_en_a) begin
+      rd_addr_a_last <= rd_addr_a;
+    end
+    if (glblGSR || mem_wr_en_a || mem_wr_en_b) begin
+      rd_addr_a_valid <= 1'b0;
+    end else if (mem_rd_en_a) begin
+      rd_addr_a_valid <= 1'b1;
+    end
+  end
 
-
-generate if (RDADDRCHANGEA_REG == "FALSE") begin : fixed_rdaddr_diag_a
-  
-
-end else begin : generic_rdaddr_diag_a
-end endgenerate
+  always @(posedge CLKARDCLK_in or glblGSR) begin
+    if (glblGSR || (RDADDRCHANGEA_BIN == RDADDRCHANGEA_FALSE)) begin
+      if (rd_addr_a_count != 0) begin
+         total_clks_a = $time/clk_period_a;
+         $display("Info: [Unisim %s-27] Power : RDADDRCHANGEA(%s) : (%d) READs were skipped out of (%d) total READs (%.2f %%) on port A. BRAM READ duty cycle (%.2f %%) in (%d) CLKA periods at time %.2f ns. Instance: %m.", MODULE_NAME, RDADDRCHANGEA, rd_addr_a_nocount, rd_addr_a_count, (rd_addr_a_nocount*100.0)/(rd_addr_a_count*1.0), (rd_addr_a_count*100.0)/(total_clks_a*1.0), total_clks_a, $time/1000.0);
+      end
+      rd_addr_a_nochange <= 1'b0;
+      rd_addr_a_count <= 0;
+      rd_addr_a_nocount <= 0;
+    end else if (mem_rd_en_a) begin
+      rd_addr_a_count <= rd_addr_a_count + 1;
+      if ((rd_addr_a_last === rd_addr_a) && rd_addr_a_valid) begin
+        rd_addr_a_nochange <= 1'b1;
+        rd_addr_a_nocount <= rd_addr_a_nocount + 1;
+      end else begin
+        rd_addr_a_nochange <= 1'b0;
+        rd_addr_a_nocount <= rd_addr_a_nocount;
+      end
+    end else if (mem_wr_en_a || mem_wr_en_b) begin
+      rd_addr_a_nochange <= 1'b0;
+      rd_addr_a_count <= rd_addr_a_count;
+      rd_addr_a_nocount <= rd_addr_a_nocount;
+    end
+  end
 
   always @(ADDRBWRADDR_in or ADDRARDADDR_in or ADDRENB_int or sdp_mode) begin
     if (ADDRENB_int == 1'b1) begin
@@ -2613,31 +3124,73 @@ end endgenerate
     end
   end
 
-  
+  always @(posedge CLKBWRCLK_in or glblGSR) begin
+    if (mem_wr_en_b) begin
+      wr_addr_b_last <= wr_addr_b;
+    end
+    if (mem_rd_en_b) begin
+      rd_addr_b_last <= rd_addr_b;
+    end
+    if (glblGSR || mem_wr_en_a || mem_wr_en_b) begin
+      rd_addr_b_valid <= 1'b0;
+    end else if (mem_rd_en_b) begin
+      rd_addr_b_valid <= 1'b1;
+    end
+  end
 
+  always @(posedge CLKBWRCLK_in or glblGSR) begin
+    if (glblGSR || (RDADDRCHANGEB_BIN == RDADDRCHANGEB_FALSE)) begin
+      if (rd_addr_b_count != 0) begin
+         total_clks_b = $time/clk_period_b;
+         $display("Info: [Unisim %s-28] Power : RDADDRCHANGEB(%s) : (%d) READs were skipped out of (%d) total READs (%.2f %%) on port B. BRAM READ duty cycle (%.2f %%) in (%d) CLKB periods at time %.2f ns. Instance: %m.", MODULE_NAME, RDADDRCHANGEB, rd_addr_b_nocount, rd_addr_b_count, (rd_addr_b_nocount*100.0)/(rd_addr_b_count*1.0), (rd_addr_b_count*100.0)/(total_clks_b*1.0), total_clks_b, $time/1000.0);
+      end
+      rd_addr_b_nochange <= 1'b0;
+      rd_addr_b_count <= 0;
+      rd_addr_b_nocount <= 0;
+    end else if (mem_rd_en_b) begin
+      rd_addr_b_count <= rd_addr_b_count + 1;
+      if ((rd_addr_b_last === rd_addr_b) && rd_addr_b_valid) begin
+        rd_addr_b_nochange <= 1'b1;
+        rd_addr_b_nocount <= rd_addr_b_nocount + 1;
+      end else begin
+        rd_addr_b_nochange <= 1'b0;
+        rd_addr_b_nocount <= rd_addr_b_nocount;
+      end
+    end else if (mem_wr_en_a || mem_wr_en_b) begin
+      rd_addr_b_nochange <= 1'b0;
+      rd_addr_b_count <= rd_addr_b_count;
+      rd_addr_b_nocount <= rd_addr_b_nocount;
+    end
+  end
 
-generate if (RDADDRCHANGEB_REG == "FALSE") begin : fixed_rdaddr_diag_b
-  
+  assign mem_rm_a = {D_WIDTH{1'b1}}>>(max_rd_loops-rd_loops_a);
+  assign mem_rm_b = {D_WIDTH{1'b1}}>>(max_rd_loops-rd_loops_b);
+  assign mem_wm_a = {D_WIDTH{1'b1}}>>(max_wr_loops-wr_loops_a);
+  assign mem_wm_b = {D_WIDTH{1'b1}}>>(max_wr_loops-wr_loops_b);
 
-end else begin : generic_rdaddr_diag_b
-end endgenerate
+  always @(*) begin
+    if (~sdp_mode && mem_wr_en_a && mem_rd_en_b && ~mem_wr_en_b && ~mem_rst_a && ~mem_rst_b && (SIM_COLLISION_CHECK_BIN != SIM_COLLISION_CHECK_NONE)) begin
+      if ((wr_addr_a_last & rd_addr_b_mask) == (rd_addr_b_last & wr_addr_a_mask)) wr_a_rd_b_addr_coll = 1'b1;
+      else wr_a_rd_b_addr_coll = 1'b0;
+    end
+    else wr_a_rd_b_addr_coll = 1'b0;
+  end
 
+  always @(*) begin
+    if (~sdp_mode && mem_wr_en_b && mem_wr_en_a && ~mem_rst_a && ~mem_rst_b && (SIM_COLLISION_CHECK_BIN != SIM_COLLISION_CHECK_NONE)) begin
+      if ((wr_addr_a_last & wr_addr_b_mask) == (wr_addr_b_last & wr_addr_a_mask)) wr_addr_coll = 1'b1;
+      else wr_addr_coll = 1'b0;
+      end
+    else wr_addr_coll = 1'b0;
+  end
 
-  generate if (SIM_COLLISION_CHECK_REG == "NONE") begin : fixed_wr_a_rd_b_addr_coll
-
-end else begin : generic_wr_a_rd_b_addr_coll
-end endgenerate
-
-  generate if (SIM_COLLISION_CHECK_REG == "NONE") begin : fixed_wr_addr_coll
-
-
-end else begin : generic_wr_addr_coll
-end endgenerate
-
-  generate if (SIM_COLLISION_CHECK_REG == "NONE") begin : fixed_wr_b_rd_a_addr_coll
-
-end else begin : generic_wr_b_rd_a_addr_coll
-end endgenerate
+  always @(*) begin
+    if (mem_wr_en_b && mem_rd_en_a && ~mem_wr_en_a && ~mem_rst_a && ~mem_rst_b && (SIM_COLLISION_CHECK_BIN != SIM_COLLISION_CHECK_NONE)) begin
+      if ((wr_addr_b_last & rd_addr_a_mask) == (rd_addr_a_last & wr_addr_b_mask)) wr_b_rd_a_addr_coll = 1'b1;
+      else wr_b_rd_a_addr_coll = 1'b0;
+      end
+    else wr_b_rd_a_addr_coll = 1'b0;
+  end
 
   always @ (WEA_in or glblGSR) begin
     mem_we_a = {{8{WEA_in[3]}},{8{WEA_in[2]}},{8{WEA_in[1]}},{8{WEA_in[0]}}};
@@ -2647,36 +3200,67 @@ end endgenerate
   always @ (WEBWE_in or glblGSR) begin
     mem_we_b = {{8{WEBWE_in[7]}},{8{WEBWE_in[6]}},{8{WEBWE_in[5]}},{8{WEBWE_in[4]}},
                         {8{WEBWE_in[3]}},{8{WEBWE_in[2]}},{8{WEBWE_in[1]}},{8{WEBWE_in[0]}}};
-    begin end
+    if (WRITE_WIDTH_B_BIN > WRITE_WIDTH_B_4) memp_we_b = WEBWE_in;
+    else  memp_we_b = 8'b0;
   end
 // eccparity is flopped
-generate if (EN_ECC_READ_REG == "TRUE" || EN_ECC_WRITE_REG == "TRUE") begin : native_write_syndrome
-end endgenerate
-
-generate if (EN_ECC_READ_REG == "FALSE") begin : ecc_disabled_syndrome
-    
-
-end else begin : ecc_disabled_syndrome_generic
-end endgenerate
-generate if (EN_ECC_READ_REG == "FALSE") begin : ecc_disabled_syndrome_xor
-    
-
-end else begin : ecc_disabled_syndrome_xor_generic
-end endgenerate
-    
-
-
-    generate if (EN_ECC_READ_REG == "FALSE") begin : ecc_disabled_error_latch
-
-
-end else begin : ecc_disabled_error_latch_generic
-end endgenerate
+    always @ (*) begin
+      if (EN_ECC_WRITE_BIN == EN_ECC_WRITE_FALSE) synd_wr = 8'b0; 
+      else begin
+        if (((CASCADE_ORDER_B_BIN == CASCADE_ORDER_B_LAST) ||
+             (CASCADE_ORDER_B_BIN == CASCADE_ORDER_B_MIDDLE)) && CASDIMUXB_in)
+         synd_wr = fn_ecc(encode, {CASDINB_in, CASDINA_in}, {CASDINPB_in, CASDINPA_in});
+        else
+         synd_wr = fn_ecc(encode, {DINBDIN_in, DINADIN_in}, {DINPBDINP_in, DINPADINP_in});
+      end
+    end
+    always @ (*) begin
+      if (EN_ECC_READ_BIN == EN_ECC_READ_TRUE) begin
+//        if (wr_b_rd_a_addr_coll && coll_win_wr_clk_b_min && sdp_mode && (WRITE_MODE_B_BIN == WRITE_MODE_B_READ_FIRST))
+        if (coll_wr_b_rd_a_sim && sdp_mode && (WRITE_MODE_B_BIN == WRITE_MODE_B_READ_FIRST))
+          synd_rd = fn_ecc(decode, mem_rd_b_rf, memp_rd_b_rf);
+        else
+          synd_rd = fn_ecc(decode, ram_rd_a, ramp_rd_a);
+      end
+      else synd_rd =  8'b0;
+    end
+    always @ (*) begin
+      if (EN_ECC_READ_BIN == EN_ECC_READ_TRUE) begin
+        if (wr_b_rd_a_addr_coll && coll_win_wr_clk_b_min && sdp_mode && (WRITE_MODE_B_BIN == WRITE_MODE_B_READ_FIRST))
+//        if (coll_wr_b_rd_a_sim && sdp_mode && (WRITE_MODE_B_BIN == WRITE_MODE_B_READ_FIRST))
+          synd_ecc = synd_rd ^ memp_rd_b_rf;
+        else
+          synd_ecc = synd_rd ^ ramp_rd_a;
+      end
+      else  synd_ecc = 8'b0;
+    end
+    assign sbit_int = (|synd_ecc &&  synd_ecc[7]);
+    assign dbit_int = (|synd_ecc && ~synd_ecc[7]);
+    always @(posedge CLKARDCLK_in) begin
+       if (mem_rd_en_a && mem_rst_a) begin
+         sbit_lat  <= 1'b0;
+         dbit_lat  <= 1'b0;
+         error_bit   <= 7'b0;
+         r_a_ecc_lat <= 9'b0;
+         end
+       else if (mem_rd_en_a && (EN_ECC_READ_BIN == EN_ECC_READ_TRUE)) begin
+         sbit_lat    <= sbit_int;
+         dbit_lat    <= dbit_int;
+         error_bit   <= synd_ecc[6:0];
+         r_a_ecc_lat <= rd_addr_a[ADDR_WIDTH-1:ADDR_WIDTH-9];
+         end
+       end
 
 //    assign {memp_a_ecc_cor, mem_a_ecc_cor} = sbit_int ?
-//            native_ecc_functions.fn_cor_bit(synd_ecc[6:0], mem_rd_a, memp_rd_a) :
+//            fn_cor_bit(synd_ecc[6:0], mem_rd_a, memp_rd_a) :
 //            {memp_rd_a, mem_rd_a};
 
-    
+    always @ (posedge CLKBWRCLK_in or glblGSR) begin
+      if(glblGSR || (EN_ECC_WRITE_BIN == EN_ECC_WRITE_FALSE))
+        eccparity_reg <= 8'h00;
+      else if (ENBWREN_in)
+        eccparity_reg <= synd_wr;
+    end
 
 `ifdef XIL_TIMING
   reg notifier;
@@ -2691,9 +3275,36 @@ end endgenerate
 `endif
 
   specify
+    (CASDINA *> CASDOUTA) = (0:0:0, 0:0:0);
+    (CASDINA *> DOUTADOUT) = (0:0:0, 0:0:0);
+    (CASDINB *> CASDOUTB) = (0:0:0, 0:0:0);
+    (CASDINB *> DOUTBDOUT) = (0:0:0, 0:0:0);
+    (CASDINPA *> CASDOUTPA) = (0:0:0, 0:0:0);
+    (CASDINPA *> DOUTPADOUTP) = (0:0:0, 0:0:0);
+    (CASDINPB *> CASDOUTPB) = (0:0:0, 0:0:0);
+    (CASDINPB *> DOUTPBDOUTP) = (0:0:0, 0:0:0);
+    (CASINDBITERR => CASOUTDBITERR) = (0:0:0, 0:0:0);
+    (CASINDBITERR => DBITERR) = (0:0:0, 0:0:0);
+    (CASINSBITERR => CASOUTSBITERR) = (0:0:0, 0:0:0);
+    (CASINSBITERR => SBITERR) = (0:0:0, 0:0:0);
+    (CLKARDCLK *> CASDOUTA) = (100:100:100, 100:100:100);
+    (CLKARDCLK *> CASDOUTB) = (100:100:100, 100:100:100);
+    (CLKARDCLK *> CASDOUTPA) = (100:100:100, 100:100:100);
+    (CLKARDCLK *> CASDOUTPB) = (100:100:100, 100:100:100);
     (CLKARDCLK *> DOUTADOUT) = (100:100:100, 100:100:100);
     (CLKARDCLK *> DOUTBDOUT) = (100:100:100, 100:100:100);
+    (CLKARDCLK *> DOUTPADOUTP) = (100:100:100, 100:100:100);
+    (CLKARDCLK *> DOUTPBDOUTP) = (100:100:100, 100:100:100);
+    (CLKARDCLK *> RDADDRECC) = (100:100:100, 100:100:100);
+    (CLKARDCLK => CASOUTDBITERR) = (100:100:100, 100:100:100);
+    (CLKARDCLK => CASOUTSBITERR) = (100:100:100, 100:100:100);
+    (CLKARDCLK => DBITERR) = (100:100:100, 100:100:100);
+    (CLKARDCLK => SBITERR) = (100:100:100, 100:100:100);
+    (CLKBWRCLK *> CASDOUTB) = (100:100:100, 100:100:100);
+    (CLKBWRCLK *> CASDOUTPB) = (100:100:100, 100:100:100);
     (CLKBWRCLK *> DOUTBDOUT) = (100:100:100, 100:100:100);
+    (CLKBWRCLK *> DOUTPBDOUTP) = (100:100:100, 100:100:100);
+    (CLKBWRCLK *> ECCPARITY) = (100:100:100, 100:100:100);
 `ifdef XIL_TIMING
     $period (negedge CLKARDCLK, 0:0:0, notifier);
     $period (negedge CLKBWRCLK, 0:0:0, notifier);
@@ -2701,70 +3312,286 @@ end endgenerate
     $period (posedge CLKBWRCLK, 0:0:0, notifier);
     $setuphold (negedge CLKARDCLK, negedge ADDRARDADDR, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, ADDRARDADDR_delay);
     $setuphold (negedge CLKARDCLK, negedge ADDRBWRADDR, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, ADDRBWRADDR_delay);
+    $setuphold (negedge CLKARDCLK, negedge ADDRENA, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, ADDRENA_delay);
+    $setuphold (negedge CLKARDCLK, negedge ADDRENB, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, ADDRENB_delay);
+    $setuphold (negedge CLKARDCLK, negedge CASDIMUXA, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, CASDIMUXA_delay);
+    $setuphold (negedge CLKARDCLK, negedge CASDIMUXB, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, CASDIMUXB_delay);
+    $setuphold (negedge CLKARDCLK, negedge CASDINA, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, CASDINA_delay);
+    $setuphold (negedge CLKARDCLK, negedge CASDINB, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, CASDINB_delay);
+    $setuphold (negedge CLKARDCLK, negedge CASDINPA, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, CASDINPA_delay);
+    $setuphold (negedge CLKARDCLK, negedge CASDINPB, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, CASDINPB_delay);
+    $setuphold (negedge CLKARDCLK, negedge CASDOMUXA, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, CASDOMUXA_delay);
+    $setuphold (negedge CLKARDCLK, negedge CASDOMUXB, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, CASDOMUXB_delay);
+    $setuphold (negedge CLKARDCLK, negedge CASDOMUXEN_A, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, CASDOMUXEN_A_delay);
+    $setuphold (negedge CLKARDCLK, negedge CASDOMUXEN_B, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, CASDOMUXEN_B_delay);
+    $setuphold (negedge CLKARDCLK, negedge CASINDBITERR, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, CASINDBITERR_delay);
+    $setuphold (negedge CLKARDCLK, negedge CASINSBITERR, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, CASINSBITERR_delay);
+    $setuphold (negedge CLKARDCLK, negedge CASOREGIMUXA, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, CASOREGIMUXA_delay);
+    $setuphold (negedge CLKARDCLK, negedge CASOREGIMUXB, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, CASOREGIMUXB_delay);
+    $setuphold (negedge CLKARDCLK, negedge CASOREGIMUXEN_A, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, CASOREGIMUXEN_A_delay);
+    $setuphold (negedge CLKARDCLK, negedge CASOREGIMUXEN_B, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, CASOREGIMUXEN_B_delay);
     $setuphold (negedge CLKARDCLK, negedge DINADIN, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, DINADIN_delay);
     $setuphold (negedge CLKARDCLK, negedge DINBDIN, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, DINBDIN_delay);
+    $setuphold (negedge CLKARDCLK, negedge DINPADINP, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, DINPADINP_delay);
+    $setuphold (negedge CLKARDCLK, negedge ECCPIPECE, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, ECCPIPECE_delay);
+    $setuphold (negedge CLKARDCLK, negedge ENARDEN, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, ENARDEN_delay);
+    $setuphold (negedge CLKARDCLK, negedge ENBWREN, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, ENBWREN_delay);
+    $setuphold (negedge CLKARDCLK, negedge INJECTDBITERR, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, INJECTDBITERR_delay);
+    $setuphold (negedge CLKARDCLK, negedge INJECTSBITERR, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, INJECTSBITERR_delay);
+    $setuphold (negedge CLKARDCLK, negedge REGCEAREGCE, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, REGCEAREGCE_delay);
+    $setuphold (negedge CLKARDCLK, negedge REGCEB, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, REGCEB_delay);
     $setuphold (negedge CLKARDCLK, negedge RSTRAMARSTRAM, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, RSTRAMARSTRAM_delay);
     $setuphold (negedge CLKARDCLK, negedge RSTRAMB, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, RSTRAMB_delay);
+    $setuphold (negedge CLKARDCLK, negedge RSTREGARSTREG, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, RSTREGARSTREG_delay);
+    $setuphold (negedge CLKARDCLK, negedge RSTREGB, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, RSTREGB_delay);
     $setuphold (negedge CLKARDCLK, negedge SLEEP, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, SLEEP_delay);
     $setuphold (negedge CLKARDCLK, negedge WEA, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, WEA_delay);
     $setuphold (negedge CLKARDCLK, negedge WEBWE, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, WEBWE_delay);
     $setuphold (negedge CLKARDCLK, posedge ADDRARDADDR, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, ADDRARDADDR_delay);
     $setuphold (negedge CLKARDCLK, posedge ADDRBWRADDR, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, ADDRBWRADDR_delay);
+    $setuphold (negedge CLKARDCLK, posedge ADDRENA, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, ADDRENA_delay);
+    $setuphold (negedge CLKARDCLK, posedge ADDRENB, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, ADDRENB_delay);
+    $setuphold (negedge CLKARDCLK, posedge CASDIMUXA, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, CASDIMUXA_delay);
+    $setuphold (negedge CLKARDCLK, posedge CASDIMUXB, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, CASDIMUXB_delay);
+    $setuphold (negedge CLKARDCLK, posedge CASDINA, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, CASDINA_delay);
+    $setuphold (negedge CLKARDCLK, posedge CASDINB, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, CASDINB_delay);
+    $setuphold (negedge CLKARDCLK, posedge CASDINPA, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, CASDINPA_delay);
+    $setuphold (negedge CLKARDCLK, posedge CASDINPB, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, CASDINPB_delay);
+    $setuphold (negedge CLKARDCLK, posedge CASDOMUXA, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, CASDOMUXA_delay);
+    $setuphold (negedge CLKARDCLK, posedge CASDOMUXB, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, CASDOMUXB_delay);
+    $setuphold (negedge CLKARDCLK, posedge CASDOMUXEN_A, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, CASDOMUXEN_A_delay);
+    $setuphold (negedge CLKARDCLK, posedge CASDOMUXEN_B, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, CASDOMUXEN_B_delay);
+    $setuphold (negedge CLKARDCLK, posedge CASINDBITERR, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, CASINDBITERR_delay);
+    $setuphold (negedge CLKARDCLK, posedge CASINSBITERR, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, CASINSBITERR_delay);
+    $setuphold (negedge CLKARDCLK, posedge CASOREGIMUXA, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, CASOREGIMUXA_delay);
+    $setuphold (negedge CLKARDCLK, posedge CASOREGIMUXB, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, CASOREGIMUXB_delay);
+    $setuphold (negedge CLKARDCLK, posedge CASOREGIMUXEN_A, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, CASOREGIMUXEN_A_delay);
+    $setuphold (negedge CLKARDCLK, posedge CASOREGIMUXEN_B, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, CASOREGIMUXEN_B_delay);
     $setuphold (negedge CLKARDCLK, posedge DINADIN, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, DINADIN_delay);
     $setuphold (negedge CLKARDCLK, posedge DINBDIN, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, DINBDIN_delay);
+    $setuphold (negedge CLKARDCLK, posedge DINPADINP, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, DINPADINP_delay);
+    $setuphold (negedge CLKARDCLK, posedge ECCPIPECE, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, ECCPIPECE_delay);
+    $setuphold (negedge CLKARDCLK, posedge ENARDEN, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, ENARDEN_delay);
+    $setuphold (negedge CLKARDCLK, posedge ENBWREN, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, ENBWREN_delay);
+    $setuphold (negedge CLKARDCLK, posedge INJECTDBITERR, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, INJECTDBITERR_delay);
+    $setuphold (negedge CLKARDCLK, posedge INJECTSBITERR, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, INJECTSBITERR_delay);
+    $setuphold (negedge CLKARDCLK, posedge REGCEAREGCE, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, REGCEAREGCE_delay);
+    $setuphold (negedge CLKARDCLK, posedge REGCEB, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, REGCEB_delay);
     $setuphold (negedge CLKARDCLK, posedge RSTRAMARSTRAM, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, RSTRAMARSTRAM_delay);
     $setuphold (negedge CLKARDCLK, posedge RSTRAMB, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, RSTRAMB_delay);
+    $setuphold (negedge CLKARDCLK, posedge RSTREGARSTREG, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, RSTREGARSTREG_delay);
+    $setuphold (negedge CLKARDCLK, posedge RSTREGB, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, RSTREGB_delay);
     $setuphold (negedge CLKARDCLK, posedge SLEEP, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, SLEEP_delay);
     $setuphold (negedge CLKARDCLK, posedge WEA, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, WEA_delay);
     $setuphold (negedge CLKARDCLK, posedge WEBWE, 0:0:0, 0:0:0, notifier,clkardclk_en_n,clkardclk_en_n, CLKARDCLK_delay, WEBWE_delay);
     $setuphold (negedge CLKBWRCLK, negedge ADDRARDADDR, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, ADDRARDADDR_delay);
     $setuphold (negedge CLKBWRCLK, negedge ADDRBWRADDR, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, ADDRBWRADDR_delay);
+    $setuphold (negedge CLKBWRCLK, negedge ADDRENA, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, ADDRENA_delay);
+    $setuphold (negedge CLKBWRCLK, negedge ADDRENB, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, ADDRENB_delay);
+    $setuphold (negedge CLKBWRCLK, negedge CASDIMUXA, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, CASDIMUXA_delay);
+    $setuphold (negedge CLKBWRCLK, negedge CASDIMUXB, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, CASDIMUXB_delay);
+    $setuphold (negedge CLKBWRCLK, negedge CASDINA, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, CASDINA_delay);
+    $setuphold (negedge CLKBWRCLK, negedge CASDINB, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, CASDINB_delay);
+    $setuphold (negedge CLKBWRCLK, negedge CASDINPA, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, CASDINPA_delay);
+    $setuphold (negedge CLKBWRCLK, negedge CASDINPB, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, CASDINPB_delay);
+    $setuphold (negedge CLKBWRCLK, negedge CASDOMUXA, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, CASDOMUXA_delay);
+    $setuphold (negedge CLKBWRCLK, negedge CASDOMUXB, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, CASDOMUXB_delay);
+    $setuphold (negedge CLKBWRCLK, negedge CASDOMUXEN_A, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, CASDOMUXEN_A_delay);
+    $setuphold (negedge CLKBWRCLK, negedge CASDOMUXEN_B, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, CASDOMUXEN_B_delay);
+    $setuphold (negedge CLKBWRCLK, negedge CASOREGIMUXA, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, CASOREGIMUXA_delay);
+    $setuphold (negedge CLKBWRCLK, negedge CASOREGIMUXB, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, CASOREGIMUXB_delay);
+    $setuphold (negedge CLKBWRCLK, negedge CASOREGIMUXEN_A, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, CASOREGIMUXEN_A_delay);
+    $setuphold (negedge CLKBWRCLK, negedge CASOREGIMUXEN_B, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, CASOREGIMUXEN_B_delay);
     $setuphold (negedge CLKBWRCLK, negedge DINADIN, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, DINADIN_delay);
     $setuphold (negedge CLKBWRCLK, negedge DINBDIN, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, DINBDIN_delay);
+    $setuphold (negedge CLKBWRCLK, negedge DINPADINP, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, DINPADINP_delay);
+    $setuphold (negedge CLKBWRCLK, negedge DINPBDINP, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, DINPBDINP_delay);
+    $setuphold (negedge CLKBWRCLK, negedge ENARDEN, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, ENARDEN_delay);
+    $setuphold (negedge CLKBWRCLK, negedge ENBWREN, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, ENBWREN_delay);
+    $setuphold (negedge CLKBWRCLK, negedge INJECTDBITERR, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, INJECTDBITERR_delay);
+    $setuphold (negedge CLKBWRCLK, negedge INJECTSBITERR, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, INJECTSBITERR_delay);
+    $setuphold (negedge CLKBWRCLK, negedge REGCEAREGCE, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, REGCEAREGCE_delay);
+    $setuphold (negedge CLKBWRCLK, negedge REGCEB, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, REGCEB_delay);
     $setuphold (negedge CLKBWRCLK, negedge RSTRAMARSTRAM, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, RSTRAMARSTRAM_delay);
     $setuphold (negedge CLKBWRCLK, negedge RSTRAMB, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, RSTRAMB_delay);
+    $setuphold (negedge CLKBWRCLK, negedge RSTREGARSTREG, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, RSTREGARSTREG_delay);
+    $setuphold (negedge CLKBWRCLK, negedge RSTREGB, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, RSTREGB_delay);
     $setuphold (negedge CLKBWRCLK, negedge WEA, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, WEA_delay);
     $setuphold (negedge CLKBWRCLK, negedge WEBWE, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, WEBWE_delay);
     $setuphold (negedge CLKBWRCLK, posedge ADDRARDADDR, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, ADDRARDADDR_delay);
     $setuphold (negedge CLKBWRCLK, posedge ADDRBWRADDR, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, ADDRBWRADDR_delay);
+    $setuphold (negedge CLKBWRCLK, posedge ADDRENA, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, ADDRENA_delay);
+    $setuphold (negedge CLKBWRCLK, posedge ADDRENB, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, ADDRENB_delay);
+    $setuphold (negedge CLKBWRCLK, posedge CASDIMUXA, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, CASDIMUXA_delay);
+    $setuphold (negedge CLKBWRCLK, posedge CASDIMUXB, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, CASDIMUXB_delay);
+    $setuphold (negedge CLKBWRCLK, posedge CASDINA, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, CASDINA_delay);
+    $setuphold (negedge CLKBWRCLK, posedge CASDINB, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, CASDINB_delay);
+    $setuphold (negedge CLKBWRCLK, posedge CASDINPA, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, CASDINPA_delay);
+    $setuphold (negedge CLKBWRCLK, posedge CASDINPB, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, CASDINPB_delay);
+    $setuphold (negedge CLKBWRCLK, posedge CASDOMUXA, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, CASDOMUXA_delay);
+    $setuphold (negedge CLKBWRCLK, posedge CASDOMUXB, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, CASDOMUXB_delay);
+    $setuphold (negedge CLKBWRCLK, posedge CASDOMUXEN_A, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, CASDOMUXEN_A_delay);
+    $setuphold (negedge CLKBWRCLK, posedge CASDOMUXEN_B, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, CASDOMUXEN_B_delay);
+    $setuphold (negedge CLKBWRCLK, posedge CASOREGIMUXA, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, CASOREGIMUXA_delay);
+    $setuphold (negedge CLKBWRCLK, posedge CASOREGIMUXB, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, CASOREGIMUXB_delay);
+    $setuphold (negedge CLKBWRCLK, posedge CASOREGIMUXEN_A, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, CASOREGIMUXEN_A_delay);
+    $setuphold (negedge CLKBWRCLK, posedge CASOREGIMUXEN_B, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, CASOREGIMUXEN_B_delay);
     $setuphold (negedge CLKBWRCLK, posedge DINADIN, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, DINADIN_delay);
     $setuphold (negedge CLKBWRCLK, posedge DINBDIN, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, DINBDIN_delay);
+    $setuphold (negedge CLKBWRCLK, posedge DINPADINP, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, DINPADINP_delay);
+    $setuphold (negedge CLKBWRCLK, posedge DINPBDINP, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, DINPBDINP_delay);
+    $setuphold (negedge CLKBWRCLK, posedge ENARDEN, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, ENARDEN_delay);
+    $setuphold (negedge CLKBWRCLK, posedge ENBWREN, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, ENBWREN_delay);
+    $setuphold (negedge CLKBWRCLK, posedge INJECTDBITERR, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, INJECTDBITERR_delay);
+    $setuphold (negedge CLKBWRCLK, posedge INJECTSBITERR, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, INJECTSBITERR_delay);
+    $setuphold (negedge CLKBWRCLK, posedge REGCEAREGCE, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, REGCEAREGCE_delay);
+    $setuphold (negedge CLKBWRCLK, posedge REGCEB, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, REGCEB_delay);
     $setuphold (negedge CLKBWRCLK, posedge RSTRAMARSTRAM, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, RSTRAMARSTRAM_delay);
     $setuphold (negedge CLKBWRCLK, posedge RSTRAMB, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, RSTRAMB_delay);
+    $setuphold (negedge CLKBWRCLK, posedge RSTREGARSTREG, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, RSTREGARSTREG_delay);
+    $setuphold (negedge CLKBWRCLK, posedge RSTREGB, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, RSTREGB_delay);
     $setuphold (negedge CLKBWRCLK, posedge WEA, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, WEA_delay);
     $setuphold (negedge CLKBWRCLK, posedge WEBWE, 0:0:0, 0:0:0, notifier,clkbwrclk_en_n,clkbwrclk_en_n, CLKBWRCLK_delay, WEBWE_delay);
     $setuphold (posedge CLKARDCLK, negedge ADDRARDADDR, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, ADDRARDADDR_delay);
     $setuphold (posedge CLKARDCLK, negedge ADDRBWRADDR, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, ADDRBWRADDR_delay);
+    $setuphold (posedge CLKARDCLK, negedge ADDRENA, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, ADDRENA_delay);
+    $setuphold (posedge CLKARDCLK, negedge ADDRENB, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, ADDRENB_delay);
+    $setuphold (posedge CLKARDCLK, negedge CASDIMUXA, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, CASDIMUXA_delay);
+    $setuphold (posedge CLKARDCLK, negedge CASDIMUXB, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, CASDIMUXB_delay);
+    $setuphold (posedge CLKARDCLK, negedge CASDINA, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, CASDINA_delay);
+    $setuphold (posedge CLKARDCLK, negedge CASDINB, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, CASDINB_delay);
+    $setuphold (posedge CLKARDCLK, negedge CASDINPA, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, CASDINPA_delay);
+    $setuphold (posedge CLKARDCLK, negedge CASDINPB, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, CASDINPB_delay);
+    $setuphold (posedge CLKARDCLK, negedge CASDOMUXA, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, CASDOMUXA_delay);
+    $setuphold (posedge CLKARDCLK, negedge CASDOMUXB, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, CASDOMUXB_delay);
+    $setuphold (posedge CLKARDCLK, negedge CASDOMUXEN_A, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, CASDOMUXEN_A_delay);
+    $setuphold (posedge CLKARDCLK, negedge CASDOMUXEN_B, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, CASDOMUXEN_B_delay);
+    $setuphold (posedge CLKARDCLK, negedge CASINDBITERR, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, CASINDBITERR_delay);
+    $setuphold (posedge CLKARDCLK, negedge CASINSBITERR, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, CASINSBITERR_delay);
+    $setuphold (posedge CLKARDCLK, negedge CASOREGIMUXA, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, CASOREGIMUXA_delay);
+    $setuphold (posedge CLKARDCLK, negedge CASOREGIMUXB, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, CASOREGIMUXB_delay);
+    $setuphold (posedge CLKARDCLK, negedge CASOREGIMUXEN_A, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, CASOREGIMUXEN_A_delay);
+    $setuphold (posedge CLKARDCLK, negedge CASOREGIMUXEN_B, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, CASOREGIMUXEN_B_delay);
     $setuphold (posedge CLKARDCLK, negedge DINADIN, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, DINADIN_delay);
     $setuphold (posedge CLKARDCLK, negedge DINBDIN, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, DINBDIN_delay);
+    $setuphold (posedge CLKARDCLK, negedge DINPADINP, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, DINPADINP_delay);
+    $setuphold (posedge CLKARDCLK, negedge ECCPIPECE, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, ECCPIPECE_delay);
+    $setuphold (posedge CLKARDCLK, negedge ENARDEN, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, ENARDEN_delay);
+    $setuphold (posedge CLKARDCLK, negedge ENBWREN, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, ENBWREN_delay);
+    $setuphold (posedge CLKARDCLK, negedge INJECTDBITERR, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, INJECTDBITERR_delay);
+    $setuphold (posedge CLKARDCLK, negedge INJECTSBITERR, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, INJECTSBITERR_delay);
+    $setuphold (posedge CLKARDCLK, negedge REGCEAREGCE, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, REGCEAREGCE_delay);
+    $setuphold (posedge CLKARDCLK, negedge REGCEB, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, REGCEB_delay);
     $setuphold (posedge CLKARDCLK, negedge RSTRAMARSTRAM, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, RSTRAMARSTRAM_delay);
     $setuphold (posedge CLKARDCLK, negedge RSTRAMB, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, RSTRAMB_delay);
+    $setuphold (posedge CLKARDCLK, negedge RSTREGARSTREG, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, RSTREGARSTREG_delay);
+    $setuphold (posedge CLKARDCLK, negedge RSTREGB, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, RSTREGB_delay);
     $setuphold (posedge CLKARDCLK, negedge SLEEP, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, SLEEP_delay);
     $setuphold (posedge CLKARDCLK, negedge WEA, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, WEA_delay);
     $setuphold (posedge CLKARDCLK, negedge WEBWE, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, WEBWE_delay);
     $setuphold (posedge CLKARDCLK, posedge ADDRARDADDR, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, ADDRARDADDR_delay);
     $setuphold (posedge CLKARDCLK, posedge ADDRBWRADDR, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, ADDRBWRADDR_delay);
+    $setuphold (posedge CLKARDCLK, posedge ADDRENA, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, ADDRENA_delay);
+    $setuphold (posedge CLKARDCLK, posedge ADDRENB, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, ADDRENB_delay);
+    $setuphold (posedge CLKARDCLK, posedge CASDIMUXA, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, CASDIMUXA_delay);
+    $setuphold (posedge CLKARDCLK, posedge CASDIMUXB, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, CASDIMUXB_delay);
+    $setuphold (posedge CLKARDCLK, posedge CASDINA, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, CASDINA_delay);
+    $setuphold (posedge CLKARDCLK, posedge CASDINB, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, CASDINB_delay);
+    $setuphold (posedge CLKARDCLK, posedge CASDINPA, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, CASDINPA_delay);
+    $setuphold (posedge CLKARDCLK, posedge CASDINPB, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, CASDINPB_delay);
+    $setuphold (posedge CLKARDCLK, posedge CASDOMUXA, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, CASDOMUXA_delay);
+    $setuphold (posedge CLKARDCLK, posedge CASDOMUXB, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, CASDOMUXB_delay);
+    $setuphold (posedge CLKARDCLK, posedge CASDOMUXEN_A, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, CASDOMUXEN_A_delay);
+    $setuphold (posedge CLKARDCLK, posedge CASDOMUXEN_B, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, CASDOMUXEN_B_delay);
+    $setuphold (posedge CLKARDCLK, posedge CASINDBITERR, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, CASINDBITERR_delay);
+    $setuphold (posedge CLKARDCLK, posedge CASINSBITERR, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, CASINSBITERR_delay);
+    $setuphold (posedge CLKARDCLK, posedge CASOREGIMUXA, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, CASOREGIMUXA_delay);
+    $setuphold (posedge CLKARDCLK, posedge CASOREGIMUXB, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, CASOREGIMUXB_delay);
+    $setuphold (posedge CLKARDCLK, posedge CASOREGIMUXEN_A, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, CASOREGIMUXEN_A_delay);
+    $setuphold (posedge CLKARDCLK, posedge CASOREGIMUXEN_B, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, CASOREGIMUXEN_B_delay);
     $setuphold (posedge CLKARDCLK, posedge DINADIN, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, DINADIN_delay);
     $setuphold (posedge CLKARDCLK, posedge DINBDIN, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, DINBDIN_delay);
+    $setuphold (posedge CLKARDCLK, posedge DINPADINP, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, DINPADINP_delay);
+    $setuphold (posedge CLKARDCLK, posedge ECCPIPECE, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, ECCPIPECE_delay);
+    $setuphold (posedge CLKARDCLK, posedge ENARDEN, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, ENARDEN_delay);
+    $setuphold (posedge CLKARDCLK, posedge ENBWREN, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, ENBWREN_delay);
+    $setuphold (posedge CLKARDCLK, posedge INJECTDBITERR, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, INJECTDBITERR_delay);
+    $setuphold (posedge CLKARDCLK, posedge INJECTSBITERR, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, INJECTSBITERR_delay);
+    $setuphold (posedge CLKARDCLK, posedge REGCEAREGCE, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, REGCEAREGCE_delay);
+    $setuphold (posedge CLKARDCLK, posedge REGCEB, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, REGCEB_delay);
     $setuphold (posedge CLKARDCLK, posedge RSTRAMARSTRAM, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, RSTRAMARSTRAM_delay);
     $setuphold (posedge CLKARDCLK, posedge RSTRAMB, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, RSTRAMB_delay);
+    $setuphold (posedge CLKARDCLK, posedge RSTREGARSTREG, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, RSTREGARSTREG_delay);
+    $setuphold (posedge CLKARDCLK, posedge RSTREGB, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, RSTREGB_delay);
     $setuphold (posedge CLKARDCLK, posedge SLEEP, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, SLEEP_delay);
     $setuphold (posedge CLKARDCLK, posedge WEA, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, WEA_delay);
     $setuphold (posedge CLKARDCLK, posedge WEBWE, 0:0:0, 0:0:0, notifier,clkardclk_en_p,clkardclk_en_p, CLKARDCLK_delay, WEBWE_delay);
     $setuphold (posedge CLKBWRCLK, negedge ADDRARDADDR, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, ADDRARDADDR_delay);
     $setuphold (posedge CLKBWRCLK, negedge ADDRBWRADDR, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, ADDRBWRADDR_delay);
+    $setuphold (posedge CLKBWRCLK, negedge ADDRENA, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, ADDRENA_delay);
+    $setuphold (posedge CLKBWRCLK, negedge ADDRENB, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, ADDRENB_delay);
+    $setuphold (posedge CLKBWRCLK, negedge CASDIMUXA, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, CASDIMUXA_delay);
+    $setuphold (posedge CLKBWRCLK, negedge CASDIMUXB, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, CASDIMUXB_delay);
+    $setuphold (posedge CLKBWRCLK, negedge CASDINA, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, CASDINA_delay);
+    $setuphold (posedge CLKBWRCLK, negedge CASDINB, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, CASDINB_delay);
+    $setuphold (posedge CLKBWRCLK, negedge CASDINPA, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, CASDINPA_delay);
+    $setuphold (posedge CLKBWRCLK, negedge CASDINPB, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, CASDINPB_delay);
+    $setuphold (posedge CLKBWRCLK, negedge CASDOMUXA, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, CASDOMUXA_delay);
+    $setuphold (posedge CLKBWRCLK, negedge CASDOMUXB, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, CASDOMUXB_delay);
+    $setuphold (posedge CLKBWRCLK, negedge CASDOMUXEN_A, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, CASDOMUXEN_A_delay);
+    $setuphold (posedge CLKBWRCLK, negedge CASDOMUXEN_B, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, CASDOMUXEN_B_delay);
+    $setuphold (posedge CLKBWRCLK, negedge CASOREGIMUXA, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, CASOREGIMUXA_delay);
+    $setuphold (posedge CLKBWRCLK, negedge CASOREGIMUXB, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, CASOREGIMUXB_delay);
+    $setuphold (posedge CLKBWRCLK, negedge CASOREGIMUXEN_A, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, CASOREGIMUXEN_A_delay);
+    $setuphold (posedge CLKBWRCLK, negedge CASOREGIMUXEN_B, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, CASOREGIMUXEN_B_delay);
     $setuphold (posedge CLKBWRCLK, negedge DINADIN, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, DINADIN_delay);
     $setuphold (posedge CLKBWRCLK, negedge DINBDIN, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, DINBDIN_delay);
+    $setuphold (posedge CLKBWRCLK, negedge DINPADINP, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, DINPADINP_delay);
+    $setuphold (posedge CLKBWRCLK, negedge DINPBDINP, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, DINPBDINP_delay);
+    $setuphold (posedge CLKBWRCLK, negedge ENARDEN, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, ENARDEN_delay);
+    $setuphold (posedge CLKBWRCLK, negedge ENBWREN, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, ENBWREN_delay);
+    $setuphold (posedge CLKBWRCLK, negedge INJECTDBITERR, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, INJECTDBITERR_delay);
+    $setuphold (posedge CLKBWRCLK, negedge INJECTSBITERR, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, INJECTSBITERR_delay);
+    $setuphold (posedge CLKBWRCLK, negedge REGCEAREGCE, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, REGCEAREGCE_delay);
+    $setuphold (posedge CLKBWRCLK, negedge REGCEB, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, REGCEB_delay);
     $setuphold (posedge CLKBWRCLK, negedge RSTRAMARSTRAM, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, RSTRAMARSTRAM_delay);
     $setuphold (posedge CLKBWRCLK, negedge RSTRAMB, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, RSTRAMB_delay);
+    $setuphold (posedge CLKBWRCLK, negedge RSTREGARSTREG, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, RSTREGARSTREG_delay);
+    $setuphold (posedge CLKBWRCLK, negedge RSTREGB, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, RSTREGB_delay);
     $setuphold (posedge CLKBWRCLK, negedge WEA, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, WEA_delay);
     $setuphold (posedge CLKBWRCLK, negedge WEBWE, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, WEBWE_delay);
     $setuphold (posedge CLKBWRCLK, posedge ADDRARDADDR, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, ADDRARDADDR_delay);
     $setuphold (posedge CLKBWRCLK, posedge ADDRBWRADDR, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, ADDRBWRADDR_delay);
+    $setuphold (posedge CLKBWRCLK, posedge ADDRENA, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, ADDRENA_delay);
+    $setuphold (posedge CLKBWRCLK, posedge ADDRENB, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, ADDRENB_delay);
+    $setuphold (posedge CLKBWRCLK, posedge CASDIMUXA, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, CASDIMUXA_delay);
+    $setuphold (posedge CLKBWRCLK, posedge CASDIMUXB, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, CASDIMUXB_delay);
+    $setuphold (posedge CLKBWRCLK, posedge CASDINA, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, CASDINA_delay);
+    $setuphold (posedge CLKBWRCLK, posedge CASDINB, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, CASDINB_delay);
+    $setuphold (posedge CLKBWRCLK, posedge CASDINPA, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, CASDINPA_delay);
+    $setuphold (posedge CLKBWRCLK, posedge CASDINPB, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, CASDINPB_delay);
+    $setuphold (posedge CLKBWRCLK, posedge CASDOMUXA, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, CASDOMUXA_delay);
+    $setuphold (posedge CLKBWRCLK, posedge CASDOMUXB, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, CASDOMUXB_delay);
+    $setuphold (posedge CLKBWRCLK, posedge CASDOMUXEN_A, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, CASDOMUXEN_A_delay);
+    $setuphold (posedge CLKBWRCLK, posedge CASDOMUXEN_B, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, CASDOMUXEN_B_delay);
+    $setuphold (posedge CLKBWRCLK, posedge CASOREGIMUXA, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, CASOREGIMUXA_delay);
+    $setuphold (posedge CLKBWRCLK, posedge CASOREGIMUXB, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, CASOREGIMUXB_delay);
+    $setuphold (posedge CLKBWRCLK, posedge CASOREGIMUXEN_A, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, CASOREGIMUXEN_A_delay);
+    $setuphold (posedge CLKBWRCLK, posedge CASOREGIMUXEN_B, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, CASOREGIMUXEN_B_delay);
     $setuphold (posedge CLKBWRCLK, posedge DINADIN, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, DINADIN_delay);
     $setuphold (posedge CLKBWRCLK, posedge DINBDIN, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, DINBDIN_delay);
+    $setuphold (posedge CLKBWRCLK, posedge DINPADINP, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, DINPADINP_delay);
+    $setuphold (posedge CLKBWRCLK, posedge DINPBDINP, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, DINPBDINP_delay);
+    $setuphold (posedge CLKBWRCLK, posedge ENARDEN, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, ENARDEN_delay);
+    $setuphold (posedge CLKBWRCLK, posedge ENBWREN, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, ENBWREN_delay);
+    $setuphold (posedge CLKBWRCLK, posedge INJECTDBITERR, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, INJECTDBITERR_delay);
+    $setuphold (posedge CLKBWRCLK, posedge INJECTSBITERR, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, INJECTSBITERR_delay);
+    $setuphold (posedge CLKBWRCLK, posedge REGCEAREGCE, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, REGCEAREGCE_delay);
+    $setuphold (posedge CLKBWRCLK, posedge REGCEB, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, REGCEB_delay);
     $setuphold (posedge CLKBWRCLK, posedge RSTRAMARSTRAM, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, RSTRAMARSTRAM_delay);
     $setuphold (posedge CLKBWRCLK, posedge RSTRAMB, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, RSTRAMB_delay);
+    $setuphold (posedge CLKBWRCLK, posedge RSTREGARSTREG, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, RSTREGARSTREG_delay);
+    $setuphold (posedge CLKBWRCLK, posedge RSTREGB, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, RSTREGB_delay);
     $setuphold (posedge CLKBWRCLK, posedge WEA, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, WEA_delay);
     $setuphold (posedge CLKBWRCLK, posedge WEBWE, 0:0:0, 0:0:0, notifier,clkbwrclk_en_p,clkbwrclk_en_p, CLKBWRCLK_delay, WEBWE_delay);
     $width (negedge CLKARDCLK, 0:0:0, 0, notifier);

@@ -224,6 +224,5 @@
     "Queue_28.sv",
     "TLMonitor_34.sv",
     "plusarg_reader.v"
-  ],
-  "d_comparison_policy": "tlplic_input_history_initialized_metadata_v1"
+  ]
 }

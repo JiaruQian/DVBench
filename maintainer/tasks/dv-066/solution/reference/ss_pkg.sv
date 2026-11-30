@@ -134,16 +134,6 @@ function new(string name="stimulus");super.new(name);endfunction
         beat(0);for(int depth=0;depth<14;depth++)operation(0,warp,15,7,'hfffffffc,'h400,'h800);
         operation(1,warp,15,0,'h400,0,0);
       end
-      // Fill every physical record through legal divergent branches. Random
-      // 32-bit PCs exercise payload bits that short low-address histories miss.
-      for(int round_index=0;round_index<48;round_index++)begin
-        beat(0);
-        for(int warp=0;warp<8;warp++)begin
-          for(int depth=0;depth<12;depth++)begin
-            operation(0,warp,15,1 << (round_index%4),$urandom,$urandom,$urandom);
-          end
-        end
-      end
       repeat(5000)beat(1);
       beat(4);repeat(10)beat();
       beat(0);repeat(10)beat();

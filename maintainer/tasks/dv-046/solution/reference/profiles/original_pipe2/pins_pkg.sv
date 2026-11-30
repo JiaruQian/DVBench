@@ -18,17 +18,7 @@ class pin_driver extends uvm_driver#(pin_item);
  virtual pins_if v;
  function new(string n,uvm_component p);super.new(n,p);endfunction
  function void build_phase(uvm_phase p);super.build_phase(p);if(!uvm_config_db#(virtual pins_if)::get(this,"","vif",v))`uvm_fatal("VIF","missing")endfunction
- task run_phase(uvm_phase p);
- pin_item t; bit pending=0; logic[119:0] held, driven;
- forever begin
-  seq_item_port.get_next_item(t); @(negedge v.clk_i); driven=t.d;
-  if(pending && driven[119] && !driven[3]) driven[118:4]=held[118:4];
-  v.drive_inputs=driven;
-  // Sample ready before the rising edge changes pipeline state.
-  #4; pending=driven[119] && !driven[3] && driven[4] && !v.actual[1]; held=driven;
-  @(posedge v.clk_i); #2; seq_item_port.item_done();
- end
- endtask
+ task run_phase(uvm_phase p);pin_item t;forever begin seq_item_port.get_next_item(t);@(negedge v.clk_i);v.drive_inputs=t.d;@(posedge v.clk_i);#2;seq_item_port.item_done();end endtask
 endclass
 class pin_monitor extends uvm_monitor;
  `uvm_component_utils(pin_monitor)

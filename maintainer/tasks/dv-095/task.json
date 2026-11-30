@@ -305,16 +305,5 @@
   ],
   "compile_timeout_seconds": 900,
   "simulation_timeout_seconds": 600,
-  "mutant_simulation_timeout_seconds": 1800,
-  "output_validity": {
-    "m_axis_c_tdata": {
-      "valid_port": "m_axis_c_tvalid",
-      "equals": "1"
-    },
-    "s_axil_rdata": {
-      "valid_port": "s_axil_rvalid",
-      "equals": "1"
-    }
-  },
-  "reference_submission": "solution/reference"
+  "mutant_simulation_timeout_seconds": 1800
 }

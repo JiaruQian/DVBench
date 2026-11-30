@@ -16,12 +16,5 @@
     1,
     7,
     42
-  ],
-  "maintenance_contract_revision": {
-    "id": "repair85-buffer-timing-v1",
-    "spec_changed": true,
-    "observable_behavior_changed": false,
-    "route": "REROLLOUT_13",
-    "reason": "Specify existing byte-staging and delayed beat-queue ready/valid timing"
-  }
+  ]
 }

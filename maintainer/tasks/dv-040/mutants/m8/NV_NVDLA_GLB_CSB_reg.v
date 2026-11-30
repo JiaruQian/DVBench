@@ -35,7 +35,24 @@ module NV_NVDLA_GLB_CSB_reg (
   ,sdp_done_mask1
   ,sdp_done_set0_trigger
   ,sdp_done_status0_trigger
-
+  ,bdma_done_set0
+  ,bdma_done_set1
+  ,cacc_done_set0
+  ,cacc_done_set1
+  ,cdma_dat_done_set0
+  ,cdma_dat_done_set1
+  ,cdma_wt_done_set0
+  ,cdma_wt_done_set1
+  ,cdp_done_set0
+  ,cdp_done_set1
+  ,pdp_done_set0
+  ,pdp_done_set1
+  ,rubik_done_set0
+  ,rubik_done_set1
+  ,sdp_done_set0
+  ,sdp_done_set1
+  ,bdma_done_status0
+  ,bdma_done_status1
   ,cacc_done_status0
   ,cacc_done_status1
   ,cdma_dat_done_status0
@@ -46,17 +63,19 @@ module NV_NVDLA_GLB_CSB_reg (
   ,cdp_done_status1
   ,pdp_done_status0
   ,pdp_done_status1
-
+  ,rubik_done_status0
+  ,rubik_done_status1
   ,sdp_done_status0
   ,sdp_done_status1
   );
-
-
-
-
-
+wire [7:0] major;
+wire [15:0] minor;
+wire [31:0] nvdla_glb_s_intr_mask_0_out;
+wire [31:0] nvdla_glb_s_intr_set_0_out;
+wire [31:0] nvdla_glb_s_intr_status_0_out;
+wire [31:0] nvdla_glb_s_nvdla_hw_version_0_out;
 wire [11:0] reg_offset_rd_int;
-
+wire [31:0] reg_offset_wr;
 // Register control interface
 output [31:0] reg_rd_data;
 input [11:0] reg_offset;
@@ -84,6 +103,24 @@ output sdp_done_mask1;
 output sdp_done_set0_trigger;
 output sdp_done_status0_trigger;
 // Read-only register inputs
+input bdma_done_set0;
+input bdma_done_set1;
+input cacc_done_set0;
+input cacc_done_set1;
+input cdma_dat_done_set0;
+input cdma_dat_done_set1;
+input cdma_wt_done_set0;
+input cdma_wt_done_set1;
+input cdp_done_set0;
+input cdp_done_set1;
+input pdp_done_set0;
+input pdp_done_set1;
+input rubik_done_set0;
+input rubik_done_set1;
+input sdp_done_set0;
+input sdp_done_set1;
+input bdma_done_status0;
+input bdma_done_status1;
 input cacc_done_status0;
 input cacc_done_status1;
 input cdma_dat_done_status0;
@@ -94,6 +131,8 @@ input cdp_done_status0;
 input cdp_done_status1;
 input pdp_done_status0;
 input pdp_done_status1;
+input rubik_done_status0;
+input rubik_done_status1;
 input sdp_done_status0;
 input sdp_done_status1;
 // wr_mask register inputs
@@ -120,37 +159,43 @@ reg rubik_done_mask0;
 reg rubik_done_mask1;
 reg sdp_done_mask0;
 reg sdp_done_mask1;
-
+assign reg_offset_wr = {20'b0 , reg_offset};
 // SCR signals
 // Address decode
-wire nvdla_glb_s_intr_mask_0_wren = (({20'b0 , reg_offset}) == (32'h4 & 32'h00000fff)) & reg_wr_en ; //spyglass disable UnloadedNet-ML //(W528)
-wire nvdla_glb_s_intr_set_0_wren = (({20'b0 , reg_offset}) == (32'h8 & 32'h00000fff)) & reg_wr_en ; //spyglass disable UnloadedNet-ML //(W528)
-wire nvdla_glb_s_intr_status_0_wren = (({20'b0 , reg_offset}) == (32'hc & 32'h00000fff)) & reg_wr_en ; //spyglass disable UnloadedNet-ML //(W528)
-wire nvdla_glb_s_nvdla_hw_version_0_wren = (({20'b0 , reg_offset}) == (32'h0 & 32'h00000fff)) & reg_wr_en ; //spyglass disable UnloadedNet-ML //(W528)
-
-
-
-
-
-
+wire nvdla_glb_s_intr_mask_0_wren = (reg_offset_wr == (32'h4 & 32'h00000fff)) & reg_wr_en ; //spyglass disable UnloadedNet-ML //(W528)
+wire nvdla_glb_s_intr_set_0_wren = (reg_offset_wr == (32'h8 & 32'h00000fff)) & reg_wr_en ; //spyglass disable UnloadedNet-ML //(W528)
+wire nvdla_glb_s_intr_status_0_wren = (reg_offset_wr == (32'hc & 32'h00000fff)) & reg_wr_en ; //spyglass disable UnloadedNet-ML //(W528)
+wire nvdla_glb_s_nvdla_hw_version_0_wren = (reg_offset_wr == (32'h0 & 32'h00000fff)) & reg_wr_en ; //spyglass disable UnloadedNet-ML //(W528)
+assign major = 8'h31;
+assign minor = 16'h3030;
+assign nvdla_glb_s_intr_mask_0_out[31:0] = { 10'b0, cacc_done_mask1, cacc_done_mask0, cdma_wt_done_mask1, cdma_wt_done_mask0, cdma_dat_done_mask1, cdma_dat_done_mask0, 6'b0, rubik_done_mask1, rubik_done_mask0, bdma_done_mask1, bdma_done_mask0, pdp_done_mask1, pdp_done_mask0, cdp_done_mask1, cdp_done_mask0, sdp_done_mask1, sdp_done_mask0 };
+assign nvdla_glb_s_intr_set_0_out[31:0] = { 10'b0, cacc_done_set1, cacc_done_set0, cdma_wt_done_set1, cdma_wt_done_set0, cdma_dat_done_set1, cdma_dat_done_set0, 6'b0, rubik_done_set1, rubik_done_set0, bdma_done_set1, bdma_done_set0, pdp_done_set1, pdp_done_set0, cdp_done_set1, cdp_done_set0, sdp_done_set1, sdp_done_set0 };
+assign nvdla_glb_s_intr_status_0_out[31:0] = { 10'b0, cacc_done_status1, cacc_done_status0, cdma_wt_done_status1, cdma_wt_done_status0, cdma_dat_done_status1, cdma_dat_done_status0, 6'b0, rubik_done_status1, rubik_done_status0, bdma_done_status1, bdma_done_status0, pdp_done_status1, pdp_done_status0, cdp_done_status1, cdp_done_status0, sdp_done_status1, sdp_done_status0 };
+assign nvdla_glb_s_nvdla_hw_version_0_out[31:0] = { 8'b0, minor, major };
 assign sdp_done_set0_trigger = nvdla_glb_s_intr_set_0_wren; //(W563)
 assign sdp_done_status0_trigger = nvdla_glb_s_intr_status_0_wren; //(W563)
 assign reg_offset_rd_int = reg_offset;
 // Output mux
 //spyglass disable_block W338, W263
-always @* begin
+always @(
+  reg_offset_rd_int
+  or nvdla_glb_s_intr_mask_0_out
+  or nvdla_glb_s_intr_set_0_out
+  or nvdla_glb_s_intr_status_0_out
+  or nvdla_glb_s_nvdla_hw_version_0_out
+  ) begin
   case (reg_offset_rd_int)
      (32'h4 & 32'h00000fff): begin
-                            reg_rd_data = ({ 10'b0, cacc_done_mask1, cacc_done_mask0, cdma_wt_done_mask1, cdma_wt_done_mask0, cdma_dat_done_mask1, cdma_dat_done_mask0, 6'b0, rubik_done_mask1, rubik_done_mask0, bdma_done_mask1, bdma_done_mask0, pdp_done_mask1, pdp_done_mask0, cdp_done_mask1, cdp_done_mask0, sdp_done_mask1, sdp_done_mask0 }) ;
+                            reg_rd_data = nvdla_glb_s_intr_mask_0_out ;
                             end
      (32'h8 & 32'h00000fff): begin
-                            reg_rd_data = ({ 10'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 6'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0 }) ;
+                            reg_rd_data = nvdla_glb_s_intr_set_0_out ;
                             end
      (32'hc & 32'h00000fff): begin
-                            reg_rd_data = ({ 10'b0, cacc_done_status1, cacc_done_status0, cdma_wt_done_status1, cdma_wt_done_status0, cdma_dat_done_status1, cdma_dat_done_status0, 6'b0, 1'b0, 1'b0, 1'b0, 1'b0, pdp_done_status1, pdp_done_status0, cdp_done_status1, cdp_done_status0, sdp_done_status1, sdp_done_status0 }) ;
+                            reg_rd_data = nvdla_glb_s_intr_status_0_out ;
                             end
      (32'h0 & 32'h00000fff): begin
-                            reg_rd_data = ({ 8'b0, (16'h3030), (8'h31) }) ;
+                            reg_rd_data = nvdla_glb_s_nvdla_hw_version_0_out ;
                             end
     default: reg_rd_data = {32{1'b0}};
   endcase
@@ -241,24 +286,24 @@ always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
   if (nvdla_glb_s_intr_mask_0_wren) begin
     sdp_done_mask1 <= reg_wr_data[1];
   end
-// Not generating flops for field NVDLA_GLB_S_INTR_SET_0::1'b0 (to be implemented outside)
-// Not generating flops for field NVDLA_GLB_S_INTR_SET_0::1'b0 (to be implemented outside)
-// Not generating flops for field NVDLA_GLB_S_INTR_SET_0::1'b0 (to be implemented outside)
-// Not generating flops for field NVDLA_GLB_S_INTR_SET_0::1'b0 (to be implemented outside)
-// Not generating flops for field NVDLA_GLB_S_INTR_SET_0::1'b0 (to be implemented outside)
-// Not generating flops for field NVDLA_GLB_S_INTR_SET_0::1'b0 (to be implemented outside)
-// Not generating flops for field NVDLA_GLB_S_INTR_SET_0::1'b0 (to be implemented outside)
-// Not generating flops for field NVDLA_GLB_S_INTR_SET_0::1'b0 (to be implemented outside)
-// Not generating flops for field NVDLA_GLB_S_INTR_SET_0::1'b0 (to be implemented outside)
-// Not generating flops for field NVDLA_GLB_S_INTR_SET_0::1'b0 (to be implemented outside)
-// Not generating flops for field NVDLA_GLB_S_INTR_SET_0::1'b0 (to be implemented outside)
-// Not generating flops for field NVDLA_GLB_S_INTR_SET_0::1'b0 (to be implemented outside)
-// Not generating flops for field NVDLA_GLB_S_INTR_SET_0::1'b0 (to be implemented outside)
-// Not generating flops for field NVDLA_GLB_S_INTR_SET_0::1'b0 (to be implemented outside)
-// Not generating flops for field NVDLA_GLB_S_INTR_SET_0::1'b0 (to be implemented outside)
-// Not generating flops for field NVDLA_GLB_S_INTR_SET_0::1'b0 (to be implemented outside)
-// Not generating flops for field NVDLA_GLB_S_INTR_STATUS_0::1'b0 (to be implemented outside)
-// Not generating flops for field NVDLA_GLB_S_INTR_STATUS_0::1'b0 (to be implemented outside)
+// Not generating flops for field NVDLA_GLB_S_INTR_SET_0::bdma_done_set0 (to be implemented outside)
+// Not generating flops for field NVDLA_GLB_S_INTR_SET_0::bdma_done_set1 (to be implemented outside)
+// Not generating flops for field NVDLA_GLB_S_INTR_SET_0::cacc_done_set0 (to be implemented outside)
+// Not generating flops for field NVDLA_GLB_S_INTR_SET_0::cacc_done_set1 (to be implemented outside)
+// Not generating flops for field NVDLA_GLB_S_INTR_SET_0::cdma_dat_done_set0 (to be implemented outside)
+// Not generating flops for field NVDLA_GLB_S_INTR_SET_0::cdma_dat_done_set1 (to be implemented outside)
+// Not generating flops for field NVDLA_GLB_S_INTR_SET_0::cdma_wt_done_set0 (to be implemented outside)
+// Not generating flops for field NVDLA_GLB_S_INTR_SET_0::cdma_wt_done_set1 (to be implemented outside)
+// Not generating flops for field NVDLA_GLB_S_INTR_SET_0::cdp_done_set0 (to be implemented outside)
+// Not generating flops for field NVDLA_GLB_S_INTR_SET_0::cdp_done_set1 (to be implemented outside)
+// Not generating flops for field NVDLA_GLB_S_INTR_SET_0::pdp_done_set0 (to be implemented outside)
+// Not generating flops for field NVDLA_GLB_S_INTR_SET_0::pdp_done_set1 (to be implemented outside)
+// Not generating flops for field NVDLA_GLB_S_INTR_SET_0::rubik_done_set0 (to be implemented outside)
+// Not generating flops for field NVDLA_GLB_S_INTR_SET_0::rubik_done_set1 (to be implemented outside)
+// Not generating flops for field NVDLA_GLB_S_INTR_SET_0::sdp_done_set0 (to be implemented outside)
+// Not generating flops for field NVDLA_GLB_S_INTR_SET_0::sdp_done_set1 (to be implemented outside)
+// Not generating flops for field NVDLA_GLB_S_INTR_STATUS_0::bdma_done_status0 (to be implemented outside)
+// Not generating flops for field NVDLA_GLB_S_INTR_STATUS_0::bdma_done_status1 (to be implemented outside)
 // Not generating flops for field NVDLA_GLB_S_INTR_STATUS_0::cacc_done_status0 (to be implemented outside)
 // Not generating flops for field NVDLA_GLB_S_INTR_STATUS_0::cacc_done_status1 (to be implemented outside)
 // Not generating flops for field NVDLA_GLB_S_INTR_STATUS_0::cdma_dat_done_status0 (to be implemented outside)
@@ -269,12 +314,12 @@ always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
 // Not generating flops for field NVDLA_GLB_S_INTR_STATUS_0::cdp_done_status1 (to be implemented outside)
 // Not generating flops for field NVDLA_GLB_S_INTR_STATUS_0::pdp_done_status0 (to be implemented outside)
 // Not generating flops for field NVDLA_GLB_S_INTR_STATUS_0::pdp_done_status1 (to be implemented outside)
-// Not generating flops for field NVDLA_GLB_S_INTR_STATUS_0::1'b0 (to be implemented outside)
-// Not generating flops for field NVDLA_GLB_S_INTR_STATUS_0::1'b0 (to be implemented outside)
+// Not generating flops for field NVDLA_GLB_S_INTR_STATUS_0::rubik_done_status0 (to be implemented outside)
+// Not generating flops for field NVDLA_GLB_S_INTR_STATUS_0::rubik_done_status1 (to be implemented outside)
 // Not generating flops for field NVDLA_GLB_S_INTR_STATUS_0::sdp_done_status0 (to be implemented outside)
 // Not generating flops for field NVDLA_GLB_S_INTR_STATUS_0::sdp_done_status1 (to be implemented outside)
-// Not generating flops for constant field NVDLA_GLB_S_NVDLA_HW_VERSION_0::(8'h31)
-// Not generating flops for constant field NVDLA_GLB_S_NVDLA_HW_VERSION_0::(16'h3030)
+// Not generating flops for constant field NVDLA_GLB_S_NVDLA_HW_VERSION_0::major
+// Not generating flops for constant field NVDLA_GLB_S_NVDLA_HW_VERSION_0::minor
   end
 end
 // spyglass enable_block STARC-2.10.1.6, NoConstWithXZ, W443
@@ -292,9 +337,9 @@ end
 always @(posedge nvdla_core_clk) begin
   if (reg_wr_en) begin
     case(reg_offset)
-      (32'h4 & 32'h00000fff): if (arreggen_dump) $display("%t:%m: reg wr: NVDLA_GLB_S_INTR_MASK_0 = 0x%h (old value: 0x%h, 0x%b))", $time, reg_wr_data, ({ 10'b0, cacc_done_mask1, cacc_done_mask0, cdma_wt_done_mask1, cdma_wt_done_mask0, cdma_dat_done_mask1, cdma_dat_done_mask0, 6'b0, rubik_done_mask1, rubik_done_mask0, bdma_done_mask1, bdma_done_mask0, pdp_done_mask1, pdp_done_mask0, cdp_done_mask1, cdp_done_mask0, sdp_done_mask1, sdp_done_mask0 }), ({ 10'b0, cacc_done_mask1, cacc_done_mask0, cdma_wt_done_mask1, cdma_wt_done_mask0, cdma_dat_done_mask1, cdma_dat_done_mask0, 6'b0, rubik_done_mask1, rubik_done_mask0, bdma_done_mask1, bdma_done_mask0, pdp_done_mask1, pdp_done_mask0, cdp_done_mask1, cdp_done_mask0, sdp_done_mask1, sdp_done_mask0 }));
-      (32'h8 & 32'h00000fff): if (arreggen_dump) $display("%t:%m: reg wr: NVDLA_GLB_S_INTR_SET_0 = 0x%h (old value: 0x%h, 0x%b))", $time, reg_wr_data, ({ 10'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 6'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0 }), ({ 10'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 6'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0, 1'b0 }));
-      (32'hc & 32'h00000fff): if (arreggen_dump) $display("%t:%m: reg wr: NVDLA_GLB_S_INTR_STATUS_0 = 0x%h (old value: 0x%h, 0x%b))", $time, reg_wr_data, ({ 10'b0, cacc_done_status1, cacc_done_status0, cdma_wt_done_status1, cdma_wt_done_status0, cdma_dat_done_status1, cdma_dat_done_status0, 6'b0, 1'b0, 1'b0, 1'b0, 1'b0, pdp_done_status1, pdp_done_status0, cdp_done_status1, cdp_done_status0, sdp_done_status1, sdp_done_status0 }), ({ 10'b0, cacc_done_status1, cacc_done_status0, cdma_wt_done_status1, cdma_wt_done_status0, cdma_dat_done_status1, cdma_dat_done_status0, 6'b0, 1'b0, 1'b0, 1'b0, 1'b0, pdp_done_status1, pdp_done_status0, cdp_done_status1, cdp_done_status0, sdp_done_status1, sdp_done_status0 }));
+      (32'h4 & 32'h00000fff): if (arreggen_dump) $display("%t:%m: reg wr: NVDLA_GLB_S_INTR_MASK_0 = 0x%h (old value: 0x%h, 0x%b))", $time, reg_wr_data, nvdla_glb_s_intr_mask_0_out, nvdla_glb_s_intr_mask_0_out);
+      (32'h8 & 32'h00000fff): if (arreggen_dump) $display("%t:%m: reg wr: NVDLA_GLB_S_INTR_SET_0 = 0x%h (old value: 0x%h, 0x%b))", $time, reg_wr_data, nvdla_glb_s_intr_set_0_out, nvdla_glb_s_intr_set_0_out);
+      (32'hc & 32'h00000fff): if (arreggen_dump) $display("%t:%m: reg wr: NVDLA_GLB_S_INTR_STATUS_0 = 0x%h (old value: 0x%h, 0x%b))", $time, reg_wr_data, nvdla_glb_s_intr_status_0_out, nvdla_glb_s_intr_status_0_out);
       (32'h0 & 32'h00000fff): begin
           if (arreggen_dump) $display("%t:%m: read-only reg wr: NVDLA_GLB_S_NVDLA_HW_VERSION_0 = 0x%h", $time, reg_wr_data);
           if (arreggen_abort_on_rowr) begin $display("ERROR: write to read-only register!"); $finish; end

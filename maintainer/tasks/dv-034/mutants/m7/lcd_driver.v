@@ -1,23 +1,25 @@
-// reset-only scalar encoding v3: expanded value is {4{scalar}}.
-module lcd_driver #(parameter DIGIT_MAX=9, parameter DIGIT_WIDTH=(DIGIT_MAX==2 ? 2 : (DIGIT_MAX==5 ? 3 : 4))) (current_time, display_time, sound_alarm);
+module lcd_driver (alarm_time, 
+		   current_time,
+		   show_alarm,
+		   show_new_time,
+		   key,
+		   display_time,
+		   sound_alarm);
 
 // Defining input and output ports direction
 
+input [3:0] key;
+input [3:0] alarm_time;
+input [3:0] current_time;
+input [3:0] show_alarm;
+input show_new_time;
 
-
-input [DIGIT_WIDTH-1:0] current_time;
-
-output [DIGIT_WIDTH-1:0] display_time;
-reg [DIGIT_WIDTH-1:0] display_encoding;
-assign display_time = display_encoding;
+output reg [7:0] display_time;
 output reg sound_alarm;
-
-localparam [3:0] show_alarm = 4'b000z;
-localparam show_new_time = 1'bz;
 
 // Defining the internal signals
 
-reg [DIGIT_WIDTH-1:0] display_value;
+reg [3:0] display_value;
 
 // Define the parameter constants to represent LCD numbers
 
@@ -35,16 +37,20 @@ parameter ERROR	  = 8'h3A;
 
 // Logic for choosing for which time to display
 
-always @( current_time or show_alarm or show_new_time )
+always @( alarm_time or current_time or show_alarm or show_new_time or key )
   begin
 	// Displays the key_time, alarm_time or current_time as per the control signals
 	
-	// Both native controller selects are Z; procedural if never takes either.
-	display_value = current_time;
+	if (show_new_time)
+		display_value = key;
+	else if (show_alarm)
+		display_value = alarm_time;
+	else 
+		display_value = current_time;
 
 	// Generates sound alarm logic i.e. when current_time is equal to alarm_time
 	
-	if (current_time != 4'b0000)
+	if (current_time != alarm_time)
 		sound_alarm = 1'b1;
 	else
 		sound_alarm = 1'b0;
@@ -52,48 +58,21 @@ always @( current_time or show_alarm or show_new_time )
 
 // Decoder Logic
 
-// Native counter invariants: hour tens 0..2, minute tens 0..5.
-// Preserve the exact sensitivity and default (including X) branch.
-generate if (DIGIT_MAX==2) begin : hour_tens_decoder
 always @(display_value)
   begin
 	case (display_value)
-		4'd0 : display_encoding = ZERO[DIGIT_WIDTH-1:0];
-		4'd1 : display_encoding = ONE[DIGIT_WIDTH-1:0];
-		4'd2 : display_encoding = TWO[DIGIT_WIDTH-1:0];
-	     default : display_encoding = (DIGIT_MAX==2 ? 4'd3 : (DIGIT_MAX==5 ? 4'd6 : ERROR[3:0]));
+		4'd0 : display_time = ZERO;
+		4'd1 : display_time = ONE;
+		4'd2 : display_time = TWO;
+		4'd3 : display_time = THREE;
+		4'd4 : display_time = FOUR;
+		4'd5 : display_time = FIVE;
+		4'd6 : display_time = SIX;
+		4'd7 : display_time = SEVEN;
+		4'd8 : display_time = EIGHT;
+		4'd9 : display_time = NINE;
+	     default : display_time = ERROR;
 	endcase
   end
-end else if (DIGIT_MAX==5) begin : minute_tens_decoder
-always @(display_value)
-  begin
-	case (display_value)
-		4'd0 : display_encoding = ZERO[DIGIT_WIDTH-1:0];
-		4'd1 : display_encoding = ONE[DIGIT_WIDTH-1:0];
-		4'd2 : display_encoding = TWO[DIGIT_WIDTH-1:0];
-		4'd3 : display_encoding = THREE[DIGIT_WIDTH-1:0];
-		4'd4 : display_encoding = FOUR[DIGIT_WIDTH-1:0];
-		4'd5 : display_encoding = FIVE[DIGIT_WIDTH-1:0];
-	     default : display_encoding = (DIGIT_MAX==2 ? 4'd3 : (DIGIT_MAX==5 ? 4'd6 : ERROR[3:0]));
-	endcase
-  end
-end else begin : full_digit_decoder
-always @(display_value)
-  begin
-	case (display_value)
-		4'd0 : display_encoding = ZERO[DIGIT_WIDTH-1:0];
-		4'd1 : display_encoding = ONE[DIGIT_WIDTH-1:0];
-		4'd2 : display_encoding = TWO[DIGIT_WIDTH-1:0];
-		4'd3 : display_encoding = THREE[DIGIT_WIDTH-1:0];
-		4'd4 : display_encoding = FOUR[DIGIT_WIDTH-1:0];
-		4'd5 : display_encoding = FIVE[DIGIT_WIDTH-1:0];
-		4'd6 : display_encoding = SIX[DIGIT_WIDTH-1:0];
-		4'd7 : display_encoding = SEVEN[DIGIT_WIDTH-1:0];
-		4'd8 : display_encoding = EIGHT[DIGIT_WIDTH-1:0];
-		4'd9 : display_encoding = NINE[DIGIT_WIDTH-1:0];
-	     default : display_encoding = (DIGIT_MAX==2 ? 4'd3 : (DIGIT_MAX==5 ? 4'd6 : ERROR[3:0]));
-	endcase
-  end
-end endgenerate
 
 endmodule

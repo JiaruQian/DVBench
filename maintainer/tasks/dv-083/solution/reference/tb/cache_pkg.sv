@@ -10,11 +10,11 @@ package cache_native_pkg;
   `uvm_object_utils(cache_sequence)
   function new(string n="cache_sequence");super.new(n);endfunction
   task body();access_item t;
-   for(int i=0;i<616;i++)begin
+   for(int i=0;i<104;i++)begin
     t=access_item::type_id::create("t");start_item(t);
     t.reset=(i==0 || i==53);t.flush=(i==31 || i==78);
-    t.mode=(i>=96 && i<104)?(i-95):0;
-    t.addr=(i<104) ? ((i%8)*16)+((i/8)%3)*8192+(i%4)*4 : $urandom();
+    t.mode=(i>=96)?(i-95):0;
+    t.addr=((i%8)*16)+((i/8)%3)*8192+(i%4)*4;
     t.data=$urandom();t.be=i%16;t.write_en=(i%3!=0);t.delay_cycles=$urandom_range(0,3);
     finish_item(t);
    end
@@ -52,7 +52,7 @@ package cache_native_pkg;
        vif.ax=req.addr;tick();vif.am=req.addr;vif.lq=1;tick();vif.lq=0;repeat(2)tick();
       end
       for(int j=0;j<4;j++)begin
-       repeat(req.delay_cycles)tick();if(req.mode==4)vif.flush=1;vif.rr=1;vif.rd=$urandom();tick();vif.rr=0;vif.flush=0;
+       repeat(req.delay_cycles)tick();if(req.mode==4)vif.flush=1;vif.rr=1;vif.rd=(req.addr & 32'hfffffff0)^32'hb579d123^(32'h1020304*j);tick();vif.rr=0;vif.flush=0;
       end
       vif.sa=1;repeat(2)tick();vif.sa=0;repeat(3)tick();
      end

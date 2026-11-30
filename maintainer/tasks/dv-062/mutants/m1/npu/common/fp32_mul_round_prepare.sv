@@ -29,8 +29,13 @@ module fp32_mul_round_prepare (
         logic discarded;
         begin
             discarded = guard_bit | sticky_bit;
-            // Native sigmoid supplies only RNE; initial X mode used the same default.
-            round_increment = guard_bit && (sticky_bit || lsb);
+            case (rounding)
+                fp8_pkg::RNE: round_increment = guard_bit && (sticky_bit || lsb);
+                fp8_pkg::RTZ: round_increment = 1'b0;
+                fp8_pkg::RUP: round_increment = !sign && discarded;
+                fp8_pkg::RDN: round_increment = sign && discarded;
+                default: round_increment = guard_bit && (sticky_bit || lsb);
+            endcase
         end
     endfunction
 
@@ -44,7 +49,13 @@ module fp32_mul_round_prepare (
                                                    subnormal_guard_i, subnormal_sticky_i,
                                                    rounding_i);
         subnormal_rounded_o = subnormal_main_i + subnormal_increment_comb;
-        overflow_to_inf_o = 1'b1;
+        case (rounding_i)
+            fp8_pkg::RNE: overflow_to_inf_o = 1'b1;
+            fp8_pkg::RTZ: overflow_to_inf_o = 1'b0;
+            fp8_pkg::RUP: overflow_to_inf_o = !sign_i;
+            fp8_pkg::RDN: overflow_to_inf_o = sign_i;
+            default: overflow_to_inf_o = 1'b1;
+        endcase
     end
 
 endmodule

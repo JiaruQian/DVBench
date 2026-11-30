@@ -63,5 +63,3 @@ checker: fft_monitor captures four-state actual and model outputs after the risi
 implementation_id: fft_sequence.body + fft_scoreboard.write
 
 source: tb/dvbench_test_pkg.sv
-
-Maintenance reference extension: after the directed frames, run 64 additional complete full-width randomized frames. Each keeps the original 20-edge settling interval, independent model comparison at all 32 read addresses, and read-disable hold checks.

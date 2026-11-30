@@ -313,7 +313,7 @@ module montre_sdram (
     begin
       if (reset_n == 0)
           refresh_request <= 0;
-      else
+      else if (1)
           refresh_request <= ((refresh_counter == 0) | refresh_request) & ~ack_refresh_request & init_done;
     end
 
@@ -323,7 +323,7 @@ module montre_sdram (
     begin
       if (reset_n == 0)
           za_cannotrefresh <= 0;
-      else
+      else if (1)
           za_cannotrefresh <= (refresh_counter == 0) & refresh_request;
     end
 
@@ -333,7 +333,7 @@ module montre_sdram (
     begin
       if (reset_n == 0)
           init_done <= 0;
-      else
+      else if (1)
           init_done <= init_done | (i_state != 3'b101);
     end
 
@@ -677,7 +677,7 @@ module montre_sdram (
     begin
       if (reset_n == 0)
           za_valid <= 0;
-      else
+      else if (1)
           za_valid <= rd_valid[2];
     end
 

@@ -12,15 +12,15 @@ Fix all parameters to their defaults only; memory commands, TEX, CLUT, and backg
 
 ### R-dv-029-002 — Arbitration and First Beat
 
-When idle, initiate a request only when ack_i=0, prioritizing memoryWriteCommand[2:0] != 0, then a saveBGBlock transition from 0 to nonzero with a value of 2/3 or 1 with blending, then CLUT, and finally TEX. On the first beat, req=1; the command address is command21:7 shifted left by 5, the CLUT address is shifted left by 5, and TEX selects the L address, otherwise R, shifted left by 3; the first background beat address is 0. On the first beat, wrt_o=0; cnt for command 1 is 0, for commands 2/3/4 and BG/CLUT it is 7, and for TEX it is 1. A zero low-three-bit code does not request a memory command, even when upper command fields are nonzero. Codes 5, 6 and 7 issue the idle request at the command block address with cnt_o=0 and wrt_o=0, and each accepting rising edge sets busy and latches address/colors, but leaves the controller idle. Holding such a code repeats this request whenever ack_i=0; ack_i=1 suppresses it. Clearing the code resumes ordinary arbitration but does not clear busy. Busy remains set until reset or the final termination edge of a subsequent active transaction.
+When idle, initiate a request only when ack_i=0, prioritizing nonzero memoryWriteCommand, then a saveBGBlock transition from 0 to nonzero with a value of 2/3 or 1 with blending, then CLUT, and finally TEX. On the first beat, req=1; the command address is command21:7 shifted left by 5, the CLUT address is shifted left by 5, and TEX selects the L address, otherwise R, shifted left by 3; the first background beat address is 0. On the first beat, wrt_o=0; cnt for command 1 is 0, for other legal commands and BG/CLUT it is 7, and for TEX it is 1.
 
-Request selection is the combinational value before the edge; for commands 1/2/3/4, BG, CLUT and TEX the rising edge latches an active transaction, whose subsequent cnt defaults to 0; codes 5/6/7 remain idle as described above.
+Request selection is the combinational value before the edge; the rising edge latches the active transaction; subsequent cnt defaults to 0.
 
 No request is issued while idle with ack high; simultaneous L/R addresses select L, but the completion side is latched separately according to the R request; holding a nonzero command initiates it again during a later idle period.
 
 ### R-dv-029-003 — ack-Driven Active Progression and Termination
 
-After entering the active state, req remains 1 while ack_i=1; ack_i=0 makes req low in that cycle and schedules idle or the subsequent BG phase on the next edge. Low ack ends the transaction rather than waiting indefinitely. For fill, command read/writeback, CLUT, and background operations, each active edge with ack_i=1 advances the beat index and the active byte offset is (beat modulo 8) times 4. TEX also advances on each such edge, but its byte offset is (beat modulo 2) times 4. Pixel-pair writes keep the latched pair index and address unchanged throughout all active ack-high edges. None of these operations stops automatically at the advertised length.
+After entering the active state, each edge with ack_i=1 advances the beat index, and req remains 1; when ack_i=0, req is low in that cycle and a return to idle or the subsequent BG phase is scheduled for the next edge. Low ack ends the transaction rather than waiting indefinitely. The low bits of the active address follow beat×4; the low 3 beat bits wrap modulo 8, with no automatic length-based stop.
 
 Stabilize ack during the low phase first; check the current beat address before the edge and the advanced outputs after the edge; cnt has length meaning only on the first beat.
 
@@ -28,7 +28,7 @@ ack going low early at any beat, standard 1/2/8 beats, and wraparound beyond 8 b
 
 ### R-dv-029-004 — Pixel Pairs and Fill
 
-A command with low 3 bits equal to 1 is a pixel-pair write: field 55:40 is the low 16-bit color, 39:24 is the high 16-bit color, 23:22 gives the validity of the two halfwords, and 6:4 is the pair index; the active write address is the latched block address plus pair×4, and data is {high color,low color}. The latched pair and this active address remain fixed even if ack stays high for multiple edges. Command 2 fills 8 words, replicating color 55:40 into both halfwords, with the mask fully valid and the active address advancing by (beat modulo 8)×4. Each halfword mask expands into two sel bits.
+A command with low 3 bits equal to 1 is a pixel-pair write: field 55:40 is the low 16-bit color, 39:24 is the high 16-bit color, 23:22 gives the validity of the two halfwords, and 6:4 is the pair index; the active write address is the latched block address plus pair×4, and data is {high color,low color}. Command 2 fills 8 words, replicating color 55:40 into both halfwords, with the mask fully valid and the active address advancing by beat×4. Each halfword mask expands into two sel bits.
 
 Colors and masks are latched on the initiation edge; while active with ack high, wrt=1; the first beat still uses the default read-direction value.
 
@@ -36,7 +36,7 @@ Colors all 0/all 1/distinct, masks 00/01/10/11, pair 0/7, first and last blocks;
 
 ### R-dv-029-005 — TEX Two-Word Response
 
-At initiation, TEX selects the current L address if the L request is high, otherwise the current R address; the completion side separately latches the R request bit. During active ack-high cycles, the address is still selected from the current request/address inputs by this same L-first rule, shifted left by 3 and offset by (beat modulo 2) times 4. It alternates offsets 0 and 4 when those inputs remain stable, including runs longer than two beats. Whenever the low three beat-index bits are zero (beats 0, 8, 16, and so on), the active ack-high edge captures dat_i as the low 32 bits and neither completion side is asserted. On the other active ack-high beats, the latched completion side is asserted. TexCacheWrite is asserted in the termination cycle when ack goes low; TexCacheData combines the current dat_i as its high half with the most recently captured low half. adrTexCacheWrite remains the initiating byte address shifted right by 3, independent of later request/address changes.
+The TEX address prioritizes L, while the completion side latches the R request bit at initiation: when both requests are high, the address may be L while completion is for R. Active beat 0 with ack high latches dat_i as the low 32 bits; beat 1 and subsequent beats with a nonzero low-3-bit index assert the selected completion side. TexCacheWrite is generated in the termination cycle when ack goes low; the high half of the 64-bit value is the current dat_i, and the low half is the value latched on the first beat; adrTexCacheWrite is the initiating byte address shifted right by 3.
 
 The completion side and TexCacheWrite occupy different windows; the high data half follows dat_i directly; sample 1ns into the termination cycle.
 

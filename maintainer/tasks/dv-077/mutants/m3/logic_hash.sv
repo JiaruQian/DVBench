@@ -481,13 +481,11 @@ sfifo2f1 #(`LOGIC_HASH_NBITS) u_sfifo2f1_0(
         .dout({lh_fifo_data})               
 );
 
-wire lh_gen_fifo_bit;
-assign lh_gen_fifo_data = {`LOGIC_HASH_NBITS{lh_gen_fifo_bit}};
-sfifo2f1 #(1) u_sfifo2f1_1(
+sfifo2f1 #(`LOGIC_HASH_NBITS) u_sfifo2f1_1(
         .clk(clk),
         .`RESET_SIG(`RESET_SIG),
 
-        .din(lh_data[0]),               
+        .din({lh_data}),               
         .rd(lh_gen_fifo_rd),
         .wr(lh_valid),
 
@@ -496,7 +494,7 @@ sfifo2f1 #(1) u_sfifo2f1_1(
         .empty(lh_gen_fifo_empty),
         .fullm1(),
         .emptyp2(),
-        .dout(lh_gen_fifo_bit)               
+        .dout({lh_gen_fifo_data})               
 );
 
 sfifo2f1 #(1) u_sfifo2f1_2(

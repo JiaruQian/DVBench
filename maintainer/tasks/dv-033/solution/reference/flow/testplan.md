@@ -120,7 +120,7 @@ requirement_ids: ['R-dv-033-008']
 
 stimulus: Send 0, 1, multiple bytes, and more than 512 bytes for each of 17/19, and observe synchronized clearing on SS deassertion; alternate commands and interrupt transactions.
 
-expected: The 17/18 commands assert sd_ack when received in the sd domain; 19 asserts sd_ack_conf. Each payload of 17/19 produces a one-cycle sd_dout_strobe and outputs that byte; the next sd edge clears strobe and increments the 9-bit address by 1, with the address saturating at 511 rather than wrapping around. After the end of SS is synchronized, ack and both strobes are cleared and the address is cleared to 0; sd_dout retains its last value. Concurrent SD prefetch and byte-processing events follow the priority rules in R-dv-033-009.
+expected: Commands 17/18 assert sd_ack when received in the sd domain; 19 asserts sd_ack_conf. Each payload of 17/19 generates a single-cycle sd_dout_strobe and outputs that byte; the next sd edge clears strobe and increments the 9-bit address by 1. The address saturates at 511 rather than wrapping around. After SS termination is synchronized, ack and both strobes are cleared and the address is cleared to 0; sd_dout retains its last value.
 
 checker: An independent byte-event queue predicts ack/strobe on each sd edge and address ordering, covering saturation at 511 and data retention.
 
@@ -136,7 +136,7 @@ requirement_ids: ['R-dv-033-009']
 
 stimulus: Upload more than 512 bytes, vary sd_din with input history, and change the two sd_wr bits separately; combine these with SS termination and byte processing on the same edge.
 
-expected: The 18 command and subsequent payloads request the next sd_din. Command-byte processing asserts sd_din_strobe and increments the pre-edge address by 1 if it is below 511; the address is normally 0 at the start of a frame. Subsequent payload processing asserts strobe and increments only when the pre-edge address is below 511. The MISO response samples sd_din at the SPI byte end, independently of the sd-domain strobe. A rising edge of sd_wr[0] requests a prefetch that sets address 0 and asserts sd_din_strobe; a rise of sd_wr[1] alone does not request it. Concurrent events on one sd edge have the following priority: an address increment from the previous download strobe is overridden by prefetch; synchronized end of SS overrides both and clears the address and both strobes. Otherwise, an upload-byte address increment overrides a simultaneous prefetch, and uses the pre-edge address rather than the prefetched zero. For example, with pre-edge address 0, coincident command 18 processing and sd_wr[0] rise produce address 1. At pre-edge address 511 the upload increment is suppressed, so a simultaneous prefetch leaves address 0; command-byte processing still asserts strobe, whereas a payload at 511 adds no strobe of its own.
+expected: The 18 command and subsequent payloads request the next sd_din: command processing first strobes and increments address 0 by 1; afterward, it strobes again and increments by 1 only when address!=511. The MISO response samples sd_din at the end of the SPI byte, independently of the sd-domain strobe. A rising edge of sd_wr[0] triggers address 0 and din_strobe in the sd domain; a rising edge of sd_wr[1] alone does not trigger this prefetch. SS termination takes priority in clearing the address and strobe.
 
 checker: Independently simulate SD request edges and last-assignment priority; compare data-line responses and request strobes separately, without incorrectly assigning them the same latency.
 

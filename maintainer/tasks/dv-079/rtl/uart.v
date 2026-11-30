@@ -18,7 +18,7 @@ baud_generator baud_generator_inst
 	.baud_dvsr(DVSR),
 	.s_tick(tick)
 );
-uart_rx #(.DBIT(DBIT), .SB_TICK(SB_TICK), .FIXED_8N1(1)) uart_rx_unit
+uart_rx #(.DBIT(DBIT), .SB_TICK(SB_TICK)) uart_rx_unit
       (.clk(clk), .reset_n(reset_n), .data_bits(8),.stop_bits(1),
 		.parity_bits(0), .rx(rx), .s_tick(tick),
        .rx_done_tick(rx_done_tick), .dout(rx_data_out));
@@ -28,59 +28,15 @@ fifo #(.D_WIDTH(DBIT), .ADDR_WIDTH(FIFO_ADDR_WIDTH)) fifo_rx_unit
        .wr(rx_done_tick), .wr_data(rx_data_out),
        .empty(rx_empty), .full(), .rd_data(rd_data));
 
-fifo #(.D_WIDTH(DBIT), .ADDR_WIDTH(FIFO_ADDR_WIDTH), .WRITE_DISABLED(1)) fifo_tx_unit
+fifo #(.D_WIDTH(DBIT), .ADDR_WIDTH(FIFO_ADDR_WIDTH)) fifo_tx_unit
       (.clk(clk), .reset_n(reset_n), .rd(tx_done_tick),
        .wr(wr_uart), .wr_data(wr_data), .empty(tx_empty),
        .full(tx_full), .rd_data(tx_fifo_out));
 
-uart_tx #(.DBIT(DBIT), .SB_TICK(SB_TICK), .FIXED_8N1(1)) uart_tx_unit
+uart_tx #(.DBIT(DBIT), .SB_TICK(SB_TICK)) uart_tx_unit
       (.clk(clk), .reset_n(reset_n), .data_bits(8), .stop_bits(1),
 		.parity_bits(0), .tx_start(tx_fifo_not_empty),
        .s_tick(tick), .din(tx_fifo_out),
-       .tx_done_tick(tx_done_tick), .tx(tx));
-		 
-assign tx_fifo_not_empty = ~tx_empty;
-
-endmodule
-
-module uart_fixed
-#(parameter DBIT=8, SB_TICK = 16,
-DVSR = 326, FIFO_ADDR_WIDTH = 2)
-(
-	input clk,reset_n,
-	input rd_uart, rx,
-	
-	output rx_empty, tx,
-	output [7:0] rd_data
-);
-wire tick, rx_done_tick, tx_done_tick;
-wire tx_empty,tx_fifo_not_empty;
-wire tx_fifo_bit;
-wire [7:0] rx_data_out;
-
-baud_generator_fixed #(.DVSR(DVSR)) baud_generator_inst
-(
-	.clk(clk),.reset_n(reset_n),
-	
-	.s_tick(tick)
-);
-uart_rx_fixed #(.DBIT(DBIT), .SB_TICK(SB_TICK), .FIXED_8N1(1)) uart_rx_unit
-      (.clk(clk), .reset_n(reset_n), 
-		 .rx(rx), .s_tick(tick),
-       .rx_done_tick(rx_done_tick), .dout(rx_data_out));
-
-fifo #(.D_WIDTH(DBIT), .ADDR_WIDTH(FIFO_ADDR_WIDTH)) fifo_rx_unit
-      (.clk(clk), .reset_n(reset_n), .rd(rd_uart),
-       .wr(rx_done_tick), .wr_data(rx_data_out),
-       .empty(rx_empty), .full(), .rd_data(rd_data));
-
-fifo_tx_fixed #(.ADDR_WIDTH(FIFO_ADDR_WIDTH)) fifo_tx_unit
- (.clk(clk),.reset_n(reset_n),.rd(tx_done_tick),.empty(tx_empty),.rd_bit(tx_fifo_bit));
-
-uart_tx_fixed #(.DBIT(DBIT), .SB_TICK(SB_TICK), .FIXED_8N1(1)) uart_tx_unit
-      (.clk(clk), .reset_n(reset_n), 
-		 .tx_start(tx_fifo_not_empty),
-       .s_tick(tick), .din({8{tx_fifo_bit}}),
        .tx_done_tick(tx_done_tick), .tx(tx));
 		 
 assign tx_fifo_not_empty = ~tx_empty;

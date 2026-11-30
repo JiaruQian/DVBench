@@ -26,7 +26,7 @@ module dvbench_top;
     run_test("dvbench_test");
   end
   initial begin
-    #1000000;
+    #20000;
     $fatal(1,"Reference watchdog expired before UVM normal completion");
   end
 endmodule

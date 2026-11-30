@@ -113,20 +113,6 @@ end
 task prepare(input int index);
   integer chosen,domain_index,lane;
   logic [7:0] lane_mask;
-  if(index>=16384) begin : inactive_payload_sweep
-    // Discard unfinished traffic synchronously; subsequent inputs are invalid.
-    // No protocol restriction applies to unused payload fields while valid=0.
-    reset=(index==16384);auto_in_a_valid=0;auto_in_d_ready=1;auto_out_d_valid=0;auto_out_a_ready=1;
-    auto_in_a_bits_opcode=(index-16384)%8;
-    auto_in_a_bits_param=((index-16384)/8)%8;
-    auto_in_a_bits_size=((index-16384)/64)%8;
-    auto_in_a_bits_source=$urandom;
-    auto_in_a_bits_address=$urandom;
-    auto_in_a_bits_mask=$urandom;auto_in_a_bits_data={$urandom,$urandom};
-    auto_in_a_bits_corrupt=(index-16384)%2;
-    return;
-  end
-
   reset=(index==0 || index==2048);
   auto_out_a_ready=(index%32>=6) && $urandom_range(0,3)!=0;
   auto_in_d_ready=(index%48>=12) && $urandom_range(0,3)!=0;
@@ -150,7 +136,7 @@ task prepare(input int index);
         request_number=request_number+1;
         auto_in_a_bits_source=chosen;
         auto_in_a_bits_size=(request_number%11==0)?$urandom_range(4,6):$urandom_range(0,3);
-        auto_in_a_bits_opcode=((request_number+request_number/27)%3==0)?4:(((request_number+request_number/27)%3==1)?0:1);
+        auto_in_a_bits_opcode=(request_number%3==0)?4:((request_number%3==1)?0:1);
         auto_in_a_bits_param=0;auto_in_a_bits_corrupt=(auto_in_a_bits_opcode==4)?0:$urandom_range(0,1);
         auto_in_a_bits_address=13'h1000 | (($urandom_range(0,4095) >> auto_in_a_bits_size) << auto_in_a_bits_size);
         lane=auto_in_a_bits_address[2:0];

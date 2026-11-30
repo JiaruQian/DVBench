@@ -59,7 +59,7 @@
 
 
 // Top module
-module syncflop #(parameter D_SET_FIXED_ZERO = 0) (
+module syncflop(
   input  RESET,     // asynchronous reset
 
   input  DEST_CLK,  // destination clock domain clock
@@ -106,12 +106,7 @@ module syncflop #(parameter D_SET_FIXED_ZERO = 0) (
 
   // Combinatorial assignments
   wire   toggle  = sync2 ^ syncprev;
-  wire srinput;
-  generate if (D_SET_FIXED_ZERO) begin : fixed_d_set
-    assign srinput = toggle;
-  end else begin : variable_d_set
-    assign srinput = toggle | D_SET;
-  end endgenerate  
+  wire   srinput = toggle | D_SET;  
   assign D_OUT   = toggle | srflop;
 
 

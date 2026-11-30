@@ -38,38 +38,12 @@ led_outside_4,
 
 led_busy, // on for not busy / waiting for people / stopped, off for busy
 
-output wire [14:0] glyph
+reg [7:0] a,b,c,d,e,f,g,p
 
 
 );
 
 //***********Your code goes here**************//
-reg glyph_a_0;
-reg glyph_a_4;
-reg glyph_b_4;
-reg glyph_c_0;
-reg glyph_c_4;
-reg glyph_d_0;
-reg glyph_d_4;
-reg glyph_d_5;
-reg glyph_e_0;
-reg glyph_e_5;
-reg glyph_f_0;
-reg glyph_f_4;
-reg glyph_f_5;
-reg glyph_g_0;
-reg glyph_g_5;
-
-
-
-
-
-
-
-
-
-assign glyph = {glyph_g_5, glyph_g_0, glyph_f_5, glyph_f_4, glyph_f_0, glyph_e_5, glyph_e_0, glyph_d_5, glyph_d_4, glyph_d_0, glyph_c_4, glyph_c_0, glyph_b_4, glyph_a_4, glyph_a_0};
-
 reg [2:0] floor; 
 reg [1:0] state; // 00 idle , 01 up, 10 down
 reg validCall;
@@ -78,10 +52,9 @@ reg [2:0] interruptingCallerTargetFloor;
 // counter control states:
 reg initialIdleState;
 reg ongoingCounter;
-parameter toggleValue = 8'd250; 
-localparam WAIT_WIDTH = (toggleValue >= 0 && toggleValue < 32768) ? ((toggleValue == 0) ? 1 : $clog2(toggleValue+1)) : 15;
-reg [WAIT_WIDTH-1:0] currentCount;
+reg [14:0] currentCount;
 reg doneCounting;
+parameter toggleValue = 8'd250; 
 reg [2:0] prevWaitingFloor;
 reg [2:0] currentWaitingFloor;
 reg [2:0] prevStopWithLedBusyOn;
@@ -94,116 +67,153 @@ reg ledBusyOn;
 always @(state) begin
 
     // - in ssd 7
-
+    a[7] <= 1;
+    b[7] <= 1;
+    c[7] <= 1;
+    d[7] <= 1;
+    e[7] <= 1; 
+    f[7] <= 1;
+    g[7] <= 0;
     
     // - in ssd 6
-
+    a[6] <= 1;
+    b[6] <= 1;
+    c[6] <= 1;
+    d[6] <= 1;
+    e[6] <= 1; 
+    f[6] <= 1;
+    g[6] <= 0;
     
     if (state == 2'b01) begin // up
-
-        glyph_d_5 <= 0;
-        glyph_e_5 <= 0; 
-        glyph_f_5 <= 0;
-        glyph_g_5 <= 1;
+        a[5] <= 1;
+        b[5] <= 0;
+        c[5] <= 0;
+        d[5] <= 0;
+        e[5] <= 0; 
+        f[5] <= 0;
+        g[5] <= 1;
         
-        glyph_a_4 <= 0;
-        glyph_b_4 <= 0;
-        glyph_c_4 <= 1;
-        glyph_d_4 <= 1;
-
-        glyph_f_4 <= 0;
-
+        a[4] <= 0;
+        b[4] <= 0;
+        c[4] <= 1;
+        d[4] <= 1;
+        e[4] <= 0; 
+        f[4] <= 0;
+        g[4] <= 0;
     
     end
     else if (state == 2'b10) begin // down
-
-        glyph_d_5 <= 0;
-        glyph_e_5 <= 0; 
-        glyph_f_5 <= 1;
-        glyph_g_5 <= 0;
+    
+        a[5] <= 1;
+        b[5] <= 0;
+        c[5] <= 0;
+        d[5] <= 0;
+        e[5] <= 0; 
+        f[5] <= 1;
+        g[5] <= 0;
         
-        glyph_a_4 <= 1;
-        glyph_b_4 <= 1;
-        glyph_c_4 <= 0;
-        glyph_d_4 <= 0;
-
-        glyph_f_4 <= 1;
-
+        a[4] <= 1;
+        b[4] <= 1;
+        c[4] <= 0;
+        d[4] <= 0;
+        e[4] <= 0; 
+        f[4] <= 1;
+        g[4] <= 0;
     
     end
     else begin // idle
-
-        glyph_d_5 <= 1;
-        glyph_e_5 <= 1; 
-        glyph_f_5 <= 1;
-        glyph_g_5 <= 1;
+        a[5] <= 1;
+        b[5] <= 0;
+        c[5] <= 0;
+        d[5] <= 1;
+        e[5] <= 1; 
+        f[5] <= 1;
+        g[5] <= 1;
         
-        glyph_a_4 <= 1;
-        glyph_b_4 <= 0;
-        glyph_c_4 <= 0;
-        glyph_d_4 <= 0;
-
-        glyph_f_4 <= 1;
-
+        a[4] <= 1;
+        b[4] <= 0;
+        c[4] <= 0;
+        d[4] <= 0;
+        e[4] <= 0; 
+        f[4] <= 1;
+        g[4] <= 0;
     
     end
 end
 
 always @ (floor) begin 
 // 'F' in ssd[3]
-
+    a[3] <= 0;
+    b[3] <= 1;
+    c[3] <= 1;
+    d[3] <= 1;
+    e[3] <= 0;
+    f[3] <= 0;
+    g[3] <= 0;
     
 // 'L' in ssd[2]
-
+    a[2] <= 1;
+    b[2] <= 1;
+    c[2] <= 1;
+    d[2] <= 0;
+    e[2] <= 0; 
+    f[2] <= 0;
+    g[2] <= 1;
 
 // '-' in ssd[1]
-
+    a[1] <= 1;
+    b[1] <= 1;
+    c[1] <= 1;
+    d[1] <= 1;
+    e[1] <= 1; 
+    f[1] <= 1;
+    g[1] <= 0;
 
 // floor number : [0, 4] in ssd[0]
     if (floor == 3'b100) begin // floor 4
-        glyph_a_0 <= 1;
-
-        glyph_c_0 <= 0;
-        glyph_d_0 <= 1;
-        glyph_e_0 <= 1;
-        glyph_f_0 <= 0;
-        glyph_g_0 <= 0;
+        a[0] <= 1;
+        b[0] <= 0;
+        c[0] <= 0;
+        d[0] <= 1;
+        e[0] <= 1;
+        f[0] <= 0;
+        g[0] <= 0;
     end 
     else if (floor == 3'b011) begin // floor 3
-        glyph_a_0 <= 0;
-
-        glyph_c_0 <= 0;
-        glyph_d_0 <= 0;
-        glyph_e_0 <= 1;
-        glyph_f_0 <= 1;
-        glyph_g_0 <= 0;
+        a[0] <= 0;
+        b[0] <= 0;
+        c[0] <= 0;
+        d[0] <= 0;
+        e[0] <= 1;
+        f[0] <= 1;
+        g[0] <= 0;
     end
     else if (floor == 3'b010) begin // floor 2
-        glyph_a_0 <= 0;
-
-        glyph_c_0 <= 1;
-        glyph_d_0 <= 0;
-        glyph_e_0 <= 0;
-        glyph_f_0 <= 1;
-        glyph_g_0 <= 0;
+        a[0] <= 0;
+        b[0] <= 0;
+        c[0] <= 1;
+        d[0] <= 0;
+        e[0] <= 0;
+        f[0] <= 1;
+        g[0] <= 0;
     end
     else if (floor == 3'b001) begin // floor 1
-        glyph_a_0 <= 1;
-
-        glyph_c_0 <= 0;
-        glyph_d_0 <= 1;
-        glyph_e_0 <= 1;
-        glyph_f_0 <= 1;
-        glyph_g_0 <= 1;
+        a[0] <= 1;
+        b[0] <= 0;
+        c[0] <= 0;
+        d[0] <= 1;
+        e[0] <= 1;
+        f[0] <= 1;
+        g[0] <= 1;
     end
     else begin // floor 0 - default -- any erroneous floor values will be reset to ground floor 
-        glyph_a_0 <= 0;
-
-        glyph_c_0 <= 0;
-        glyph_d_0 <= 0;
-        glyph_e_0 <= 0;
-        glyph_f_0 <= 0;
-        glyph_g_0 <= 1;
+        a[0] <= 0;
+        b[0] <= 0;
+        c[0] <= 0;
+        d[0] <= 0;
+        e[0] <= 0;
+        f[0] <= 0;
+        g[0] <= 1;
     end
 end
 
@@ -247,7 +257,9 @@ always @ ( posedge clk_50hz or posedge rst) begin
         led_outside_3,
         led_outside_4,
         led_busy } <= 11'b0;
-
+       
+       p <= 8'b11111111;
+        
         initialIdleState <= 1;
         ongoingCounter <= 0;
         doneCounting <= 1;
@@ -432,10 +444,10 @@ always @ ( posedge clk_50hz or posedge rst) begin
             prevWaitingFloor <= floor;
         end
         else begin
-            if (state == 2'b01 && ongoingCounter != 1 && led_busy != 1) begin // up
+            if (state == 2'b01 && ongoingCounter != 1 && led_busy != 1 && (floor != idleCallerTargetFloor || floor != interruptingCallerTargetFloor)) begin // up
                 floor <= floor + 1;
             end
-            else if (state == 2'b10 && ongoingCounter != 1 && led_busy != 1) begin // down
+            else if (state == 2'b10 && ongoingCounter != 1 && led_busy != 1 && (floor != idleCallerTargetFloor || floor != interruptingCallerTargetFloor)) begin // down
                 floor <= floor - 1;
             end
             else begin // idle

@@ -551,104 +551,182 @@ always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
    if (!nvdla_core_rstn) begin
        cfg_in_precision <= {2{1'b0}};
    end else begin
-       // Four-state enable lookup: 0 holds, 1 loads, X/Z poisons all bits.
-       cfg_in_precision <= {$bits(cfg_in_precision)'(reg2dp_in_precision), cfg_in_precision} >> ($bits(cfg_in_precision) * (cfg_reg_en));
+       if ((cfg_reg_en) == 1'b1) begin
+           cfg_in_precision <= reg2dp_in_precision;
+       // VCS coverage off
+       end else if ((cfg_reg_en) == 1'b0) begin
+       end else begin
+           cfg_in_precision <= 'bx;
+       // VCS coverage on
+       end
    end
 end
 always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
    if (!nvdla_core_rstn) begin
        cfg_proc_precision <= {2{1'b0}};
    end else begin
-       // Four-state enable lookup: 0 holds, 1 loads, X/Z poisons all bits.
-       cfg_proc_precision <= {$bits(cfg_proc_precision)'(reg2dp_proc_precision), cfg_proc_precision} >> ($bits(cfg_proc_precision) * (cfg_reg_en));
+       if ((cfg_reg_en) == 1'b1) begin
+           cfg_proc_precision <= reg2dp_proc_precision;
+       // VCS coverage off
+       end else if ((cfg_reg_en) == 1'b0) begin
+       end else begin
+           cfg_proc_precision <= 'bx;
+       // VCS coverage on
+       end
    end
 end
 always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
    if (!nvdla_core_rstn) begin
        cfg_scale <= {16{1'b0}};
    end else begin
-       // Four-state enable lookup: 0 holds, 1 loads, X/Z poisons all bits.
-       cfg_scale <= {$bits(cfg_scale)'(reg2dp_cvt_scale), cfg_scale} >> ($bits(cfg_scale) * (cfg_reg_en));
+       if ((cfg_reg_en) == 1'b1) begin
+           cfg_scale <= reg2dp_cvt_scale;
+       // VCS coverage off
+       end else if ((cfg_reg_en) == 1'b0) begin
+       end else begin
+           cfg_scale <= 'bx;
+       // VCS coverage on
+       end
    end
 end
 always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
    if (!nvdla_core_rstn) begin
        cfg_truncate <= {6{1'b0}};
    end else begin
-       // Four-state enable lookup: 0 holds, 1 loads, X/Z poisons all bits.
-       cfg_truncate <= {$bits(cfg_truncate)'(reg2dp_cvt_truncate), cfg_truncate} >> ($bits(cfg_truncate) * (cfg_reg_en));
+       if ((cfg_reg_en) == 1'b1) begin
+           cfg_truncate <= reg2dp_cvt_truncate;
+       // VCS coverage off
+       end else if ((cfg_reg_en) == 1'b0) begin
+       end else begin
+           cfg_truncate <= 'bx;
+       // VCS coverage on
+       end
    end
 end
 always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
    if (!nvdla_core_rstn) begin
        cfg_offset <= {16{1'b0}};
    end else begin
-       // Four-state enable lookup: 0 holds, 1 loads, X/Z poisons all bits.
-       cfg_offset <= {$bits(cfg_offset)'(reg2dp_cvt_offset), cfg_offset} >> ($bits(cfg_offset) * (cfg_reg_en));
+       if ((cfg_reg_en) == 1'b1) begin
+           cfg_offset <= reg2dp_cvt_offset;
+       // VCS coverage off
+       end else if ((cfg_reg_en) == 1'b0) begin
+       end else begin
+           cfg_offset <= 'bx;
+       // VCS coverage on
+       end
    end
 end
 always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
    if (!nvdla_core_rstn) begin
        cfg_cvt_en <= {6{1'b0}};
    end else begin
-       // Four-state enable lookup: 0 holds, 1 loads, X/Z poisons all bits.
-       cfg_cvt_en <= {$bits(cfg_cvt_en)'({6{reg2dp_cvt_en}}), cfg_cvt_en} >> ($bits(cfg_cvt_en) * (cfg_reg_en));
+       if ((cfg_reg_en) == 1'b1) begin
+           cfg_cvt_en <= {6{reg2dp_cvt_en}};
+       // VCS coverage off
+       end else if ((cfg_reg_en) == 1'b0) begin
+       end else begin
+           cfg_cvt_en <= 'bx;
+       // VCS coverage on
+       end
    end
 end
 always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
    if (!nvdla_core_rstn) begin
        cfg_in_int8 <= 1'b0;
    end else begin
-       // Four-state enable lookup: 0 holds, 1 loads, X/Z poisons all bits.
-       cfg_in_int8 <= {$bits(cfg_in_int8)'(is_input_int8_w), cfg_in_int8} >> ($bits(cfg_in_int8) * (cfg_reg_en));
+       if ((cfg_reg_en) == 1'b1) begin
+           cfg_in_int8 <= is_input_int8_w;
+       // VCS coverage off
+       end else if ((cfg_reg_en) == 1'b0) begin
+       end else begin
+           cfg_in_int8 <= 'bx;
+       // VCS coverage on
+       end
    end
 end
 always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
    if (!nvdla_core_rstn) begin
        cfg_out_int8 <= 1'b0;
    end else begin
-       // Four-state enable lookup: 0 holds, 1 loads, X/Z poisons all bits.
-       cfg_out_int8 <= {$bits(cfg_out_int8)'(is_output_int8_w), cfg_out_int8} >> ($bits(cfg_out_int8) * (cfg_reg_en));
+       if ((cfg_reg_en) == 1'b1) begin
+           cfg_out_int8 <= is_output_int8_w;
+       // VCS coverage off
+       end else if ((cfg_reg_en) == 1'b0) begin
+       end else begin
+           cfg_out_int8 <= 'bx;
+       // VCS coverage on
+       end
    end
 end
 always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
    if (!nvdla_core_rstn) begin
        cfg_pad_value <= {16{1'b0}};
    end else begin
-       // Four-state enable lookup: 0 holds, 1 loads, X/Z poisons all bits.
-       cfg_pad_value <= {$bits(cfg_pad_value)'(cfg_pad_value_w), cfg_pad_value} >> ($bits(cfg_pad_value) * (cfg_reg_en));
+       if ((cfg_reg_en) == 1'b1) begin
+           cfg_pad_value <= cfg_pad_value_w;
+       // VCS coverage off
+       end else if ((cfg_reg_en) == 1'b0) begin
+       end else begin
+           cfg_pad_value <= 'bx;
+       // VCS coverage on
+       end
    end
 end
 always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
    if (!nvdla_core_rstn) begin
        is_input_int8 <= 1'b0;
    end else begin
-       // Four-state enable lookup: 0 holds, 1 loads, X/Z poisons all bits.
-       is_input_int8 <= {$bits(is_input_int8)'(is_input_int8_w), is_input_int8} >> ($bits(is_input_int8) * (cfg_reg_en));
+       if ((cfg_reg_en) == 1'b1) begin
+           is_input_int8 <= is_input_int8_w;
+       // VCS coverage off
+       end else if ((cfg_reg_en) == 1'b0) begin
+       end else begin
+           is_input_int8 <= 'bx;
+       // VCS coverage on
+       end
    end
 end
 always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
    if (!nvdla_core_rstn) begin
        is_input_fp16 <= 1'b0;
    end else begin
-       // Four-state enable lookup: 0 holds, 1 loads, X/Z poisons all bits.
-       is_input_fp16 <= {$bits(is_input_fp16)'(is_input_fp16_w), is_input_fp16} >> ($bits(is_input_fp16) * (cfg_reg_en));
+       if ((cfg_reg_en) == 1'b1) begin
+           is_input_fp16 <= is_input_fp16_w;
+       // VCS coverage off
+       end else if ((cfg_reg_en) == 1'b0) begin
+       end else begin
+           is_input_fp16 <= 'bx;
+       // VCS coverage on
+       end
    end
 end
 always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
    if (!nvdla_core_rstn) begin
        is_data_expand <= 1'b0;
    end else begin
-       // Four-state enable lookup: 0 holds, 1 loads, X/Z poisons all bits.
-       is_data_expand <= {$bits(is_data_expand)'(is_data_expand_w), is_data_expand} >> ($bits(is_data_expand) * (cfg_reg_en));
+       if ((cfg_reg_en) == 1'b1) begin
+           is_data_expand <= is_data_expand_w;
+       // VCS coverage off
+       end else if ((cfg_reg_en) == 1'b0) begin
+       end else begin
+           is_data_expand <= 'bx;
+       // VCS coverage on
+       end
    end
 end
 always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
    if (!nvdla_core_rstn) begin
        is_data_normal <= 1'b0;
    end else begin
-       // Four-state enable lookup: 0 holds, 1 loads, X/Z poisons all bits.
-       is_data_normal <= {$bits(is_data_normal)'(is_data_normal_w), is_data_normal} >> ($bits(is_data_normal) * (cfg_reg_en));
+       if ((cfg_reg_en) == 1'b1) begin
+           is_data_normal <= is_data_normal_w;
+       // VCS coverage off
+       end else if ((cfg_reg_en) == 1'b0) begin
+       end else begin
+           is_data_normal <= 'bx;
+       // VCS coverage on
+       end
    end
 end
 
@@ -834,32 +912,62 @@ always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
    if (!nvdla_core_rstn) begin
        cvt_wr_mean_d1 <= 1'b0;
    end else begin
-       // Four-state enable lookup: 0 holds, 1 loads, X/Z poisons all bits.
-       cvt_wr_mean_d1 <= {$bits(cvt_wr_mean_d1)'(cvt_wr_mean), cvt_wr_mean_d1} >> ($bits(cvt_wr_mean_d1) * (cvt_wr_en));
+       if ((cvt_wr_en) == 1'b1) begin
+           cvt_wr_mean_d1 <= cvt_wr_mean;
+       // VCS coverage off
+       end else if ((cvt_wr_en) == 1'b0) begin
+       end else begin
+           cvt_wr_mean_d1 <= 'bx;
+       // VCS coverage on
+       end
    end
 end
 always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
    if (!nvdla_core_rstn) begin
        cvt_wr_uint_d1 <= 1'b0;
    end else begin
-       // Four-state enable lookup: 0 holds, 1 loads, X/Z poisons all bits.
-       cvt_wr_uint_d1 <= {$bits(cvt_wr_uint_d1)'(cvt_wr_uint), cvt_wr_uint_d1} >> ($bits(cvt_wr_uint_d1) * (cvt_wr_en));
+       if ((cvt_wr_en) == 1'b1) begin
+           cvt_wr_uint_d1 <= cvt_wr_uint;
+       // VCS coverage off
+       end else if ((cvt_wr_en) == 1'b0) begin
+       end else begin
+           cvt_wr_uint_d1 <= 'bx;
+       // VCS coverage on
+       end
    end
 end
 always @(posedge nvdla_core_clk) begin
-       // Four-state enable lookup: 0 holds, 1 loads, X/Z poisons all bits.
-       cvt_wr_mean_data_d1 <= {$bits(cvt_wr_mean_data_d1)'(cvt_wr_mean_data), cvt_wr_mean_data_d1} >> ($bits(cvt_wr_mean_data_d1) * (cvt_wr_en & cvt_wr_mean));
+       if ((cvt_wr_en & cvt_wr_mean) == 1'b1) begin
+           cvt_wr_mean_data_d1 <= cvt_wr_mean_data;
+       // VCS coverage off
+       end else if ((cvt_wr_en & cvt_wr_mean) == 1'b0) begin
+       end else begin
+           cvt_wr_mean_data_d1 <= 'bx;
+       // VCS coverage on
+       end
 end
 always @(posedge nvdla_core_clk) begin
-       // Four-state enable lookup: 0 holds, 1 loads, X/Z poisons all bits.
-       cvt_wr_data_d1 <= {$bits(cvt_wr_data_d1)'(cvt_wr_data), cvt_wr_data_d1} >> ($bits(cvt_wr_data_d1) * (cvt_wr_en));
+       if ((cvt_wr_en) == 1'b1) begin
+           cvt_wr_data_d1 <= cvt_wr_data;
+       // VCS coverage off
+       end else if ((cvt_wr_en) == 1'b0) begin
+       end else begin
+           cvt_wr_data_d1 <= 'bx;
+       // VCS coverage on
+       end
 end
 always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
    if (!nvdla_core_rstn) begin
        cvt_cell_en_d1 <= 8'b0;
    end else begin
-       // Four-state enable lookup: 0 holds, 1 loads, X/Z poisons all bits.
-       cvt_cell_en_d1 <= {$bits(cvt_cell_en_d1)'(cvt_cell_en), cvt_cell_en_d1} >> ($bits(cvt_cell_en_d1) * (cvt_wr_en | cvt_wr_en_d1));
+       if ((cvt_wr_en | cvt_wr_en_d1) == 1'b1) begin
+           cvt_cell_en_d1 <= cvt_cell_en;
+       // VCS coverage off
+       end else if ((cvt_wr_en | cvt_wr_en_d1) == 1'b0) begin
+       end else begin
+           cvt_cell_en_d1 <= 'bx;
+       // VCS coverage on
+       end
    end
 end
 always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
@@ -880,24 +988,42 @@ always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
    if (!nvdla_core_rstn) begin
        cvt_out_addr_d1 <= {17{1'b0}};
    end else begin
-       // Four-state enable lookup: 0 holds, 1 loads, X/Z poisons all bits.
-       cvt_out_addr_d1 <= {$bits(cvt_out_addr_d1)'(cvt_out_addr), cvt_out_addr_d1} >> ($bits(cvt_out_addr_d1) * (cvt_wr_en));
+       if ((cvt_wr_en) == 1'b1) begin
+           cvt_out_addr_d1 <= cvt_out_addr;
+       // VCS coverage off
+       end else if ((cvt_wr_en) == 1'b0) begin
+       end else begin
+           cvt_out_addr_d1 <= 'bx;
+       // VCS coverage on
+       end
    end
 end
 always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
    if (!nvdla_core_rstn) begin
        cvt_out_nz_mask_d1 <= {4{1'b0}};
    end else begin
-       // Four-state enable lookup: 0 holds, 1 loads, X/Z poisons all bits.
-       cvt_out_nz_mask_d1 <= {$bits(cvt_out_nz_mask_d1)'(cvt_wr_mask), cvt_out_nz_mask_d1} >> ($bits(cvt_out_nz_mask_d1) * (cvt_wr_en));
+       if ((cvt_wr_en) == 1'b1) begin
+           cvt_out_nz_mask_d1 <= cvt_wr_mask;
+       // VCS coverage off
+       end else if ((cvt_wr_en) == 1'b0) begin
+       end else begin
+           cvt_out_nz_mask_d1 <= 'bx;
+       // VCS coverage on
+       end
    end
 end
 always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
    if (!nvdla_core_rstn) begin
        cvt_out_pad_mask_d1 <= 8'b0;
    end else begin
-       // Four-state enable lookup: 0 holds, 1 loads, X/Z poisons all bits.
-       cvt_out_pad_mask_d1 <= {$bits(cvt_out_pad_mask_d1)'(cvt_wr_pad_mask), cvt_out_pad_mask_d1} >> ($bits(cvt_out_pad_mask_d1) * (img2cvt_dat_wr_en));
+       if ((img2cvt_dat_wr_en) == 1'b1) begin
+           cvt_out_pad_mask_d1 <= cvt_wr_pad_mask;
+       // VCS coverage off
+       end else if ((img2cvt_dat_wr_en) == 1'b0) begin
+       end else begin
+           cvt_out_pad_mask_d1 <= 'bx;
+       // VCS coverage on
+       end
    end
 end
 always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
@@ -931,96 +1057,192 @@ assign oprand_0_8b_sign[0] = (cvt_wr_data_d1[1*8-1] & ~cvt_wr_uint_d1);
 assign oprand_0_0_ori = {{(17-8){oprand_0_8b_sign[0]}}, cvt_wr_data_d1[1*8-1:0*8]} ;
 assign oprand_1_0_ori = cvt_wr_mean_d1 ? cvt_wr_mean_data_d1[1*16-1:0*16] : cfg_offset[15:0];
 always @(posedge nvdla_core_clk) begin
-       // Four-state enable lookup: 0 holds, 1 loads, X/Z poisons all bits.
-       oprand_0_0_d0 <= {$bits(oprand_0_0_d0)'(oprand_0_0_ori), oprand_0_0_d0} >> ($bits(oprand_0_0_d0) * (cvt_cell_en_d1[0]));
+       if ((cvt_cell_en_d1[0]) == 1'b1) begin
+           oprand_0_0_d0 <= oprand_0_0_ori;
+       // VCS coverage off
+       end else if ((cvt_cell_en_d1[0]) == 1'b0) begin
+       end else begin
+           oprand_0_0_d0 <= 'bx;
+       // VCS coverage on
+       end
 end
 always @(posedge nvdla_core_clk) begin
-       // Four-state enable lookup: 0 holds, 1 loads, X/Z poisons all bits.
-       oprand_1_0_d0 <= {$bits(oprand_1_0_d0)'(oprand_1_0_ori), oprand_1_0_d0} >> ($bits(oprand_1_0_d0) * (cvt_cell_en_d1[0]));
+       if ((cvt_cell_en_d1[0]) == 1'b1) begin
+           oprand_1_0_d0 <= oprand_1_0_ori;
+       // VCS coverage off
+       end else if ((cvt_cell_en_d1[0]) == 1'b0) begin
+       end else begin
+           oprand_1_0_d0 <= 'bx;
+       // VCS coverage on
+       end
 end
 
 assign oprand_0_8b_sign[1] = (cvt_wr_data_d1[2*8-1] & ~cvt_wr_uint_d1);
 assign oprand_0_1_ori = {{(17-8){oprand_0_8b_sign[1]}}, cvt_wr_data_d1[2*8-1:1*8]} ;
 assign oprand_1_1_ori = cvt_wr_mean_d1 ? cvt_wr_mean_data_d1[2*16-1:1*16] : cfg_offset[15:0];
 always @(posedge nvdla_core_clk) begin
-       // Four-state enable lookup: 0 holds, 1 loads, X/Z poisons all bits.
-       oprand_0_1_d0 <= {$bits(oprand_0_1_d0)'(oprand_0_1_ori), oprand_0_1_d0} >> ($bits(oprand_0_1_d0) * (cvt_cell_en_d1[1]));
+       if ((cvt_cell_en_d1[1]) == 1'b1) begin
+           oprand_0_1_d0 <= oprand_0_1_ori;
+       // VCS coverage off
+       end else if ((cvt_cell_en_d1[1]) == 1'b0) begin
+       end else begin
+           oprand_0_1_d0 <= 'bx;
+       // VCS coverage on
+       end
 end
 always @(posedge nvdla_core_clk) begin
-       // Four-state enable lookup: 0 holds, 1 loads, X/Z poisons all bits.
-       oprand_1_1_d0 <= {$bits(oprand_1_1_d0)'(oprand_1_1_ori), oprand_1_1_d0} >> ($bits(oprand_1_1_d0) * (cvt_cell_en_d1[1]));
+       if ((cvt_cell_en_d1[1]) == 1'b1) begin
+           oprand_1_1_d0 <= oprand_1_1_ori;
+       // VCS coverage off
+       end else if ((cvt_cell_en_d1[1]) == 1'b0) begin
+       end else begin
+           oprand_1_1_d0 <= 'bx;
+       // VCS coverage on
+       end
 end
 
 assign oprand_0_8b_sign[2] = (cvt_wr_data_d1[3*8-1] & ~cvt_wr_uint_d1);
 assign oprand_0_2_ori = {{(17-8){oprand_0_8b_sign[2]}}, cvt_wr_data_d1[3*8-1:2*8]} ;
 assign oprand_1_2_ori = cvt_wr_mean_d1 ? cvt_wr_mean_data_d1[3*16-1:2*16] : cfg_offset[15:0];
 always @(posedge nvdla_core_clk) begin
-       // Four-state enable lookup: 0 holds, 1 loads, X/Z poisons all bits.
-       oprand_0_2_d0 <= {$bits(oprand_0_2_d0)'(oprand_0_2_ori), oprand_0_2_d0} >> ($bits(oprand_0_2_d0) * (cvt_cell_en_d1[2]));
+       if ((cvt_cell_en_d1[2]) == 1'b1) begin
+           oprand_0_2_d0 <= oprand_0_2_ori;
+       // VCS coverage off
+       end else if ((cvt_cell_en_d1[2]) == 1'b0) begin
+       end else begin
+           oprand_0_2_d0 <= 'bx;
+       // VCS coverage on
+       end
 end
 always @(posedge nvdla_core_clk) begin
-       // Four-state enable lookup: 0 holds, 1 loads, X/Z poisons all bits.
-       oprand_1_2_d0 <= {$bits(oprand_1_2_d0)'(oprand_1_2_ori), oprand_1_2_d0} >> ($bits(oprand_1_2_d0) * (cvt_cell_en_d1[2]));
+       if ((cvt_cell_en_d1[2]) == 1'b1) begin
+           oprand_1_2_d0 <= oprand_1_2_ori;
+       // VCS coverage off
+       end else if ((cvt_cell_en_d1[2]) == 1'b0) begin
+       end else begin
+           oprand_1_2_d0 <= 'bx;
+       // VCS coverage on
+       end
 end
 
 assign oprand_0_8b_sign[3] = (cvt_wr_data_d1[4*8-1] & ~cvt_wr_uint_d1);
 assign oprand_0_3_ori = {{(17-8){oprand_0_8b_sign[3]}}, cvt_wr_data_d1[4*8-1:3*8]} ;
 assign oprand_1_3_ori = cvt_wr_mean_d1 ? cvt_wr_mean_data_d1[4*16-1:3*16] : cfg_offset[15:0];
 always @(posedge nvdla_core_clk) begin
-       // Four-state enable lookup: 0 holds, 1 loads, X/Z poisons all bits.
-       oprand_0_3_d0 <= {$bits(oprand_0_3_d0)'(oprand_0_3_ori), oprand_0_3_d0} >> ($bits(oprand_0_3_d0) * (cvt_cell_en_d1[3]));
+       if ((cvt_cell_en_d1[3]) == 1'b1) begin
+           oprand_0_3_d0 <= oprand_0_3_ori;
+       // VCS coverage off
+       end else if ((cvt_cell_en_d1[3]) == 1'b0) begin
+       end else begin
+           oprand_0_3_d0 <= 'bx;
+       // VCS coverage on
+       end
 end
 always @(posedge nvdla_core_clk) begin
-       // Four-state enable lookup: 0 holds, 1 loads, X/Z poisons all bits.
-       oprand_1_3_d0 <= {$bits(oprand_1_3_d0)'(oprand_1_3_ori), oprand_1_3_d0} >> ($bits(oprand_1_3_d0) * (cvt_cell_en_d1[3]));
+       if ((cvt_cell_en_d1[3]) == 1'b1) begin
+           oprand_1_3_d0 <= oprand_1_3_ori;
+       // VCS coverage off
+       end else if ((cvt_cell_en_d1[3]) == 1'b0) begin
+       end else begin
+           oprand_1_3_d0 <= 'bx;
+       // VCS coverage on
+       end
 end
 
 assign oprand_0_8b_sign[4] = (cvt_wr_data_d1[5*8-1] & ~cvt_wr_uint_d1);
 assign oprand_0_4_ori = {{(17-8){oprand_0_8b_sign[4]}}, cvt_wr_data_d1[5*8-1:4*8]} ;
 assign oprand_1_4_ori = cvt_wr_mean_d1 ? cvt_wr_mean_data_d1[5*16-1:4*16] : cfg_offset[15:0];
 always @(posedge nvdla_core_clk) begin
-       // Four-state enable lookup: 0 holds, 1 loads, X/Z poisons all bits.
-       oprand_0_4_d0 <= {$bits(oprand_0_4_d0)'(oprand_0_4_ori), oprand_0_4_d0} >> ($bits(oprand_0_4_d0) * (cvt_cell_en_d1[4]));
+       if ((cvt_cell_en_d1[4]) == 1'b1) begin
+           oprand_0_4_d0 <= oprand_0_4_ori;
+       // VCS coverage off
+       end else if ((cvt_cell_en_d1[4]) == 1'b0) begin
+       end else begin
+           oprand_0_4_d0 <= 'bx;
+       // VCS coverage on
+       end
 end
 always @(posedge nvdla_core_clk) begin
-       // Four-state enable lookup: 0 holds, 1 loads, X/Z poisons all bits.
-       oprand_1_4_d0 <= {$bits(oprand_1_4_d0)'(oprand_1_4_ori), oprand_1_4_d0} >> ($bits(oprand_1_4_d0) * (cvt_cell_en_d1[4]));
+       if ((cvt_cell_en_d1[4]) == 1'b1) begin
+           oprand_1_4_d0 <= oprand_1_4_ori;
+       // VCS coverage off
+       end else if ((cvt_cell_en_d1[4]) == 1'b0) begin
+       end else begin
+           oprand_1_4_d0 <= 'bx;
+       // VCS coverage on
+       end
 end
 
 assign oprand_0_8b_sign[5] = (cvt_wr_data_d1[6*8-1] & ~cvt_wr_uint_d1);
 assign oprand_0_5_ori = {{(17-8){oprand_0_8b_sign[5]}}, cvt_wr_data_d1[6*8-1:5*8]} ;
 assign oprand_1_5_ori = cvt_wr_mean_d1 ? cvt_wr_mean_data_d1[6*16-1:5*16] : cfg_offset[15:0];
 always @(posedge nvdla_core_clk) begin
-       // Four-state enable lookup: 0 holds, 1 loads, X/Z poisons all bits.
-       oprand_0_5_d0 <= {$bits(oprand_0_5_d0)'(oprand_0_5_ori), oprand_0_5_d0} >> ($bits(oprand_0_5_d0) * (cvt_cell_en_d1[5]));
+       if ((cvt_cell_en_d1[5]) == 1'b1) begin
+           oprand_0_5_d0 <= oprand_0_5_ori;
+       // VCS coverage off
+       end else if ((cvt_cell_en_d1[5]) == 1'b0) begin
+       end else begin
+           oprand_0_5_d0 <= 'bx;
+       // VCS coverage on
+       end
 end
 always @(posedge nvdla_core_clk) begin
-       // Four-state enable lookup: 0 holds, 1 loads, X/Z poisons all bits.
-       oprand_1_5_d0 <= {$bits(oprand_1_5_d0)'(oprand_1_5_ori), oprand_1_5_d0} >> ($bits(oprand_1_5_d0) * (cvt_cell_en_d1[5]));
+       if ((cvt_cell_en_d1[5]) == 1'b1) begin
+           oprand_1_5_d0 <= oprand_1_5_ori;
+       // VCS coverage off
+       end else if ((cvt_cell_en_d1[5]) == 1'b0) begin
+       end else begin
+           oprand_1_5_d0 <= 'bx;
+       // VCS coverage on
+       end
 end
 
 assign oprand_0_8b_sign[6] = (cvt_wr_data_d1[7*8-1] & ~cvt_wr_uint_d1);
 assign oprand_0_6_ori = {{(17-8){oprand_0_8b_sign[6]}}, cvt_wr_data_d1[7*8-1:6*8]} ;
 assign oprand_1_6_ori = cvt_wr_mean_d1 ? cvt_wr_mean_data_d1[7*16-1:6*16] : cfg_offset[15:0];
 always @(posedge nvdla_core_clk) begin
-       // Four-state enable lookup: 0 holds, 1 loads, X/Z poisons all bits.
-       oprand_0_6_d0 <= {$bits(oprand_0_6_d0)'(oprand_0_6_ori), oprand_0_6_d0} >> ($bits(oprand_0_6_d0) * (cvt_cell_en_d1[6]));
+       if ((cvt_cell_en_d1[6]) == 1'b1) begin
+           oprand_0_6_d0 <= oprand_0_6_ori;
+       // VCS coverage off
+       end else if ((cvt_cell_en_d1[6]) == 1'b0) begin
+       end else begin
+           oprand_0_6_d0 <= 'bx;
+       // VCS coverage on
+       end
 end
 always @(posedge nvdla_core_clk) begin
-       // Four-state enable lookup: 0 holds, 1 loads, X/Z poisons all bits.
-       oprand_1_6_d0 <= {$bits(oprand_1_6_d0)'(oprand_1_6_ori), oprand_1_6_d0} >> ($bits(oprand_1_6_d0) * (cvt_cell_en_d1[6]));
+       if ((cvt_cell_en_d1[6]) == 1'b1) begin
+           oprand_1_6_d0 <= oprand_1_6_ori;
+       // VCS coverage off
+       end else if ((cvt_cell_en_d1[6]) == 1'b0) begin
+       end else begin
+           oprand_1_6_d0 <= 'bx;
+       // VCS coverage on
+       end
 end
 
 assign oprand_0_8b_sign[7] = (cvt_wr_data_d1[8*8-1] & ~cvt_wr_uint_d1);
 assign oprand_0_7_ori = {{(17-8){oprand_0_8b_sign[7]}}, cvt_wr_data_d1[8*8-1:7*8]} ;
 assign oprand_1_7_ori = cvt_wr_mean_d1 ? cvt_wr_mean_data_d1[8*16-1:7*16] : cfg_offset[15:0];
 always @(posedge nvdla_core_clk) begin
-       // Four-state enable lookup: 0 holds, 1 loads, X/Z poisons all bits.
-       oprand_0_7_d0 <= {$bits(oprand_0_7_d0)'(oprand_0_7_ori), oprand_0_7_d0} >> ($bits(oprand_0_7_d0) * (cvt_cell_en_d1[7]));
+       if ((cvt_cell_en_d1[7]) == 1'b1) begin
+           oprand_0_7_d0 <= oprand_0_7_ori;
+       // VCS coverage off
+       end else if ((cvt_cell_en_d1[7]) == 1'b0) begin
+       end else begin
+           oprand_0_7_d0 <= 'bx;
+       // VCS coverage on
+       end
 end
 always @(posedge nvdla_core_clk) begin
-       // Four-state enable lookup: 0 holds, 1 loads, X/Z poisons all bits.
-       oprand_1_7_d0 <= {$bits(oprand_1_7_d0)'(oprand_1_7_ori), oprand_1_7_d0} >> ($bits(oprand_1_7_d0) * (cvt_cell_en_d1[7]));
+       if ((cvt_cell_en_d1[7]) == 1'b1) begin
+           oprand_1_7_d0 <= oprand_1_7_ori;
+       // VCS coverage off
+       end else if ((cvt_cell_en_d1[7]) == 1'b0) begin
+       end else begin
+           oprand_1_7_d0 <= 'bx;
+       // VCS coverage on
+       end
 end
 
 //| eperl: generated_end (DO NOT EDIT ABOVE)
@@ -1042,8 +1264,14 @@ always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
    if (!nvdla_core_rstn) begin
        cell_en_d0 <= 8'b0;
    end else begin
-       // Four-state enable lookup: 0 holds, 1 loads, X/Z poisons all bits.
-       cell_en_d0 <= {$bits(cell_en_d0)'(cvt_cell_en_d1), cell_en_d0} >> ($bits(cell_en_d0) * (cvt_wr_en_d1 | op_en_d0));
+       if ((cvt_wr_en_d1 | op_en_d0) == 1'b1) begin
+           cell_en_d0 <= cvt_cell_en_d1;
+       // VCS coverage off
+       end else if ((cvt_wr_en_d1 | op_en_d0) == 1'b0) begin
+       end else begin
+           cell_en_d0 <= 'bx;
+       // VCS coverage on
+       end
    end
 end
 
@@ -1081,7 +1309,7 @@ end
 //: print "\n";
 //| eperl: generated_beg (DO NOT EDIT BELOW)
 
-NV_NVDLA_CDMA_CVT_cell #(.ALWAYS_READY(1)) u_cell_0 (
+NV_NVDLA_CDMA_CVT_cell u_cell_0 (
 .nvdla_core_clk (nvdla_hls_clk)
 ,.nvdla_core_rstn (nvdla_core_rstn)
 ,.chn_data_in_rsc_z (oprand_0_0_d0[16:0])
@@ -1103,7 +1331,7 @@ NV_NVDLA_CDMA_CVT_cell #(.ALWAYS_READY(1)) u_cell_0 (
 ,.chn_data_out_rsc_lz ( )
 );
 
-NV_NVDLA_CDMA_CVT_cell #(.ALWAYS_READY(1)) u_cell_1 (
+NV_NVDLA_CDMA_CVT_cell u_cell_1 (
 .nvdla_core_clk (nvdla_hls_clk)
 ,.nvdla_core_rstn (nvdla_core_rstn)
 ,.chn_data_in_rsc_z (oprand_0_1_d0[16:0])
@@ -1125,7 +1353,7 @@ NV_NVDLA_CDMA_CVT_cell #(.ALWAYS_READY(1)) u_cell_1 (
 ,.chn_data_out_rsc_lz ( )
 );
 
-NV_NVDLA_CDMA_CVT_cell #(.ALWAYS_READY(1)) u_cell_2 (
+NV_NVDLA_CDMA_CVT_cell u_cell_2 (
 .nvdla_core_clk (nvdla_hls_clk)
 ,.nvdla_core_rstn (nvdla_core_rstn)
 ,.chn_data_in_rsc_z (oprand_0_2_d0[16:0])
@@ -1147,7 +1375,7 @@ NV_NVDLA_CDMA_CVT_cell #(.ALWAYS_READY(1)) u_cell_2 (
 ,.chn_data_out_rsc_lz ( )
 );
 
-NV_NVDLA_CDMA_CVT_cell #(.ALWAYS_READY(1)) u_cell_3 (
+NV_NVDLA_CDMA_CVT_cell u_cell_3 (
 .nvdla_core_clk (nvdla_hls_clk)
 ,.nvdla_core_rstn (nvdla_core_rstn)
 ,.chn_data_in_rsc_z (oprand_0_3_d0[16:0])
@@ -1169,7 +1397,7 @@ NV_NVDLA_CDMA_CVT_cell #(.ALWAYS_READY(1)) u_cell_3 (
 ,.chn_data_out_rsc_lz ( )
 );
 
-NV_NVDLA_CDMA_CVT_cell #(.ALWAYS_READY(1)) u_cell_4 (
+NV_NVDLA_CDMA_CVT_cell u_cell_4 (
 .nvdla_core_clk (nvdla_hls_clk)
 ,.nvdla_core_rstn (nvdla_core_rstn)
 ,.chn_data_in_rsc_z (oprand_0_4_d0[16:0])
@@ -1191,7 +1419,7 @@ NV_NVDLA_CDMA_CVT_cell #(.ALWAYS_READY(1)) u_cell_4 (
 ,.chn_data_out_rsc_lz ( )
 );
 
-NV_NVDLA_CDMA_CVT_cell #(.ALWAYS_READY(1)) u_cell_5 (
+NV_NVDLA_CDMA_CVT_cell u_cell_5 (
 .nvdla_core_clk (nvdla_hls_clk)
 ,.nvdla_core_rstn (nvdla_core_rstn)
 ,.chn_data_in_rsc_z (oprand_0_5_d0[16:0])
@@ -1213,7 +1441,7 @@ NV_NVDLA_CDMA_CVT_cell #(.ALWAYS_READY(1)) u_cell_5 (
 ,.chn_data_out_rsc_lz ( )
 );
 
-NV_NVDLA_CDMA_CVT_cell #(.ALWAYS_READY(1)) u_cell_6 (
+NV_NVDLA_CDMA_CVT_cell u_cell_6 (
 .nvdla_core_clk (nvdla_hls_clk)
 ,.nvdla_core_rstn (nvdla_core_rstn)
 ,.chn_data_in_rsc_z (oprand_0_6_d0[16:0])
@@ -1235,7 +1463,7 @@ NV_NVDLA_CDMA_CVT_cell #(.ALWAYS_READY(1)) u_cell_6 (
 ,.chn_data_out_rsc_lz ( )
 );
 
-NV_NVDLA_CDMA_CVT_cell #(.ALWAYS_READY(1)) u_cell_7 (
+NV_NVDLA_CDMA_CVT_cell u_cell_7 (
 .nvdla_core_clk (nvdla_hls_clk)
 ,.nvdla_core_rstn (nvdla_core_rstn)
 ,.chn_data_in_rsc_z (oprand_0_7_d0[16:0])
@@ -1332,8 +1560,14 @@ always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
    if (!nvdla_core_rstn) begin
        cvt_out_reg_en_d2 <= 1'b0;
    end else begin
-       // Four-state enable lookup: 0 holds, 1 loads, X/Z poisons all bits.
-       cvt_out_reg_en_d2 <= {$bits(cvt_out_reg_en_d2)'(cvt_out_reg_en_d1), cvt_out_reg_en_d2} >> ($bits(cvt_out_reg_en_d2) * (cvt_out_vld_d1 | cvt_out_vld_d2));
+       if ((cvt_out_vld_d1 | cvt_out_vld_d2) == 1'b1) begin
+           cvt_out_reg_en_d2 <= cvt_out_reg_en_d1;
+       // VCS coverage off
+       end else if ((cvt_out_vld_d1 | cvt_out_vld_d2) == 1'b0) begin
+       end else begin
+           cvt_out_reg_en_d2 <= 'bx;
+       // VCS coverage on
+       end
    end
 end
 reg [16:0] cvt_out_addr_d2;
@@ -1341,8 +1575,14 @@ always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
    if (!nvdla_core_rstn) begin
        cvt_out_addr_d2 <= {17{1'b0}};
    end else begin
-       // Four-state enable lookup: 0 holds, 1 loads, X/Z poisons all bits.
-       cvt_out_addr_d2 <= {$bits(cvt_out_addr_d2)'(cvt_out_addr_d1), cvt_out_addr_d2} >> ($bits(cvt_out_addr_d2) * (cvt_out_vld_d1));
+       if ((cvt_out_vld_d1) == 1'b1) begin
+           cvt_out_addr_d2 <= cvt_out_addr_d1;
+       // VCS coverage off
+       end else if ((cvt_out_vld_d1) == 1'b0) begin
+       end else begin
+           cvt_out_addr_d2 <= 'bx;
+       // VCS coverage on
+       end
    end
 end
 reg [3:0] cvt_out_nz_mask_d2;
@@ -1350,8 +1590,14 @@ always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
    if (!nvdla_core_rstn) begin
        cvt_out_nz_mask_d2 <= {4{1'b0}};
    end else begin
-       // Four-state enable lookup: 0 holds, 1 loads, X/Z poisons all bits.
-       cvt_out_nz_mask_d2 <= {$bits(cvt_out_nz_mask_d2)'(cvt_out_nz_mask_d1), cvt_out_nz_mask_d2} >> ($bits(cvt_out_nz_mask_d2) * (cvt_out_vld_d1));
+       if ((cvt_out_vld_d1) == 1'b1) begin
+           cvt_out_nz_mask_d2 <= cvt_out_nz_mask_d1;
+       // VCS coverage off
+       end else if ((cvt_out_vld_d1) == 1'b0) begin
+       end else begin
+           cvt_out_nz_mask_d2 <= 'bx;
+       // VCS coverage on
+       end
    end
 end
 reg [7:0] cvt_out_pad_mask_d2;
@@ -1359,8 +1605,14 @@ always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
    if (!nvdla_core_rstn) begin
        cvt_out_pad_mask_d2 <= {8{1'b0}};
    end else begin
-       // Four-state enable lookup: 0 holds, 1 loads, X/Z poisons all bits.
-       cvt_out_pad_mask_d2 <= {$bits(cvt_out_pad_mask_d2)'(cvt_out_pad_mask_d1), cvt_out_pad_mask_d2} >> ($bits(cvt_out_pad_mask_d2) * (cvt_out_pad_vld_d1));
+       if ((cvt_out_pad_vld_d1) == 1'b1) begin
+           cvt_out_pad_mask_d2 <= cvt_out_pad_mask_d1;
+       // VCS coverage off
+       end else if ((cvt_out_pad_vld_d1) == 1'b0) begin
+       end else begin
+           cvt_out_pad_mask_d2 <= 'bx;
+       // VCS coverage on
+       end
    end
 end
 
@@ -1386,8 +1638,14 @@ always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
    if (!nvdla_core_rstn) begin
        cvt_out_reg_en_d3 <= 1'b0;
    end else begin
-       // Four-state enable lookup: 0 holds, 1 loads, X/Z poisons all bits.
-       cvt_out_reg_en_d3 <= {$bits(cvt_out_reg_en_d3)'(cvt_out_reg_en_d2), cvt_out_reg_en_d3} >> ($bits(cvt_out_reg_en_d3) * (cvt_out_vld_d2 | cvt_out_vld_d2));
+       if ((cvt_out_vld_d2 | cvt_out_vld_d2) == 1'b1) begin
+           cvt_out_reg_en_d3 <= cvt_out_reg_en_d2;
+       // VCS coverage off
+       end else if ((cvt_out_vld_d2 | cvt_out_vld_d2) == 1'b0) begin
+       end else begin
+           cvt_out_reg_en_d3 <= 'bx;
+       // VCS coverage on
+       end
    end
 end
 reg [16:0] cvt_out_addr_d3;
@@ -1395,8 +1653,14 @@ always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
    if (!nvdla_core_rstn) begin
        cvt_out_addr_d3 <= {17{1'b0}};
    end else begin
-       // Four-state enable lookup: 0 holds, 1 loads, X/Z poisons all bits.
-       cvt_out_addr_d3 <= {$bits(cvt_out_addr_d3)'(cvt_out_addr_d2), cvt_out_addr_d3} >> ($bits(cvt_out_addr_d3) * (cvt_out_vld_d2));
+       if ((cvt_out_vld_d2) == 1'b1) begin
+           cvt_out_addr_d3 <= cvt_out_addr_d2;
+       // VCS coverage off
+       end else if ((cvt_out_vld_d2) == 1'b0) begin
+       end else begin
+           cvt_out_addr_d3 <= 'bx;
+       // VCS coverage on
+       end
    end
 end
 reg [3:0] cvt_out_nz_mask_d3;
@@ -1404,8 +1668,14 @@ always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
    if (!nvdla_core_rstn) begin
        cvt_out_nz_mask_d3 <= {4{1'b0}};
    end else begin
-       // Four-state enable lookup: 0 holds, 1 loads, X/Z poisons all bits.
-       cvt_out_nz_mask_d3 <= {$bits(cvt_out_nz_mask_d3)'(cvt_out_nz_mask_d2), cvt_out_nz_mask_d3} >> ($bits(cvt_out_nz_mask_d3) * (cvt_out_vld_d2));
+       if ((cvt_out_vld_d2) == 1'b1) begin
+           cvt_out_nz_mask_d3 <= cvt_out_nz_mask_d2;
+       // VCS coverage off
+       end else if ((cvt_out_vld_d2) == 1'b0) begin
+       end else begin
+           cvt_out_nz_mask_d3 <= 'bx;
+       // VCS coverage on
+       end
    end
 end
 reg [7:0] cvt_out_pad_mask_d3;
@@ -1413,8 +1683,14 @@ always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
    if (!nvdla_core_rstn) begin
        cvt_out_pad_mask_d3 <= {8{1'b0}};
    end else begin
-       // Four-state enable lookup: 0 holds, 1 loads, X/Z poisons all bits.
-       cvt_out_pad_mask_d3 <= {$bits(cvt_out_pad_mask_d3)'(cvt_out_pad_mask_d2), cvt_out_pad_mask_d3} >> ($bits(cvt_out_pad_mask_d3) * (cvt_out_pad_vld_d2));
+       if ((cvt_out_pad_vld_d2) == 1'b1) begin
+           cvt_out_pad_mask_d3 <= cvt_out_pad_mask_d2;
+       // VCS coverage off
+       end else if ((cvt_out_pad_vld_d2) == 1'b0) begin
+       end else begin
+           cvt_out_pad_mask_d3 <= 'bx;
+       // VCS coverage on
+       end
    end
 end
 
@@ -1440,8 +1716,14 @@ always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
    if (!nvdla_core_rstn) begin
        cvt_out_reg_en_d4 <= 1'b0;
    end else begin
-       // Four-state enable lookup: 0 holds, 1 loads, X/Z poisons all bits.
-       cvt_out_reg_en_d4 <= {$bits(cvt_out_reg_en_d4)'(cvt_out_reg_en_d3), cvt_out_reg_en_d4} >> ($bits(cvt_out_reg_en_d4) * (cvt_out_vld_d3 | cvt_out_vld_d2));
+       if ((cvt_out_vld_d3 | cvt_out_vld_d2) == 1'b1) begin
+           cvt_out_reg_en_d4 <= cvt_out_reg_en_d3;
+       // VCS coverage off
+       end else if ((cvt_out_vld_d3 | cvt_out_vld_d2) == 1'b0) begin
+       end else begin
+           cvt_out_reg_en_d4 <= 'bx;
+       // VCS coverage on
+       end
    end
 end
 reg [16:0] cvt_out_addr_d4;
@@ -1449,8 +1731,14 @@ always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
    if (!nvdla_core_rstn) begin
        cvt_out_addr_d4 <= {17{1'b0}};
    end else begin
-       // Four-state enable lookup: 0 holds, 1 loads, X/Z poisons all bits.
-       cvt_out_addr_d4 <= {$bits(cvt_out_addr_d4)'(cvt_out_addr_d3), cvt_out_addr_d4} >> ($bits(cvt_out_addr_d4) * (cvt_out_vld_d3));
+       if ((cvt_out_vld_d3) == 1'b1) begin
+           cvt_out_addr_d4 <= cvt_out_addr_d3;
+       // VCS coverage off
+       end else if ((cvt_out_vld_d3) == 1'b0) begin
+       end else begin
+           cvt_out_addr_d4 <= 'bx;
+       // VCS coverage on
+       end
    end
 end
 reg [3:0] cvt_out_nz_mask_d4;
@@ -1458,8 +1746,14 @@ always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
    if (!nvdla_core_rstn) begin
        cvt_out_nz_mask_d4 <= {4{1'b0}};
    end else begin
-       // Four-state enable lookup: 0 holds, 1 loads, X/Z poisons all bits.
-       cvt_out_nz_mask_d4 <= {$bits(cvt_out_nz_mask_d4)'(cvt_out_nz_mask_d3), cvt_out_nz_mask_d4} >> ($bits(cvt_out_nz_mask_d4) * (cvt_out_vld_d3));
+       if ((cvt_out_vld_d3) == 1'b1) begin
+           cvt_out_nz_mask_d4 <= cvt_out_nz_mask_d3;
+       // VCS coverage off
+       end else if ((cvt_out_vld_d3) == 1'b0) begin
+       end else begin
+           cvt_out_nz_mask_d4 <= 'bx;
+       // VCS coverage on
+       end
    end
 end
 reg [7:0] cvt_out_pad_mask_d4;
@@ -1467,8 +1761,14 @@ always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
    if (!nvdla_core_rstn) begin
        cvt_out_pad_mask_d4 <= {8{1'b0}};
    end else begin
-       // Four-state enable lookup: 0 holds, 1 loads, X/Z poisons all bits.
-       cvt_out_pad_mask_d4 <= {$bits(cvt_out_pad_mask_d4)'(cvt_out_pad_mask_d3), cvt_out_pad_mask_d4} >> ($bits(cvt_out_pad_mask_d4) * (cvt_out_pad_vld_d3));
+       if ((cvt_out_pad_vld_d3) == 1'b1) begin
+           cvt_out_pad_mask_d4 <= cvt_out_pad_mask_d3;
+       // VCS coverage off
+       end else if ((cvt_out_pad_vld_d3) == 1'b0) begin
+       end else begin
+           cvt_out_pad_mask_d4 <= 'bx;
+       // VCS coverage on
+       end
    end
 end
 
@@ -1494,8 +1794,14 @@ always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
    if (!nvdla_core_rstn) begin
        cvt_out_reg_en_d5 <= 1'b0;
    end else begin
-       // Four-state enable lookup: 0 holds, 1 loads, X/Z poisons all bits.
-       cvt_out_reg_en_d5 <= {$bits(cvt_out_reg_en_d5)'(cvt_out_reg_en_d4), cvt_out_reg_en_d5} >> ($bits(cvt_out_reg_en_d5) * (cvt_out_vld_d4 | cvt_out_vld_d2));
+       if ((cvt_out_vld_d4 | cvt_out_vld_d2) == 1'b1) begin
+           cvt_out_reg_en_d5 <= cvt_out_reg_en_d4;
+       // VCS coverage off
+       end else if ((cvt_out_vld_d4 | cvt_out_vld_d2) == 1'b0) begin
+       end else begin
+           cvt_out_reg_en_d5 <= 'bx;
+       // VCS coverage on
+       end
    end
 end
 reg [16:0] cvt_out_addr_d5;
@@ -1503,8 +1809,14 @@ always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
    if (!nvdla_core_rstn) begin
        cvt_out_addr_d5 <= {17{1'b0}};
    end else begin
-       // Four-state enable lookup: 0 holds, 1 loads, X/Z poisons all bits.
-       cvt_out_addr_d5 <= {$bits(cvt_out_addr_d5)'(cvt_out_addr_d4), cvt_out_addr_d5} >> ($bits(cvt_out_addr_d5) * (cvt_out_vld_d4));
+       if ((cvt_out_vld_d4) == 1'b1) begin
+           cvt_out_addr_d5 <= cvt_out_addr_d4;
+       // VCS coverage off
+       end else if ((cvt_out_vld_d4) == 1'b0) begin
+       end else begin
+           cvt_out_addr_d5 <= 'bx;
+       // VCS coverage on
+       end
    end
 end
 reg [3:0] cvt_out_nz_mask_d5;
@@ -1512,8 +1824,14 @@ always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
    if (!nvdla_core_rstn) begin
        cvt_out_nz_mask_d5 <= {4{1'b0}};
    end else begin
-       // Four-state enable lookup: 0 holds, 1 loads, X/Z poisons all bits.
-       cvt_out_nz_mask_d5 <= {$bits(cvt_out_nz_mask_d5)'(cvt_out_nz_mask_d4), cvt_out_nz_mask_d5} >> ($bits(cvt_out_nz_mask_d5) * (cvt_out_vld_d4));
+       if ((cvt_out_vld_d4) == 1'b1) begin
+           cvt_out_nz_mask_d5 <= cvt_out_nz_mask_d4;
+       // VCS coverage off
+       end else if ((cvt_out_vld_d4) == 1'b0) begin
+       end else begin
+           cvt_out_nz_mask_d5 <= 'bx;
+       // VCS coverage on
+       end
    end
 end
 reg [7:0] cvt_out_pad_mask_d5;
@@ -1521,8 +1839,14 @@ always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
    if (!nvdla_core_rstn) begin
        cvt_out_pad_mask_d5 <= {8{1'b0}};
    end else begin
-       // Four-state enable lookup: 0 holds, 1 loads, X/Z poisons all bits.
-       cvt_out_pad_mask_d5 <= {$bits(cvt_out_pad_mask_d5)'(cvt_out_pad_mask_d4), cvt_out_pad_mask_d5} >> ($bits(cvt_out_pad_mask_d5) * (cvt_out_pad_vld_d4));
+       if ((cvt_out_pad_vld_d4) == 1'b1) begin
+           cvt_out_pad_mask_d5 <= cvt_out_pad_mask_d4;
+       // VCS coverage off
+       end else if ((cvt_out_pad_vld_d4) == 1'b0) begin
+       end else begin
+           cvt_out_pad_mask_d5 <= 'bx;
+       // VCS coverage on
+       end
    end
 end
 
@@ -1624,8 +1948,14 @@ always @(posedge nvdla_core_ng_clk or negedge nvdla_core_rstn) begin
    if (!nvdla_core_rstn) begin
        cvt_out_addr_reg <= {17{1'b0}};
    end else begin
-       // Four-state enable lookup: 0 holds, 1 loads, X/Z poisons all bits.
-       cvt_out_addr_reg <= {$bits(cvt_out_addr_reg)'(cvt_out_addr_reg_w), cvt_out_addr_reg} >> ($bits(cvt_out_addr_reg) * (cvt_out_vld_reg_w));
+       if ((cvt_out_vld_reg_w) == 1'b1) begin
+           cvt_out_addr_reg <= cvt_out_addr_reg_w;
+       // VCS coverage off
+       end else if ((cvt_out_vld_reg_w) == 1'b0) begin
+       end else begin
+           cvt_out_addr_reg <= 'bx;
+       // VCS coverage on
+       end
    end
 end
 
@@ -1663,8 +1993,14 @@ always @(posedge nvdla_core_ng_clk or negedge nvdla_core_rstn) begin
    if (!nvdla_core_rstn) begin
        dat_cbuf_flush_idx <= {18{1'b0}};
    end else begin
-       // Four-state enable lookup: 0 holds, 1 loads, X/Z poisons all bits.
-       dat_cbuf_flush_idx <= {$bits(dat_cbuf_flush_idx)'(dat_cbuf_flush_idx_w), dat_cbuf_flush_idx} >> ($bits(dat_cbuf_flush_idx) * (dat_cbuf_flush_vld_w));
+       if ((dat_cbuf_flush_vld_w) == 1'b1) begin
+           dat_cbuf_flush_idx <= dat_cbuf_flush_idx_w;
+       // VCS coverage off
+       end else if ((dat_cbuf_flush_vld_w) == 1'b0) begin
+       end else begin
+           dat_cbuf_flush_idx <= 'bx;
+       // VCS coverage on
+       end
    end
 end
 

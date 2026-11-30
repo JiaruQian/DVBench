@@ -63,7 +63,7 @@ package glb_pkg;
             end
             for(int iteration=0;iteration<5000;iteration++) begin
                 random_value=$urandom;
-                request(random_value[0],random_value[1],random_value[2],random_value[6:3]<12?random_value[4:3]:$urandom,$urandom,$urandom);
+                request(random_value[0],random_value[1],random_value[2],random_value[6:3]<12?random_value[4:3]:22'habcde,$urandom,$urandom);
                 if(iteration==1211) reset_domain(1);
                 if(iteration==2771) reset_domain(2);
             end

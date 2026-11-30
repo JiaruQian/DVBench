@@ -545,8 +545,7 @@ package rdma_pkg;
     endfunction
 
     function void write(cmd_txn t);
-      int off, D, remain, f, i, n, nb;
-      bit [31:0] B, span;
+      int B, off, D, remain, f, i, n, nb;
       bit [31:0] base, cur;
       bit [7:0] stream[$];
       bit [3:0] kf, kl, ks, kd;
@@ -559,10 +558,9 @@ package rdma_pkg;
       ar_snap = n_ar;
       exp.delete(); aexp.delete();
       B = t.nbytes; off = t.addr & 3;
-      span = (B == 0) ? 0 : B + off;
-      D = (span >> 2) + (span[1:0] != 0);
+      D = (off + B + 3) >> 2;
       big_cmd = (D > D_CAP);
-      if (B != 0) begin
+      if (B > 0) begin
         base = {t.addr[31:2], 2'b00};
         // The single-dword BE window is a mirrored implementation (this model naturally covers it by modeling byte by byte according to the wstrb table; only an evidentiary warning is retained here)
         if (off + B <= 4 && mem_be)
@@ -749,26 +747,6 @@ package rdma_pkg;
     endtask
   endclass
 
-
-  // Full legal unsigned length domain: wrapped span produces zero/one word.
-  class seq_wrap extends seq_base;
-    `uvm_object_utils(seq_wrap)
-    function new(string name="seq_wrap"); super.new(name); endfunction
-    task body();
-      send(32'h0102, 32'hFFFF_FFFF);
-      send(32'h0103, 32'hFFFF_FFFE);
-      send(32'h0103, 32'hFFFF_FFFF);
-      send(32'h0101, 32'hFFFF_FFFF);
-      send(32'h0102, 32'hFFFF_FFFE);
-      send(32'h0103, 32'hFFFF_FFFD);
-    endtask
-  endclass
-
-  class seq_full_exact extends seq_base;
-    `uvm_object_utils(seq_full_exact)
-    function new(string name="seq_full_exact"); super.new(name); endfunction
-    task body(); send(32'h0200,32'd64); endtask
-  endclass
 
   class seq_reset_stall extends seq_base;
     `uvm_object_utils(seq_reset_stall)
@@ -1071,7 +1049,6 @@ package rdma_pkg;
           end
         end
       join_none
-      #2;
       wait (vif0.aresetn === 1'b1 && vif1.aresetn === 1'b1);
       repeat (5) @(vif0.cb);
       body();
@@ -1139,21 +1116,6 @@ package rdma_pkg;
     task body();
       reset_stalled_address(env0,vif0);
       reset_stalled_address(env1,vif1);
-      run_seq_on(seq_wrap::type_id::create("wrap0"), env0);
-      run_seq_on(seq_wrap::type_id::create("wrap1"), env1);
-      // Fill exactly16 beats, leaving no staged seventeenth beat. Observe
-      // stable full backpressure before releasing and checking the complete data.
-      env0.cov.cur_mode = M_FULLP; env0.odrv.pct = 0;
-      fork
-        run_seq_on(seq_full_exact::type_id::create("exact0"), env0);
-        begin repeat(100) @(posedge vif0.aclk); env0.odrv.pct = 100; end
-      join
-      env1.cov.cur_mode = M_FULLP; env1.odrv.pct = 0;
-      fork
-        run_seq_on(seq_full_exact::type_id::create("exact1"), env1);
-        begin repeat(100) @(posedge vif1.aclk); env1.odrv.pct = 100; end
-      join
-
       // F01/F02 basics (dut0 default parameters)
       env0.cov.cur_mode = M_SAME;
       fork

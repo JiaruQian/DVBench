@@ -139,50 +139,42 @@ parameter ADDR_WIDTH = (KEEP_ENABLE && KEEP_WIDTH > 1) ? $clog2(DEPTH/KEEP_WIDTH
 parameter OUTPUT_FIFO_ADDR_WIDTH = RAM_PIPELINE < 2 ? 3 : $clog2(RAM_PIPELINE*2+7);
 
 // check configuration
-generate
-if (FRAME_FIFO && !LAST_ENABLE) begin : invalid_config_0
- initial begin
- $error("Error: FRAME_FIFO set requires LAST_ENABLE set (instance %m)");
+initial begin
+    if (FRAME_FIFO && !LAST_ENABLE) begin
+        $error("Error: FRAME_FIFO set requires LAST_ENABLE set (instance %m)");
         $finish;
- end
-end
-if (DROP_OVERSIZE_FRAME && !FRAME_FIFO) begin : invalid_config_1
- initial begin
- $error("Error: DROP_OVERSIZE_FRAME set requires FRAME_FIFO set (instance %m)");
+    end
+
+    if (DROP_OVERSIZE_FRAME && !FRAME_FIFO) begin
+        $error("Error: DROP_OVERSIZE_FRAME set requires FRAME_FIFO set (instance %m)");
         $finish;
- end
-end
-if (DROP_BAD_FRAME && !(FRAME_FIFO && DROP_OVERSIZE_FRAME)) begin : invalid_config_2
- initial begin
- $error("Error: DROP_BAD_FRAME set requires FRAME_FIFO and DROP_OVERSIZE_FRAME set (instance %m)");
+    end
+
+    if (DROP_BAD_FRAME && !(FRAME_FIFO && DROP_OVERSIZE_FRAME)) begin
+        $error("Error: DROP_BAD_FRAME set requires FRAME_FIFO and DROP_OVERSIZE_FRAME set (instance %m)");
         $finish;
- end
-end
-if (DROP_WHEN_FULL && !(FRAME_FIFO && DROP_OVERSIZE_FRAME)) begin : invalid_config_3
- initial begin
- $error("Error: DROP_WHEN_FULL set requires FRAME_FIFO and DROP_OVERSIZE_FRAME set (instance %m)");
+    end
+
+    if (DROP_WHEN_FULL && !(FRAME_FIFO && DROP_OVERSIZE_FRAME)) begin
+        $error("Error: DROP_WHEN_FULL set requires FRAME_FIFO and DROP_OVERSIZE_FRAME set (instance %m)");
         $finish;
- end
-end
-if ((DROP_BAD_FRAME || MARK_WHEN_FULL) && (USER_BAD_FRAME_MASK & {USER_WIDTH{1'b1}}) == 0) begin : invalid_config_4
- initial begin
- $error("Error: Invalid USER_BAD_FRAME_MASK value (instance %m)");
+    end
+
+    if ((DROP_BAD_FRAME || MARK_WHEN_FULL) && (USER_BAD_FRAME_MASK & {USER_WIDTH{1'b1}}) == 0) begin
+        $error("Error: Invalid USER_BAD_FRAME_MASK value (instance %m)");
         $finish;
- end
-end
-if (MARK_WHEN_FULL && FRAME_FIFO) begin : invalid_config_5
- initial begin
- $error("Error: MARK_WHEN_FULL is not compatible with FRAME_FIFO (instance %m)");
+    end
+
+    if (MARK_WHEN_FULL && FRAME_FIFO) begin
+        $error("Error: MARK_WHEN_FULL is not compatible with FRAME_FIFO (instance %m)");
         $finish;
- end
-end
-if (MARK_WHEN_FULL && !LAST_ENABLE) begin : invalid_config_6
- initial begin
- $error("Error: MARK_WHEN_FULL set requires LAST_ENABLE set (instance %m)");
+    end
+
+    if (MARK_WHEN_FULL && !LAST_ENABLE) begin
+        $error("Error: MARK_WHEN_FULL set requires LAST_ENABLE set (instance %m)");
         $finish;
- end
+    end
 end
-endgenerate
 
 localparam KEEP_OFFSET = DATA_WIDTH;
 localparam LAST_OFFSET = KEEP_OFFSET + (KEEP_ENABLE ? KEEP_WIDTH : 0);
@@ -221,14 +213,7 @@ reg overflow_reg = 1'b0;
 reg bad_frame_reg = 1'b0;
 reg good_frame_reg = 1'b0;
 
-// Preserve the original operator tree and continuous-assignment event scheduling.
-generate
-if (FRAME_FIFO) begin : frame_ready_mode
-    assign s_axis_tready = (!full || (full_wr && DROP_OVERSIZE_FRAME) || DROP_WHEN_FULL);
-end else begin : normal_ready_mode
-    assign s_axis_tready = (!full || MARK_WHEN_FULL);
-end
-endgenerate
+assign s_axis_tready = FRAME_FIFO ? (!full || (full_wr && DROP_OVERSIZE_FRAME) || DROP_WHEN_FULL) : (!full || MARK_WHEN_FULL);
 
 wire [WIDTH-1:0] s_axis;
 
@@ -271,83 +256,13 @@ assign status_overflow = overflow_reg;
 assign status_bad_frame = bad_frame_reg;
 assign status_good_frame = good_frame_reg;
 
-generate if (!FRAME_FIFO && !MARK_WHEN_FULL) begin : plain_fifo_ordered
-// Keep frame tracking and pointer updates in the original single process and
-// retain the original NBA enqueue order, including final reset overrides.
-always @(posedge clk) begin
-    overflow_reg <= 1'b0;
-    bad_frame_reg <= 1'b0;
-    good_frame_reg <= 1'b0;
-    if (s_axis_tready && s_axis_tvalid && LAST_ENABLE) begin
-        s_frame_reg <= !s_axis_tlast;
-    end
-    if (s_axis_tready && s_axis_tvalid) begin
-        mem[wr_ptr_reg[ADDR_WIDTH-1:0]] <= s_axis;
-        wr_ptr_reg <= wr_ptr_reg + 1;
-        wr_ptr_commit_reg <= wr_ptr_reg + 1;
-    end
-    if (rst) begin
-        wr_ptr_reg <= {ADDR_WIDTH+1{1'b0}};
-        wr_ptr_commit_reg <= {ADDR_WIDTH+1{1'b0}};
-        s_frame_reg <= 1'b0;
-        drop_frame_reg <= 1'b0;
-        mark_frame_reg <= 1'b0;
-        send_frame_reg <= 1'b0;
-        overflow_reg <= 1'b0;
-        bad_frame_reg <= 1'b0;
-        good_frame_reg <= 1'b0;
-    end
-end
-
-// Status
-always @(posedge clk) begin
-    depth_reg <= wr_ptr_reg - rd_ptr_reg;
-    depth_commit_reg <= wr_ptr_commit_reg - rd_ptr_reg;
-end
-
-// Read logic
-integer j;
-
-always @(posedge clk) begin
-    if (m_axis_tready_pipe) begin
-        // output ready; invalidate stage
-        m_axis_tvalid_pipe_reg[RAM_PIPELINE+1-1] <= 1'b0;
-    end
-
-    for (j = RAM_PIPELINE+1-1; j > 0; j = j - 1) begin
-        if (m_axis_tready_pipe && ((~m_axis_tvalid_pipe_reg) >> j)) begin
-            // output ready or bubble in pipeline; transfer down pipeline
-            m_axis_tvalid_pipe_reg[j] <= m_axis_tvalid_pipe_reg[j-1];
-            m_axis_pipe_reg[j] <= m_axis_pipe_reg[j-1];
-            m_axis_tvalid_pipe_reg[j-1] <= 1'b0;
-        end
-    end
-
-    if (m_axis_tready_pipe || ~m_axis_tvalid_pipe_reg) begin
-        // output ready or bubble in pipeline; read new data from FIFO
-        m_axis_tvalid_pipe_reg[0] <= 1'b0;
-        m_axis_pipe_reg[0] <= mem[rd_ptr_reg[ADDR_WIDTH-1:0]];
-        if (!empty && pipe_ready) begin
-            // not empty, increment pointer
-            m_axis_tvalid_pipe_reg[0] <= 1'b1;
-            rd_ptr_reg <= rd_ptr_reg + 1;
-        end
-    end
-
-    if (rst) begin
-        rd_ptr_reg <= {ADDR_WIDTH+1{1'b0}};
-        m_axis_tvalid_pipe_reg <= 0;
-    end
-end
-
-end else begin : generic_fifo_ordered
 // Write logic
 always @(posedge clk) begin
     overflow_reg <= 1'b0;
     bad_frame_reg <= 1'b0;
     good_frame_reg <= 1'b0;
 
-    if (&{s_axis_tready, s_axis_tvalid, LAST_ENABLE[0]}) begin
+    if (s_axis_tready && s_axis_tvalid && LAST_ENABLE) begin
         // track input frame status
         s_frame_reg <= !s_axis_tlast;
     end
@@ -356,7 +271,7 @@ always @(posedge clk) begin
         // frame FIFO mode
         if (s_axis_tready && s_axis_tvalid) begin
             // transfer in
-            if (|{(full && DROP_WHEN_FULL), (full_wr && DROP_OVERSIZE_FRAME), drop_frame_reg}) begin
+            if ((full && DROP_WHEN_FULL) || (full_wr && DROP_OVERSIZE_FRAME) || drop_frame_reg) begin
                 // full, packet overflow, or currently dropping frame
                 // drop frame
                 drop_frame_reg <= 1'b1;
@@ -370,10 +285,10 @@ always @(posedge clk) begin
                 // store it
                 mem[wr_ptr_reg[ADDR_WIDTH-1:0]] <= s_axis;
                 wr_ptr_reg <= wr_ptr_reg + 1;
-                if (|{s_axis_tlast, (!DROP_OVERSIZE_FRAME && (full_wr || send_frame_reg))}) begin
+                if (s_axis_tlast || (!DROP_OVERSIZE_FRAME && (full_wr || send_frame_reg))) begin
                     // end of frame or send frame
                     send_frame_reg <= !s_axis_tlast;
-                    if (&{s_axis_tlast, DROP_BAD_FRAME[0], (|(USER_BAD_FRAME_MASK & ~(s_axis_tuser ^ USER_BAD_FRAME_VALUE)))}) begin
+                    if (s_axis_tlast && DROP_BAD_FRAME && USER_BAD_FRAME_MASK & ~(s_axis_tuser ^ USER_BAD_FRAME_VALUE)) begin
                         // bad packet, reset write pointer
                         wr_ptr_reg <= wr_ptr_commit_reg;
                         bad_frame_reg <= 1'b1;
@@ -384,7 +299,7 @@ always @(posedge clk) begin
                     end
                 end
             end
-        end else if (&{s_axis_tvalid, full_wr, !DROP_OVERSIZE_FRAME}) begin
+        end else if (s_axis_tvalid && full_wr && !DROP_OVERSIZE_FRAME) begin
             // data valid with packet overflow
             // update write pointer
             send_frame_reg <= 1'b1;
@@ -393,7 +308,7 @@ always @(posedge clk) begin
     end else begin
         // normal FIFO mode
         if (s_axis_tready && s_axis_tvalid) begin
-            if (&{drop_frame_reg, MARK_WHEN_FULL[0]}) begin
+            if (drop_frame_reg && MARK_WHEN_FULL) begin
                 // currently dropping frame
                 if (s_axis_tlast) begin
                     // end of frame
@@ -408,7 +323,7 @@ always @(posedge clk) begin
                     drop_frame_reg <= 1'b0;
                     overflow_reg <= 1'b1;
                 end
-            end else if (&{(|{full, mark_frame_reg}), MARK_WHEN_FULL[0]}) begin
+            end else if ((full || mark_frame_reg) && MARK_WHEN_FULL) begin
                 // full or marking frame
                 // drop frame; mark if this isn't the first cycle
                 drop_frame_reg <= 1'b1;
@@ -423,7 +338,7 @@ always @(posedge clk) begin
                 wr_ptr_reg <= wr_ptr_reg + 1;
                 wr_ptr_commit_reg <= wr_ptr_reg + 1;
             end
-        end else if (&{!full, !drop_frame_reg, mark_frame_reg, MARK_WHEN_FULL[0]}) begin
+        end else if ((!full && !drop_frame_reg && mark_frame_reg) && MARK_WHEN_FULL) begin
             // terminate marked frame
             mark_frame_reg <= 1'b0;
             mem[wr_ptr_reg[ADDR_WIDTH-1:0]] <= s_axis;
@@ -487,8 +402,6 @@ always @(posedge clk) begin
         m_axis_tvalid_pipe_reg <= 0;
     end
 end
-
-end endgenerate
 
 generate
 

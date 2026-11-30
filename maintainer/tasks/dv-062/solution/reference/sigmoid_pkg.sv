@@ -226,21 +226,6 @@ package sigmoid_pkg;
       for (int k = 1; k <= 128; k++)
         send(real2bits(1'b1, real'(k) / 8.0), 1'b0, 0, S_SWEEP);
       send(32'hbf000000, 1'b1, 0, S_SWEEP);   // In-domain + invalid
-      // Full legal numerical domain: dense Q5.16 inputs and independent
-      // exponent/mantissa patterns exercise the original arithmetic network.
-      begin
-        int unsigned coverage_seed,word;
-        if(!$value$plusargs("ntb_random_seed=%d",coverage_seed))coverage_seed=1;
-        for(int k=0;k<32768;k++)begin
-          coverage_seed=lcg32(coverage_seed);
-          if(k%2==0)
-            word=real2bits(coverage_seed[31],real'(coverage_seed[20:0])/65536.0);
-          else
-            word={coverage_seed[31],8'(111+(k%22)),coverage_seed[22:0]};
-          send(word,coverage_seed[17],(k%31==0)?1:0,S_SWEEP);
-        end
-      end
-
     endtask
   endclass
 

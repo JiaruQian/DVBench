@@ -58,7 +58,7 @@ logic [31:0] write_word;
 always @* begin
   choice=0;requested_address=0;
   if(operation==0 && !ack_i) begin
-    if(memoryWriteCommand[2:0]!=0) begin choice=memoryWriteCommand[2:0]<=4 ? memoryWriteCommand[2:0] : 10;requested_address={memoryWriteCommand[21:7],5'b0};end
+    if(memoryWriteCommand[2:0]!=0) begin choice=memoryWriteCommand[2:0];requested_address={memoryWriteCommand[21:7],5'b0};end
     else if((saveBGBlock!=0)&&!previous_bg&&(saveBGBlock[1]||(saveBGBlock==1&&isBlending))) choice=(saveBGBlock==1&&isBlending) ? 8 : 7;
     else if(requClutCacheUpdate) begin choice=5;requested_address={adrClutCacheUpdate,5'b0};end
     else if(requTexCacheUpdateL||requTexCacheUpdateR) begin choice=6;requested_address=(requTexCacheUpdateL ? adrTexCacheUpdateL : adrTexCacheUpdateR)<<3;end
@@ -81,7 +81,7 @@ always @* begin
   end
   dat_o=write_word;sel_o={selected_pixels[1],selected_pixels[1],selected_pixels[0],selected_pixels[0]};
   if(operation==0) begin
-    if(choice!=0) begin req_o=1;adr_o=requested_address;cnt_o=(choice==1 || choice==10) ? 0 : (choice==6 ? 1 : 7);end
+    if(choice!=0) begin req_o=1;adr_o=requested_address;cnt_o=(choice==1) ? 0 : (choice==6 ? 1 : 7);end
   end else if(operation==9) begin req_o=1;cnt_o=7;next_operation=8;end
   else if(ack_i) begin
     req_o=1;
@@ -118,9 +118,9 @@ always @(posedge gpuClk) begin
     if(operation==0) begin
       position<=0;
       if(choice!=0) begin
-        operation<=choice==10 ? 0 : choice;busy<=1;
-        if(choice<=6 || choice==10) base_word<=requested_address>>2;
-        if(choice<=4 || choice==10) begin
+        operation<=choice;busy<=1;
+        if(choice<=6) base_word<=requested_address>>2;
+        if(choice<=4) begin
           colors<={(choice==2 ? memoryWriteCommand[55:40] : memoryWriteCommand[39:24]),memoryWriteCommand[55:40]};
           color_mask<=choice==2 ? 3 : memoryWriteCommand[23:22];pair_id<=memoryWriteCommand[6:4];
         end

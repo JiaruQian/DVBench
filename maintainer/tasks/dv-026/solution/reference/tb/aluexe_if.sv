@@ -79,29 +79,10 @@ task prepare_carry_write(input int index);
     3:begin auto_in_a_bits_opcode=4;auto_in_a_valid=0;end
   endcase
 endtask
-task prepare_idle_payload(input int index);
-  int idle_index;
-  idle_index=index-5250;
-  // No active request: opcode/param/address/payload may change legally.
-  // The complete preceding history ends with valid=0, ready=1.
-  drive('0);
-  auto_in_a_valid=0;
-  auto_in_d_ready=idle_index[0];
-  io_rtcTick=idle_index[1];
-  auto_in_a_bits_opcode=idle_index[2:0];
-  auto_in_a_bits_size=idle_index[4:3];
-  auto_in_a_bits_param=idle_index[7:5];
-  auto_in_a_bits_source=(idle_index*7)%1024;
-  auto_in_a_bits_address=(idle_index[6] ? 26'h2000000 : 26'h1000000) | ((idle_index*67)&16'hffff);
-  auto_in_a_bits_mask=idle_index[7:0];
-  auto_in_a_bits_data={32'(idle_index*193),32'(~idle_index)};
-  auto_in_a_bits_corrupt=idle_index[5];
-endtask
 task prepare(input int index);
   logic was_stalled;
   logic [7:0] lane_mask;
   integer lane;
-  if(index>=5250) begin prepare_idle_payload(index);return;end
   if(index>=4096) begin prepare_carry_write(index);return;end
   was_stalled=auto_in_a_valid && !auto_in_d_ready && !reset;
   io_rtcTick=$urandom_range(0,1);

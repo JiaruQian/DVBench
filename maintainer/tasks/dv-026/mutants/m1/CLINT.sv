@@ -6,7 +6,6 @@
     `define ASSERT_VERBOSE_COND_ (`ASSERT_VERBOSE_COND)
   `else  // ASSERT_VERBOSE_COND
     `define ASSERT_VERBOSE_COND_ 1
-    `define DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
   `endif // ASSERT_VERBOSE_COND
 `endif // not def ASSERT_VERBOSE_COND_
 
@@ -16,7 +15,6 @@
     `define STOP_COND_ (`STOP_COND)
   `else  // STOP_COND
     `define STOP_COND_ 1
-    `define DVBENCH_DEFAULT_STOP_COND
   `endif // STOP_COND
 `endif // not def STOP_COND_
 
@@ -114,7 +112,7 @@ module CLINT(
     if (valids_0 | valids_1 | valids_2 | valids_3 | valids_4 | valids_5 | valids_6 | valids_7)
       pad <= {valids_7 ? auto_in_a_bits_data[63:56] : pad[63:56], valids_6 ? auto_in_a_bits_data[55:48] : pad[55:48], valids_5 ? auto_in_a_bits_data[47:40] : pad[47:40], valids_4 ? auto_in_a_bits_data[39:32] : pad[39:32], valids_3 ? auto_in_a_bits_data[31:24] : pad[31:24], valids_2 ? auto_in_a_bits_data[23:16] : pad[23:16], valids_1 ? auto_in_a_bits_data[15:8] : pad[15:8], valids_0 ? auto_in_a_bits_data[7:0] : pad[7:0]};
   end // always @(posedge)
-  TLMonitor_35 #(.CLINT_COUPLED(1)) monitor (
+  TLMonitor_35 monitor (
     .clock                (clock),
     .reset                (reset),
     .io_in_a_ready        (auto_in_d_ready),

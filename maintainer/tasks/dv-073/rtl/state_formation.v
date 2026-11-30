@@ -54,6 +54,8 @@ module state_formation (
     input  wire          padd_done,     // HIGH one cycle: block ready
 
     // From Block 4: Round Unit (feedback path)
+    input  wire [1599:0] feedback,      // 1600-bit post-round state
+    input  wire          use_feedback,  // 0=first block 1=subsequent
 
     // To Block 4: Round Unit
     output reg  [1599:0] state,         // Full 1600-bit state
@@ -68,7 +70,7 @@ module state_formation (
     // issue when reading inside always block
     // ----------------------------------------
     wire [1599:0] xor_base;
-    assign xor_base = 1600'b0; // Fixed single-block instantiation; no feedback input.
+    assign xor_base = use_feedback ? feedback : 1600'b0;
 
     // ----------------------------------------
     // Sequential Logic

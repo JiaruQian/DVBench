@@ -37,7 +37,7 @@ The answering agent has finished its work before final evaluation. The service u
 
 ## Budgets and success
 
-The standard profile allows **300 cumulative agent decision turns**, with a closing reminder at **250**. A run has no whole-task wall-time or cumulative token limit. Golden debugging uses seed 1 and at most 50 feedback calls. Compilation has a 900-second limit; golden feedback and E baseline simulation have a 600-second limit per seed; mutant simulation has an 1800-second limit per seed. Independent D uses the qualified per-history budget recorded in its replay manifest. The feedback client timeout is 3660 seconds. Model-request limits and framework integration details are in [RUNTIME.md](RUNTIME.md).
+The standard profile allows **300 cumulative agent decision turns**, with a closing reminder at **250**. A run has no whole-task wall-time or cumulative token limit. Golden debugging uses seed 1 and at most 50 feedback calls. Compilation has a 900-second limit; golden and candidate-model simulation have a 600-second limit per seed; mutant simulation has an 1800-second limit per seed. The feedback client timeout is 3660 seconds. Model-request limits and framework integration details are in [RUNTIME.md](RUNTIME.md).
 
 Final evaluation uses seeds **1, 7, 42** and the same **ten fixed mutants** per task. Overall success requires successful compilation, golden acceptance on all seeds, detection of all ten mutants on every required seed, exact reference-model replay, and at least **90% in each** of LINE, COND, BRANCH and TOGGLE coverage. Feature and testplan semantic F1 are reported separately. Timeout, missing measurement and infrastructure failure must not be counted as mutation detection or full coverage.
 

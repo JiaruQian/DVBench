@@ -177,11 +177,6 @@ package reference_pkg;
       pins.rst=1;step(pins,3);pins.rst=0;step(pins,5);
       latched_channel_witnesses();
       a_capacity_witness();
-      pins='0;pins.rst=1;step(pins,3);pins.rst=0;step(pins,2);
-      pins.s_axil_awaddr=12;pins.s_axil_wdata=1;
-      pins.s_axil_awvalid=1;pins.s_axil_wvalid=1;step(pins);
-      pins.s_axil_awvalid=0;pins.s_axil_wvalid=0;step(pins,4);
-      pins.s_axil_bready=1;step(pins,3);
 
     endtask
   endclass

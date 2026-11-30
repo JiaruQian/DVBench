@@ -26,11 +26,6 @@ interface dpc_if ();
   logic clk = 0;
   initial forever #(half) clk = ~clk;
 
-  int released_edges = 0;
-  always @(posedge clk or negedge rst_n)
-    if (!rst_n) released_edges = 0;
-    else released_edges++;
-
   initial begin
     repeat (6) @(negedge clk);
     rst_n = 1'b1;

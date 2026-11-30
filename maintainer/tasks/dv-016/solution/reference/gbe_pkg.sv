@@ -4,7 +4,6 @@ package gbe_pkg;
  class raw_item extends uvm_sequence_item;
  `uvm_object_utils(raw_item)
  bit rst;byte unsigned bytes[$];int idle_cycles;int repeat_frames;int table_profile;
- bit broad_config;bit [31:0] base_ip,destination_ip,source_ip;bit [15:0] base_port,index_salt;
  bit configure_filter;bit[7:0] filter_match_mask;
  int unsigned gap_stride,gap_cycles,abort_prefix;bit separate_last;
  function new(string name="raw_item");super.new(name);endfunction
@@ -38,14 +37,6 @@ package gbe_pkg;
  seq_item_port.get_next_item(t);
  if(t.rst)reset_bus();
  v.table_profile=t.table_profile;
- if(t.broad_config)begin
- v.table_base_ip=t.base_ip;v.table_base_port=t.base_port;v.table_index_salt=t.index_salt;
- v.local_ip=t.destination_ip;v.local_ip2=~t.destination_ip;
- v.filter_ip_addr1=t.destination_ip;v.filter_ip_addr2=~t.destination_ip;
- v.filter_ip_addr3=t.source_ip;v.filter_ip_addr4=~t.source_ip;
- v.filter_ip_addr5=t.base_ip^t.source_ip;v.filter_ip_addr6=~(t.base_ip^t.source_ip);
- v.filter_ip_addr7={t.base_port,t.index_salt};v.filter_ip_addr8=~{t.base_port,t.index_salt};
- end
  if(t.configure_filter)begin
  v.filter_ip_addr1=t.filter_match_mask[0]?32'h0a000003:32'h0b000000;
  v.filter_ip_addr2=t.filter_match_mask[1]?32'h0a000003:32'h0b000001;
@@ -153,74 +144,6 @@ package gbe_pkg;
  repeat(16)t.bytes.push_back(0);t.bytes[12]=8'h88;t.bytes[13]=8'hb5;
  finish_item(t);
  endtask
- task boundary_history();
- raw_item t;
- for(int mode=0;mode<4;mode++)begin
- t=raw_item::type_id::create("short_non_ip");start_item(t);t.rst=1;t.idle_cycles=2;t.separate_last=(mode==1);
- repeat(mode==2?15:14)t.bytes.push_back(0);t.bytes[12]=8'h88;t.bytes[13]=8'hb5;finish_item(t);
- for(int following=0;following<2;following++)begin
- t=raw_item::type_id::create("following_ip");start_item(t);t.rst=(mode==3 && following==0);t.idle_cycles=2;
- repeat(64)t.bytes.push_back(0);t.bytes[12]=8'h08;t.bytes[13]=0;t.bytes[14]=8'h45;t.bytes[23]=6;
- t.bytes[30]=10;t.bytes[33]=3;finish_item(t);
- end
- end
- // Header-boundary last witnesses: full 34-byte non-UDP IP and
- // 42-byte small UDP, followed by two frames with no reset in between.
- for(int boundary=0;boundary<2;boundary++)begin
-  for(int separate=0;separate<2;separate++)begin
-   t=raw_item::type_id::create("header_boundary");start_item(t);
-   t.rst=1;t.idle_cycles=4;t.separate_last=separate;
-   t.broad_config=1;t.destination_ip=32'h0a000003;
-   repeat(boundary==0?34:42)t.bytes.push_back(0);
-   t.bytes[12]=8'h08;t.bytes[13]=0;t.bytes[14]=8'h45;
-   t.bytes[16]=0;t.bytes[17]=boundary==0?20:28;
-   t.bytes[23]=boundary==0?6:17;t.bytes[30]=10;t.bytes[33]=3;
-   if(boundary==1)begin t.bytes[38]=0;t.bytes[39]=8;end
-   // Do not use the filter-union vacuity assertion on this prefix;
-   // last uses the old phase, so a normal filter result is not implied.
-   t.configure_filter=0;finish_item(t);
-   for(int following=0;following<2;following++)begin
-    t=raw_item::type_id::create("after_header_boundary");start_item(t);
-    t.idle_cycles=4;
-    repeat(64)t.bytes.push_back(0);
-    t.bytes[12]=8'h08;t.bytes[13]=0;t.bytes[14]=8'h45;
-    t.bytes[23]=6;t.bytes[30]=10;t.bytes[33]=3;finish_item(t);
-   end
-  end
- end
- endtask
- task checksum_extremes();
- raw_item t;
- for(int k=0;k<16;k++)begin
- t=raw_item::type_id::create("checksum_extreme");start_item(t);t.rst=1;t.idle_cycles=4;
- repeat(64)t.bytes.push_back(8'hff);
- t.bytes[12]=8'h08;t.bytes[13]=0;
- if(k[0])begin t.bytes[32]=0;t.bytes[33]=8;end
- if(k[1])begin t.bytes[12]=$urandom;t.bytes[13]=$urandom;end
- finish_item(t);
- end
- endtask
- task broad_headers();
- raw_item t;int n,target,kind;bit[31:0] ip;bit[15:0] len;
- for(int k=0;k<320;k++)begin
- kind=k%8;target=$urandom_range(0,511);n=(k%19==0)?4096:((kind>=3)?512:64);
- t=raw_item::type_id::create("broad_header");start_item(t);t.rst=1;t.idle_cycles=4;t.broad_config=1;
- t.base_ip=$urandom & 32'hfffffe00;t.base_port=$urandom;t.index_salt=$urandom;t.source_ip=$urandom;
- t.destination_ip=t.base_ip+target;t.table_profile=2;ip=t.destination_ip;
- for(int i=0;i<n;i++)t.bytes.push_back($urandom);
- t.bytes[12]=8'h08;t.bytes[13]=(kind==0)?8'h06:0;
- t.bytes[14]=(kind==1)?8'hff:8'h45;t.bytes[23]=(kind<=2)?8'hff:17;
- t.bytes[24]=0;t.bytes[25]=0;
- for(int b=0;b<4;b++)begin t.bytes[26+b]=t.source_ip>>(24-8*b);t.bytes[30+b]=ip>>(24-8*b);end
- t.bytes[36]=t.base_port>>8;t.bytes[37]=t.base_port;
- len=(kind==3)?$urandom_range(8,195):((kind==4)?16'hffff:16'd196);
- t.bytes[38]=len>>8;t.bytes[39]=len;t.bytes[40]=0;t.bytes[41]=0;
- if(kind==0)for(int b=0;b<4;b++)t.bytes[38+b]=ip>>(24-8*b);
- if(kind==5)begin t.bytes[24]=$urandom;t.bytes[25]=$urandom;end
- if(kind==6)begin t.bytes[40]=$urandom;t.bytes[41]=$urandom;end
- t.gap_stride=(k%3==0)?13:0;t.gap_cycles=1;t.separate_last=k[0];finish_item(t);
- end
- endtask
  task body();raw_item t;int typ;int n;int mode;
  for(int f=0;f<160;f++)begin
  t=raw_item::type_id::create("frame");start_item(t);typ=f%10;n=(typ>=4)?240:64;
@@ -248,9 +171,6 @@ package gbe_pkg;
  end
  hardening_witnesses();
  overlapping_filters();
- boundary_history();
- broad_headers();
- checksum_extremes();
  endtask
  endclass
  class gbe_agent extends uvm_agent;

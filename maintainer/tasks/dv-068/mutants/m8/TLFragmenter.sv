@@ -67,7 +67,7 @@ module TLFragmenter(
   reg  [2:0]  dOrig;
   reg         dToggle;
   wire        dFirst = acknum == 3'h0;
-  wire [2:0]  _dsizeOH1_T_1 = 3'h7 << auto_out_d_bits_size;
+  wire [5:0]  _dsizeOH1_T_1 = 6'h7 << auto_out_d_bits_size;
   wire [2:0]  _GEN = ~(auto_out_d_bits_source[2:0]);
   wire [2:0]  dFirst_size_hi = auto_out_d_bits_source[2:0] & {1'h1, _GEN[2:1]};
   wire [2:0]  _dFirst_size_T_8 = {1'h0, dFirst_size_hi[2:1]} | ~(_dsizeOH1_T_1[2:0]) & {_GEN[0], _dsizeOH1_T_1[2:1]};
@@ -76,7 +76,7 @@ module TLFragmenter(
   wire        nodeOut_d_ready = auto_in_d_ready | drop;
   wire        nodeIn_d_valid = auto_out_d_valid & ~drop;
   wire [2:0]  nodeIn_d_bits_size = dFirst ? dFirst_size : dOrig;
-  wire [5:0] _aOrigOH1_T_1 = 6'h3F << _repeater_io_deq_bits_size;
+  wire [12:0] _aOrigOH1_T_1 = 13'h3F << _repeater_io_deq_bits_size;
   reg  [2:0]  gennum;
   wire        aFirst = gennum == 3'h0;
   wire [2:0]  _old_gennum1_T_1 = gennum - 3'h1;
@@ -84,16 +84,16 @@ module TLFragmenter(
   reg         aToggle_r;
   `ifndef SYNTHESIS
     always @(posedge clock) begin
-      assert ((~reset & ~(~_repeater_io_full | _repeater_io_deq_bits_opcode[2])) !== 1'b1) else begin
-
+      if (~reset & ~(~_repeater_io_full | _repeater_io_deq_bits_opcode[2])) begin
+        if (`ASSERT_VERBOSE_COND_)
           $error("Assertion failed\n    at Fragmenter.scala:311 assert (!repeater.io.full || !aHasData)\n");
-
+        if (`STOP_COND_)
           $fatal;
       end
-      assert ((~reset & ~(~_repeater_io_full | (&_repeater_io_deq_bits_mask))) !== 1'b1) else begin
-
+      if (~reset & ~(~_repeater_io_full | (&_repeater_io_deq_bits_mask))) begin
+        if (`ASSERT_VERBOSE_COND_)
           $error("Assertion failed\n    at Fragmenter.scala:314 assert (!repeater.io.full || in_a.bits.mask === fullMask)\n");
-
+        if (`STOP_COND_)
           $fatal;
       end
     end // always @(posedge)

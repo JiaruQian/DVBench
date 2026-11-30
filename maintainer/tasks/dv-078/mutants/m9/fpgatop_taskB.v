@@ -12,8 +12,7 @@ module fpgatop_taskB #(
     output reg  [15:0] leds
 );
 
-    localparam COUNTER_BITS = CPU_HALF_PERIOD > 1 ? $clog2(CPU_HALF_PERIOD) : 1;
-    reg [COUNTER_BITS-1:0] counter = 0;
+    reg [27:0] counter = 0;
     reg slow_clk = 0;
     initial begin
         if (CPU_HALF_PERIOD < 1 || CPU_HALF_PERIOD > 268_435_456)
@@ -34,12 +33,15 @@ module fpgatop_taskB #(
         end
     end
 
+    wire [15:0] cpu_leds;
 
     TopLevelProcessor #(
         .MEMFILE(MEMFILE)
     ) cpu (
         .clk(slow_clk),
-        .rst(rst)
+        .rst(rst),
+        .sw(sw),
+        .leds(cpu_leds)
     );
 
     wire [4:0]  rd = cpu.rd;
@@ -49,7 +51,7 @@ module fpgatop_taskB #(
 
     reg [15:0] display_data;
 
-    reg [1:0] rd_tens;
+    reg [3:0] rd_tens;
     reg [3:0] rd_ones;
 
     reg blt_flag;
@@ -90,7 +92,7 @@ module fpgatop_taskB #(
                 end
                 else begin
                     display_data <= {
-                        2'b00, rd_tens,
+                        rd_tens,
                         rd_ones,
                         wdata[7:4],
                         wdata[3:0]

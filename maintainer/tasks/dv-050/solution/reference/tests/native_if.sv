@@ -64,16 +64,6 @@ task exercise();
  mode=0;block=b;
  repeat(70) @(negedge clk);
  init=0;next=0;idle(75);
- // Sweep every native round age and both sub-cycle reset offsets.
- // Commands and data remain binary; reset never coincides with a clock edge.
- for(int offset=1;offset<=3;offset+=2)begin
-  for(int age=0;age<=65;age++)begin
-   for(int k=0;k<16;k++)b[32*k+:32]=$urandom;
-   request(1,age%2,b);idle(age);
-   #(offset);reset_n=0;#1;reset_n=1;
-   idle(2);request(0,age%2,~b);idle(70);
-  end
- end
 endtask
 
 endinterface

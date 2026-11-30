@@ -63,5 +63,3 @@ vif.phy_bad_ta=0;drive[58:58]=0;apply(drive,10);
 drive[38:38]=0;apply(drive,3);drive[38:38]=1;apply(drive,10);
 
 mdio_concurrent_witnesses();
-mdio_init_overlap_witness();
-mdio_domain_witnesses();

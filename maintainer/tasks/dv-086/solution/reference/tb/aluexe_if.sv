@@ -123,26 +123,7 @@ task prepare(input integer index);
   logic [31:0] witness_address;
   logic [63:0] witness_data;
   if(index<12288) inherited_prepare(index);
-  else if(index>=13312) begin
-    witness_set=((index-13312)/32)%32;
-    witness_phase=(index-13312)%32;
-    case ((index-13312)/1024)
-      0: witness_address={24'hffffff,5'(witness_set),3'b000};
-      1: witness_address={24'h000000,5'(witness_set),3'b000};
-      2: witness_address={24'h555555,5'(witness_set),3'b000};
-      3: witness_address={24'haaaaaa,5'(witness_set),3'b000};
-    endcase
-    // Full tag/data transitions through ordinary misses, refills and hits.
-    rst_n=1; invalid_i=0; flush_pipe_valid_i=0;flush_pipe_wid_i=0;
-    core_req_addr_i=witness_address|32'(witness_phase%8);
-    core_req_mask_i=witness_phase%4; core_req_wid_i=witness_phase%8;
-    core_req_valid_i=witness_phase==2 || witness_phase>=12;
-    mem_req_ready_i=1;
-    mem_rsp_valid_i=witness_phase==8;
-    mem_rsp_d_addr_i=witness_address;
-    mem_rsp_d_source_i=witness_phase%8;
-    mem_rsp_d_data_i={witness_address,~witness_address};
-  end else begin
+  else begin
     witness_set=(index-12288)/32;
     witness_phase=(index-12288)%32;
     witness_address=32'h81234000+32'(witness_set*8);

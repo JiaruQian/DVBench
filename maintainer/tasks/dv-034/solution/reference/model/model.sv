@@ -13,11 +13,10 @@ input logic  reset,
 input logic  time_button
 );
 
-// State has no power-up initialization; the public asynchronous reset establishes 00:00.
-integer phase;
-integer minute_of_day;
-logic minute_pending;
-logic second_pending;
+integer phase = 0;
+integer minute_of_day = 0;
+logic minute_pending = 0;
+logic second_pending = 0;
 always @(posedge clock or posedge reset) begin
   if (reset) begin
     phase = 0;

@@ -34,7 +34,6 @@ interface sigmoid_if ();
 
   // Runtime reset: drive stimulus low, then pulse rst to drain the pipeline (clear the top-level valid pipeline)
   task automatic pulse_reset();
-    @(negedge clk); // Stable before the next sampling edge; retain event order.
     rst = 1'b1;
     valid = 1'b0;
     clear = 1'b0;

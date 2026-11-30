@@ -5,7 +5,7 @@ module dvbench_model #(parameter PROGRAM_FILE="code.txt") (
     output logic result_valid,
     output logic [31:0] result_data
 );
-    logic [29:0] edge_number;
+    integer edge_number;
     logic [31:0] loaded_input, ram_word, working_value;
     always @(posedge Clk or posedge Reset) begin
         if(Reset) begin
@@ -15,7 +15,7 @@ module dvbench_model #(parameter PROGRAM_FILE="code.txt") (
             loaded_input = 0;
             working_value = 0;
         end else begin
-            edge_number = edge_number + 30'd1;
+            edge_number = edge_number + 1;
             result_valid = 0;
             case(edge_number)
                 21: loaded_input = input_data;

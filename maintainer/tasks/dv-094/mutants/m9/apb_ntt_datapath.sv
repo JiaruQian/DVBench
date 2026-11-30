@@ -21,20 +21,16 @@ module apb_ntt_datapath
     output logic [COEFF_WIDTH-1:0] o_ntt_wdata_b
   );
 
-  // Canonical residues need twelve value bits plus a zero sign bit.
-  // That extra bit preserves all-X arithmetic through signed extension.
-  localparam bit NATIVE_RESIDUES = Q == 3329 && ROOT == 17 && COEFF_WIDTH == 16;
-  localparam int RESIDUE_WIDTH = NATIVE_RESIDUES ? 13 : COEFF_WIDTH;
-  logic [RESIDUE_WIDTH-1:0] r_coeff_a;
-  logic [RESIDUE_WIDTH-1:0] r_coeff_b;
+  logic [COEFF_WIDTH-1:0] r_coeff_a;
+  logic [COEFF_WIDTH-1:0] r_coeff_b;
   logic [LOG2_N-2:0]      r_tw_idx;
-  logic [RESIDUE_WIDTH-1:0] w_canonical_a;
-  logic [RESIDUE_WIDTH-1:0] w_canonical_b;
+  logic [COEFF_WIDTH-1:0] w_canonical_a;
+  logic [COEFF_WIDTH-1:0] w_canonical_b;
 
   apb_ntt_modular_reducer #(
     .INPUT_WIDTH  (COEFF_WIDTH),
     .Q        (Q),
-    .OUTPUT_WIDTH (RESIDUE_WIDTH)
+    .OUTPUT_WIDTH (COEFF_WIDTH)
   ) u_ntt_input_reducer_a (
     .i_ntt_operand (i_ntt_rdata_a),
     .o_ntt_result  (w_canonical_a)
@@ -43,7 +39,7 @@ module apb_ntt_datapath
   apb_ntt_modular_reducer #(
     .INPUT_WIDTH  (COEFF_WIDTH),
     .Q        (Q),
-    .OUTPUT_WIDTH (RESIDUE_WIDTH)
+    .OUTPUT_WIDTH (COEFF_WIDTH)
   ) u_ntt_input_reducer_b (
     .i_ntt_operand (i_ntt_rdata_b),
     .o_ntt_result  (w_canonical_b)
@@ -61,10 +57,10 @@ module apb_ntt_datapath
     end
   end
 
-  logic [RESIDUE_WIDTH-1:0] w_twiddle;
+  logic [COEFF_WIDTH-1:0] w_twiddle;
 
   apb_ntt_twiddle_rom #(
-    .COEFF_WIDTH (RESIDUE_WIDTH),
+    .COEFF_WIDTH (COEFF_WIDTH),
     .ADDR_WIDTH  (LOG2_N - 1),
     .Q       (Q),
     .ROOT    (ROOT)
@@ -75,8 +71,6 @@ module apb_ntt_datapath
 
   apb_ntt_butterfly #(
     .COEFF_WIDTH (COEFF_WIDTH),
-    .INPUT_WIDTH (RESIDUE_WIDTH),
-    .CANONICAL_INPUTS (NATIVE_RESIDUES),
     .Q       (Q)
   ) u_ntt_butterfly (
     .i_ntt_a       (r_coeff_a),

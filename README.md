@@ -1,30 +1,14 @@
 # DVBench
 
-Maintainers repeating previously repaired evaluations should use the
-[fresh retest entry and regression requirements](docs/EVALUATION_RETEST.md).
-
 DVBench evaluates whether an AI agent can build a complete UVM hardware verification environment from a design specification and its input/output interface. It contains **95 tasks across five difficulty levels**. The agent writes the verification files; a separate evaluation service checks them against the correct design and versions with deliberately introduced faults.
 
 This guide takes you from preparing the environment to reading the results. It separates **what you prepare**, **what the agent does**, and **what the evaluation service does**. The worked example uses Claude Code on a Linux server. Codex and OpenCode require their own launch configuration; see [agent runtime configuration](docs/RUNTIME.md).
-
-Read the [data isolation requirements](docs/DATA_ISOLATION.md) before deployment.
-The full checkout is for the operator; answering agents receive only their selected
-public question, skill, submission directory and run-specific feedback access.
 
 ## Before you start
 
 You can browse and export questions with Python 3.10 or later. To run and evaluate an agent, you also need a Linux server, Docker, model access, and working licensed installations of VCS, URG and UVM. VCS runs hardware simulations; URG produces coverage reports showing which parts of the design were exercised.
 
-The repository includes questions, hidden evaluation assets, container launch scripts,
-feedback clients and the [built-in operator backend](docs/BUILTIN_BACKEND.md). That
-backend provides isolated golden feedback and E/coverage execution using your
-licensed tools, with B/C judge integration. All 95 independent D replay bundles
-are included. Deployment checks focus on running these commands, obtaining valid
-results and resolving missing coverage measurements; remaining long-running task
-checks are tracked separately. A candidate's verification failure or timeout is
-a reported outcome, not evidence that it must be changed to pass deployment checks.
-Follow the backend guide for its concrete commands and current validation scope;
-do not treat cloning the repository or building the agent image as a complete setup.
+The repository includes the questions, hidden evaluation assets, container launch scripts, feedback clients and result export tools. **A complete simulation feedback and evaluation service is not included.** Someone responsible for your server must connect the supplied task assets to your simulator and scoring implementation before the agent can test its answer or receive a final score. If your group already has that service, obtain its connection details. If you are setting it up yourself, follow [server setup and evaluation connection](docs/GITHUB.md). Cloning the repository and building the agent image alone do not complete that setup.
 
 ## Who does what?
 
@@ -45,10 +29,6 @@ If you work from a laptop, connect to your Linux server first. SSH opens a termi
 Download the ZIP from the anonymous repository page, extract it into `$HOME/DVBench`, and upload that directory to your Linux server if needed. If you already have an extracted copy, use it directly.
 
 Run these commands in **Bash on the Linux server**:
-
-Use a dedicated non-root operator account with Docker access. The answering-agent
-launcher rejects root so its container cannot inherit UID 0. Keep that account's
-Docker access outside the agent container.
 
 ```bash
 export DVBENCH_ROOT="$HOME/DVBench"
@@ -146,13 +126,6 @@ Configure the judge key in the **evaluation service**, using [the server guide](
 
 ## 5. You prepare: connect feedback and final evaluation
 
-For the built-in feedback and E/coverage path, complete the
-[operator deployment steps](docs/BUILTIN_BACKEND.md), keep that service running,
-and export `DVBENCH_BACKEND_CONFIG` in this Bash session. The launcher will issue
-the run token and close feedback before freezing. The remaining instructions in
-this section also support an independently deployed service. Independent D is
-available only for the tasks whose replay bundles are installed and qualified.
-
 The agent needs a way to test its work while solving a task. The **feedback service** receives its current files, runs them against the correct design and returns diagnostics. Later, the **evaluation service** checks the final answer using hidden reference material and faulty versions of the design. Both services run outside the answering agent's container.
 
 Before launching a task, obtain or set up:
@@ -173,10 +146,8 @@ Set the connection details supplied by your server operator, in Bash on the serv
 export DVBENCH_CLAUDE_IMAGE='dvbench-claude-code:latest'
 export DVBENCH_DOCKER_NETWORK='your-agent-network'
 export DVBENCH_FEEDBACK_URL='http://your-feedback-service:8080'
-if [[ -z "${DVBENCH_BACKEND_CONFIG:-}" ]]; then
-  read -rsp 'Task feedback token: ' DVBENCH_FEEDBACK_TOKEN; echo
-  export DVBENCH_FEEDBACK_TOKEN
-fi
+read -rsp 'Task feedback token: ' DVBENCH_FEEDBACK_TOKEN; echo
+export DVBENCH_FEEDBACK_TOKEN
 ```
 
 The feedback address must be reachable **from inside the agent container**. The token must match the task and run you are about to launch. Keep simulator license credentials, judge keys and `maintainer/tasks/` outside the agent environment.
@@ -205,7 +176,7 @@ bash tools/run-claude.sh dv-001 experiment-001
 
 The selected question describes additional files or parameter settings it requires. The independent model must predict expected results; the design's actual outputs must not be used to generate their own expected answers.
 
-**These next commands are for the agent inside its container. They are not commands for you to run in the server shell.** They show how the agent requests a simulation and retrieves a diagnostic log:
+**These next commands are for the agent inside its container. They are not commands for you to run in the server shell.** They show how the agent requests a simulation and retrieves a diagnostic log:Within the container, the task feedback commands are:
 
 ```bash
 bash /public/environment/run.sh simulate \
@@ -246,29 +217,7 @@ python3 -B dvbench.py pack \
   --output "$DVBENCH_RUN_ROOT/experiment-001/submission.tar.gz"
 ```
 
-The structure check does not compile or score the answer. With
-`DVBENCH_BACKEND_CONFIG` set, the launcher has already registered and frozen this
-run in the built-in backend. Configure the judge as described in the
-[backend guide](docs/BUILTIN_BACKEND.md), then run:
-
-```bash
-for node in B C D E+coverage; do
-  python3 -B maintainer/backend/main.py --config "$DVBENCH_BACKEND_CONFIG" \
-    evaluate --run experiment-001 --node "$node"
-done
-python3 -B maintainer/backend/main.py --config "$DVBENCH_BACKEND_CONFIG" \
-  export --run experiment-001 --output ./verified.json
-```
-
-The D entry reports `NOT_AVAILABLE` when this task's qualified replay bundle is
-not installed. Check `doctor`'s `independent_replay_tasks` list before choosing a
-task for a full-stage trial. Missing stages remain `PARTIAL` in the exported
-report. All 95 bundles are included; installed assets alone do not establish
-successful execution of every stage. Complete deployment qualification is ongoing.
-Each stage writes a fresh evaluation directory and refuses to overwrite an
-earlier evaluation. If using an independently deployed remote service instead,
-its operator must supply its import command; the built-in registration is local
-to the evaluation server.
+The structure check does not compile or score the answer. Give the frozen answer or its archive to your evaluation service with task ID `dv-001`, run name `experiment-001` and the judge configuration. The import command depends on your service and must be supplied by its operator. The launch script creates local files; it does not automatically register them with a remote service.
 
 **The evaluation service then** assesses the documents, tests the independent model, runs the verification environment against the correct design and ten faulty designs, and measures coverage. The answering agent has finished its work at this point. Use the same frozen files for all scoring stages.
 
@@ -283,12 +232,7 @@ python3 -B dvbench.py --config examples/ssh.json verify \
 
 ## 8. You read and export the results
 
-Before reporting a completed evaluation, confirm that `verified.json` has status
-`EVALUATED`, no pending stages and a nonempty `tasks` array. A `PARTIAL` report may
-be exported for diagnosis but is not a completed benchmark result. The built-in
-export keeps detailed judge evidence and simulation paths private. Some remote
-services initially return a job identifier; obtain their completed result before
-using it as a report.
+Before exporting, confirm that `verified.json` contains completed evaluation results and a nonempty `tasks` array. Some services initially return a job identifier while evaluation continues. Check status and obtain the completed result according to your service's instructions before using it as a report.
 
 Run this wherever you saved the completed result:
 

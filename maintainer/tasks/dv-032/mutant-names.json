@@ -1,67 +1,57 @@
 {
   "schema": "dvbench-mutant-names-v1",
   "task_id": "dv-032",
-  "policy": "Preserve canonical m1..m10 identity and fault semantics; apply the golden structural repair to each variant. Original renaming hashes retained separately.",
+  "policy": "Preserve existing m1..m10 IDs; assign remaining mutants in prior manifest order to vacant numeric IDs. RTL bytes are unchanged.",
   "variants": [
     {
       "id": "m1",
       "previous_id": "n1",
-      "tree_sha256": "93e0eda4ce8e2bc414f4c2f0559fe9999c0eb774b876c4033ffa91e52d11eda5",
-      "renaming_baseline_tree_sha256": "1e4354c133433b410c72a4e250ff0e4532e0e385ee12fba3095078306f9a00cb"
+      "tree_sha256": "1e4354c133433b410c72a4e250ff0e4532e0e385ee12fba3095078306f9a00cb"
     },
     {
       "id": "m2",
       "previous_id": "n2",
-      "tree_sha256": "5e70fc16716308901a7586a52e428f6cea511230710777eb3b785eaee8b2ca62",
-      "renaming_baseline_tree_sha256": "52da698d1f138b946a268b06f684cb025507f77b9a0ae7807902f3af6b4e5907"
+      "tree_sha256": "52da698d1f138b946a268b06f684cb025507f77b9a0ae7807902f3af6b4e5907"
     },
     {
       "id": "m3",
       "previous_id": "m3",
-      "tree_sha256": "edefb24fa1edfb5f6ac842ebf6e11ca45471c70f0dc46a22ba8d5219db605938",
-      "renaming_baseline_tree_sha256": "11268f686889cd2d544f75a313275de773029c328368cfe8d9dc3c66a12fe945"
+      "tree_sha256": "11268f686889cd2d544f75a313275de773029c328368cfe8d9dc3c66a12fe945"
     },
     {
       "id": "m4",
       "previous_id": "m4",
-      "tree_sha256": "8f4404d6c3d89a2f884285935b16832b42b311b87ec7015e13ac46fb08cbf247",
-      "renaming_baseline_tree_sha256": "98a38ece924b69f11d539e253570fe77635cd287c559354c774ddc9e9f959a2c"
+      "tree_sha256": "98a38ece924b69f11d539e253570fe77635cd287c559354c774ddc9e9f959a2c"
     },
     {
       "id": "m5",
       "previous_id": "m5",
-      "tree_sha256": "daa3b8ae4eca296a4937ff39d4837289272ed1a70cc57b977f3386096ba5c02c",
-      "renaming_baseline_tree_sha256": "2aeb1e36efa52b775f93f2b436714f8f7002d7afb7537804ffe52bfadfbe6006"
+      "tree_sha256": "2aeb1e36efa52b775f93f2b436714f8f7002d7afb7537804ffe52bfadfbe6006"
     },
     {
       "id": "m6",
       "previous_id": "m6",
-      "tree_sha256": "c3f33b77897896b373f1a903204a6799159a0d7147499d808a98e9c12991ff05",
-      "renaming_baseline_tree_sha256": "d2f4ed7aa043437545a7c810e1ee17d0bce216ea34c42b2459e3223c9afec2f3"
+      "tree_sha256": "d2f4ed7aa043437545a7c810e1ee17d0bce216ea34c42b2459e3223c9afec2f3"
     },
     {
       "id": "m7",
       "previous_id": "m7",
-      "tree_sha256": "6983b36f011abe6a5c91751a298bc618e54b6ee9d7842c829f2334d0d6b4c06b",
-      "renaming_baseline_tree_sha256": "a245416db60e60f854b8a46e3255193f0fa887d045dc0793107618cb59b4836b"
+      "tree_sha256": "a245416db60e60f854b8a46e3255193f0fa887d045dc0793107618cb59b4836b"
     },
     {
       "id": "m8",
       "previous_id": "m8",
-      "tree_sha256": "cb16755420f88434478ccef60ce8384957c8aee009dfe8d380692b0cca82d5d0",
-      "renaming_baseline_tree_sha256": "a50bf905ece7cc9453495af1a1acfacf3135a4c3855ec40c2570f136953f8a6a"
+      "tree_sha256": "a50bf905ece7cc9453495af1a1acfacf3135a4c3855ec40c2570f136953f8a6a"
     },
     {
       "id": "m9",
       "previous_id": "m9",
-      "tree_sha256": "37425ece6d734adc6630237ba2b9f01287cef7022c5c29e69dd18ed9b3cd6fbf",
-      "renaming_baseline_tree_sha256": "b3c9c9fee7899852158fec803640fece4e666b815c20f7557f8b6d2b065ecf62"
+      "tree_sha256": "b3c9c9fee7899852158fec803640fece4e666b815c20f7557f8b6d2b065ecf62"
     },
     {
       "id": "m10",
       "previous_id": "n3",
-      "tree_sha256": "c03d0b706a71bee1f051931c65f8fc270a40df37b1f325cc6a181c1b8522b0de",
-      "renaming_baseline_tree_sha256": "a22eda5a250ae1452d89f7fdc9baf43c2247e2e892d8c438fb34a58c9bf5e15e"
+      "tree_sha256": "a22eda5a250ae1452d89f7fdc9baf43c2247e2e892d8c438fb34a58c9bf5e15e"
     }
   ]
 }

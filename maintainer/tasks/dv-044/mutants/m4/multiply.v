@@ -36,7 +36,7 @@ module multiply #(
   wire [B_LATENCY-1:0] en_b_reg;
   wire [P_LATENCY-1:0] en_p_reg;
   wire p_int_tlast, p_int_tvalid, p_int_tready;
-  axi_pipe_join_clear0 #(
+  axi_pipe_join #(
     .PRE_JOIN_STAGES0(A_LATENCY),
     .PRE_JOIN_STAGES1(B_LATENCY),
     .POST_JOIN_STAGES(P_LATENCY))

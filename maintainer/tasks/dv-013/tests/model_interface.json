@@ -1,6 +1,6 @@
 {
   "top": "dvbench_model",
-  "file": "solution/reference/model/model.sv",
+  "file": "solution/s4_model/model.sv",
   "ports": [
     {
       "direction": "input",

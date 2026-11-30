@@ -1,8 +1,16 @@
-// reset-only scalar encoding v3: expanded value is {4{scalar}}.
-module Timing_Generator (clock, reset, fastwatch, one_second, one_minute);
+module Timing_Generator (clock,
+			reset,
+			reset_count,
+			fastwatch,
+			one_second,
+			one_minute
+			);
 
 // Defining Port Directions
-   input clock, reset, fastwatch;
+   input clock,
+	 reset,
+       	 reset_count,  // Resets the timegenerator whenever a new current time is set
+	 fastwatch;
 
    output one_second,
   	  one_minute;
@@ -25,8 +33,11 @@ begin
 	one_minute_reg <= 0;
    end
    // Else check if there is a reset from alarm controller and reset the one_minute_reg and count value
-   // Native controller leaves this guard Z: its true arm is unreachable.
-
+   else if (reset_count)
+   begin
+	count <= 14'b0;
+	one_minute_reg <= 1'b0;
+   end
    // Else check if the count value reaches 'd15359 to generate 1 minute pulse
    else if (count[13:0] == 14'd15359)
    begin
@@ -51,8 +62,10 @@ begin
 	one_second <= 1'b0;
    end
    // Else check if there is reset from alarm_controller, and reset the one_second and counter_sec value
-   // Native controller leaves this guard Z: its true arm is unreachable.
-
+   else if (reset_count)
+   begin
+	one_second <= 1'b0;
+   end
    // Else check if the count value reaches the 'd255 to generates and count 1 sec pulse 
    else if (count[7:0] == 8'd255)
    begin

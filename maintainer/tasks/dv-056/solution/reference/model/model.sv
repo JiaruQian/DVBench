@@ -276,8 +276,7 @@ quant[63]=99;map[63]=63;
     end
    end
   end
-  // 64 legal records without EOB still require length-check and done edges.
-  if(!stopit)hcycles+=2;
+  if(!stopit)hcycles++;
   if(!rle_stop)rcycles+=2;
   bitused=ptr;
  endtask

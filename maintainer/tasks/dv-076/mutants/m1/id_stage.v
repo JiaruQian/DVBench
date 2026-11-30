@@ -17,11 +17,13 @@ module id_stage #(
     // Previous Pipe data 
     
     input wire  [`I_ADD_SIZE - 1 : 0]           i_id_instr,
-    input wire  [8:0]           i_id_pc,
+    input wire  [`I_ADD_SIZE - 1 : 0]           i_id_pc,
+    input wire  [`I_ADD_SIZE - 1 : 0]           i_id_pc_plus4, 
 
 
    
-    output reg  [8:0]           o_ie_pc,
+    output reg  [`I_ADD_SIZE - 1 : 0]           o_ie_pc,
+    output reg  [`I_ADD_SIZE - 1 : 0]           o_ie_pc_plus4, 
 
 
     // Data Hazards signals 
@@ -146,6 +148,7 @@ module id_stage #(
 
 
                 o_ie_pc                     <= 'b0;
+                o_ie_pc_plus4               <= 'b0;
 
                 o_ie_src_0                  <= 'b0;
                 o_ie_src_1                  <= 'b0;
@@ -178,6 +181,7 @@ module id_stage #(
 
 
                         o_ie_pc                     <= i_id_pc      ;
+                        o_ie_pc_plus4               <= i_id_pc_plus4;
 
 
                         o_ie_src_0                  <= i_id_instr[19:15];
@@ -207,6 +211,7 @@ module id_stage #(
 
                         o_ie_pc                     <= 'b0;
 
+                        o_ie_pc_plus4               <= 'b0;
                         
                         
                         o_ie_src_0                  <= 'b0;

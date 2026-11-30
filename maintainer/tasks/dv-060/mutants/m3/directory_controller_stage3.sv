@@ -228,9 +228,7 @@ module directory_controller_stage3 # (
 	idx_to_oh #(
 		.NUM_SIGNALS( `TILE_COUNT           ),
 		.DIRECTION  ( "LSB0"                ),
-		.INDEX_WIDTH( $clog2( `TILE_COUNT ) ),
-		.STATIC_INDEX_ENABLE( 1 ),
-		.STATIC_INDEX( tile_address_t'(TILE_MEMORY_ID) )
+		.INDEX_WIDTH( $clog2( `TILE_COUNT ) )
 	) u_idx_to_oh3 (
 		.one_hot( memory_oh                       ),
 		.index  ( tile_address_t'(TILE_MEMORY_ID) )

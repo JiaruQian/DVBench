@@ -111,16 +111,84 @@ module bytefifo (
    ///////////////////////////////////
    // FIFO memory / shift registers
    
-   // One shared decision for all eight shift stages; all updates remain NBA.
-   always @ (posedge CLK or posedge RST) begin
-     if (RST) begin
-       reg0 <= 8'h0; reg1 <= 8'h0; reg2 <= 8'h0; reg3 <= 8'h0;
-       reg4 <= 8'h0; reg5 <= 8'h0; reg6 <= 8'h0; reg7 <= 8'h0;
-     end else if (EN & PUSH_POPn & push_ok) begin
-       reg0 <= DATA_IN; reg1 <= reg0; reg2 <= reg1; reg3 <= reg2;
-       reg4 <= reg3; reg5 <= reg4; reg6 <= reg5; reg7 <= reg6;
+   // Reg 0 - takes input from DATA_IN
+   always @ (posedge CLK or posedge RST)
+     begin
+	if(RST)
+	  reg0 <= 8'h0;
+	else if(EN & PUSH_POPn & push_ok)
+	  reg0 <= DATA_IN;
      end
-   end
+
+
+   // Reg 1 - takes input from reg0
+   always @ (posedge CLK or posedge RST)
+     begin
+	if(RST)
+	  reg1 <= 8'h0;
+	else if(EN & PUSH_POPn & push_ok)
+	  reg1 <= reg0;
+     end
+
+   
+   // Reg 2 - takes input from reg1
+   always @ (posedge CLK or posedge RST)
+     begin
+	if(RST)
+	  reg2 <= 8'h0;
+	else if(EN & PUSH_POPn & push_ok)
+	  reg2 <= reg1;
+     end
+
+   
+   // Reg 3 - takes input from reg2
+   always @ (posedge CLK or posedge RST)
+     begin
+	if(RST)
+	  reg3 <= 8'h0;
+	else if(EN & PUSH_POPn & push_ok)
+	  reg3 <= reg2;
+     end
+
+   
+   // Reg 4 - takes input from reg3
+   always @ (posedge CLK or posedge RST)
+     begin
+	if(RST)
+	  reg4 <= 8'h0;
+	else if(EN & PUSH_POPn & push_ok)
+	  reg4 <= reg3;
+     end
+
+   
+   // Reg 5 - takes input from reg4
+   always @ (posedge CLK or posedge RST)
+     begin
+	if(RST)
+	  reg5 <= 8'h0;
+	else if(EN & PUSH_POPn & push_ok)
+	  reg5 <= reg4;
+     end
+
+   
+   // Reg 6 - takes input from reg5
+   always @ (posedge CLK or posedge RST)
+     begin
+	if(RST)
+	  reg6 <= 8'h0;
+	else if(EN & PUSH_POPn & push_ok)
+	  reg6 <= reg5;
+     end
+
+   
+   // Reg 7 - takes input from reg6
+   always @ (posedge CLK or posedge RST)
+     begin
+	if(RST)
+	  reg7 <= 8'h0;
+	else if(EN & PUSH_POPn & push_ok)
+	  reg7 <= reg6;
+     end
 
    ///////////////////////////////////////////////////
    // Read counter

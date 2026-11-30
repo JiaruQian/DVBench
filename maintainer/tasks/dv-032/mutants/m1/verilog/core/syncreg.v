@@ -137,7 +137,7 @@ module syncreg (
      end
    
    // 'strobe' sync element
-   syncflop #(.D_SET_FIXED_ZERO(1)) strobe_sff (
+   syncflop strobe_sff (
 			.DEST_CLK (CLKB),
 			.D_SET (1'b0),
 			.D_RST (strobe_sff_out),
@@ -147,7 +147,7 @@ module syncreg (
 			);
  
    // 'ack' sync element
-   syncflop #(.D_SET_FIXED_ZERO(1)) ack_sff (
+   syncflop ack_sff (
 		     .DEST_CLK (CLKA),
 		     .D_SET (1'b0),
 		     .D_RST (A_enable),

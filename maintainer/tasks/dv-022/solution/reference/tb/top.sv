@@ -47,15 +47,7 @@ dvbench_model  predictor(.CLK(CLK),.DATA(DATA),.DATA_EN(DATA_EN),.DATA_EN_COUNT(
 bit output_started=0;
 integer valid_words;
 integer channel;
-integer first_route_remaining=-1;
-always @(posedge CLK) begin
-  if(RST) first_route_remaining=-1;
-  else if(!output_started) begin
-    if(first_route_remaining>0) first_route_remaining=first_route_remaining-1;
-    if(VALID && TAG==0 && (DONE || ERR)) first_route_remaining=10;
-    if(first_route_remaining==0) output_started=1;
-  end
-end
+always @(posedge CLK) begin #2; if(!$isunknown({predicted_MAIN_DATA_EN,predicted_SG_RX_DATA_EN,predicted_SG_TX_DATA_EN}) && |{predicted_MAIN_DATA_EN,predicted_SG_RX_DATA_EN,predicted_SG_TX_DATA_EN}) output_started=1; end
 always_comb begin
 bus.compare_mask='1;
 valid_words=0;
@@ -63,15 +55,15 @@ for(channel=0;channel<12;channel++) valid_words+=predicted_MAIN_DATA_EN[channel*
 bus.compare_mask[186+:128]='0;
 if(valid_words>0 && valid_words<=4) bus.compare_mask[186+:128]=128'hffffffffffffffffffffffffffffffff >> (128-32*valid_words);
 if(!output_started) bus.compare_mask[186+:128]='0;
-if(!output_started && !RST) bus.compare_mask[144+:36]='0;
-if(!output_started && !RST) bus.compare_mask[84+:36]='0;
-if(!output_started && !RST) bus.compare_mask[24+:36]='0;
-if(!output_started && !RST) bus.compare_mask[132+:12]='0;
-if(!output_started && !RST) bus.compare_mask[120+:12]='0;
-if(!output_started && !RST) bus.compare_mask[72+:12]='0;
-if(!output_started && !RST) bus.compare_mask[60+:12]='0;
-if(!output_started && !RST) bus.compare_mask[12+:12]='0;
-if(!output_started && !RST) bus.compare_mask[0+:12]='0;
+if(!output_started) bus.compare_mask[144+:36]='0;
+if(!output_started) bus.compare_mask[132+:12]='0;
+if(!output_started) bus.compare_mask[120+:12]='0;
+if(!output_started) bus.compare_mask[84+:36]='0;
+if(!output_started) bus.compare_mask[72+:12]='0;
+if(!output_started) bus.compare_mask[60+:12]='0;
+if(!output_started) bus.compare_mask[24+:36]='0;
+if(!output_started) bus.compare_mask[12+:12]='0;
+if(!output_started) bus.compare_mask[0+:12]='0;
 end
 always @(posedge CLK) begin #3; ->bus.sample_ready; end
 initial begin

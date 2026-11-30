@@ -11,15 +11,8 @@ module rdma_model_check #(parameter MB=16,BE="TRUE")(rdma_if p);
  .cmd_ready(cmd_ready),.axi_m_arvalid(axi_m_arvalid),.axi_m_rready(axi_m_rready),.dout_tlast(dout_tlast),.dout_tvalid(dout_tvalid),
  .axi_m_arid(axi_m_arid),.axi_m_araddr(axi_m_araddr),.axi_m_arlen(axi_m_arlen),.axi_m_arsize(axi_m_arsize),.axi_m_arburst(axi_m_arburst),.dout_tkeep(dout_tkeep),.dout_tdata(dout_tdata));
  int comparisons=0,errors=0; logic [31:0] mask;
- bit seen_first_reset=0;
- always @(negedge p.aresetn) begin
-  seen_first_reset=1;
-  #0.001;
-  if ({p.cmd_ready,p.axi_m_arvalid,p.axi_m_arid,p.dout_tvalid} !== {1'b1,1'b0,4'b0,1'b0})
-   `uvm_error("ASYNC_RESET","public reset outputs not established")
- end
  always @(negedge p.aclk) begin
-  if(p.aresetn && seen_first_reset)begin
+  if(p.aresetn)begin
    mask=0;for(int j=0;j<4;j++)if(dout_tkeep[j])mask[8*j+:8]=255;
    comparisons++;
    if({cmd_ready,axi_m_arvalid,axi_m_rready,dout_tvalid} !== {p.cmd_ready,p.axi_m_arvalid,p.axi_m_rready,p.dout_tvalid} ||

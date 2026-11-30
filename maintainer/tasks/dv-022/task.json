@@ -267,6 +267,7 @@
     },
     "parser": "pyslang 12.1.0"
   },
+  "model_replay_tb": "reference/model_replay_tb.sv",
   "coverage_scope": "dvbench_top.dut",
   "reference_submission": "solution/reference",
   "mutants": [
@@ -302,6 +303,5 @@
     "reorder_queue.v",
     "reorder_queue_input.v",
     "reorder_queue_output.v"
-  ],
-  "d_comparison_policy": "reorder_queue_native_valid_dw_v2"
+  ]
 }

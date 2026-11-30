@@ -1,6 +1,6 @@
 # Golden-design debugging
 
-The controller supplies the feedback service address and a token scoped to this run. The agent uses only the golden design with fixed seed 1. Each session allows at most 50 feedback calls; compilation has a 900-second limit and golden simulation has a separate 7200-second limit. Final verification uses seeds 1, 7 and 42 independently.
+The controller supplies the feedback service address and a token scoped to this run. The agent uses only the golden design with fixed seed 1. Each session allows at most 50 feedback calls; compilation has a 900-second limit and golden simulation has a separate 600-second limit. Final verification uses seeds 1, 7 and 42 independently.
 
 Submit ordinary files and write the response to a new JSON file:
 

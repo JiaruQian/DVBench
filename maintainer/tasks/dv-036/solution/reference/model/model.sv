@@ -71,8 +71,6 @@ logic go_previous;
 logic init_error;
 logic strap;
 logic [15:0] prior_read;
-// Request pulses are not queued behind a CPU frame (R005/R006).
-// Completion is attributed from input history, with no DUT-output readback.
 logic init_issue;
 logic init_write;
 logic [4:0] init_register;

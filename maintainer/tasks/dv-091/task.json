@@ -233,7 +233,5 @@
   ],
   "compile_timeout_seconds": 900,
   "simulation_timeout_seconds": 600,
-  "mutant_simulation_timeout_seconds": 1800,
-  "reference_submission": "solution/reference",
-  "contract_version": "repair85-20261126-read-sampling-v2"
+  "mutant_simulation_timeout_seconds": 1800
 }

@@ -119,5 +119,3 @@
   "implementation_id": "ss_scoreboard.compare",
   "source": "ss_pkg.sv:ss_sequence.body; ss_scoreboard.compare"
 }
-
-Full-storage payload extension (R-p8-simt-005): Also run 48 reset-separated full-storage rounds: each round drives 12 divergent branches for every warp with randomized full-width execute/reconvergence/branch PCs and rotates the one-hot IF mask. This reaches all 24 physical records through native ports; existing four-state comparisons remain active throughout.

@@ -10,10 +10,9 @@ module dvbench_model(
  input [15:0] haddr,inout wire[7:0] hdata,input hen,hwr_rd);
  logic[7:0] bus_drive=8'hzz, cfg=63, enables=1;
  logic[2:0] ien=0, irq=0;
- logic[4:0] soft_reset;
+ logic[4:0] soft_reset=0;
  logic[7:0] rw[256],capture[65];
- logic[7:0] counters[6];
- int visible[6];
+ int counters[6],visible[6];
  int phase=0,route=0,used[3];
  longint put[3],take[3];
  logic[7:0] fifo_data[3][longint];
@@ -38,33 +37,6 @@ module dvbench_model(
      writing=!in_data_vld || !in_suspend;
    end
  end
- // Header accounting is sensitive to input/configuration/queue events, not
- // only to accepted clock samples. Each activation observes one header value.
- int accounting_phase=0, accounting_route=0, accounting_used[3];
- bit accounting_full[3];
- wire[1:0] accounting_destination = accounting_phase==0 && in_data_vld ? in_data[1:0] : accounting_route;
- wire header_empty = accounting_destination<3 ? (accounting_used[accounting_destination]==0) : 1'b1;
- wire header_hold = accounting_destination<3 ? accounting_full[accounting_destination] : 1'b0;
- always @(accounting_phase or in_data_vld or in_data or cfg or header_empty or header_hold) begin : header_accounting
-   int destination,ledger;
-   destination=int'(in_data[1:0]);
-   if(accounting_phase==0 && in_data_vld) begin
-     if(destination==3) begin
-       if(enables[7] && !soft_reset[1]) begin
-         counters[2] <= counters[2]+1;
-         if(ien[2]) irq[2] <= 1;
-       end
-     end else if(in_data[7:2]==0 || in_data[7:2]>cfg[5:0]) begin
-       if(enables[2] && !soft_reset[1]) begin
-         counters[1] <= counters[1]+1;
-         if(ien[1]) irq[1] <= 1;
-       end
-     end else if(header_empty && enables[destination+4] && !soft_reset[2]) begin
-       ledger=destination+3;
-       counters[ledger] <= counters[ledger]+1;
-     end
-   end
- end
  // Output sampling is deliberately separate from FIFO acceptance.
  always @(posedge clock or posedge reset) begin
    if(reset || soft_reset[0]) begin data_vld_0<=0;data_vld_1<=0;data_vld_2<=0;end
@@ -80,19 +52,17 @@ module dvbench_model(
  // Integer ledgers express the packet protocol rather than RTL state encodings.
  always @(negedge clock or posedge reset) begin : history
    bit wr,rd,was_empty,old_active;
-   logic reset_active;
    int old_phase,old_selected,idx;
    logic[7:0] host_value;
    old_phase=phase;old_selected=selected;old_active=cap_active;
-   reset_active=reset || soft_reset[0];
    host_value=hdata;
-   if(reset_active) begin
+   if(reset || soft_reset[0]) begin
      phase=0;route=0;checksum=0;error=0;cap_active=0;cap_index=0;cap_data=0;cap_size=0;
      cfg=63;enables=1;ien=0;irq=0;visible_size=0;bus_drive=0;
      for(int j=0;j<6;j++) begin counters[j]=0;visible[j]=0;end
      for(int j=0;j<65;j++)capture[j]=0;
      for(int j=0;j<3;j++)begin used[j]=0;put[j]=0;take[j]=0;full_hold[j]=0;end
-     soft_reset[4:1]=0;
+     if(reset)soft_reset=0;
    end else begin
      // Registered host snapshots lag the packet ledgers by one falling edge.
      for(int j=0;j<6;j++)begin
@@ -128,11 +98,11 @@ module dvbench_model(
        0:if(in_data_vld)begin
          route=in_data[1:0];
          if(route==3)begin
-           phase=2;
+           phase=2;if(enables[7]&&!soft_reset[1])begin counters[2]=(counters[2]+1)&255;if(ien[2])irq[2]=1;end
          end else if(in_data[7:2]==0 || in_data[7:2]>cfg[5:0])begin
-           phase=2;
+           phase=2;if(enables[2]&&!soft_reset[1])begin counters[1]=(counters[1]+1)&255;if(ien[1])irq[1]=1;end
          end else if(!in_suspend)begin
-           phase=1;
+           phase=1;if(enables[route+4]&&!soft_reset[2])counters[route+3]=(counters[route+3]+1)&255;
          end
        end
        1:if(!in_data_vld)phase=0;
@@ -172,11 +142,5 @@ module dvbench_model(
        12:soft_reset=host_value[4:0];
      endcase
    end
-   // Reset schedules the host zero drive after the blocking decode.
-   if(reset_active) bus_drive=0;
-   // Accounting observes the pre-edge packet/queue history during active-region
-   // host configuration updates; commit the new history in the NBA region.
-   accounting_phase <= phase; accounting_route <= route;
-   for(int j=0;j<3;j++)begin accounting_used[j]<=used[j];accounting_full[j]<=full_hold[j];end
  end
 endmodule

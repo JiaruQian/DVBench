@@ -203,39 +203,6 @@ assign expected_bus={expected_io_resp_f1_0_taken,expected_io_resp_f1_0_is_br,exp
 task drive(input logic [784:0] value);
 {reset,io_f0_valid,io_f0_pc,io_resp_in_0_f1_0_taken,io_resp_in_0_f1_0_is_br,io_resp_in_0_f1_0_is_jal,io_resp_in_0_f1_0_predicted_pc_valid,io_resp_in_0_f1_0_predicted_pc_bits,io_resp_in_0_f1_1_taken,io_resp_in_0_f1_1_is_br,io_resp_in_0_f1_1_is_jal,io_resp_in_0_f1_1_predicted_pc_valid,io_resp_in_0_f1_1_predicted_pc_bits,io_resp_in_0_f1_2_taken,io_resp_in_0_f1_2_is_br,io_resp_in_0_f1_2_is_jal,io_resp_in_0_f1_2_predicted_pc_valid,io_resp_in_0_f1_2_predicted_pc_bits,io_resp_in_0_f1_3_taken,io_resp_in_0_f1_3_is_br,io_resp_in_0_f1_3_is_jal,io_resp_in_0_f1_3_predicted_pc_valid,io_resp_in_0_f1_3_predicted_pc_bits,io_resp_in_0_f2_0_taken,io_resp_in_0_f2_0_is_br,io_resp_in_0_f2_0_is_jal,io_resp_in_0_f2_0_predicted_pc_valid,io_resp_in_0_f2_0_predicted_pc_bits,io_resp_in_0_f2_1_taken,io_resp_in_0_f2_1_is_br,io_resp_in_0_f2_1_is_jal,io_resp_in_0_f2_1_predicted_pc_valid,io_resp_in_0_f2_1_predicted_pc_bits,io_resp_in_0_f2_2_taken,io_resp_in_0_f2_2_is_br,io_resp_in_0_f2_2_is_jal,io_resp_in_0_f2_2_predicted_pc_valid,io_resp_in_0_f2_2_predicted_pc_bits,io_resp_in_0_f2_3_taken,io_resp_in_0_f2_3_is_br,io_resp_in_0_f2_3_is_jal,io_resp_in_0_f2_3_predicted_pc_valid,io_resp_in_0_f2_3_predicted_pc_bits,io_resp_in_0_f3_0_taken,io_resp_in_0_f3_0_is_br,io_resp_in_0_f3_0_is_jal,io_resp_in_0_f3_0_predicted_pc_valid,io_resp_in_0_f3_0_predicted_pc_bits,io_resp_in_0_f3_1_taken,io_resp_in_0_f3_1_is_br,io_resp_in_0_f3_1_is_jal,io_resp_in_0_f3_1_predicted_pc_valid,io_resp_in_0_f3_1_predicted_pc_bits,io_resp_in_0_f3_2_taken,io_resp_in_0_f3_2_is_br,io_resp_in_0_f3_2_is_jal,io_resp_in_0_f3_2_predicted_pc_valid,io_resp_in_0_f3_2_predicted_pc_bits,io_resp_in_0_f3_3_taken,io_resp_in_0_f3_3_is_br,io_resp_in_0_f3_3_is_jal,io_resp_in_0_f3_3_predicted_pc_valid,io_resp_in_0_f3_3_predicted_pc_bits,io_update_valid,io_update_bits_is_mispredict_update,io_update_bits_is_repair_update,io_update_bits_btb_mispredicts,io_update_bits_pc,io_update_bits_br_mask,io_update_bits_cfi_idx_valid,io_update_bits_cfi_idx_bits,io_update_bits_cfi_taken,io_update_bits_target,io_update_bits_meta}=value;
 endtask
-logic [39:0] wide_pc,wide_target;
-task prepare_extended(input int index);
-  int k,pattern,phase_index;
-  if(index<4230) begin
-    drive('0); reset=(index==4096);io_f0_valid=1; return;
-  end
-  if(index<8326) begin
-    k=index-4230;pattern=k/4;phase_index=k%4;
-    drive('0);io_f0_valid=1;io_f0_pc=0;
-    io_update_valid=phase_index==0;
-    io_update_bits_pc=40'(pattern)<<30;
-    io_update_bits_br_mask=8;io_update_bits_meta=1;
-    return;
-  end
-  // All bits of PCs, target bytes and both storage ways are independently driven.
-  // Stable blocks alternate training, matched lookups and explicit misses.
-  k=index-8326;phase_index=k%8;
-  if(phase_index==0) begin
-    wide_pc={$urandom,$urandom};wide_target={$urandom,$urandom};
-  end
-  reset=0;io_f0_valid=1;
-  io_f0_pc=wide_pc;
-  if(phase_index==7)io_f0_pc[39:11]=~wide_pc[39:11];
-  io_update_bits_pc=wide_pc;
-  io_update_bits_target=wide_target;
-  if(k%3==0)io_update_bits_target=wide_pc+40'($urandom_range(0,8191))-4096;
-  io_update_valid=phase_index<4;
-  io_update_bits_is_mispredict_update=0;io_update_bits_is_repair_update=0;
-  io_update_bits_btb_mispredicts=0;
-  io_update_bits_br_mask=1<<phase_index%4;
-  io_update_bits_cfi_idx_valid=1;io_update_bits_cfi_idx_bits=phase_index%4;
-  io_update_bits_cfi_taken=1;io_update_bits_meta[0]=(k/8)%2;
-endtask
 task prepare(input int index);
   reset=$urandom;
   io_f0_valid=$urandom;
@@ -332,7 +299,6 @@ task prepare(input int index);
     4:io_update_bits_target=io_update_bits_pc+2*io_update_bits_cfi_idx_bits+4095;
     5:io_update_bits_target=io_update_bits_pc+2*io_update_bits_cfi_idx_bits+4097;
   endcase
-  if(index>=4096)prepare_extended(index);
 endtask
 
 endinterface

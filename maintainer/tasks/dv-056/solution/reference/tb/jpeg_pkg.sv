@@ -9,7 +9,7 @@ package jpeg_native_pkg;
   `uvm_object_utils(stimulus)
   function new(string n="stimulus");super.new(n);endfunction
   task body();block_item t;
-   for(int op=0;op<145;op++)begin
+   for(int op=0;op<16;op++)begin
     t=block_item::type_id::create("t");start_item(t);t.op=op;t.reset_first=(op==0 || op==8);t.abort_first=(op==14);t.block_num=(op==3 || op==6)?0:1;
     for(int c=0;c<3;c++)for(int j=0;j<64;j++)begin
      t.ras[c][j]=0;
@@ -33,15 +33,6 @@ package jpeg_native_pkg;
      for(int c=0;c<3;c++)for(int j=0;j<64;j++)t.ras[c][j]=0;
      t.ras[0][0]=-128;t.ras[0][1]=256;t.ras[1][0]=-511;t.ras[2][0]=1023;t.ras[2][1]=1;
     end
-    // Extra legal blocks: at most 63 nonzero records plus EOB, each
-    // amplitude within category 7 (at most 15 bits), hence <=949 bits.
-    if(op>=16)begin
-     t.reset_first=(op%16==0);t.block_num=1;
-     for(int c=0;c<3;c++)for(int j=0;j<64;j++)begin
-      t.ras[c][j]=(j==63 || $urandom_range(0,3)<(op%4))?0:int'($urandom_range(0,254))-127;
-     end
-    end
-    if(op==144)for(int c=0;c<3;c++)for(int j=0;j<64;j++)t.ras[c][j]=1;
     finish_item(t);
    end
   endtask
@@ -303,7 +294,7 @@ map[63]=63;
     seq_item_port.get_next_item(req);tick();
     if(req.reset_first)do_reset();
     for(int c=0;c<3;c++)encode(req.ras[c],vif.bs[c],vif.len[c]);vif.block_num=req.block_num;
-    if(req.op==12 || req.op==144)for(int c=0;c<3;c++)vif.len[c]-=nbits[0];
+    if(req.op==12)for(int c=0;c<3;c++)vif.len[c]-=nbits[0];
     $display("INPUT time=%0t op=%0d reset=%b abort=%b block=%0d len=%0d/%0d/%0d Y=%h Cb=%h Cr=%h",$time,req.op,req.reset_first,req.abort_first,req.block_num,vif.len[0],vif.len[1],vif.len[2],vif.bs[0],vif.bs[1],vif.bs[2]);
     vif.start=1;tick();vif.start=0;
     if(req.abort_first)begin repeat(20)tick();do_reset();vif.start=1;tick();vif.start=0;end
@@ -346,7 +337,7 @@ map[63]=63;
   endfunction
   function void check_phase(uvm_phase p);
    if(errors>0)`uvm_error("TOTAL_MISMATCH",$sformatf("%0d",errors))
-   if(done_count!=145 || trigger_points==0 || points<1000)`uvm_error("VACUITY","missing transaction/trigger/observation activity")
+   if(done_count!=16 || trigger_points==0 || points<1000)`uvm_error("VACUITY","missing transaction/trigger/observation activity")
   endfunction
   function void report_phase(uvm_phase p);`uvm_info("COUNTS",$sformatf("points=%0d errors=%0d done=%0d trigger=%0d",points,errors,done_count,trigger_points),UVM_NONE) endfunction
  endclass

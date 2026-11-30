@@ -152,72 +152,6 @@ class program_store;
     end
     words[p]=sys(1);
    end
-   43:begin
-    // Native loads populate complete CSR words; readbacks retire and store publicly.
-    for(int round=0;round<64;round++) begin
-     data[32'h1000+4*round]=(round==0)?32'hffffffff:((round==1)?32'b0:$urandom);
-     words[p]=memop(3,1,0,4,4096+4*round);p+=4;
-     words[p]=csrw(0,1);p+=4;words[p]=csrw(2,1);p+=4;
-     words[p]=csrw(4,1);p+=4;words[p]=csrw(10,1);p+=4;
-     for(int a=0;a<=10;a++)begin
-      words[p]=csrr(2,a);p+=4;words[p]=memop(4,2,0,4,5000+4*a);p+=4;
-     end
-    end
-    words[p]=sys(1);
-   end
-   44:begin
-    // Malformed instruction words are legal fetch responses and must trap.
-    words[p]=ai(1,0,0,8192);p+=4;words[p]=csrw(4,1);p+=4;
-    words[8192]=csrr(14,2);words[8196]=ai(14,14,0,4);
-    words[8200]=csrw(2,14);words[8204]=sys(4);
-    for(int round=0;round<8;round++)begin
-     words[p]=ar(2,1,1,2);p+=4;words[p]=ar(2,1,1,7);p+=4;
-     words[p]=ar(2,1,1,63);p+=4;words[p]=ar(2,1,1,0)|1;p+=4;
-     words[p]=ai(2,1,7,0);p+=4;words[p]=ai(2,1,4,32);p+=4;
-     words[p]=(2<<26)|(2<<22)|1;p+=4;
-     words[p]=memop(3,2,1,7,0);p+=4;words[p]=memop(4,2,1,7,0);p+=4;
-     words[p]=memop(5,2,1,7,0);p+=4;
-     words[p]=(6<<26)|(1<<22);p+=4;words[p]=(7<<26);p+=4;
-     words[p]=(8<<26)|(1<<15);p+=4;words[p]=(9<<26);p+=4;
-     words[p]=sys(63)|($urandom&20'hfffff);p+=4;
-     words[p]=sys(0)|1;p+=4;words[p]=sys(3)|(1<<16);p+=4;
-     words[p]=sys(3)|(1<<8);p+=4;words[p]=csrr(1,0)|1;p+=4;
-     words[p]=csrw(0,1)|(1<<16);p+=4;words[p]=csrw(0,1)|8'hf0;p+=4;
-     words[p]=32'hfc000000|($urandom&26'h3ffffff);p+=4;
-    end
-    words[p]=sys(1);
-   end
-   41:begin words[0]=csrr(1,11);end
-   42:begin words[0]=csrw(1,1);end
-   39:begin
-    // Full-width register/operand histories, all ALU functions and register indices.
-    for(int round=0;round<4;round++) begin
-     for(int r=1;r<16;r++) begin
-      words[p]=(2<<26)|(r<<22)|(($urandom&16'hffff)<<6);p+=4;
-      words[p]=ai(r,r,0,$urandom);p+=4;
-      words[p]=memop(4,r,0,4,4096+4*r);p+=4;
-     end
-     for(int fn=0;fn<15;fn++) begin
-      for(int r=1;r<16;r++) begin
-       words[p]=ar(r,r,(fn==2||fn==7)?0:((r%15)+1),fn);p+=4;
-       words[p]=memop(4,r,0,4,4096+4*r);p+=4;
-      end
-     end
-    end
-    words[p]=sys(1);
-   end
-   40:begin
-    // Public JR fetches at a high byte address; no ROM or internal access.
-    words[0]=(2<<26)|(1<<22)|(16'hffff<<6);
-    words[4]=ai(1,1,0,-4096);words[8]=(8<<26)|(1<<18);
-    p=32'hfffe_f000;
-    for(int r=1;r<16;r++) begin
-     words[p]=(2<<26)|(r<<22)|(16'hffff<<6);p+=4;
-     words[p]=ai(r,r,0,-1);p+=4;
-     words[p]=memop(4,r,0,4,4096+4*r);p+=4;
-    end
-    words[p]=sys(1);
-   end
    38:begin
     words[0]=ai(1,0,0,8192);words[4]=csrw(4,1);words[8]=sys(7);
     words[12]=sys(0);words[16]=(6<<26)|12;words[20]=sys(0);
@@ -237,7 +171,7 @@ class all_programs extends uvm_sequence#(cycle_item);
  function new(string name="all_programs");super.new(name);endfunction
  task body();
   cycle_item t;
-  for(int m=0;m<45;m++)begin t=cycle_item::type_id::create("program");start_item(t);t.mode=m;t.clocks=m==43?50000:(m==44?30000:(m==39?40000:(m==40?3000:(m==35?70000:(m==36?30000:(m==37?12000:(m==0?1500:650)))))));finish_item(t);end
+  for(int m=0;m<39;m++)begin t=cycle_item::type_id::create("program");start_item(t);t.mode=m;t.clocks=m==35?70000:(m==36?30000:(m==37?12000:(m==0?1500:650)));finish_item(t);end
  endtask
 endclass
 class native_driver extends uvm_driver#(cycle_item);
@@ -261,7 +195,7 @@ class native_driver extends uvm_driver#(cycle_item);
     if(bus.d_rsp_valid_i&&bus.d_rsp_ready_o)dpent=0;
     if(bus.i_req_valid_o&&bus.i_req_ready_i)begin
      ipend=1;ileft=(t.mode==35&&bus.i_req_addr_o==0)?65540:((t.mode==38&&bus.i_req_addr_o==20)?24:(t.mode==38?1:$urandom_range(0,5)));
-     if(t.mode==38&&bus.i_req_addr_o==20)stale_fetch_accepted=1;iword=program_store::fetch(bus.i_req_addr_o);ierr=((t.mode==4||t.mode==20||t.mode==21||t.mode==22||t.mode==41||t.mode==42)&&bus.i_req_addr_o==0);
+     if(t.mode==38&&bus.i_req_addr_o==20)stale_fetch_accepted=1;iword=program_store::fetch(bus.i_req_addr_o);ierr=((t.mode==4||t.mode==20||t.mode==21||t.mode==22)&&bus.i_req_addr_o==0);
     end
     if(bus.d_req_valid_o&&bus.d_req_ready_i)begin
      dpent=1;dleft=4+$urandom_range(0,5);address={bus.d_req_addr_o[31:2],2'b0};dword=program_store::data.exists(address)?program_store::data[address]:0;

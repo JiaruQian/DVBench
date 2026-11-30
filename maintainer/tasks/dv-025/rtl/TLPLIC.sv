@@ -6,7 +6,6 @@
     `define ASSERT_VERBOSE_COND_ (`ASSERT_VERBOSE_COND)
   `else  // ASSERT_VERBOSE_COND
     `define ASSERT_VERBOSE_COND_ 1
-    `define REPAIR85_DEFAULT_ASSERT_VERBOSE
   `endif // ASSERT_VERBOSE_COND
 `endif // not def ASSERT_VERBOSE_COND_
 
@@ -16,7 +15,6 @@
     `define STOP_COND_ (`STOP_COND)
   `else  // STOP_COND
     `define STOP_COND_ 1
-    `define REPAIR85_DEFAULT_STOP
   `endif // STOP_COND
 `endif // not def STOP_COND_
 
@@ -57,13 +55,9 @@ module TLPLIC(
     wire [1:0] _GEN = {claimer_1, claimer_0};
     always @(posedge clock) begin
       if (~reset & (|(_GEN & _GEN - 2'h1))) begin
-        `ifndef REPAIR85_DEFAULT_ASSERT_VERBOSE
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed\n    at Plic.scala:246 assert((claimer.asUInt & (claimer.asUInt - 1.U)) === 0.U) // One-Hot\n");
-        `ifndef REPAIR85_DEFAULT_STOP
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
     end // always @(posedge)

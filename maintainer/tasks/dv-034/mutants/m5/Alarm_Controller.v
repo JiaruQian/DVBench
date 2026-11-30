@@ -1,5 +1,15 @@
-// reset-only scalar encoding v3: expanded value is {4{scalar}}.
-module Alarm_Controller (clock, reset, one_second, time_button, alarm_button, key);
+module Alarm_Controller (clock,
+			 reset,
+			 one_second,
+			 time_button,
+			 alarm_button,
+			 key,
+			 reset_count,
+			 load_new_a,
+			 show_a,
+			 show_new_time,
+			 load_new_c,
+			 shift);
 
 // Defining the port Directions
 
@@ -11,7 +21,12 @@ input clock,
 
 input [3:0] key;
 
-
+output load_new_a,
+       show_a,
+       show_new_time,
+       load_new_c,
+       shift,
+       reset_count;
 
 // Define internal register for present state and next state 
 

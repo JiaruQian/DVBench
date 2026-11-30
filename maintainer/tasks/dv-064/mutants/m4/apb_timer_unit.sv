@@ -64,7 +64,7 @@ module apb_timer_unit
   logic        s_reset_count_lo,s_reset_count_hi,s_reset_count_prescaler_lo,s_reset_count_prescaler_hi;
   logic        s_target_reached_lo,s_target_reached_hi,s_target_reached_prescaler_lo, s_target_reached_prescaler_hi;
 
-  logic [8:0] s_prec_lo_cmp_value, s_prec_hi_cmp_value;
+  logic [31:0] s_prec_lo_cmp_value, s_prec_hi_cmp_value;
 
   logic s_is_read_error, s_is_write_error;
   logic [31:0] s_prdata; //To properly handle read data on eror on write
@@ -515,13 +515,13 @@ module apb_timer_unit
   assign s_prec_lo_cmp_value = (s_cfg_lo_reg[REF_CLK_EN_BIT]) ? {24'd0,s_cfg_lo_reg[PRESCALER_STOP_BIT:PRESCALER_START_BIT]} + 1 : {24'd0,s_cfg_lo_reg[PRESCALER_STOP_BIT:PRESCALER_START_BIT]};
   assign s_prec_hi_cmp_value = (s_cfg_hi_reg[REF_CLK_EN_BIT]) ? {24'd0,s_cfg_hi_reg[PRESCALER_STOP_BIT:PRESCALER_START_BIT]} + 1 : {24'd0,s_cfg_hi_reg[PRESCALER_STOP_BIT:PRESCALER_START_BIT]};
 
-  timer_unit_counter_presc #(.COUNT_WIDTH(9), .WRITABLE(0)) prescaler_lo_i
+  timer_unit_counter_presc prescaler_lo_i
     (
       .clk_i(s_clk_timer_lo),
       .rst_ni(HRESETn),
 
       .write_counter_i(1'b0),
-      .counter_value_i(9'd0),
+      .counter_value_i(32'h0000_0000),
 
       .enable_count_i(s_enable_count_prescaler_lo),
       .reset_count_i(s_reset_count_prescaler_lo),
@@ -531,13 +531,13 @@ module apb_timer_unit
       .target_reached_o(s_target_reached_prescaler_lo)
   );
 
-  timer_unit_counter_presc #(.COUNT_WIDTH(9), .WRITABLE(0)) prescaler_hi_i
+  timer_unit_counter_presc prescaler_hi_i
     (
       .clk_i(s_clk_timer_hi),
       .rst_ni(HRESETn),
 
       .write_counter_i(1'b0),
-      .counter_value_i(9'd0),
+      .counter_value_i(32'h0000_0000),
 
       .enable_count_i(s_enable_count_prescaler_hi),
       .reset_count_i(s_reset_count_prescaler_hi),

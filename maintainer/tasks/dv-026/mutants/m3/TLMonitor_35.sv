@@ -6,7 +6,6 @@
     `define ASSERT_VERBOSE_COND_ (`ASSERT_VERBOSE_COND)
   `else  // ASSERT_VERBOSE_COND
     `define ASSERT_VERBOSE_COND_ 1
-    `define DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
   `endif // ASSERT_VERBOSE_COND
 `endif // not def ASSERT_VERBOSE_COND_
 
@@ -16,11 +15,10 @@
     `define STOP_COND_ (`STOP_COND)
   `else  // STOP_COND
     `define STOP_COND_ 1
-    `define DVBENCH_DEFAULT_STOP_COND
   `endif // STOP_COND
 `endif // not def STOP_COND_
 
-module TLMonitor_35 #(parameter CLINT_COUPLED=0)(
+module TLMonitor_35(
   input        clock,
                reset,
                io_in_a_ready,
@@ -38,188 +36,6 @@ module TLMonitor_35 #(parameter CLINT_COUPLED=0)(
   input [1:0]  io_in_d_bits_size,
   input [9:0]  io_in_d_bits_source
 );
-  generate if (CLINT_COUPLED) begin : coupled
-
-  // This elaboration is selected only by CLINT's statically coupled A/D wiring.
-  // Keep the two original counter recurrences to preserve pre-reset X state.
-  reg a_first_counter_1;
-  reg d_first_counter_1;
-  wire a_first_done = io_in_a_ready & io_in_a_valid;
-  wire d_first_done = io_in_d_ready & io_in_d_valid;
-  wire d_release_ack = io_in_d_bits_opcode == 3'h6;
-  always @(posedge clock) begin
-    if(reset) begin
-      a_first_counter_1 <= 1'h0;
-      d_first_counter_1 <= 1'h0;
-    end else begin
-      a_first_counter_1 <= (~a_first_done | a_first_counter_1 - 1'h1) & a_first_counter_1;
-      d_first_counter_1 <= (~d_first_done | d_first_counter_1 - 1'h1) & d_first_counter_1;
-    end
-  end
-  reg  [2:0]    casez_tmp;
-  always @(*) begin
-    casez (io_in_a_bits_opcode)
-      3'b000:
-        casez_tmp = 3'h0;
-      3'b001:
-        casez_tmp = 3'h0;
-      3'b010:
-        casez_tmp = 3'h1;
-      3'b011:
-        casez_tmp = 3'h1;
-      3'b100:
-        casez_tmp = 3'h1;
-      3'b101:
-        casez_tmp = 3'h2;
-      3'b110:
-        casez_tmp = 3'h4;
-      default:
-        casez_tmp = 3'h4;
-    endcase
-  end // always @(*)
-  reg  [2:0]    casez_tmp_0;
-  always @(*) begin
-    casez (io_in_a_bits_opcode)
-      3'b000:
-        casez_tmp_0 = 3'h0;
-      3'b001:
-        casez_tmp_0 = 3'h0;
-      3'b010:
-        casez_tmp_0 = 3'h1;
-      3'b011:
-        casez_tmp_0 = 3'h1;
-      3'b100:
-        casez_tmp_0 = 3'h1;
-      3'b101:
-        casez_tmp_0 = 3'h2;
-      3'b110:
-        casez_tmp_0 = 3'h5;
-      default:
-        casez_tmp_0 = 3'h4;
-    endcase
-  end // always @(*)
-  `ifndef SYNTHESIS
-    wire [5:0]    _is_aligned_mask_T_1 = 6'h7 << io_in_a_bits_size;
-    wire [2:0]    _GEN_1 = io_in_a_bits_address[2:0] & ~(_is_aligned_mask_T_1[2:0]);
-    wire          mask_size = io_in_a_bits_size == 2'h2;
-    wire          mask_acc = (&io_in_a_bits_size) | mask_size & ~(io_in_a_bits_address[2]);
-    wire          mask_acc_1 = (&io_in_a_bits_size) | mask_size & io_in_a_bits_address[2];
-    wire          mask_size_1 = io_in_a_bits_size == 2'h1;
-    wire          mask_eq_2 = ~(io_in_a_bits_address[2]) & ~(io_in_a_bits_address[1]);
-    wire          mask_acc_2 = mask_acc | mask_size_1 & mask_eq_2;
-    wire          mask_eq_3 = ~(io_in_a_bits_address[2]) & io_in_a_bits_address[1];
-    wire          mask_acc_3 = mask_acc | mask_size_1 & mask_eq_3;
-    wire          mask_eq_4 = io_in_a_bits_address[2] & ~(io_in_a_bits_address[1]);
-    wire          mask_acc_4 = mask_acc_1 | mask_size_1 & mask_eq_4;
-    wire          mask_eq_5 = io_in_a_bits_address[2] & io_in_a_bits_address[1];
-    wire          mask_acc_5 = mask_acc_1 | mask_size_1 & mask_eq_5;
-    wire [7:0]    mask = {mask_acc_5 | mask_eq_5 & io_in_a_bits_address[0], mask_acc_5 | mask_eq_5 & ~(io_in_a_bits_address[0]), mask_acc_4 | mask_eq_4 & io_in_a_bits_address[0], mask_acc_4 | mask_eq_4 & ~(io_in_a_bits_address[0]), mask_acc_3 | mask_eq_3 & io_in_a_bits_address[0], mask_acc_3 | mask_eq_3 & ~(io_in_a_bits_address[0]), mask_acc_2 | mask_eq_2 & io_in_a_bits_address[0], mask_acc_2 | mask_eq_2 & ~(io_in_a_bits_address[0])};
-    wire          _GEN_2 = io_in_a_valid & io_in_a_bits_opcode == 3'h6 & ~reset;
-    wire          _GEN_3 = io_in_a_bits_param > 3'h2;
-    wire          _GEN_4 = io_in_a_bits_mask != 8'hFF;
-    wire          _GEN_5 = io_in_a_valid & (&io_in_a_bits_opcode) & ~reset;
-    wire          _GEN_6 = io_in_a_bits_source[9:8] != 2'h3;
-    wire          _GEN_7 = io_in_a_valid & io_in_a_bits_opcode == 3'h4 & ~reset;
-    wire          _GEN_8 = io_in_a_bits_address[25:16] != 10'h200;
-    wire          _GEN_9 = io_in_a_bits_mask != mask;
-    wire          _GEN_10 = _GEN_6 & ~_GEN_8;
-    wire          _GEN_11 = io_in_a_valid & io_in_a_bits_opcode == 3'h0 & ~reset;
-    wire          _GEN_12 = io_in_a_valid & io_in_a_bits_opcode == 3'h1 & ~reset;
-    wire          _GEN_13 = io_in_a_valid & io_in_a_bits_opcode == 3'h2 & ~reset;
-    wire          _GEN_14 = io_in_a_valid & io_in_a_bits_opcode == 3'h3 & ~reset;
-    wire          _GEN_15 = io_in_a_valid & io_in_a_bits_opcode == 3'h5 & ~reset;
-    wire _GEN_22 = io_in_d_valid & ~d_first_counter_1;
-    wire _GEN_23 = _GEN_22 & ~d_release_ack;
-    wire same_cycle_resp = io_in_a_valid & ~a_first_counter_1 & io_in_a_bits_source == io_in_d_bits_source;
-    wire _GEN_25 = _GEN_23 & same_cycle_resp & ~reset;
-    task automatic protocol_failure(input logic failed, input string message);
-      if (failed) begin
-      `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
-      if (`ASSERT_VERBOSE_COND_)
-      `endif
-        $error("%s", message);
-      `ifndef DVBENCH_DEFAULT_STOP_COND
-      if (`STOP_COND_)
-      `endif
-        $fatal;
-      end
-    endtask
-    task automatic protocol_failure_pair(input logic failed, input string first_message, input string second_message);
-      if (failed) begin
-      `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
-      if (`ASSERT_VERBOSE_COND_)
-      `endif
-        $error("%s", first_message);
-      `ifndef DVBENCH_DEFAULT_STOP_COND
-      if (`STOP_COND_)
-      `endif
-        $fatal;
-      `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
-      if (`ASSERT_VERBOSE_COND_)
-      `endif
-        $error("%s", second_message);
-      `ifndef DVBENCH_DEFAULT_STOP_COND
-      if (`STOP_COND_)
-      `endif
-        $fatal;
-      end
-    endtask
-    always @(posedge clock) begin
-      protocol_failure_pair(|(_GEN_2), "Assertion failed: 'A' channel carries AcquireBlock type which is unexpected using diplomatic parameters (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n", "Assertion failed: 'A' channel carries AcquireBlock from a client which does not support Probe (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-      protocol_failure(|(_GEN_2 & (&(io_in_a_bits_source[9:8]))), "Assertion failed: 'A' channel AcquireBlock carries invalid source ID (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-      protocol_failure(|(_GEN_2 & ~(&io_in_a_bits_size)), "Assertion failed: 'A' channel AcquireBlock smaller than a beat (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-      protocol_failure(|(_GEN_2 & (|_GEN_1)), "Assertion failed: 'A' channel AcquireBlock address not aligned to size (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-      protocol_failure(|(_GEN_2 & _GEN_3), "Assertion failed: 'A' channel AcquireBlock carries invalid grow param (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-      protocol_failure(|(_GEN_2 & _GEN_4), "Assertion failed: 'A' channel AcquireBlock contains invalid mask (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-      protocol_failure(|(_GEN_2 & io_in_a_bits_corrupt), "Assertion failed: 'A' channel AcquireBlock is corrupt (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-      protocol_failure_pair(|(_GEN_5), "Assertion failed: 'A' channel carries AcquirePerm type which is unexpected using diplomatic parameters (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n", "Assertion failed: 'A' channel carries AcquirePerm from a client which does not support Probe (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-      protocol_failure(|(_GEN_5 & (&(io_in_a_bits_source[9:8]))), "Assertion failed: 'A' channel AcquirePerm carries invalid source ID (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-      protocol_failure(|(_GEN_5 & ~(&io_in_a_bits_size)), "Assertion failed: 'A' channel AcquirePerm smaller than a beat (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-      protocol_failure(|(_GEN_5 & (|_GEN_1)), "Assertion failed: 'A' channel AcquirePerm address not aligned to size (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-      protocol_failure(|(_GEN_5 & _GEN_3), "Assertion failed: 'A' channel AcquirePerm carries invalid grow param (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-      protocol_failure(|(_GEN_5 & ~(|io_in_a_bits_param)), "Assertion failed: 'A' channel AcquirePerm requests NtoB (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-      protocol_failure(|(_GEN_5 & _GEN_4), "Assertion failed: 'A' channel AcquirePerm contains invalid mask (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-      protocol_failure(|(_GEN_5 & io_in_a_bits_corrupt), "Assertion failed: 'A' channel AcquirePerm is corrupt (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-      protocol_failure(|(_GEN_7 & ~_GEN_6), "Assertion failed: 'A' channel carries Get type which master claims it can't emit (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-      protocol_failure(|(_GEN_7 & _GEN_8), "Assertion failed: 'A' channel carries Get type which slave claims it can't support (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-      protocol_failure(|(_GEN_7 & (&(io_in_a_bits_source[9:8]))), "Assertion failed: 'A' channel Get carries invalid source ID (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-      protocol_failure(|(_GEN_7 & (|_GEN_1)), "Assertion failed: 'A' channel Get address not aligned to size (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-      protocol_failure(|(_GEN_7 & (|io_in_a_bits_param)), "Assertion failed: 'A' channel Get carries invalid param (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-      protocol_failure(|(_GEN_7 & _GEN_9), "Assertion failed: 'A' channel Get contains invalid mask (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-      protocol_failure(|(_GEN_7 & io_in_a_bits_corrupt), "Assertion failed: 'A' channel Get is corrupt (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-      protocol_failure(|(_GEN_11 & ~_GEN_10), "Assertion failed: 'A' channel carries PutFull type which is unexpected using diplomatic parameters (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-      protocol_failure(|(_GEN_11 & (&(io_in_a_bits_source[9:8]))), "Assertion failed: 'A' channel PutFull carries invalid source ID (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-      protocol_failure(|(_GEN_11 & (|_GEN_1)), "Assertion failed: 'A' channel PutFull address not aligned to size (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-      protocol_failure(|(_GEN_11 & (|io_in_a_bits_param)), "Assertion failed: 'A' channel PutFull carries invalid param (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-      protocol_failure(|(_GEN_11 & _GEN_9), "Assertion failed: 'A' channel PutFull contains invalid mask (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-      protocol_failure(|(_GEN_12 & ~_GEN_10), "Assertion failed: 'A' channel carries PutPartial type which is unexpected using diplomatic parameters (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-      protocol_failure(|(_GEN_12 & (&(io_in_a_bits_source[9:8]))), "Assertion failed: 'A' channel PutPartial carries invalid source ID (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-      protocol_failure(|(_GEN_12 & (|_GEN_1)), "Assertion failed: 'A' channel PutPartial address not aligned to size (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-      protocol_failure(|(_GEN_12 & (|io_in_a_bits_param)), "Assertion failed: 'A' channel PutPartial carries invalid param (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-      protocol_failure(|(_GEN_12 & (|(io_in_a_bits_mask & ~mask))), "Assertion failed: 'A' channel PutPartial contains invalid mask (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-      protocol_failure(|(_GEN_13), "Assertion failed: 'A' channel carries Arithmetic type which is unexpected using diplomatic parameters (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-      protocol_failure(|(_GEN_13 & (&(io_in_a_bits_source[9:8]))), "Assertion failed: 'A' channel Arithmetic carries invalid source ID (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-      protocol_failure(|(_GEN_13 & (|_GEN_1)), "Assertion failed: 'A' channel Arithmetic address not aligned to size (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-      protocol_failure(|(_GEN_13 & io_in_a_bits_param > 3'h4), "Assertion failed: 'A' channel Arithmetic carries invalid opcode param (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-      protocol_failure(|(_GEN_13 & _GEN_9), "Assertion failed: 'A' channel Arithmetic contains invalid mask (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-      protocol_failure(|(_GEN_14), "Assertion failed: 'A' channel carries Logical type which is unexpected using diplomatic parameters (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-      protocol_failure(|(_GEN_14 & (&(io_in_a_bits_source[9:8]))), "Assertion failed: 'A' channel Logical carries invalid source ID (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-      protocol_failure(|(_GEN_14 & (|_GEN_1)), "Assertion failed: 'A' channel Logical address not aligned to size (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-      protocol_failure(|(_GEN_14 & io_in_a_bits_param[2]), "Assertion failed: 'A' channel Logical carries invalid opcode param (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-      protocol_failure(|(_GEN_14 & _GEN_9), "Assertion failed: 'A' channel Logical contains invalid mask (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-      protocol_failure(|(_GEN_15), "Assertion failed: 'A' channel carries Hint type which is unexpected using diplomatic parameters (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-      protocol_failure(|(_GEN_15 & (&(io_in_a_bits_source[9:8]))), "Assertion failed: 'A' channel Hint carries invalid source ID (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-      protocol_failure(|(_GEN_15 & (|_GEN_1)), "Assertion failed: 'A' channel Hint address not aligned to size (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-      protocol_failure(|(_GEN_15 & (|(io_in_a_bits_param[2:1]))), "Assertion failed: 'A' channel Hint carries invalid opcode param (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-      protocol_failure(|(_GEN_15 & _GEN_9), "Assertion failed: 'A' channel Hint contains invalid mask (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-      protocol_failure(|(_GEN_15 & io_in_a_bits_corrupt), "Assertion failed: 'A' channel Hint is corrupt (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-      protocol_failure(|(io_in_d_valid & io_in_d_bits_opcode == 3'h0 & ~reset & (&(io_in_d_bits_source[9:8]))), "Assertion failed: 'D' channel AccessAck carries invalid source ID (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:49 assert(cond, message)\n");
-      protocol_failure(|(io_in_d_valid & io_in_d_bits_opcode == 3'h1 & ~reset & (&(io_in_d_bits_source[9:8]))), "Assertion failed: 'D' channel AccessAckData carries invalid source ID (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:49 assert(cond, message)\n");
-      protocol_failure(|(_GEN_25 & ~(io_in_d_bits_opcode == casez_tmp | io_in_d_bits_opcode == casez_tmp_0)), "Assertion failed: 'D' channel contains improper opcode response (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:49 assert(cond, message)\n");
-    end
-  `endif
-  end else begin : generic
-
 
   wire [31:0]   _plusarg_reader_1_out;
   wire [31:0]   _plusarg_reader_out;
@@ -239,8 +55,8 @@ module TLMonitor_35 #(parameter CLINT_COUPLED=0)(
   reg  [3071:0] inflight_sizes;
   reg           a_first_counter_1;
   reg           d_first_counter_1;
-  wire [11:0] _GEN = {3060'h0, io_in_d_bits_source, 2'h0};
-  wire [3:0] _a_opcode_lookup_T_1 = inflight_opcodes >> _GEN;
+  wire [3071:0] _GEN = {3060'h0, io_in_d_bits_source, 2'h0};
+  wire [3071:0] _a_opcode_lookup_T_1 = inflight_opcodes >> _GEN;
   wire          _GEN_0 = a_first_done & ~a_first_counter_1;
   wire          d_release_ack = io_in_d_bits_opcode == 3'h6;
   reg  [2:0]    casez_tmp;
@@ -371,835 +187,511 @@ module TLMonitor_35 #(parameter CLINT_COUPLED=0)(
     wire          _GEN_22 = io_in_d_valid & ~d_first_counter_1;
     wire          _GEN_23 = _GEN_22 & ~d_release_ack;
     wire          same_cycle_resp = io_in_a_valid & ~a_first_counter_1 & io_in_a_bits_source == io_in_d_bits_source;
-    wire [9:0]  _GEN_24 = {758'h0, io_in_d_bits_source};
+    wire [767:0]  _GEN_24 = {758'h0, io_in_d_bits_source};
     wire          _GEN_25 = _GEN_23 & same_cycle_resp & ~reset;
     wire          _GEN_26 = _GEN_23 & ~same_cycle_resp & ~reset;
     wire [3:0]    _GEN_27 = {2'h0, io_in_d_bits_size};
     wire          _GEN_28 = io_in_d_valid & ~d_first_counter_2 & d_release_ack & ~reset;
-    wire [0:0]  _GEN_29 = inflight >> io_in_a_bits_source;
-    wire [0:0]  _GEN_30 = inflight >> _GEN_24;
-    wire [3:0] _a_size_lookup_T_1 = inflight_sizes >> _GEN;
-    wire [0:0]  _GEN_31 = inflight_1 >> _GEN_24;
-    wire [3:0] _c_size_lookup_T_1 = inflight_sizes_1 >> _GEN;
+    wire [767:0]  _GEN_29 = inflight >> io_in_a_bits_source;
+    wire [767:0]  _GEN_30 = inflight >> _GEN_24;
+    wire [3071:0] _a_size_lookup_T_1 = inflight_sizes >> _GEN;
+    wire [767:0]  _GEN_31 = inflight_1 >> _GEN_24;
+    wire [3071:0] _c_size_lookup_T_1 = inflight_sizes_1 >> _GEN;
     always @(posedge clock) begin
       if (_GEN_2) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'A' channel carries AcquireBlock type which is unexpected using diplomatic parameters (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'A' channel carries AcquireBlock from a client which does not support Probe (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_2 & (&(io_in_a_bits_source[9:8]))) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'A' channel AcquireBlock carries invalid source ID (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_2 & ~(&io_in_a_bits_size)) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'A' channel AcquireBlock smaller than a beat (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_2 & (|_GEN_1)) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'A' channel AcquireBlock address not aligned to size (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_2 & _GEN_3) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'A' channel AcquireBlock carries invalid grow param (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_2 & _GEN_4) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'A' channel AcquireBlock contains invalid mask (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_2 & io_in_a_bits_corrupt) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'A' channel AcquireBlock is corrupt (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_5) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'A' channel carries AcquirePerm type which is unexpected using diplomatic parameters (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'A' channel carries AcquirePerm from a client which does not support Probe (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_5 & (&(io_in_a_bits_source[9:8]))) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'A' channel AcquirePerm carries invalid source ID (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_5 & ~(&io_in_a_bits_size)) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'A' channel AcquirePerm smaller than a beat (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_5 & (|_GEN_1)) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'A' channel AcquirePerm address not aligned to size (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_5 & _GEN_3) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'A' channel AcquirePerm carries invalid grow param (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_5 & ~(|io_in_a_bits_param)) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'A' channel AcquirePerm requests NtoB (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_5 & _GEN_4) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'A' channel AcquirePerm contains invalid mask (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_5 & io_in_a_bits_corrupt) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'A' channel AcquirePerm is corrupt (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_7 & ~_GEN_6) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'A' channel carries Get type which master claims it can't emit (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_7 & _GEN_8) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'A' channel carries Get type which slave claims it can't support (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_7 & (&(io_in_a_bits_source[9:8]))) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'A' channel Get carries invalid source ID (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_7 & (|_GEN_1)) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'A' channel Get address not aligned to size (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_7 & (|io_in_a_bits_param)) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'A' channel Get carries invalid param (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_7 & _GEN_9) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'A' channel Get contains invalid mask (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_7 & io_in_a_bits_corrupt) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'A' channel Get is corrupt (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_11 & ~_GEN_10) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'A' channel carries PutFull type which is unexpected using diplomatic parameters (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_11 & (&(io_in_a_bits_source[9:8]))) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'A' channel PutFull carries invalid source ID (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_11 & (|_GEN_1)) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'A' channel PutFull address not aligned to size (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_11 & (|io_in_a_bits_param)) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'A' channel PutFull carries invalid param (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_11 & _GEN_9) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'A' channel PutFull contains invalid mask (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_12 & ~_GEN_10) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'A' channel carries PutPartial type which is unexpected using diplomatic parameters (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_12 & (&(io_in_a_bits_source[9:8]))) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'A' channel PutPartial carries invalid source ID (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_12 & (|_GEN_1)) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'A' channel PutPartial address not aligned to size (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_12 & (|io_in_a_bits_param)) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'A' channel PutPartial carries invalid param (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_12 & (|(io_in_a_bits_mask & ~mask))) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'A' channel PutPartial contains invalid mask (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_13) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'A' channel carries Arithmetic type which is unexpected using diplomatic parameters (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_13 & (&(io_in_a_bits_source[9:8]))) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'A' channel Arithmetic carries invalid source ID (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_13 & (|_GEN_1)) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'A' channel Arithmetic address not aligned to size (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_13 & io_in_a_bits_param > 3'h4) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'A' channel Arithmetic carries invalid opcode param (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_13 & _GEN_9) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'A' channel Arithmetic contains invalid mask (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_14) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'A' channel carries Logical type which is unexpected using diplomatic parameters (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_14 & (&(io_in_a_bits_source[9:8]))) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'A' channel Logical carries invalid source ID (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_14 & (|_GEN_1)) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'A' channel Logical address not aligned to size (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_14 & io_in_a_bits_param[2]) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'A' channel Logical carries invalid opcode param (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_14 & _GEN_9) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'A' channel Logical contains invalid mask (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_15) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'A' channel carries Hint type which is unexpected using diplomatic parameters (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_15 & (&(io_in_a_bits_source[9:8]))) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'A' channel Hint carries invalid source ID (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_15 & (|_GEN_1)) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'A' channel Hint address not aligned to size (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_15 & (|(io_in_a_bits_param[2:1]))) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'A' channel Hint carries invalid opcode param (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_15 & _GEN_9) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'A' channel Hint contains invalid mask (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_15 & io_in_a_bits_corrupt) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'A' channel Hint is corrupt (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (io_in_d_valid & ~reset & (&io_in_d_bits_opcode)) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'D' channel has invalid opcode (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:49 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_16 & (&(io_in_d_bits_source[9:8]))) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'D' channel ReleaseAck carries invalid source ID (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:49 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_16 & _GEN_17) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'D' channel ReleaseAck smaller than a beat (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:49 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_18 & (&(io_in_d_bits_source[9:8]))) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'D' channel Grant carries invalid source ID (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:49 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_18) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'D' channel Grant carries invalid sink ID (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:49 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_18 & _GEN_17) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'D' channel Grant smaller than a beat (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:49 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_19 & (&(io_in_d_bits_source[9:8]))) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'D' channel GrantData carries invalid source ID (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:49 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_19) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'D' channel GrantData carries invalid sink ID (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:49 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_19 & _GEN_17) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'D' channel GrantData smaller than a beat (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:49 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (io_in_d_valid & io_in_d_bits_opcode == 3'h0 & ~reset & (&(io_in_d_bits_source[9:8]))) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'D' channel AccessAck carries invalid source ID (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:49 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (io_in_d_valid & io_in_d_bits_opcode == 3'h1 & ~reset & (&(io_in_d_bits_source[9:8]))) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'D' channel AccessAckData carries invalid source ID (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:49 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (io_in_d_valid & io_in_d_bits_opcode == 3'h2 & ~reset & (&(io_in_d_bits_source[9:8]))) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'D' channel HintAck carries invalid source ID (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:49 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_20 & io_in_a_bits_opcode != opcode) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'A' channel opcode changed within multibeat operation (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_20 & io_in_a_bits_param != param) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'A' channel param changed within multibeat operation (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_20 & io_in_a_bits_size != size) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'A' channel size changed within multibeat operation (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_20 & io_in_a_bits_source != source) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'A' channel source changed within multibeat operation (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_20 & io_in_a_bits_address != address) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'A' channel address changed with multibeat operation (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_21 & io_in_d_bits_opcode != opcode_1) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'D' channel opcode changed within multibeat operation (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:49 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_21 & io_in_d_bits_size != size_1) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'D' channel size changed within multibeat operation (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:49 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_21 & io_in_d_bits_source != source_1) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'D' channel source changed within multibeat operation (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:49 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_0 & ~reset & _GEN_29[0]) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'A' channel re-used a source ID (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_23 & ~reset & ~(_GEN_30[0] | same_cycle_resp)) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'D' channel acknowledged for nothing inflight (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:49 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_25 & ~(io_in_d_bits_opcode == casez_tmp | io_in_d_bits_opcode == casez_tmp_0)) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'D' channel contains improper opcode response (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:49 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_25 & io_in_a_bits_size != io_in_d_bits_size) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'D' channel contains improper response size (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:49 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_26 & ~(io_in_d_bits_opcode == casez_tmp_1 | io_in_d_bits_opcode == casez_tmp_2)) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'D' channel contains improper opcode response (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:49 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_26 & _GEN_27 != {1'h0, _a_size_lookup_T_1[3:1]}) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'D' channel contains improper response size (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:49 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_22 & ~a_first_counter_1 & io_in_a_valid & io_in_a_bits_source == io_in_d_bits_source & ~d_release_ack & ~reset & ~(~io_in_d_ready | io_in_a_ready)) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: ready check\n    at Monitor.scala:49 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (~reset & ~(inflight == 768'h0 | _plusarg_reader_out == 32'h0 | watchdog < _plusarg_reader_out)) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: TileLink timeout expired (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_28 & ~(_GEN_31[0])) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'D' channel acknowledged for nothing inflight (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:49 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (_GEN_28 & _GEN_27 != {1'h0, _c_size_lookup_T_1[3:1]}) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: 'D' channel contains improper response size (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:49 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
       if (~reset & ~(inflight_1 == 768'h0 | _plusarg_reader_1_out == 32'h0 | watchdog_1 < _plusarg_reader_1_out)) begin
-        `ifndef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
         if (`ASSERT_VERBOSE_COND_)
-        `endif
           $error("Assertion failed: TileLink timeout expired (connected at generators/rocket-chip/src/main/scala/devices/tilelink/CLINT.scala:108:16)\n    at Monitor.scala:42 assert(cond, message)\n");
-        `ifndef DVBENCH_DEFAULT_STOP_COND
         if (`STOP_COND_)
-        `endif
           $fatal;
       end
     end // always @(posedge)
   `endif // not def SYNTHESIS
-  wire [9:0] _GEN_32 = {1014'h0, io_in_d_bits_source};
-  wire [11:0] _GEN_33 = {8195'h0, io_in_d_bits_source, 2'h0};
-  wire [767:0] _d_clr_T = 1024'h1 << _GEN_32;
-  wire [767:0] _a_set_T = 1024'h1 << io_in_a_bits_source;
-  wire [3071:0] _d_opcodes_clr_T_5 = 8207'hF << _GEN_33;
-  wire [3071:0] _a_opcodes_set_T_1 = {8191'h0, _GEN_0 ? {io_in_a_bits_opcode, 1'h1} : 4'h0} << {8183'h0, io_in_a_bits_source, 2'h0};
-  wire [3071:0] _d_sizes_clr_T_5 = 8207'hF << _GEN_33;
-  wire [3071:0] _a_sizes_set_T_1 = {8191'h0, _GEN_0 ? {io_in_a_bits_size, 1'h1} : 3'h0} << {8182'h0, io_in_a_bits_source, 2'h0};
-  wire [767:0] _d_clr_T_1 = 1024'h1 << _GEN_32;
-  wire [3071:0] _d_sizes_clr_T_11 = 8207'hF << _GEN_33;
+  wire [1023:0] _GEN_32 = {1014'h0, io_in_d_bits_source};
+  wire [8206:0] _GEN_33 = {8195'h0, io_in_d_bits_source, 2'h0};
+  wire [1023:0] _d_clr_T = 1024'h1 << _GEN_32;
+  wire [1023:0] _a_set_T = 1024'h1 << io_in_a_bits_source;
+  wire [8206:0] _d_opcodes_clr_T_5 = 8207'hF << _GEN_33;
+  wire [8194:0] _a_opcodes_set_T_1 = {8191'h0, _GEN_0 ? {io_in_a_bits_opcode, 1'h1} : 4'h0} << {8183'h0, io_in_a_bits_source, 2'h0};
+  wire [8206:0] _d_sizes_clr_T_5 = 8207'hF << _GEN_33;
+  wire [8193:0] _a_sizes_set_T_1 = {8191'h0, _GEN_0 ? {io_in_a_bits_size, 1'h1} : 3'h0} << {8182'h0, io_in_a_bits_source, 2'h0};
+  wire [1023:0] _d_clr_T_1 = 1024'h1 << _GEN_32;
+  wire [8206:0] _d_sizes_clr_T_11 = 8207'hF << _GEN_33;
   wire          d_first_done = io_in_d_ready & io_in_d_valid;
   wire          _GEN_34 = d_first_done & ~d_first_counter_1 & ~d_release_ack;
   wire          _GEN_35 = d_first_done & ~d_first_counter_2 & d_release_ack;
@@ -1265,13 +757,5 @@ module TLMonitor_35 #(parameter CLINT_COUPLED=0)(
   ) plusarg_reader_1 (
     .out (_plusarg_reader_1_out)
   );
-  end endgenerate
 endmodule
 
-
-`ifdef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
-  `undef DVBENCH_DEFAULT_ASSERT_VERBOSE_COND
-`endif
-`ifdef DVBENCH_DEFAULT_STOP_COND
-  `undef DVBENCH_DEFAULT_STOP_COND
-`endif

@@ -13,7 +13,7 @@ def request(route, value):
     if not token:
         raise ValueError('The controller must provide DVBENCH_FEEDBACK_TOKEN')
     query = urllib.request.Request(url.rstrip('/') + route, data=json.dumps(value).encode(), headers={'Content-Type': 'application/json', 'x-api-key': token})
-    with urllib.request.urlopen(query, timeout=10800) as response:
+    with urllib.request.urlopen(query, timeout=3660) as response:
         return json.loads(response.read(16 * 1024 * 1024 + 1))
 
 

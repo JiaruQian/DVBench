@@ -3,10 +3,10 @@
 module branch_unit
 (
     input  wire                             i_jb_ctrl, 
-    input  wire          [8:0]    i_pc, 
+    input  wire          [`WIDTH - 1: 0]    i_pc, 
     input  wire         [`WIDTH - 1: 0]    i_offset, 
     input  wire          [`WIDTH - 1: 0]    i_r_src, 
-    output wire  [8:0]            o_nxt_pc
+    output wire  [`WIDTH - 1: 0]            o_nxt_pc
 );
 
 

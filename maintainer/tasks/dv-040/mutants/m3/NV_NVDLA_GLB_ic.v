@@ -110,7 +110,7 @@ reg sdp_done_status1;
 wire sdp_done_status0_w;
 wire sdp_done_status1_w;
 reg core_intr_d;
-reg [11:0] done_source;
+reg [15:0] done_source;
 wire core_intr_w;
 wire [15:0] done_set;
 wire [15:0] done_wr_clr;
@@ -118,11 +118,13 @@ assign done_wr_clr = sdp_done_status0_trigger ? {req_wdat[21:16], req_wdat[9:0]}
 assign done_set = sdp_done_set0_trigger ? {req_wdat[21:16], req_wdat[9:0]} : 14'b0;
 always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
     if (!nvdla_core_rstn) begin
-        done_source <= {12{1'b0}};
+        done_source <= {16{1'b0}};
     end else begin
         done_source <= {cacc2glb_done_intr_pd[1:0],
                         cdma_wt2glb_done_intr_pd[1:0],
                         cdma_dat2glb_done_intr_pd[1:0],
+                        2'b0,
+                        2'b0,
                         pdp2glb_done_intr_pd[1:0],
                         cdp2glb_done_intr_pd[1:0],
                         sdp2glb_done_intr_pd[1:0]};
@@ -195,7 +197,7 @@ always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
     end
 end
 //////// interrrupt status 0 for cdma_dat ////////
-assign cdma_dat_done_status0_w = (done_set[10] | done_source[6]) ? 1'b1 :
+assign cdma_dat_done_status0_w = (done_set[10] | done_source[10]) ? 1'b1 :
                                  (done_wr_clr[10]) ? 1'b0 :
                                  cdma_dat_done_status0;
 always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
@@ -206,7 +208,7 @@ always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
     end
 end
 //////// interrrupt status 1 for cdma_dat ////////
-assign cdma_dat_done_status1_w = (done_set[11] | done_source[7]) ? 1'b1 :
+assign cdma_dat_done_status1_w = (done_set[11] | done_source[11]) ? 1'b1 :
                                  (done_wr_clr[11]) ? 1'b0 :
                                  cdma_dat_done_status1;
 always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
@@ -217,7 +219,7 @@ always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
     end
 end
 //////// interrrupt status 0 for cdma_wt ////////
-assign cdma_wt_done_status0_w = (done_set[12] | done_source[8]) ? 1'b1 :
+assign cdma_wt_done_status0_w = (done_set[12] | done_source[12]) ? 1'b1 :
                                 (done_wr_clr[12]) ? 1'b0 :
                                 cdma_wt_done_status0;
 always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
@@ -228,7 +230,7 @@ always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
     end
 end
 //////// interrrupt status 1 for cdma_wt ////////
-assign cdma_wt_done_status1_w = (done_set[13] | done_source[9]) ? 1'b1 :
+assign cdma_wt_done_status1_w = (done_set[13] | done_source[13]) ? 1'b1 :
                                 (done_wr_clr[13]) ? 1'b0 :
                                 cdma_wt_done_status1;
 always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
@@ -239,7 +241,7 @@ always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
     end
 end
 //////// interrrupt status 0 for cacc ////////
-assign cacc_done_status0_w = (done_set[14] | done_source[10]) ? 1'b1 :
+assign cacc_done_status0_w = (done_set[14] | done_source[14]) ? 1'b1 :
                              (done_wr_clr[14]) ? 1'b0 :
                              cacc_done_status0;
 always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
@@ -250,7 +252,7 @@ always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
     end
 end
 //////// interrrupt status 1 for cacc ////////
-assign cacc_done_status1_w = (done_set[15] | done_source[11]) ? 1'b1 :
+assign cacc_done_status1_w = (done_set[15] | done_source[15]) ? 1'b1 :
                              (done_wr_clr[15]) ? 1'b0 :
                              cacc_done_status1;
 always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin

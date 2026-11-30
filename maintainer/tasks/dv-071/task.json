@@ -9,11 +9,12 @@
   ],
   "submission_top": "dvbench_top",
   "uvm_test": "dvbench_test",
-  "reference_top": "dvbench_top",
-  "reference_test": "dvbench_test",
+  "reference_top": "tb_top",
+  "reference_test": "t_main",
   "reference_sources": [
-    "model/model.sv",
-    "uvm_tb.sv"
+    "eth_tx_if.sv",
+    "eth_tx_pkg.sv",
+    "tb_top.sv"
   ],
   "mutants": [
     "m1",
@@ -156,6 +157,5 @@
   "rtl_compile_files": [
     "CRC_gen.v",
     "EthernetTx.v"
-  ],
-  "reference_submission": "solution/reference"
+  ]
 }

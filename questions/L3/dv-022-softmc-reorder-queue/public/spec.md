@@ -16,7 +16,7 @@ Output completed packets in allocation order starting from external tag0; a late
 
 ### dv-022/R04
 
-On the final beat, DONE for the corresponding route equals the final input DONE or ERR, and ERR equals the final ERR; controls are 0 on non-final beats and inactive cycles, subject to the initial routing exception in R06. A packet is cleared after ordered output, and a cleared slot can be reallocated when EXT_TAG_VALID permits; all 32 slots can wrap around for multiple rounds. Invisible routes likewise consume and clear their packets and must not block subsequent visible routes.
+On the final beat, DONE for the corresponding route equals the final input DONE or ERR, and ERR equals the final ERR; controls are 0 on non-final beats and inactive cycles. A packet is cleared after ordered output, and a cleared slot can be reallocated when EXT_TAG_VALID permits; all 32 slots can wrap around for multiple rounds. Invisible routes likewise consume and clear their packets and must not block subsequent visible routes.
 
 ### dv-022/R05
 
@@ -24,4 +24,4 @@ RST is active-high and synchronous; only when it spans a rising edge of CLK does
 
 ### dv-022/R06
 
-Post-edge controls after reset are 0, but non-reset idle route count, DONE, ERR and ENG_DATA before the first output-capable packet may be uninitialized and must not be required to be 0. After the first packet establishes routing, count/DONE/ERR return to 0 on every inactive output edge; on active edges, the public route/count, DONE/ERR, and valid DWs must be checked, and X/Z must not be masked during active windows.
+Post-edge controls after reset are 0, but non-reset idle route count and ENG_DATA before the first output-capable packet may be uninitialized and must not be required to be 0. After the first packet establishes routing, count/DONE/ERR return to 0 on every inactive output edge; on active edges, the public route/count, DONE/ERR, and valid DWs must be checked, and X/Z must not be masked during active windows.

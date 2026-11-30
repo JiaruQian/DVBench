@@ -8,7 +8,7 @@ module pong_top
 );
 
 //signal declarations
-wire [9:0] pixel_x,pixel_y;
+wire [11:0] pixel_x,pixel_y;
 wire video_on;
 reg rd_uart;
 wire [7:0] rd_data;
@@ -67,17 +67,18 @@ ping_pong_2_players pong_pixel_gen_inst
 	.rgb(rgb_next)
 );
 
-uart_fixed m3
+uart m3
 (
 	.clk(clk),
 	.reset_n(reset_n),
 	.rd_uart(rd_uart),
-	
-	
+	.wr_uart(0),
+	.wr_data(),
 	.rx(rx),
 	.tx(),
 	.rd_data(rd_data),
-	.rx_empty(rx_empty)
+	.rx_empty(rx_empty),
+	.tx_full()
 );
 always @(posedge clk or negedge reset_n)
 begin

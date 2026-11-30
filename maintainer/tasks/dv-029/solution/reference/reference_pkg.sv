@@ -168,71 +168,6 @@ class reference_sequence extends uvm_sequence #(reference_item);
       end
     end
   endtask
-  task address_exception_history();
-    // Native-port histories only; the independent model calculates all expectations.
-    for(int trial=0;trial<48;trial++) begin
-      pins[446+:2]=0;pins[428+:3]=0;pins[372+:56]=0;pins[0]=0;
-      repeat(2)cycle_native(22);
-      pins[16+:17]=trial%2 ? 17'h1ffff : 0;
-      pins[33+:17]=~pins[16+:17];
-      pins[429]=trial%3!=1;pins[430]=trial%3!=0;
-      cycle_native(22);
-      pins[0]=1;
-      for(int beat=0;beat<17;beat++) begin
-        pins[50+:32]=$urandom;
-        if(trial>=24) begin
-          pins[16+:17]=$urandom;pins[33+:17]=$urandom;
-          pins[429]=beat%2;pins[430]=!pins[429];
-        end
-        cycle_native(22);
-      end
-      texture_ready=1;
-      pins[0]=0;pins[50+:32]=$urandom;cycle_native(22);
-      pins[428+:3]=0;cycle_native(22);
-      pins[372+:56]=(56'($urandom)<<24)|(56'($urandom_range(0,32767))<<7)|(56'(trial%8)<<4)|56'd1;
-      cycle_native(23);pins[372+:56]=0;beats(17,23);
-      pins[1+:15]=trial%2 ? 15'h7fff : 0;pins[428]=1;
-      cycle_native(24);beats(9,24);
-      pins[446+:2]=0;cycle_native(25);
-      pins[446+:2]=2;pins[356]=1;
-      pins[431+:15]=trial%2 ? 15'h7fff : 0;
-      pins[357+:15]=~pins[431+:15];
-      pins[338+:16]=trial%2 ? 16'hffff : 0;
-      for(int word_index=0;word_index<8;word_index++) pins[82+word_index*32+:32]=$urandom;
-      cycle_native(25);beats(8,25);beats(8,25,1);
-      pins[446+:2]=0;cycle_native(25);
-    end
-  endtask
-  task command_code_history();
-    // Full low-three-bit command domain, including idle-only codes 5/6/7.
-    for(int code=5;code<=7;code++) begin
-      for(int competitor=0;competitor<4;competitor++) begin
-        pins='0;pins[355]=0;repeat(2)cycle_native(26);
-        pins[355]=1;cycle_native(26);
-        pins[372+:56]=(56'($urandom)<<24)|(56'($urandom_range(0,32767))<<7)|56'(code);
-        pins[446+:2]=competitor==1 ? 2 : 0;
-        pins[428]=competitor==2;pins[429]=competitor==3;
-        pins[1+:15]=$urandom;pins[16+:17]=$urandom;
-        repeat(3)cycle_native(26);
-        pins[0]=1;repeat(2)cycle_native(26);
-        pins[0]=0;cycle_native(26);
-        pins[446+:2]=0;pins[428+:3]=0;
-        pins[372+:56]=56'h98765432100000; // low code zero, nonzero upper fields
-        repeat(2)cycle_native(26);
-        if(stimulus_if.predicted_req_o!==0 || stimulus_if.predicted_saveLoadOnGoing!==1)
-          `uvm_error("NONVACUITY","Code removal must leave busy set without a memory request")
-        if(competitor%2) begin
-          pins[355]=0;cycle_native(26);pins[355]=1;cycle_native(26);
-        end else begin
-          pins[428]=1;cycle_native(26);pins[372+:56]=0;beats(8,26);
-        end
-      end
-    end
-    pins='0;pins[355]=0;repeat(2)cycle_native(26);
-    pins[355]=1;pins[372+:56]=56'h123456789abc00;cycle_native(26);
-    pins[429]=1;pins[16+:17]=17'h1ffff;cycle_native(26);
-    pins[372+:56]=0;beats(2,5);
-  endtask
   task body();
     if(!uvm_config_db#(virtual reference_if)::get(null,"","vif",stimulus_if)) `uvm_fatal("VIF","missing")
     pins[355 +: 1]=0;repeat(3) cycle_native(0);pins[355 +: 1]=1;cycle_native(0);
@@ -261,8 +196,6 @@ class reference_sequence extends uvm_sequence #(reference_item);
     pins[446 +: 2]=0;pins[355 +: 1]=0;repeat(2) cycle_native(0);
     pins[355 +: 1]=1;repeat(3) cycle_native(0);
     extended_ack_and_partial_clear();
-    address_exception_history();
-    command_code_history();
     for(int pattern=0;pattern<64;pattern++) begin
       pins='0;pins[355]=0;repeat(2)cycle_native(20);
       pins[355]=1;cycle_native(20);

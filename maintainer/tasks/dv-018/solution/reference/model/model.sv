@@ -43,14 +43,9 @@ end else begin
             end
             if(emitted_pieces==(ISIZE/OSIZE)-2 && wr_vld && rd_ready) wr_ready<=1;
             else if(wr_ready && wr_vld) wr_ready<=0;
-            // An unresolved handshake cannot denote a processed or retained beat.
-            if($isunknown({wr_vld,rd_vld,rd_ready})) begin
-                rd_vld<=0; rd_last<=0;
-            end else begin
-                rd_vld <= (wr_vld && rd_ready) || (rd_vld && !rd_ready);
-                if(wr_vld && rd_ready) rd_last<=(emitted_pieces==(ISIZE/OSIZE)-2) && wr_last;
-                else if(!rd_vld || rd_ready) rd_last<=0;
-            end
+            rd_vld <= (wr_vld && rd_ready) || (rd_vld && !rd_ready);
+            if(wr_vld && rd_ready) rd_last<=(emitted_pieces==(ISIZE/OSIZE)-2) && wr_last;
+            else if(!rd_vld || rd_ready) rd_last<=0;
         end
     end
 end

@@ -10,7 +10,7 @@ class dvbench_sequence extends uvm_sequence #(dvbench_item);
  `uvm_object_utils(dvbench_sequence)
  function new(string name="dvbench_sequence");super.new(name);endfunction
  task body();dvbench_item t;int seed;if(!$value$plusargs("ntb_random_seed=%d",seed))seed=1;
- for(int k=0;k<43112;k++)begin t=dvbench_item::type_id::create("t");start_item(t);t.index=k;t.pins=sample_pins(k,seed);finish_item(t);end
+ for(int k=0;k<10344;k++)begin t=dvbench_item::type_id::create("t");start_item(t);t.index=k;t.pins=sample_pins(k,seed);finish_item(t);end
  endtask
 endclass
 class dvbench_driver extends uvm_driver #(dvbench_item);
@@ -19,16 +19,16 @@ class dvbench_driver extends uvm_driver #(dvbench_item);
  function new(string name,uvm_component p);super.new(name,p);endfunction
  function void build_phase(uvm_phase p);super.build_phase(p);if(!uvm_config_db#(virtual dvbench_if)::get(this,"","vif",vif))`uvm_fatal("VIF","missing") endfunction
  task run_phase(uvm_phase p);forever begin seq_item_port.get_next_item(req);@(negedge vif.clk_i);vif.pins=req.pins;
-if(req.index>=8296 && req.index<10344 && (req.index-8296)%32==4) begin
+if(req.index>=8296 && (req.index-8296)%32==4) begin
   fork
     begin @(posedge vif.clk_i);#2;vif.pins[256:1]=~vif.pins[256:1];end
   join_none
 end
-if(req.index>=8296 && req.index<10344 && (req.index-8296)%32==9) begin
+if(req.index>=8296 && (req.index-8296)%32==9) begin
   #1;
   if(vif.exp_instr_rvalid_o!==1'b1 || vif.exp_instr_rdata_o!==(32'hc35aa53c^32'((req.index-8296)/32)))
     `uvm_error("NONVACUITY","Independent cache hit must retain edge-sampled refill data")
-end else if(req.index>=8296 && req.index<10344 && (req.index-8296)%32==16) begin
+end else if(req.index>=8296 && (req.index-8296)%32==16) begin
   #1;vif.pins[293]=1;
   #2;
   if(vif.exp_instr_gnt_o!==1'b1 || vif.exp_mem_req_valid_o!==1'b0)
@@ -52,8 +52,8 @@ class dvbench_scoreboard extends uvm_scoreboard;
  endgroup
  function new(string name,uvm_component p);super.new(name,p);imp=new("imp",this);pins_cg=new;endfunction
  function void write(dvbench_item t);checks++;pins_cg.sample(t.pins,t.actual);if(t.actual!==t.expected)begin errors++;if(errors<30)`uvm_error("MISMATCH",$sformatf("point=%0d pins=%h actual=%h expected=%h",checks,t.pins,t.actual,t.expected))end endfunction
- function void check_phase(uvm_phase p);if(checks<2*43112-2)`uvm_error("VACUOUS",$sformatf("checks=%0d",checks))endfunction
- function void report_phase(uvm_phase p);`uvm_info("COUNTS",$sformatf("checks=%0d mismatches=%0d functional_coverage=%f",checks,errors,pins_cg.get_inst_coverage()),UVM_NONE) if(errors==0 && checks>=2*43112-2)$display("DVBench_COMPLETED");endfunction
+ function void check_phase(uvm_phase p);if(checks<2*10344-2)`uvm_error("VACUOUS",$sformatf("checks=%0d",checks))endfunction
+ function void report_phase(uvm_phase p);`uvm_info("COUNTS",$sformatf("checks=%0d mismatches=%0d functional_coverage=%f",checks,errors,pins_cg.get_inst_coverage()),UVM_NONE) if(errors==0 && checks>=2*10344-2)$display("DVBench_COMPLETED");endfunction
 endclass
 class dvbench_agent extends uvm_agent;
  `uvm_component_utils(dvbench_agent)

@@ -55,24 +55,3 @@ module InstructionFetchUnit #(parameter PROGRAM_FILE = "code.txt") (Instruction,
 
 endmodule
 
-
-// Fixed no-branch instance: same three original NBA processes and full PC width.
-module InstructionFetchUnit_fixed_live #(parameter PROGRAM_FILE="code.txt")
- (Instruction,Reset,Clk,PCWrite);
-output [31:0] Instruction;
-input Reset,Clk,PCWrite;
-reg [31:0] PCOut,PCAdderOut,PCNext;
-localparam [31:0] NewPC=32'b0;
-localparam Jump=1'b0;
-initial PCOut <= 32'h00000000;
-always @(posedge Clk) begin
- if(Reset==1) PCOut <= 32'h00000000;
- else if(PCWrite==1) PCOut <= PCNext;
-end
-always @(PCOut) PCAdderOut <= PCOut + 32'h00000004;
-always @(PCAdderOut,NewPC,Jump) begin
- if(Jump==0) PCNext <= PCAdderOut;
- else PCNext <= NewPC;
-end
-InstructionMemory #(.PROGRAM_FILE(PROGRAM_FILE)) mem(PCOut,Instruction);
-endmodule

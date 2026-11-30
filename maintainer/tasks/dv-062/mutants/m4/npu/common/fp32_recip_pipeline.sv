@@ -16,16 +16,18 @@ module fp32_recip_pipeline (
     output logic        invalid_o
 );
 
-    // Special words store independent bit groups plus low-bit fill state.
-    // Initial X is stored and replicated; no startup zero is introduced.
     localparam logic [31:0] FP32_CANONICAL_NAN = 32'h7fc00000;
     localparam logic [31:0] FP32_POSITIVE_INFINITY = 32'h7f800000;
     localparam logic [31:0] FP32_ONE = 32'h3f800000;
     localparam logic [31:0] FP32_SIXTEEN = 32'h41800000;
 
     logic input_nan_comb;
+    logic input_inf_comb;
+    logic input_zero_comb;
+    logic input_below_range_comb;
+    logic input_above_range_comb;
     logic input_special_comb;
-    logic [1:0] input_special_result_comb;
+    logic [31:0] input_special_result_comb;
     logic input_invalid_comb;
     logic [7:0] input_integer_part_comb;
 
@@ -34,7 +36,7 @@ module fp32_recip_pipeline (
     logic [23:0] segment_high_comb;
     logic [23:0] segment_low_comb;
     logic [23:0] segment_delta_comb;
-    logic [2:0] integer_part_s1_q;
+    logic [7:0] integer_part_s1_q;
     logic [23:0] segment_high_s1_q;
     logic [18:0] segment_delta_s1_q;
     logic [11:0] segment_remainder_s1_q;
@@ -42,22 +44,22 @@ module fp32_recip_pipeline (
     logic [22:0] interpolation_local0_s4_q;
     logic [22:0] interpolation_local1_s4_q;
     logic [22:0] interpolation_local2_s4_q;
-    logic [2:0] integer_part_s2_q;
+    logic [7:0] integer_part_s2_q;
     logic [23:0] segment_high_s2_q;
-    logic [2:0] integer_part_s3_q;
+    logic [7:0] integer_part_s3_q;
     logic [23:0] segment_high_s3_q;
-    logic [2:0] integer_part_s4_q;
+    logic [7:0] integer_part_s4_q;
     logic [23:0] segment_high_s4_q;
 
-    logic [22:0] interpolation_operand0_comb;
-    logic [22:0] interpolation_operand1_comb;
-    logic [22:0] interpolation_operand2_comb;
+    logic [30:0] interpolation_operand0_comb;
+    logic [30:0] interpolation_operand1_comb;
+    logic [30:0] interpolation_operand2_comb;
     logic [29:0] interpolation_csa_majority_comb;
     logic [30:0] interpolation_csa_sum_comb;
     logic [30:0] interpolation_csa_carry_comb;
     logic [30:0] interpolation_csa_sum_s5_q;
     logic [30:0] interpolation_csa_carry_s5_q;
-    logic [2:0] integer_part_s5_q;
+    logic [7:0] integer_part_s5_q;
     logic [23:0] segment_high_s5_q;
 
     logic [12:0] interpolation_low_sum_comb;
@@ -65,7 +67,7 @@ module fp32_recip_pipeline (
     logic [18:0] interpolation_csa_sum_upper_s6_q;
     logic [18:0] interpolation_csa_carry_upper_s6_q;
     logic interpolation_low_carry_s6_q;
-    logic [2:0] integer_part_s6_q;
+    logic [7:0] integer_part_s6_q;
     logic [23:0] segment_high_s6_q;
 
     logic [10:0] interpolation_middle_sum_comb;
@@ -74,13 +76,13 @@ module fp32_recip_pipeline (
     logic [8:0] interpolation_csa_sum_high_s7_q;
     logic [8:0] interpolation_csa_carry_high_s7_q;
     logic interpolation_middle_carry_s7_q;
-    logic [2:0] integer_part_s7_q;
+    logic [7:0] integer_part_s7_q;
     logic [23:0] segment_high_s7_q;
 
     logic [9:0] interpolation_high_sum_comb;
     logic [30:0] interpolation_product_comb;
     logic [30:0] interpolation_product_s8_q;
-    logic [2:0] integer_part_s8_q;
+    logic [7:0] integer_part_s8_q;
     logic [23:0] segment_high_s8_q;
 
     logic interpolation_round_increment_comb;
@@ -88,7 +90,7 @@ module fp32_recip_pipeline (
     logic [23:0] interpolation_round_vector_comb;
     logic [23:0] interpolation_correction_comb;
     logic [23:0] interpolation_correction_s9_q;
-    logic [2:0] integer_part_s9_q;
+    logic [7:0] integer_part_s9_q;
     logic [23:0] segment_high_s9_q;
 
     logic [23:0] interpolated_fraction_comb;
@@ -101,19 +103,36 @@ module fp32_recip_pipeline (
     logic [9:0] valid_pipe_q;
     logic [9:0] special_pipe_q;
     logic [9:0] invalid_pipe_q;
-    logic [1:0] special_result_pipe_q [0:9];
+    logic [31:0] special_result_pipe_q [0:9];
 
     always_comb begin
         input_nan_comb = (data_i[30:23] == 8'hff) && (data_i[22:0] != 23'd0);
-        input_special_comb = input_nan_comb;
-        input_special_result_comb = 2'b00;
+        input_inf_comb = (data_i[30:23] == 8'hff) && (data_i[22:0] == 23'd0);
+        input_zero_comb = (data_i[30:0] == 31'd0);
+        input_below_range_comb = !data_i[31] && !input_zero_comb &&
+                                 (data_i < FP32_ONE);
+        input_above_range_comb = !data_i[31] && !input_inf_comb &&
+                                 (data_i > FP32_SIXTEEN);
+        input_special_comb = input_nan_comb || data_i[31] || input_inf_comb ||
+                             input_zero_comb || input_below_range_comb ||
+                             input_above_range_comb;
+        input_special_result_comb = 32'd0;
         input_invalid_comb = invalid_i;
-        if (input_nan_comb) begin
-            input_special_result_comb = 2'b10;
+        if (input_nan_comb || data_i[31]) begin
+            input_special_result_comb = FP32_CANONICAL_NAN;
+            input_invalid_comb = 1'b1;
+        end else if (input_inf_comb) begin
+            input_special_result_comb = 32'd0;
+        end else if (input_zero_comb) begin
+            input_special_result_comb = FP32_POSITIVE_INFINITY;
+            input_invalid_comb = 1'b1;
+        end else if (input_below_range_comb) begin
+            input_special_result_comb = FP32_ONE;
+            input_invalid_comb = 1'b1;
+        end else if (input_above_range_comb) begin
+            input_special_result_comb = 32'd0;
             input_invalid_comb = 1'b1;
         end
-        // Native denominator is in[1,2] or canonicalNaN; cold-fill
-        // unknown special flags are consumed only by procedural if.
         input_integer_part_comb = data_i[30:23] - 8'd127;
     end
 
@@ -144,14 +163,15 @@ module fp32_recip_pipeline (
         endcase
     end
 
-    sigmoid_adder_w24_a0_b0_c1 u_segment_delta_adder (
-        .a_i({segment_high_comb[23], segment_high_comb[22], segment_high_comb[21], segment_high_comb[20], segment_high_comb[19], segment_high_comb[18], segment_high_comb[17], segment_high_comb[16], segment_high_comb[15], segment_high_comb[14], segment_high_comb[13], segment_high_comb[12], segment_high_comb[11], segment_high_comb[10], segment_high_comb[9], segment_high_comb[8], segment_high_comb[7], segment_high_comb[6], segment_high_comb[5], segment_high_comb[4], segment_high_comb[3], segment_high_comb[2], segment_high_comb[1], segment_high_comb[0]}),
-        .b_i({~segment_low_comb[23], ~segment_low_comb[22], ~segment_low_comb[21], ~segment_low_comb[20], ~segment_low_comb[19], ~segment_low_comb[18], ~segment_low_comb[17], ~segment_low_comb[16], ~segment_low_comb[15], ~segment_low_comb[14], ~segment_low_comb[13], ~segment_low_comb[12], ~segment_low_comb[11], ~segment_low_comb[10], ~segment_low_comb[9], ~segment_low_comb[8], ~segment_low_comb[7], ~segment_low_comb[6], ~segment_low_comb[5], ~segment_low_comb[4], ~segment_low_comb[3], ~segment_low_comb[2], ~segment_low_comb[1], ~segment_low_comb[0]}),
+    kogge_stone_adder_48 #(.WIDTH(24)) u_segment_delta_adder (
+        .a_i(segment_high_comb),
+        .b_i(~segment_low_comb),
+        .cin_i(1'b1),
         .sum_o(segment_delta_comb)
     );
 
     always_ff @(posedge clk_i) begin
-        integer_part_s1_q <= {input_integer_part_comb[7],input_integer_part_comb[1],input_integer_part_comb[0]};
+        integer_part_s1_q <= input_integer_part_comb;
         segment_high_s1_q <= segment_high_comb;
         segment_delta_s1_q <= segment_delta_comb[18:0];
         segment_remainder_s1_q <= segment_remainder_comb;
@@ -188,16 +208,16 @@ module fp32_recip_pipeline (
     end
 
     always_comb begin
-        interpolation_operand0_comb = interpolation_local0_s4_q;
-        interpolation_operand1_comb = interpolation_local1_s4_q;
-        interpolation_operand2_comb = interpolation_local2_s4_q;
+        interpolation_operand0_comb = {8'd0, interpolation_local0_s4_q};
+        interpolation_operand1_comb = {4'd0, interpolation_local1_s4_q, 4'd0};
+        interpolation_operand2_comb = {interpolation_local2_s4_q, 8'd0};
         interpolation_csa_majority_comb =
-            ({7'd0, interpolation_operand0_comb} & {3'd0, interpolation_operand1_comb, 4'd0}) |
-            ({7'd0, interpolation_operand0_comb} & {interpolation_operand2_comb[21:0], 8'd0}) |
-            ({3'd0, interpolation_operand1_comb, 4'd0} & {interpolation_operand2_comb[21:0], 8'd0});
-        interpolation_csa_sum_comb = {8'd0, interpolation_operand0_comb} ^
-                                     {4'd0, interpolation_operand1_comb, 4'd0} ^
-                                     {interpolation_operand2_comb, 8'd0};
+            (interpolation_operand0_comb[29:0] & interpolation_operand1_comb[29:0]) |
+            (interpolation_operand0_comb[29:0] & interpolation_operand2_comb[29:0]) |
+            (interpolation_operand1_comb[29:0] & interpolation_operand2_comb[29:0]);
+        interpolation_csa_sum_comb = interpolation_operand0_comb ^
+                                     interpolation_operand1_comb ^
+                                     interpolation_operand2_comb;
         interpolation_csa_carry_comb = {interpolation_csa_majority_comb, 1'b0};
     end
 
@@ -208,9 +228,10 @@ module fp32_recip_pipeline (
         segment_high_s5_q <= segment_high_s4_q;
     end
 
-    sigmoid_adder_w13_a1000_b1000_c0 u_interpolation_low_block_adder (
-        .a_i({interpolation_csa_sum_s5_q[11], interpolation_csa_sum_s5_q[10], interpolation_csa_sum_s5_q[9], interpolation_csa_sum_s5_q[8], interpolation_csa_sum_s5_q[7], interpolation_csa_sum_s5_q[6], interpolation_csa_sum_s5_q[5], interpolation_csa_sum_s5_q[4], interpolation_csa_sum_s5_q[3], interpolation_csa_sum_s5_q[2], interpolation_csa_sum_s5_q[1], interpolation_csa_sum_s5_q[0]}),
-        .b_i({interpolation_csa_carry_s5_q[11], interpolation_csa_carry_s5_q[10], interpolation_csa_carry_s5_q[9], interpolation_csa_carry_s5_q[8], interpolation_csa_carry_s5_q[7], interpolation_csa_carry_s5_q[6], interpolation_csa_carry_s5_q[5], interpolation_csa_carry_s5_q[4], interpolation_csa_carry_s5_q[3], interpolation_csa_carry_s5_q[2], interpolation_csa_carry_s5_q[1], interpolation_csa_carry_s5_q[0]}),
+    kogge_stone_adder_48 #(.WIDTH(13)) u_interpolation_low_block_adder (
+        .a_i({1'b0, interpolation_csa_sum_s5_q[11:0]}),
+        .b_i({1'b0, interpolation_csa_carry_s5_q[11:0]}),
+        .cin_i(1'b0),
         .sum_o(interpolation_low_sum_comb)
     );
 
@@ -223,9 +244,9 @@ module fp32_recip_pipeline (
         segment_high_s6_q <= segment_high_s5_q;
     end
 
-    sigmoid_adder_w11_a400_b400_cn1 u_interpolation_middle_block_adder (
-        .a_i({interpolation_csa_sum_upper_s6_q[9], interpolation_csa_sum_upper_s6_q[8], interpolation_csa_sum_upper_s6_q[7], interpolation_csa_sum_upper_s6_q[6], interpolation_csa_sum_upper_s6_q[5], interpolation_csa_sum_upper_s6_q[4], interpolation_csa_sum_upper_s6_q[3], interpolation_csa_sum_upper_s6_q[2], interpolation_csa_sum_upper_s6_q[1], interpolation_csa_sum_upper_s6_q[0]}),
-        .b_i({interpolation_csa_carry_upper_s6_q[9], interpolation_csa_carry_upper_s6_q[8], interpolation_csa_carry_upper_s6_q[7], interpolation_csa_carry_upper_s6_q[6], interpolation_csa_carry_upper_s6_q[5], interpolation_csa_carry_upper_s6_q[4], interpolation_csa_carry_upper_s6_q[3], interpolation_csa_carry_upper_s6_q[2], interpolation_csa_carry_upper_s6_q[1], interpolation_csa_carry_upper_s6_q[0]}),
+    kogge_stone_adder_48 #(.WIDTH(11)) u_interpolation_middle_block_adder (
+        .a_i({1'b0, interpolation_csa_sum_upper_s6_q[9:0]}),
+        .b_i({1'b0, interpolation_csa_carry_upper_s6_q[9:0]}),
         .cin_i(interpolation_low_carry_s6_q),
         .sum_o(interpolation_middle_sum_comb)
     );
@@ -240,9 +261,9 @@ module fp32_recip_pipeline (
         segment_high_s7_q <= segment_high_s6_q;
     end
 
-    sigmoid_adder_w10_a200_b200_cn1 u_interpolation_high_block_adder (
-        .a_i({interpolation_csa_sum_high_s7_q[8], interpolation_csa_sum_high_s7_q[7], interpolation_csa_sum_high_s7_q[6], interpolation_csa_sum_high_s7_q[5], interpolation_csa_sum_high_s7_q[4], interpolation_csa_sum_high_s7_q[3], interpolation_csa_sum_high_s7_q[2], interpolation_csa_sum_high_s7_q[1], interpolation_csa_sum_high_s7_q[0]}),
-        .b_i({interpolation_csa_carry_high_s7_q[8], interpolation_csa_carry_high_s7_q[7], interpolation_csa_carry_high_s7_q[6], interpolation_csa_carry_high_s7_q[5], interpolation_csa_carry_high_s7_q[4], interpolation_csa_carry_high_s7_q[3], interpolation_csa_carry_high_s7_q[2], interpolation_csa_carry_high_s7_q[1], interpolation_csa_carry_high_s7_q[0]}),
+    kogge_stone_adder_48 #(.WIDTH(10)) u_interpolation_high_block_adder (
+        .a_i({1'b0, interpolation_csa_sum_high_s7_q}),
+        .b_i({1'b0, interpolation_csa_carry_high_s7_q}),
         .cin_i(interpolation_middle_carry_s7_q),
         .sum_o(interpolation_high_sum_comb)
     );
@@ -268,9 +289,10 @@ module fp32_recip_pipeline (
                                              interpolation_round_increment_comb};
     end
 
-    sigmoid_adder_w24_af80000_bfffffe_c0 u_interpolation_round_adder (
-        .a_i({interpolation_truncated_comb[18], interpolation_truncated_comb[17], interpolation_truncated_comb[16], interpolation_truncated_comb[15], interpolation_truncated_comb[14], interpolation_truncated_comb[13], interpolation_truncated_comb[12], interpolation_truncated_comb[11], interpolation_truncated_comb[10], interpolation_truncated_comb[9], interpolation_truncated_comb[8], interpolation_truncated_comb[7], interpolation_truncated_comb[6], interpolation_truncated_comb[5], interpolation_truncated_comb[4], interpolation_truncated_comb[3], interpolation_truncated_comb[2], interpolation_truncated_comb[1], interpolation_truncated_comb[0]}),
-        .b_i(interpolation_round_vector_comb[0]),
+    kogge_stone_adder_48 #(.WIDTH(24)) u_interpolation_round_adder (
+        .a_i(interpolation_truncated_comb),
+        .b_i(interpolation_round_vector_comb),
+        .cin_i(1'b0),
         .sum_o(interpolation_correction_comb)
     );
 
@@ -280,9 +302,10 @@ module fp32_recip_pipeline (
         segment_high_s9_q <= segment_high_s8_q;
     end
 
-    sigmoid_adder_w24_a0_b0_c1 u_interpolated_fraction_adder (
-        .a_i({segment_high_s9_q[23], segment_high_s9_q[22], segment_high_s9_q[21], segment_high_s9_q[20], segment_high_s9_q[19], segment_high_s9_q[18], segment_high_s9_q[17], segment_high_s9_q[16], segment_high_s9_q[15], segment_high_s9_q[14], segment_high_s9_q[13], segment_high_s9_q[12], segment_high_s9_q[11], segment_high_s9_q[10], segment_high_s9_q[9], segment_high_s9_q[8], segment_high_s9_q[7], segment_high_s9_q[6], segment_high_s9_q[5], segment_high_s9_q[4], segment_high_s9_q[3], segment_high_s9_q[2], segment_high_s9_q[1], segment_high_s9_q[0]}),
-        .b_i({~interpolation_correction_s9_q[23], ~interpolation_correction_s9_q[22], ~interpolation_correction_s9_q[21], ~interpolation_correction_s9_q[20], ~interpolation_correction_s9_q[19], ~interpolation_correction_s9_q[18], ~interpolation_correction_s9_q[17], ~interpolation_correction_s9_q[16], ~interpolation_correction_s9_q[15], ~interpolation_correction_s9_q[14], ~interpolation_correction_s9_q[13], ~interpolation_correction_s9_q[12], ~interpolation_correction_s9_q[11], ~interpolation_correction_s9_q[10], ~interpolation_correction_s9_q[9], ~interpolation_correction_s9_q[8], ~interpolation_correction_s9_q[7], ~interpolation_correction_s9_q[6], ~interpolation_correction_s9_q[5], ~interpolation_correction_s9_q[4], ~interpolation_correction_s9_q[3], ~interpolation_correction_s9_q[2], ~interpolation_correction_s9_q[1], ~interpolation_correction_s9_q[0]}),
+    kogge_stone_adder_48 #(.WIDTH(24)) u_interpolated_fraction_adder (
+        .a_i(segment_high_s9_q),
+        .b_i(~interpolation_correction_s9_q),
+        .cin_i(1'b1),
         .sum_o(interpolated_fraction_comb)
     );
 
@@ -295,9 +318,10 @@ module fp32_recip_pipeline (
         end
     end
 
-    sigmoid_adder_w8_a0_b0_c1 u_biased_exponent_adder (
-        .a_i({biased_exponent_base_comb[7], biased_exponent_base_comb[6], biased_exponent_base_comb[5], biased_exponent_base_comb[4], biased_exponent_base_comb[3], biased_exponent_base_comb[2], biased_exponent_base_comb[1], biased_exponent_base_comb[0]}),
-        .b_i({~integer_part_s9_q[2], ~integer_part_s9_q[1], ~integer_part_s9_q[1], ~integer_part_s9_q[1], ~integer_part_s9_q[1], ~integer_part_s9_q[1], ~integer_part_s9_q[1], ~integer_part_s9_q[0]}),
+    kogge_stone_adder_48 #(.WIDTH(8)) u_biased_exponent_adder (
+        .a_i(biased_exponent_base_comb),
+        .b_i(~integer_part_s9_q),
+        .cin_i(1'b1),
         .sum_o(biased_exponent_comb)
     );
 
@@ -308,7 +332,9 @@ module fp32_recip_pipeline (
 
     // Valid remains aligned with the ten internal data register stages; Reset/Clear clear only the valid state.
     always_ff @(posedge clk_i) begin
-        /* Native sigmoid reset inputs are hardwired zero. */ begin
+        if (rst_i || clear_i) begin
+            valid_pipe_q <= 10'd0;
+        end else begin
             valid_pipe_q[0] <= valid_i;
             for (integer pipe_index = 1; pipe_index < 10; pipe_index++) begin
                 valid_pipe_q[pipe_index] <= valid_pipe_q[pipe_index-1];
@@ -325,11 +351,13 @@ module fp32_recip_pipeline (
     end
 
     always_ff @(posedge clk_i) begin
-        /* Native sigmoid reset inputs are hardwired zero. */ begin
+        if (rst_i || clear_i) begin
+            valid_o <= 1'b0;
+        end else begin
             valid_o <= valid_pipe_q[9];
         end
         if (special_pipe_q[9]) begin
-            result_o <= {special_result_pipe_q[9][0], {9{special_result_pipe_q[9][1]}}, {22{special_result_pipe_q[9][0]}}};
+            result_o <= special_result_pipe_q[9];
         end else begin
             result_o <= {1'b0, biased_exponent_s10_q, normalized_fraction_s10_q};
         end

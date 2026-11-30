@@ -26,6 +26,23 @@ package dvbench_pkg;
             logic [63:0] value;
             string profile;
             void'($value$plusargs("witness=%s",profile));
+            if(profile=="uart_overlap") begin
+                send(14,8);send(15,8345601-137*326+99-104320);
+                value=8'h77;
+                send(7,5216);
+                for(int bit_number=0;bit_number<8;bit_number++) send(7|(((value>>bit_number)&1)<<3),5216);
+                send(15,5216+52160);
+                value=8'h73;
+                send(7,5216);
+                for(int bit_number=0;bit_number<8;bit_number++) send(7|(((value>>bit_number)&1)<<3),5216);
+                send(15,5216+52160);
+                value=8'h73;
+                send(7,5216);
+                for(int bit_number=0;bit_number<8;bit_number++) send(7|(((value>>bit_number)&1)<<3),5216);
+                send(15,5216+52160);
+                send(15,838400*4);
+                return;
+            end
             
         send(14,8); send(15,80+$urandom_range(0,325));
         send(13,31); send(15,17); send(13,43); send(15,29);
@@ -41,21 +58,6 @@ package dvbench_pkg;
         send(15,2097200); send(11,838400*24);
         send(9,838400*3); send(15,2097200);
         send(14,8); send(15,838400*146);
-                send(14,8);send(15,8345601-137*326+99-104320);
-                value=8'h77;
-                send(7,5216);
-                for(int bit_number=0;bit_number<8;bit_number++) send(7|(((value>>bit_number)&1)<<3),5216);
-                send(15,5216+52160);
-                value=8'h73;
-                send(7,5216);
-                for(int bit_number=0;bit_number<8;bit_number++) send(7|(((value>>bit_number)&1)<<3),5216);
-                send(15,5216+52160);
-                value=8'h73;
-                send(7,5216);
-                for(int bit_number=0;bit_number<8;bit_number++) send(7|(((value>>bit_number)&1)<<3),5216);
-                send(15,5216+52160);
-                send(15,838400*4);
-
         
         endtask
     endclass
