@@ -80,6 +80,20 @@ package timer_pkg;
             end
             send_reset();repeat(10)cycle(0,0,0,0,0,0,0,0,0);
             carry_write_overlap();
+            // Long legal prescaler histories reach the native maximum 256.
+            for(int ref_mode=0;ref_mode<2;ref_mode++)begin
+                send_reset();
+                write_register(0,32'h0000ff41|(ref_mode?32'h80:0));
+                write_register(4,32'h0000ff41|(ref_mode?32'h80:0));
+                for(int tick=0;tick<2200;tick++)
+                    cycle(1,1,0,12'h408+(tick[0]?4:0),0,tick[1],0,0,0);
+                // Legal threshold changes while enabled, then closed/open gates.
+                write_register(0,32'h41);write_register(4,32'h41);
+                repeat(12)cycle(0,0,0,0,0,0,0,0,0);
+                write_register(0,0);write_register(4,0);
+                repeat(4)cycle(0,0,0,0,0,0,0,0,0);
+                repeat(4)cycle(0,0,0,0,0,0,0,0,1);
+            end
 
         endtask
     endclass

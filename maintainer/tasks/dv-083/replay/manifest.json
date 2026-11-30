@@ -1,0 +1,382 @@
+{
+  "task_id": "dv-083",
+  "source_version": "qualified-native-capture",
+  "source_receipt_sha256": "6a54be0ef2951deac9060357e2fab641bd43412e8410edd0feca0f489a7defb1",
+  "source_comparator_sha256": "18bc99fd8bff924bc957fbeeec9d98616fe496ac6e3169d524c8775493707419",
+  "task_files": {
+    "runtime-evaluation.json": "b050e89d943ee773acde90d441a5713fb3717d217f08e1aabc2195213a04e1e7",
+    "task.json": "abbfa33b5dc1921b3e5038e682383029b7b867a6e225e0f4782cf994d7376ae8",
+    "solution/reference/sources.f": "f236fbf1911b0ab1cbf5bdb6f03bf651623a72c5491a19b18ee236d58a58a013",
+    "solution/reference/flow/features.json": "df5b512b8257a6ed6800dc66cfe0a6a37d6d7f19f0a9a58591bebcfffa4bb322",
+    "solution/reference/flow/features.md": "71bddc902a559f0422d9d9c3cedf74a382d51e3e489086b3ab808b9ab4b86da8",
+    "solution/reference/flow/testplan.json": "e381182dac6c2188f218b50224ac74d159ae943f45d63685f8771bee9f40c205",
+    "solution/reference/flow/testplan.md": "c64c8c82c80eaef10fc15245270891d667a2d44681fc4b303963917f8c2836d2",
+    "solution/reference/model/model.sv": "9ff2e16bfc08e4c93ddd31a7c24a326968d5f65c23ce264ececd83a6a0f85776",
+    "solution/reference/tb/cache_top.sv": "700d14f00e5c07cf8f55b7b0eabec4307291381f2992aabb838df96110d08e93",
+    "solution/reference/tb/cache_pkg.sv": "287640546b724e86dcda53701199d04af7d612ee0b305ebefad40888f37667bd",
+    "solution/reference/tb/cache_if.sv": "f298b85e9c62a794833bd2887eb5495b208ec5a69d018bf1fb0125aee110510f",
+    "mutants/m7/lm32_functions.v": "e16223a33581201f77a7cdf56d8b4456d98547ccae40724fb40dfc71c9f9c398",
+    "mutants/m7/lm32_ram.v": "781ee7a311c46fcdda9e88e91de07a47f1f53337c470a3890a11481a7d61186d",
+    "mutants/m7/lm32_dcache.v": "daf0c876c0e099bebb66fbfb73742906cea6e009dc20977089b07c63f664df64",
+    "mutants/m7/system_conf.v": "3e938c43c4bca0253f18da44bc4d16fca09c48461734dcceb975e877adda1db1",
+    "mutants/m7/lm32_include.v": "740edf50e6ce51f66892613c205efe4a312911dc4a78e71970d5b69f7ef1c7ee",
+    "mutants/m1/lm32_functions.v": "e16223a33581201f77a7cdf56d8b4456d98547ccae40724fb40dfc71c9f9c398",
+    "mutants/m1/lm32_ram.v": "781ee7a311c46fcdda9e88e91de07a47f1f53337c470a3890a11481a7d61186d",
+    "mutants/m1/lm32_dcache.v": "a7ba42fa913d8a6d3e2a17971349027407412f70d3bf137613dd0c26d5aac734",
+    "mutants/m1/system_conf.v": "3e938c43c4bca0253f18da44bc4d16fca09c48461734dcceb975e877adda1db1",
+    "mutants/m1/lm32_include.v": "740edf50e6ce51f66892613c205efe4a312911dc4a78e71970d5b69f7ef1c7ee",
+    "mutants/m8/lm32_functions.v": "e16223a33581201f77a7cdf56d8b4456d98547ccae40724fb40dfc71c9f9c398",
+    "mutants/m8/lm32_ram.v": "781ee7a311c46fcdda9e88e91de07a47f1f53337c470a3890a11481a7d61186d",
+    "mutants/m8/lm32_dcache.v": "7585dedf095dad090ebdc217838b56a0d4b433abc9cf5b9c941a564eaf933dcd",
+    "mutants/m8/system_conf.v": "3e938c43c4bca0253f18da44bc4d16fca09c48461734dcceb975e877adda1db1",
+    "mutants/m8/lm32_include.v": "740edf50e6ce51f66892613c205efe4a312911dc4a78e71970d5b69f7ef1c7ee",
+    "mutants/m4/lm32_functions.v": "e16223a33581201f77a7cdf56d8b4456d98547ccae40724fb40dfc71c9f9c398",
+    "mutants/m4/lm32_ram.v": "781ee7a311c46fcdda9e88e91de07a47f1f53337c470a3890a11481a7d61186d",
+    "mutants/m4/lm32_dcache.v": "043f9700e29e2723ac95e3f900ee1d3b271c07c8a0b6d4eead709cfdfdfa5c7c",
+    "mutants/m4/system_conf.v": "3e938c43c4bca0253f18da44bc4d16fca09c48461734dcceb975e877adda1db1",
+    "mutants/m4/lm32_include.v": "740edf50e6ce51f66892613c205efe4a312911dc4a78e71970d5b69f7ef1c7ee",
+    "mutants/m2/lm32_functions.v": "e16223a33581201f77a7cdf56d8b4456d98547ccae40724fb40dfc71c9f9c398",
+    "mutants/m2/lm32_ram.v": "781ee7a311c46fcdda9e88e91de07a47f1f53337c470a3890a11481a7d61186d",
+    "mutants/m2/lm32_dcache.v": "adc212df18fcecd4b6f1fbf9cae03febc14b97862caff956ab5282268e7601c8",
+    "mutants/m2/system_conf.v": "3e938c43c4bca0253f18da44bc4d16fca09c48461734dcceb975e877adda1db1",
+    "mutants/m2/lm32_include.v": "740edf50e6ce51f66892613c205efe4a312911dc4a78e71970d5b69f7ef1c7ee",
+    "mutants/m3/lm32_functions.v": "e16223a33581201f77a7cdf56d8b4456d98547ccae40724fb40dfc71c9f9c398",
+    "mutants/m3/lm32_ram.v": "781ee7a311c46fcdda9e88e91de07a47f1f53337c470a3890a11481a7d61186d",
+    "mutants/m3/lm32_dcache.v": "55fde67d133dc6b1ebafc617602b73a2528fd0c78341c6327a301959183a1b86",
+    "mutants/m3/system_conf.v": "3e938c43c4bca0253f18da44bc4d16fca09c48461734dcceb975e877adda1db1",
+    "mutants/m3/lm32_include.v": "740edf50e6ce51f66892613c205efe4a312911dc4a78e71970d5b69f7ef1c7ee",
+    "mutants/m10/lm32_functions.v": "e16223a33581201f77a7cdf56d8b4456d98547ccae40724fb40dfc71c9f9c398",
+    "mutants/m10/lm32_ram.v": "781ee7a311c46fcdda9e88e91de07a47f1f53337c470a3890a11481a7d61186d",
+    "mutants/m10/lm32_dcache.v": "3bf97cbf85921190e6a08ddacb4eacc2246f8785d3b67c035ca52826743d27ea",
+    "mutants/m10/system_conf.v": "3e938c43c4bca0253f18da44bc4d16fca09c48461734dcceb975e877adda1db1",
+    "mutants/m10/lm32_include.v": "740edf50e6ce51f66892613c205efe4a312911dc4a78e71970d5b69f7ef1c7ee",
+    "mutants/m5/lm32_functions.v": "e16223a33581201f77a7cdf56d8b4456d98547ccae40724fb40dfc71c9f9c398",
+    "mutants/m5/lm32_ram.v": "781ee7a311c46fcdda9e88e91de07a47f1f53337c470a3890a11481a7d61186d",
+    "mutants/m5/lm32_dcache.v": "14cbcd62b3595f218c980858062ac639105362a2efe8fca1718a920ffb63f1c6",
+    "mutants/m5/system_conf.v": "3e938c43c4bca0253f18da44bc4d16fca09c48461734dcceb975e877adda1db1",
+    "mutants/m5/lm32_include.v": "740edf50e6ce51f66892613c205efe4a312911dc4a78e71970d5b69f7ef1c7ee",
+    "mutants/m6/lm32_functions.v": "e16223a33581201f77a7cdf56d8b4456d98547ccae40724fb40dfc71c9f9c398",
+    "mutants/m6/lm32_ram.v": "781ee7a311c46fcdda9e88e91de07a47f1f53337c470a3890a11481a7d61186d",
+    "mutants/m6/lm32_dcache.v": "249693d36469bb621e69cc0c99d0d704e08e9844d42a80ff3ca2cfe699ccb6c8",
+    "mutants/m6/system_conf.v": "3e938c43c4bca0253f18da44bc4d16fca09c48461734dcceb975e877adda1db1",
+    "mutants/m6/lm32_include.v": "740edf50e6ce51f66892613c205efe4a312911dc4a78e71970d5b69f7ef1c7ee",
+    "mutants/m9/lm32_functions.v": "e16223a33581201f77a7cdf56d8b4456d98547ccae40724fb40dfc71c9f9c398",
+    "mutants/m9/lm32_ram.v": "781ee7a311c46fcdda9e88e91de07a47f1f53337c470a3890a11481a7d61186d",
+    "mutants/m9/lm32_dcache.v": "88749653b84c51f54c074f2547e71cf4b36ea3f3757373742d2d324590e505b5",
+    "mutants/m9/system_conf.v": "3e938c43c4bca0253f18da44bc4d16fca09c48461734dcceb975e877adda1db1",
+    "mutants/m9/lm32_include.v": "740edf50e6ce51f66892613c205efe4a312911dc4a78e71970d5b69f7ef1c7ee",
+    "tests/feature_rubric.json": "e6c42e3561ea58134ca6ff0544c5e7c6105281829637aa0b7b429e667c545bf1",
+    "tests/testplan_rubric.json": "9b512ac6a783d1597ca5abe896657b3c4ee22d102157c617c596d99b51698744",
+    "tests/model_interface.json": "4c49e7f2af352f67adcfc6dbad6438ff64d72d8bcb8748a2584998d107f62aad",
+    "tests/coverage_scope.json": "7c9383dd454cb344043856fa4012c4975e5d9853072bcd60303be7532e06214d",
+    "tests/requirements.json": "a661b4f8c4993d59c65812c1f1311a0193da4d55d01190f1477ff2223cd5ad3a",
+    "tests/D-native-v1/evidence-index.json": "28062d7882c3bf815e012e7dd9f03acf3d3b464961406629140552fb9999bd07",
+    "tests/D-native-v1/64/constant/harness.sv": "642caf5f59471f5641ffddec61a281fa696458aa81c94b22dd04b6763442c344",
+    "tests/D-native-v1/64/constant/model.sv": "a5522c7d6fb0944638834566539c440299cdfdd049523b0f2edbd152e689bd36",
+    "tests/D-native-v1/64/reference/harness.sv": "642caf5f59471f5641ffddec61a281fa696458aa81c94b22dd04b6763442c344",
+    "tests/D-native-v1/64/reference/model.sv": "9ff2e16bfc08e4c93ddd31a7c24a326968d5f65c23ce264ececd83a6a0f85776",
+    "tests/D-native-v1/64/synchronous_reset/harness.sv": "642caf5f59471f5641ffddec61a281fa696458aa81c94b22dd04b6763442c344",
+    "tests/D-native-v1/64/synchronous_reset/model.sv": "2ea17f683a991735aee6e310ca49f59bec00d92f735d27206d6bc5984107bb79",
+    "tests/D-native-v1/512/constant/harness.sv": "5277e830b19a2dd9746495148523a8987b03f0877fe7f2038fabcbc6bb1983d7",
+    "tests/D-native-v1/512/constant/model.sv": "a5522c7d6fb0944638834566539c440299cdfdd049523b0f2edbd152e689bd36",
+    "tests/D-native-v1/512/reference/harness.sv": "5277e830b19a2dd9746495148523a8987b03f0877fe7f2038fabcbc6bb1983d7",
+    "tests/D-native-v1/512/reference/model.sv": "9ff2e16bfc08e4c93ddd31a7c24a326968d5f65c23ce264ececd83a6a0f85776",
+    "tests/D-native-v1/512/synchronous_reset/harness.sv": "5277e830b19a2dd9746495148523a8987b03f0877fe7f2038fabcbc6bb1983d7",
+    "tests/D-native-v1/512/synchronous_reset/model.sv": "2ea17f683a991735aee6e310ca49f59bec00d92f735d27206d6bc5984107bb79",
+    "rtl/lm32_functions.v": "e16223a33581201f77a7cdf56d8b4456d98547ccae40724fb40dfc71c9f9c398",
+    "rtl/lm32_ram.v": "781ee7a311c46fcdda9e88e91de07a47f1f53337c470a3890a11481a7d61186d",
+    "rtl/lm32_dcache.v": "d4b37d3929610b5e2778c86d2154b01cf32b56c5b783d9f00c113761823c9b0a",
+    "rtl/system_conf.v": "3e938c43c4bca0253f18da44bc4d16fca09c48461734dcceb975e877adda1db1",
+    "rtl/lm32_include.v": "740edf50e6ce51f66892613c205efe4a312911dc4a78e71970d5b69f7ef1c7ee"
+  },
+  "rows": [
+    {
+      "name": "profile0-seed1",
+      "seed": 1,
+      "profile": 0,
+      "top": "replay_top",
+      "total_points": 10808,
+      "compile_flags": [
+        "+define+CFG_DCACHE_ENABLED",
+        "+define+CFG_DCACHE_BASE_ADDRESS=0",
+        "+define+CFG_DCACHE_LIMIT=268435455"
+      ],
+      "replay": {
+        "file": "profile0-seed1/replay.sv.gz",
+        "gzip": true,
+        "sha256": "e79e654d5b6a485723ac5fc6a121bc8be03298a23fe6af778eb86872d4e9f9ae",
+        "content_sha256": "46bba734e5c7039d499f1895db57d55201fe4a2479d02a98ce169718f9f2840f"
+      },
+      "runtime": {
+        "inputs.txt": {
+          "file": "profile0-seed1/runtime/inputs.txt.gz",
+          "gzip": true,
+          "sha256": "0e062a189ad324e9c734a6d7a6f9c3528d8774c5f13190b2c97dadac0671a6eb",
+          "content_sha256": "2b90b8a9aed8a1b6d3ec52118cba0ee20470a40ea36c2eb6bdd48eecbf997723"
+        },
+        "samples.txt": {
+          "file": "profile0-seed1/runtime/samples.txt.gz",
+          "gzip": true,
+          "sha256": "6108e71dabbb969b24574e343774acc344d0661ee18bde2fde17b7955a51646d",
+          "content_sha256": "5f9b8ed40b60e47f537fa874ea7b985145e1fb5a1ca7c3923a5437c396a2e869"
+        }
+      },
+      "trusted": {
+        "history.json": {
+          "file": "profile0-seed1/trusted/history.json.gz",
+          "gzip": true,
+          "sha256": "9839f27c00165b90f7562768ecf59f5cb2350b73250419d4ff71490e53b06562",
+          "content_sha256": "7c79b9aadb1885433de234c301f82b037b07d4492671fef12e3e44ecd9640576"
+        }
+      }
+    },
+    {
+      "name": "profile0-seed7",
+      "seed": 7,
+      "profile": 0,
+      "top": "replay_top",
+      "total_points": 10944,
+      "compile_flags": [
+        "+define+CFG_DCACHE_ENABLED",
+        "+define+CFG_DCACHE_BASE_ADDRESS=0",
+        "+define+CFG_DCACHE_LIMIT=268435455"
+      ],
+      "replay": {
+        "file": "profile0-seed7/replay.sv.gz",
+        "gzip": true,
+        "sha256": "e79e654d5b6a485723ac5fc6a121bc8be03298a23fe6af778eb86872d4e9f9ae",
+        "content_sha256": "46bba734e5c7039d499f1895db57d55201fe4a2479d02a98ce169718f9f2840f"
+      },
+      "runtime": {
+        "inputs.txt": {
+          "file": "profile0-seed7/runtime/inputs.txt.gz",
+          "gzip": true,
+          "sha256": "1d715785d8154f4a9b8b770adcf14497e8d59c60fc155f4844220e236cae6e84",
+          "content_sha256": "63340b620a20da2df40120f7fb83e594c0a6e08122cf87440b2ae6fb73209b56"
+        },
+        "samples.txt": {
+          "file": "profile0-seed7/runtime/samples.txt.gz",
+          "gzip": true,
+          "sha256": "ce41eacf4ea755a11fa30ec55d9b5236c88a5ef96b34d9019ac76b240dcc68e2",
+          "content_sha256": "40cc1da277cbd7650808b24341139bc3259b38e66b5db392382ff7e7487a08fe"
+        }
+      },
+      "trusted": {
+        "history.json": {
+          "file": "profile0-seed7/trusted/history.json.gz",
+          "gzip": true,
+          "sha256": "2726422bf29cec5cbfcf729b2a2e6e3a4d61865d464f17a682ba6f4be1ba72ab",
+          "content_sha256": "776022e50be9ba19a5feb2fd2933ef2d6a79830342f5837116ec9a3009ffbaca"
+        }
+      }
+    },
+    {
+      "name": "profile0-seed42",
+      "seed": 42,
+      "profile": 0,
+      "top": "replay_top",
+      "total_points": 10936,
+      "compile_flags": [
+        "+define+CFG_DCACHE_ENABLED",
+        "+define+CFG_DCACHE_BASE_ADDRESS=0",
+        "+define+CFG_DCACHE_LIMIT=268435455"
+      ],
+      "replay": {
+        "file": "profile0-seed42/replay.sv.gz",
+        "gzip": true,
+        "sha256": "e79e654d5b6a485723ac5fc6a121bc8be03298a23fe6af778eb86872d4e9f9ae",
+        "content_sha256": "46bba734e5c7039d499f1895db57d55201fe4a2479d02a98ce169718f9f2840f"
+      },
+      "runtime": {
+        "inputs.txt": {
+          "file": "profile0-seed42/runtime/inputs.txt.gz",
+          "gzip": true,
+          "sha256": "1013d8749034a727f433219d26238e046a38d0f4d4a23e97cc4872daf0e35bc2",
+          "content_sha256": "e015b63b4bf697b9eb9ce9f817b544f78e472e67bf11ecc40803a0dab5839f87"
+        },
+        "samples.txt": {
+          "file": "profile0-seed42/runtime/samples.txt.gz",
+          "gzip": true,
+          "sha256": "cd63f014d191b27a23abd0b0dccb67d813b2f6aa438c9246da86fce230d53d66",
+          "content_sha256": "70ec808ea81daf1654421ca6babeee6be0753531381ae04edc438fddef9a8cea"
+        }
+      },
+      "trusted": {
+        "history.json": {
+          "file": "profile0-seed42/trusted/history.json.gz",
+          "gzip": true,
+          "sha256": "cb4bf121d7eff885e246cb3d0c4d95fd87c07ffda43a7de99aa55601d9e8081c",
+          "content_sha256": "e6a4e4f01dbe1a93ae23c4ee4f3eb45011af71eb4cb8d08233bdcd7e081aa2c2"
+        }
+      }
+    },
+    {
+      "name": "profile1-seed1",
+      "seed": 1,
+      "profile": 1,
+      "top": "replay_top",
+      "total_points": 10808,
+      "compile_flags": [
+        "+define+CFG_DCACHE_ENABLED",
+        "+define+CFG_DCACHE_BASE_ADDRESS=0",
+        "+define+CFG_DCACHE_LIMIT=268435455"
+      ],
+      "replay": {
+        "file": "profile1-seed1/replay.sv.gz",
+        "gzip": true,
+        "sha256": "f96d4d3b11b35e63ed3c9e9d16bb6ba4acf68fbdefe5ded4939c48a72b18013b",
+        "content_sha256": "53bfd107da3880d8ea72b8a45d3855bbdb3c6cb3e5e7bd2cd577e72043a8a451"
+      },
+      "runtime": {
+        "inputs.txt": {
+          "file": "profile1-seed1/runtime/inputs.txt.gz",
+          "gzip": true,
+          "sha256": "064e20f14bbb045b713da1f03023d4445112cbd715940dd1aaac1ea60424f226",
+          "content_sha256": "621f83086da85410fc96dd47b3cafe24b97f34a8c97d17e5d450b4c8068de9e7"
+        },
+        "samples.txt": {
+          "file": "profile1-seed1/runtime/samples.txt.gz",
+          "gzip": true,
+          "sha256": "6108e71dabbb969b24574e343774acc344d0661ee18bde2fde17b7955a51646d",
+          "content_sha256": "5f9b8ed40b60e47f537fa874ea7b985145e1fb5a1ca7c3923a5437c396a2e869"
+        }
+      },
+      "trusted": {
+        "history.json": {
+          "file": "profile1-seed1/trusted/history.json.gz",
+          "gzip": true,
+          "sha256": "332e76390b8784c0615ee3476f313f73e278f22561a473c78e8fea9aa4e255d6",
+          "content_sha256": "4b73c99b6482789e12571ce06a25575d56cbc4a32d1002b85b3cf0644403ed93"
+        }
+      }
+    },
+    {
+      "name": "profile1-seed7",
+      "seed": 7,
+      "profile": 1,
+      "top": "replay_top",
+      "total_points": 10944,
+      "compile_flags": [
+        "+define+CFG_DCACHE_ENABLED",
+        "+define+CFG_DCACHE_BASE_ADDRESS=0",
+        "+define+CFG_DCACHE_LIMIT=268435455"
+      ],
+      "replay": {
+        "file": "profile1-seed7/replay.sv.gz",
+        "gzip": true,
+        "sha256": "f96d4d3b11b35e63ed3c9e9d16bb6ba4acf68fbdefe5ded4939c48a72b18013b",
+        "content_sha256": "53bfd107da3880d8ea72b8a45d3855bbdb3c6cb3e5e7bd2cd577e72043a8a451"
+      },
+      "runtime": {
+        "inputs.txt": {
+          "file": "profile1-seed7/runtime/inputs.txt.gz",
+          "gzip": true,
+          "sha256": "aa186bbd2987d020c3bfb88fae8f995ec550a2dc8d8a792c6b72cbe133a45ca5",
+          "content_sha256": "d751e20d260d1f44eab292f1c86d4acd8ed2753d03d8bea5b5c889c3a31ba5ea"
+        },
+        "samples.txt": {
+          "file": "profile1-seed7/runtime/samples.txt.gz",
+          "gzip": true,
+          "sha256": "ce41eacf4ea755a11fa30ec55d9b5236c88a5ef96b34d9019ac76b240dcc68e2",
+          "content_sha256": "40cc1da277cbd7650808b24341139bc3259b38e66b5db392382ff7e7487a08fe"
+        }
+      },
+      "trusted": {
+        "history.json": {
+          "file": "profile1-seed7/trusted/history.json.gz",
+          "gzip": true,
+          "sha256": "6dec40d1e41c3b3fd28204ea7a3a736e0d30befd15b7cf31ea858ad7b5a16fbf",
+          "content_sha256": "4f88badb4bf6c86369013eba97748e4590f82c2db7d2a902a9c38556a74d747d"
+        }
+      }
+    },
+    {
+      "name": "profile1-seed42",
+      "seed": 42,
+      "profile": 1,
+      "top": "replay_top",
+      "total_points": 10936,
+      "compile_flags": [
+        "+define+CFG_DCACHE_ENABLED",
+        "+define+CFG_DCACHE_BASE_ADDRESS=0",
+        "+define+CFG_DCACHE_LIMIT=268435455"
+      ],
+      "replay": {
+        "file": "profile1-seed42/replay.sv.gz",
+        "gzip": true,
+        "sha256": "f96d4d3b11b35e63ed3c9e9d16bb6ba4acf68fbdefe5ded4939c48a72b18013b",
+        "content_sha256": "53bfd107da3880d8ea72b8a45d3855bbdb3c6cb3e5e7bd2cd577e72043a8a451"
+      },
+      "runtime": {
+        "inputs.txt": {
+          "file": "profile1-seed42/runtime/inputs.txt.gz",
+          "gzip": true,
+          "sha256": "771d737a8661bd33f5a174167b96dfd6d7c81a545db5686c5b490d3e258116d7",
+          "content_sha256": "622f774759c4db4dd5ec1bab007dc83a50857d07080eb6d1ddb8aedf5f8d2796"
+        },
+        "samples.txt": {
+          "file": "profile1-seed42/runtime/samples.txt.gz",
+          "gzip": true,
+          "sha256": "cd63f014d191b27a23abd0b0dccb67d813b2f6aa438c9246da86fce230d53d66",
+          "content_sha256": "70ec808ea81daf1654421ca6babeee6be0753531381ae04edc438fddef9a8cea"
+        }
+      },
+      "trusted": {
+        "history.json": {
+          "file": "profile1-seed42/trusted/history.json.gz",
+          "gzip": true,
+          "sha256": "19fd37737b996b696905950d0cd91c5a1c92ec51453c4899c450be368528dcf4",
+          "content_sha256": "26860fdd5b1c6793f4ae0a18413f30c7824a63cbcbf07a639cfadf4e22b4c277"
+        }
+      }
+    }
+  ],
+  "comparators": {
+    "compare.py": {
+      "file": "comparators/compare.py",
+      "gzip": false,
+      "sha256": "bbbf3ef46376030c0ab2257084c4e004f76158b263f276dcb34608183310417c",
+      "content_sha256": "bbbf3ef46376030c0ab2257084c4e004f76158b263f276dcb34608183310417c"
+    }
+  },
+  "scope": "Exact qualified native input histories, current RTL/reference HDL and output layout; original public validity comparator; fresh model execution",
+  "qualification": "MIGRATED_PENDING_FRESH_POSITIVE_AND_NEGATIVE_CONTROLS",
+  "reference_stimulus_changes": [
+    {
+      "file": "tb/cache_pkg.sv",
+      "historical_sha256": "1eb91fca0950cc66673c09470ccf970e8e21a4e49c1f445da2f986f1077adab5",
+      "current_sha256": "287640546b724e86dcda53701199d04af7d612ee0b305ebefad40888f37667bd",
+      "reason": "Retains the hash-bound qualified input history with identical RTL and model; current reference stimulus changes are outside this replay"
+    },
+    {
+      "file": "tb/cache_pkg.sv",
+      "historical_sha256": "1eb91fca0950cc66673c09470ccf970e8e21a4e49c1f445da2f986f1077adab5",
+      "current_sha256": "287640546b724e86dcda53701199d04af7d612ee0b305ebefad40888f37667bd",
+      "reason": "Retains the hash-bound qualified input history with identical RTL and model; current reference stimulus changes are outside this replay"
+    },
+    {
+      "file": "tb/cache_pkg.sv",
+      "historical_sha256": "1eb91fca0950cc66673c09470ccf970e8e21a4e49c1f445da2f986f1077adab5",
+      "current_sha256": "287640546b724e86dcda53701199d04af7d612ee0b305ebefad40888f37667bd",
+      "reason": "Retains the hash-bound qualified input history with identical RTL and model; current reference stimulus changes are outside this replay"
+    },
+    {
+      "file": "tb/cache_pkg.sv",
+      "historical_sha256": "1eb91fca0950cc66673c09470ccf970e8e21a4e49c1f445da2f986f1077adab5",
+      "current_sha256": "287640546b724e86dcda53701199d04af7d612ee0b305ebefad40888f37667bd",
+      "reason": "Retains the hash-bound qualified input history with identical RTL and model; current reference stimulus changes are outside this replay"
+    },
+    {
+      "file": "tb/cache_pkg.sv",
+      "historical_sha256": "1eb91fca0950cc66673c09470ccf970e8e21a4e49c1f445da2f986f1077adab5",
+      "current_sha256": "287640546b724e86dcda53701199d04af7d612ee0b305ebefad40888f37667bd",
+      "reason": "Retains the hash-bound qualified input history with identical RTL and model; current reference stimulus changes are outside this replay"
+    },
+    {
+      "file": "tb/cache_pkg.sv",
+      "historical_sha256": "1eb91fca0950cc66673c09470ccf970e8e21a4e49c1f445da2f986f1077adab5",
+      "current_sha256": "287640546b724e86dcda53701199d04af7d612ee0b305ebefad40888f37667bd",
+      "reason": "Retains the hash-bound qualified input history with identical RTL and model; current reference stimulus changes are outside this replay"
+    }
+  ]
+}

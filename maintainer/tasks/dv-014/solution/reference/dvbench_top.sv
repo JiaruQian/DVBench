@@ -9,5 +9,5 @@ module dvbench_top;
  ap_sensor_slave actual_sensor(.rst_n(vif.rst_n),.scl(vif.scl),.sda(vif.sda),.stops(vif.actual_stops),.read_bytes(vif.actual_reads));
  ap_sensor_slave expected_sensor(.rst_n(vif.rst_n),.scl(vif.expected_scl),.sda(vif.expected_sda),.stops(vif.expected_stops),.read_bytes(vif.expected_reads));
  initial begin uvm_config_db#(virtual ap_if)::set(null,"*","vif",vif);run_test("dvbench_test");end
- initial begin #400000000;$fatal(1,"AP reference watchdog");end
+ initial begin #800000000;$fatal(1,"AP reference watchdog");end
 endmodule

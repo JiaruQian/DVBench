@@ -56,7 +56,7 @@ module fp32_sigmoid_pipeline #(
 
     logic [31:0] exp_align_q [0:EXP_TO_RECIP_LATENCY-1];
     logic exp_invalid_align_q [0:EXP_TO_RECIP_LATENCY-1];
-    logic [31:0] positive_align_q [0:MUL_LATENCY-1];
+    logic [26:0] positive_align_q [0:MUL_LATENCY-1];
     logic positive_invalid_align_q [0:MUL_LATENCY-1];
     logic sign_pipe_q [0:PRE_OUTPUT_LATENCY-1];
     logic nan_pipe_q [0:PRE_OUTPUT_LATENCY-1];
@@ -120,7 +120,7 @@ module fp32_sigmoid_pipeline #(
             exp_invalid_align_q[stage] <= exp_invalid_align_q[stage-1];
         end
 
-        positive_align_q[0] <= reciprocal_result;
+        positive_align_q[0] <= {reciprocal_result[31:29], reciprocal_result[23:0]};
         positive_invalid_align_q[0] <= reciprocal_invalid;
         for (integer stage = 1; stage < MUL_LATENCY; stage++) begin
             positive_align_q[stage] <= positive_align_q[stage-1];
@@ -150,7 +150,7 @@ module fp32_sigmoid_pipeline #(
             selected_result_q <= negative_result;
             selected_invalid_q <= negative_invalid;
         end else begin
-            selected_result_q <= positive_align_q[MUL_LATENCY-1];
+            selected_result_q <= {positive_align_q[MUL_LATENCY-1][26:25], {6{positive_align_q[MUL_LATENCY-1][24]}}, positive_align_q[MUL_LATENCY-1][23:0]};
             selected_invalid_q <= positive_invalid_align_q[MUL_LATENCY-1];
         end
     end

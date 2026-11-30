@@ -1,0 +1,220 @@
+{
+  "task_id": "dv-036",
+  "source_version": "d036-v1",
+  "source_index_sha256": "c0d2ab5a2afa6303087e6f75172797ebd42994d459da0f83c92c05e344b37be8",
+  "task_files": {
+    "mutant-names.json": "fc0299b9a748241e7e08097b167cfff9d4935f5210bf3ee6debfde7b45b91379",
+    "mutants/m1/mdio/mdio_controller_sim_model.sv": "1c3181555c3e9ebfb9a13b4a6c5f429cd88e3ab41b6dd44b47ffee99a2d5b3ba",
+    "mutants/m1/mdio/open_eth_mdio_master.sv": "fb34a264ebc23575350ef6aa985adcd8f3467a80ff1ec323f0a6dff5685af2ea",
+    "mutants/m1/mdio/phy_init_seq.sv": "963656691870a70996f4ee9341e6c54cb7f9dd630a34c87895c9ef990574d77f",
+    "mutants/m10/mdio/mdio_controller_sim_model.sv": "32216c9d6e3b93ed2aac125541fae287adc9a245e58dd97b78da210c71d9c060",
+    "mutants/m10/mdio/open_eth_mdio_master.sv": "fb34a264ebc23575350ef6aa985adcd8f3467a80ff1ec323f0a6dff5685af2ea",
+    "mutants/m10/mdio/phy_init_seq.sv": "9c9cd29cd34c85974b619de5fb7cd90a6e94b27945f6f07455ac45405361597b",
+    "mutants/m2/mdio/mdio_controller_sim_model.sv": "32216c9d6e3b93ed2aac125541fae287adc9a245e58dd97b78da210c71d9c060",
+    "mutants/m2/mdio/open_eth_mdio_master.sv": "2bf5f6dc3252ff14e9cf17d89d178e55db584cf398d9587a277bf6f037ba0152",
+    "mutants/m2/mdio/phy_init_seq.sv": "963656691870a70996f4ee9341e6c54cb7f9dd630a34c87895c9ef990574d77f",
+    "mutants/m3/mdio/mdio_controller_sim_model.sv": "29956e0293f4e5d59efefe5daccc2effa518555c3f4375848556becfa70e6771",
+    "mutants/m3/mdio/open_eth_mdio_master.sv": "fb34a264ebc23575350ef6aa985adcd8f3467a80ff1ec323f0a6dff5685af2ea",
+    "mutants/m3/mdio/phy_init_seq.sv": "963656691870a70996f4ee9341e6c54cb7f9dd630a34c87895c9ef990574d77f",
+    "mutants/m4/mdio/mdio_controller_sim_model.sv": "32216c9d6e3b93ed2aac125541fae287adc9a245e58dd97b78da210c71d9c060",
+    "mutants/m4/mdio/open_eth_mdio_master.sv": "c76ca7784b493b4aa867c117218423b21d5414efc4bc4ad2b0e3300d131dff93",
+    "mutants/m4/mdio/phy_init_seq.sv": "963656691870a70996f4ee9341e6c54cb7f9dd630a34c87895c9ef990574d77f",
+    "mutants/m5/mdio/mdio_controller_sim_model.sv": "7355d6b07b943f72f5466b01d79402b970ac708013f3919260a7d615121c3f2f",
+    "mutants/m5/mdio/open_eth_mdio_master.sv": "fb34a264ebc23575350ef6aa985adcd8f3467a80ff1ec323f0a6dff5685af2ea",
+    "mutants/m5/mdio/phy_init_seq.sv": "963656691870a70996f4ee9341e6c54cb7f9dd630a34c87895c9ef990574d77f",
+    "mutants/m6/mdio/mdio_controller_sim_model.sv": "ba3e25360da4ed418e72f605df6a3133064d107236def3b77c3d57f0ccf34e38",
+    "mutants/m6/mdio/open_eth_mdio_master.sv": "fb34a264ebc23575350ef6aa985adcd8f3467a80ff1ec323f0a6dff5685af2ea",
+    "mutants/m6/mdio/phy_init_seq.sv": "963656691870a70996f4ee9341e6c54cb7f9dd630a34c87895c9ef990574d77f",
+    "mutants/m7/mdio/mdio_controller_sim_model.sv": "32216c9d6e3b93ed2aac125541fae287adc9a245e58dd97b78da210c71d9c060",
+    "mutants/m7/mdio/open_eth_mdio_master.sv": "f4d6d28622dddda2d082947f537a84facb57d80a8d8ee7407c4c651a403ac464",
+    "mutants/m7/mdio/phy_init_seq.sv": "963656691870a70996f4ee9341e6c54cb7f9dd630a34c87895c9ef990574d77f",
+    "mutants/m8/mdio/mdio_controller_sim_model.sv": "618b410276e02795b0ccc8e249530c03d00320bd0d14e2fcf2b7cc565ed61c33",
+    "mutants/m8/mdio/open_eth_mdio_master.sv": "fb34a264ebc23575350ef6aa985adcd8f3467a80ff1ec323f0a6dff5685af2ea",
+    "mutants/m8/mdio/phy_init_seq.sv": "963656691870a70996f4ee9341e6c54cb7f9dd630a34c87895c9ef990574d77f",
+    "mutants/m9/mdio/mdio_controller_sim_model.sv": "32216c9d6e3b93ed2aac125541fae287adc9a245e58dd97b78da210c71d9c060",
+    "mutants/m9/mdio/open_eth_mdio_master.sv": "fb34a264ebc23575350ef6aa985adcd8f3467a80ff1ec323f0a6dff5685af2ea",
+    "mutants/m9/mdio/phy_init_seq.sv": "dec3098c50ac444aef6e240628d609e97367f7cd3749763262d193f9bedf4b38",
+    "rtl/mdio/mdio_controller_sim_model.sv": "32216c9d6e3b93ed2aac125541fae287adc9a245e58dd97b78da210c71d9c060",
+    "rtl/mdio/open_eth_mdio_master.sv": "fb34a264ebc23575350ef6aa985adcd8f3467a80ff1ec323f0a6dff5685af2ea",
+    "rtl/mdio/phy_init_seq.sv": "963656691870a70996f4ee9341e6c54cb7f9dd630a34c87895c9ef990574d77f",
+    "runtime-evaluation.json": "b050e89d943ee773acde90d441a5713fb3717d217f08e1aabc2195213a04e1e7",
+    "solution/reference/concurrent_witnesses.svh": "a06b35169dbcdee785f994d13e06b038f2aae63b67b63b86e4853174b4135386",
+    "solution/reference/flow/features.json": "2c2832cc96f216d6c594a804a7adc64cdcfcb33d8763da4a53958daf7c472ae4",
+    "solution/reference/flow/features.md": "364c85d604e2c681329fb0a8f096b376c42cbb6d044d0f560e6e501f30e68443",
+    "solution/reference/flow/testplan.json": "c3bb97f7e721b1be08d1f15a2f823ca81e18f8613fe19c0c67890ef4ea12aadf",
+    "solution/reference/flow/testplan.md": "6c4a8361e7ae823932c6fb001a5a91a5bb7a8101c4cca2f0fcf06671d3360248",
+    "solution/reference/maintenance_phy.sv": "cb1fc1bb702db8b069735b1b2915c6d9dcbd4c1030afc8354ed45b199716ea15",
+    "solution/reference/model/model.sv": "d7545bd5ef8d6703c30b5862e715c112f1ad20066a7620d78dcbae0c865afca6",
+    "solution/reference/native_if.sv": "170f53ca63b6ee5a5627f7f3e6eef58d3a3cf86ff0f134bcdc76cf3690823c3c",
+    "solution/reference/native_pkg.sv": "e0bad74f1a0699958104664c1e56e3010805f42b8de48945b5b63903e0bf8ce2",
+    "solution/reference/sources.f": "e7b57d3db353310eb97829a05eac6e380758274f48960287e325d13d8cfa1378",
+    "solution/reference/stimulus.svh": "318997e7681e10f5eeb5fe81561eb6eb15cd06bd07443258fd87353e96d404ef",
+    "solution/reference/top.sv": "a425f39223fb3dac76066b305e9182ecb25dba2a0d9740bbcae467566102b105",
+    "task.json": "9e5cda7fab2da6e7659463844a536f175412a461c6c8fbd34f7b943ae37de745",
+    "tests/feature_rubric.json": "04fe732ed17da200890d701519c4da5e6dea5417ecaa2e30f8b6fa4f2a290ecf",
+    "tests/grading_policy.json": "eaf8a3b2f11fef4c93e66624aefdf813f8b0c09bf75151038e1e93d806664b6a",
+    "tests/model_interface.json": "e860e49a6289d48688853a4d613aa02ac46c967343749381bf56cf98c5090132",
+    "tests/requirements.json": "727ae952d16dbc8fd53a15750ba49da2461aa674e61b6583819cc2d874d6026d",
+    "tests/testplan_rubric.json": "42e02c6df6f485c565a7ce3f1e366f5c68d58992fb10de7ed2435b6c4d7576d8"
+  },
+  "scope": "Full133866927 half-cycle groups; MDIO input contains only external peer drive (0/1/Z), never resolved DUT MDIO. All output groups counted using trusted reset/response-valid masks. Native default three seeds.",
+  "rows": [
+    {
+      "name": "seed1",
+      "seed": 1,
+      "profile": null,
+      "runtime": {
+        "history.txt": {
+          "file": "seed1/runtime/history.txt.gz",
+          "gzip": true,
+          "sha256": "1117597af50832bbe2edde8453693f563cd01c51da4ec258ed1216cd88acb268",
+          "content_sha256": "6e25b0ee7cc8ac90bb7a5a5938788cd0740564f9c44009b870116107504ef697"
+        }
+      },
+      "trusted": {
+        "build/outputs.txt": {
+          "file": "seed1/trusted/build/outputs.txt.gz",
+          "gzip": true,
+          "sha256": "851d99e7db098344b9d8c118974a5e26a59749ad83e5fd0b5ecbc5273b6db661",
+          "content_sha256": "1226588132f403477f8ab008fbb68690e19646396b5d8747519a50b6bd939aeb"
+        },
+        "build/history.txt": {
+          "file": "seed1/trusted/build/history.txt.gz",
+          "gzip": true,
+          "sha256": "1117597af50832bbe2edde8453693f563cd01c51da4ec258ed1216cd88acb268",
+          "content_sha256": "6e25b0ee7cc8ac90bb7a5a5938788cd0740564f9c44009b870116107504ef697"
+        },
+        "build/observed-inputs.txt": {
+          "file": "seed1/trusted/build/observed-inputs.txt.gz",
+          "gzip": true,
+          "sha256": "1117597af50832bbe2edde8453693f563cd01c51da4ec258ed1216cd88acb268",
+          "content_sha256": "6e25b0ee7cc8ac90bb7a5a5938788cd0740564f9c44009b870116107504ef697"
+        },
+        "simulation-console.log": {
+          "file": "seed1/trusted/simulation-console.log.gz",
+          "gzip": true,
+          "sha256": "785fda1aea633c0efeefb7d4e8dd2df612035227562ad5be08dfe6ac725ac8ef",
+          "content_sha256": "9bbdaa432ccd0280cf541ac49408929a419fe522803e5f8bbb95863171723e7c"
+        }
+      },
+      "top": "dvbench_top",
+      "total_points": 44622309,
+      "replay": {
+        "file": "seed1/replay.sv.gz",
+        "gzip": true,
+        "sha256": "e411c58b1ba9163ddd4cb36ef8c689ac72c1bd6643243bb2e3e6aac948200aef",
+        "content_sha256": "859e07102735ec6d5c9631d9a8bf87c57371ff0953034fe75cf415d6a75d037e"
+      }
+    },
+    {
+      "name": "seed7",
+      "seed": 7,
+      "profile": null,
+      "runtime": {
+        "history.txt": {
+          "file": "seed7/runtime/history.txt.gz",
+          "gzip": true,
+          "sha256": "1260f3163ec45da1e0f32bc93b92d6918a928ded0ac8297389281db564a07677",
+          "content_sha256": "b8f42d2d41a9a03b5ea09f6856eda2c2500d9d10315584587c27840fedacb7fd"
+        }
+      },
+      "trusted": {
+        "build/outputs.txt": {
+          "file": "seed7/trusted/build/outputs.txt.gz",
+          "gzip": true,
+          "sha256": "e795773b7f380f2251a02e661338e9be4888999245ea8ea44922662e09b567ec",
+          "content_sha256": "b9d03df6d00177cbea110332b1e17e6f78b39271171c01a9693a9f9ea306984c"
+        },
+        "build/history.txt": {
+          "file": "seed7/trusted/build/history.txt.gz",
+          "gzip": true,
+          "sha256": "1260f3163ec45da1e0f32bc93b92d6918a928ded0ac8297389281db564a07677",
+          "content_sha256": "b8f42d2d41a9a03b5ea09f6856eda2c2500d9d10315584587c27840fedacb7fd"
+        },
+        "build/observed-inputs.txt": {
+          "file": "seed7/trusted/build/observed-inputs.txt.gz",
+          "gzip": true,
+          "sha256": "1260f3163ec45da1e0f32bc93b92d6918a928ded0ac8297389281db564a07677",
+          "content_sha256": "b8f42d2d41a9a03b5ea09f6856eda2c2500d9d10315584587c27840fedacb7fd"
+        },
+        "simulation-console.log": {
+          "file": "seed7/trusted/simulation-console.log.gz",
+          "gzip": true,
+          "sha256": "071146e28f9b2935275a4408e592455f4bb59b61f127b75d5243f04c1e799626",
+          "content_sha256": "fe916b577eec02b127e257b4a60a479434d2a5577f1efdd057c7c3bfbe8b749c"
+        }
+      },
+      "top": "dvbench_top",
+      "total_points": 44622309,
+      "replay": {
+        "file": "seed7/replay.sv.gz",
+        "gzip": true,
+        "sha256": "e411c58b1ba9163ddd4cb36ef8c689ac72c1bd6643243bb2e3e6aac948200aef",
+        "content_sha256": "859e07102735ec6d5c9631d9a8bf87c57371ff0953034fe75cf415d6a75d037e"
+      }
+    },
+    {
+      "name": "seed42",
+      "seed": 42,
+      "profile": null,
+      "runtime": {
+        "history.txt": {
+          "file": "seed42/runtime/history.txt.gz",
+          "gzip": true,
+          "sha256": "b8d48ee7718c95d7f1d5b8aece46948477e384a8d0e564febe79901343e53b73",
+          "content_sha256": "bc49237ffe06a721d424885384fbc1b5852091169c22b3503f2dafe8864afafc"
+        }
+      },
+      "trusted": {
+        "build/outputs.txt": {
+          "file": "seed42/trusted/build/outputs.txt.gz",
+          "gzip": true,
+          "sha256": "015ef024a465fe982b7256c62c434fcf1b5856820c034a9bf39ddcae28fca894",
+          "content_sha256": "56e86c128d99bce106c4075c27c6fc4fcb6549b5aeaba4feb47477f3c0ea48db"
+        },
+        "build/history.txt": {
+          "file": "seed42/trusted/build/history.txt.gz",
+          "gzip": true,
+          "sha256": "b8d48ee7718c95d7f1d5b8aece46948477e384a8d0e564febe79901343e53b73",
+          "content_sha256": "bc49237ffe06a721d424885384fbc1b5852091169c22b3503f2dafe8864afafc"
+        },
+        "build/observed-inputs.txt": {
+          "file": "seed42/trusted/build/observed-inputs.txt.gz",
+          "gzip": true,
+          "sha256": "b8d48ee7718c95d7f1d5b8aece46948477e384a8d0e564febe79901343e53b73",
+          "content_sha256": "bc49237ffe06a721d424885384fbc1b5852091169c22b3503f2dafe8864afafc"
+        },
+        "simulation-console.log": {
+          "file": "seed42/trusted/simulation-console.log.gz",
+          "gzip": true,
+          "sha256": "53ab7f037a2d8ab3af058415e9d06a2322e485becd3281b61ff6b69e135ed282",
+          "content_sha256": "ebfcc6ae99daff5afaf07734e55d3ab8120e60fedf946c70d897ddb7eec3fb5c"
+        }
+      },
+      "top": "dvbench_top",
+      "total_points": 44622309,
+      "replay": {
+        "file": "seed42/replay.sv.gz",
+        "gzip": true,
+        "sha256": "e411c58b1ba9163ddd4cb36ef8c689ac72c1bd6643243bb2e3e6aac948200aef",
+        "content_sha256": "859e07102735ec6d5c9631d9a8bf87c57371ff0953034fe75cf415d6a75d037e"
+      }
+    }
+  ],
+  "comparators": {
+    "native_compare.py": {
+      "file": "comparators/native_compare.py",
+      "gzip": false,
+      "sha256": "36968212b8f622531beceaa1eb05f1e1c3bd1558b63efc1070003b84d1b78143",
+      "content_sha256": "36968212b8f622531beceaa1eb05f1e1c3bd1558b63efc1070003b84d1b78143"
+    },
+    "compare.py": {
+      "file": "comparators/compare.py",
+      "gzip": false,
+      "sha256": "86c00c086ba9085440064950835862b95fcb8d56d45ad1e725c2354f4c398388",
+      "content_sha256": "86c00c086ba9085440064950835862b95fcb8d56d45ad1e725c2354f4c398388"
+    }
+  },
+  "qualification": "MIGRATED_PENDING_FRESH_POSITIVE_AND_NEGATIVE_CONTROLS",
+  "binding_migrations": []
+}

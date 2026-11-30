@@ -1,39 +1,24 @@
-module counter (clk,
-		reset,
-		one_minute,
-		load_new_c,
-		new_current_time_ms_hr,
-		new_current_time_ms_min,
-		new_current_time_ls_hr,
-		new_current_time_ls_min,
-		current_time_ms_hr,
-		current_time_ms_min,
-		current_time_ls_hr,
-		current_time_ls_min);
+// reset-only scalar encoding v3: expanded value is {4{scalar}}.
+module counter (clk, reset, one_minute, current_time_ms_hr, current_time_ms_min, current_time_ls_hr, current_time_ls_min);
 
 // Defining the port Directions
 
-input clk,
-      reset, 
-      one_minute,
-      load_new_c;
+input clk, reset, one_minute;
 
-input [3:0] new_current_time_ms_hr,
-	    new_current_time_ms_min,
-	    new_current_time_ls_hr,
-	    new_current_time_ls_min;
 
-output [3:0] current_time_ms_hr,
-	     current_time_ms_min,
-	     current_time_ls_hr,
-	     current_time_ls_min;
+
+
+
+
+output [1:0] current_time_ms_hr;
+output [2:0] current_time_ms_min;
+output [3:0] current_time_ls_hr, current_time_ls_min;
 
 // Defining registers to store current time
 
-reg [3:0] current_time_ms_hr,
-	  current_time_ms_min,
-          current_time_ls_hr,
-	  current_time_ls_min;
+reg [1:0] current_time_ms_hr;
+reg [2:0] current_time_ms_min;
+reg [3:0] current_time_ls_hr, current_time_ls_min;
 
 // Loadable Binary up Synchronous Counter Logic
 
@@ -52,13 +37,8 @@ always @( posedge clk or posedge reset)
 	  end
 	// Else if there is no reset, then check for load_new_c signal and load new_current_time to current_time register
 
-	else if (load_new_c)
-	  begin
-		current_time_ms_hr   <= new_current_time_ms_hr;			//  Corner Cases: ms_hr ls_hr : ms_min ls_min
-		current_time_ms_min  <= new_current_time_ms_min;		//                  2     3       5      9    ->  00:00
-		current_time_ls_hr   <= new_current_time_ls_hr;			//                  0     9       5      9    ->  10:00
-		current_time_ls_min  <= new_current_time_ls_min;		//                  0     0       5      9    ->  01:00
-	  end									//                  0     0       0      9    ->  00:10
+	// Native controller leaves this guard Z: its true arm is unreachable.
+									//                  0     0       0      9    ->  00:10
 
 	// Else if there is no load_new_c signal, then check for one_minute signal and implement the counting algorithm
 

@@ -18,7 +18,7 @@ package ap_pkg;
   task send(bit reset_n,int unsigned cycles);
    ap_item x=ap_item::type_id::create("x");start_item(x);x.rst_n=reset_n;x.cycles=cycles;finish_item(x);
   endtask
-  task body();send(0,32);send(1,17750000);endtask
+  task body();send(0,32);send(1,35000000);send(0,32);send(1,8000);endtask
  endclass
  class ap_driver extends uvm_driver#(ap_item);
   `uvm_component_utils(ap_driver)
@@ -72,7 +72,7 @@ package ap_pkg;
   endgroup
   function new(string n,uvm_component p);super.new(n,p);in_port=new("in_port",this);outputs=new;endfunction
   function void write(ap_sample x);
-   points++;reads=x.reads;stops=x.stops;outputs.sample(x.reset,x.led,x.sel);
+   points++;if(x.reads>reads)reads=x.reads;if(x.stops>stops)stops=x.stops;outputs.sample(x.reset,x.led,x.sel);
    if({x.scl,x.sda,x.led,x.sel}!=={x.escl,x.esda,x.eled,x.esel})
     `uvm_error("PINS",$sformatf("point=%0d actual scl/sda/led/sel=%b%b/%h/%h expected=%b%b/%h/%h",points,x.scl,x.sda,x.led,x.sel,x.escl,x.esda,x.eled,x.esel))
    if(x.reset || x.display_valid)begin
@@ -81,7 +81,7 @@ package ap_pkg;
    end
   endfunction
   function void check_phase(uvm_phase p);
-   if(points<500 || display_points<12 || reads<12 || stops<13)
+   if(points<500 || display_points<12 || reads<24 || stops<25)
     `uvm_error("VACUOUS",$sformatf("points=%0d display=%0d reads=%0d stops=%0d",points,display_points,reads,stops))
   endfunction
  endclass

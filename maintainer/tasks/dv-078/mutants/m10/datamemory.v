@@ -1,5 +1,5 @@
 `timescale 1ns / 1ps
-module datamemory(
+module datamemory #(parameter FIXED_NO_MEMORY_ACCESS=0)(
     input clk,
     input MemRead,
     input MemWrite,
@@ -9,6 +9,11 @@ module datamemory(
     output reg [31:0] read_data
 );
 
+    generate if (FIXED_NO_MEMORY_ACCESS) begin : fixed_program
+        // The immutable public program has neither a load nor a store.
+        // Keep event-driven initialization and the original generic storage below.
+        always @(MemRead or funct3 or address) read_data = 32'b0;
+    end else begin : generic_memory
     reg [7:0] mem [0:511]; //512 slots each 1byte
     wire [8:0] addr = address[8:0];
 
@@ -59,4 +64,5 @@ module datamemory(
         end
     end
 
+    end endgenerate
 endmodule

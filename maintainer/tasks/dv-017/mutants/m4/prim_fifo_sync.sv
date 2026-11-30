@@ -29,8 +29,7 @@ module prim_fifo_sync #(
   output  [Width-1:0]     rdata_o,
   // occupancy
   output                  full_o,
-  output  [DepthW-1:0]    depth_o,
-  output                  err_o
+  output  [DepthW-1:0]    depth_o
 );
 
 
@@ -53,7 +52,7 @@ module prim_fifo_sync #(
     assign unused_clr = clr_i;
 
     // No error
-    assign err_o = 1'b 0;
+
 
   // Normal FIFO construction
   end else begin : gen_normal_fifo
@@ -106,12 +105,10 @@ module prim_fifo_sync #(
     ) u_fifo_cnt (
       .clk_i,
       .rst_ni,
-      .clr_i,
       .incr_wptr_i(fifo_incr_wptr),
       .incr_rptr_i(fifo_incr_rptr),
       .wptr_o(fifo_wptr),
-      .rptr_o(fifo_rptr),
-      .err_o
+      .rptr_o(fifo_rptr)
     );
 
     //always_ff @(posedge clk_i or negedge rst_ni) begin

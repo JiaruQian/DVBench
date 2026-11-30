@@ -1,0 +1,17 @@
+{
+  "state_root": "/srv/dvbench-state",
+  "vcs_home": "/opt/synopsys/vcs",
+  "worker_image": "dvbench-worker:local",
+  "worker_network": "dvbench-hdl",
+  "license_containers": ["dvbench-license-relay"],
+  "license_file": "27020@license-relay",
+  "judge": {
+    "api": "responses",
+    "url_env": "DVBENCH_JUDGE_BASE_URL",
+    "model_env": "DVBENCH_JUDGE_MODEL",
+    "key_env": "DVBENCH_JUDGE_API_KEY",
+    "reasoning_effort": "medium",
+    "max_output_tokens": 32768,
+    "timeout_seconds": 300
+  }
+}

@@ -1,0 +1,147 @@
+{
+  "task_id": "dv-071",
+  "source_version": "d071-v1",
+  "source_index_sha256": "ba7e29817ff9646d2bd0e9adca8a9de83834241881a76bf963c796e168940008",
+  "task_files": {
+    "mutants/m1/CRC_gen.v": "f44366a450bf0f3766093314b69e3b02393e2fdb37eea4eef63e3e7c260a1ff5",
+    "mutants/m1/EthernetTx.v": "ea01e7cb7aade3445209346f3a39d470568425e5f6aa9e8029b3e48cd84de776",
+    "mutants/m10/CRC_gen.v": "f44366a450bf0f3766093314b69e3b02393e2fdb37eea4eef63e3e7c260a1ff5",
+    "mutants/m10/EthernetTx.v": "46e851f5f973087c45998d5d91a369038d4b2ef0bc3ea3ca52d26e05e2638aba",
+    "mutants/m2/CRC_gen.v": "c15f6853d3e2a3b846f8aa14a8bc4ef8b630452ae1a5f9c668e0f0dd621dc162",
+    "mutants/m2/EthernetTx.v": "4d33ca50678e040010d95500f67fcf3685bc00d57ff6988eaf7b48633cc970eb",
+    "mutants/m3/CRC_gen.v": "069aa4b87bdfb7e2a9a8305f640d5559b1370c2b77d1bbfcc37387036e0f8663",
+    "mutants/m3/EthernetTx.v": "4d33ca50678e040010d95500f67fcf3685bc00d57ff6988eaf7b48633cc970eb",
+    "mutants/m4/CRC_gen.v": "f44366a450bf0f3766093314b69e3b02393e2fdb37eea4eef63e3e7c260a1ff5",
+    "mutants/m4/EthernetTx.v": "3eb0f768a000ffe129aefc06e07aebdcb9880a63a8533b250ca7b9ee476d2c91",
+    "mutants/m5/CRC_gen.v": "f44366a450bf0f3766093314b69e3b02393e2fdb37eea4eef63e3e7c260a1ff5",
+    "mutants/m5/EthernetTx.v": "f7cabf1ddd1716dba0eabc31f30b6cac80b4be6fcc36011dfbd913e40ceee54f",
+    "mutants/m6/CRC_gen.v": "f44366a450bf0f3766093314b69e3b02393e2fdb37eea4eef63e3e7c260a1ff5",
+    "mutants/m6/EthernetTx.v": "468c74d115d23f3cdd1724859cf4c53fd3f7f4fd5b0f3dc7fbeeeb9c8567c4cb",
+    "mutants/m7/CRC_gen.v": "f44366a450bf0f3766093314b69e3b02393e2fdb37eea4eef63e3e7c260a1ff5",
+    "mutants/m7/EthernetTx.v": "a851f33494c9055643efbdd489231df5225ae2824622b91e13fb00a042ded0a7",
+    "mutants/m8/CRC_gen.v": "ccf31fc62074e3d19bfee061d78350af00acf5cedeeea2e0b3492e49c6501b63",
+    "mutants/m8/EthernetTx.v": "4d33ca50678e040010d95500f67fcf3685bc00d57ff6988eaf7b48633cc970eb",
+    "mutants/m9/CRC_gen.v": "f44366a450bf0f3766093314b69e3b02393e2fdb37eea4eef63e3e7c260a1ff5",
+    "mutants/m9/EthernetTx.v": "635b7aa52f53be694dfa28f91591251b85a116eb751f650207c6cc45ba5ad726",
+    "rtl/CRC_gen.v": "f44366a450bf0f3766093314b69e3b02393e2fdb37eea4eef63e3e7c260a1ff5",
+    "rtl/EthernetTx.v": "4d33ca50678e040010d95500f67fcf3685bc00d57ff6988eaf7b48633cc970eb",
+    "runtime-evaluation.json": "b050e89d943ee773acde90d441a5713fb3717d217f08e1aabc2195213a04e1e7",
+    "solution/reference/flow/features.json": "df3402699d265d58cf89197eac27587700ca6aa68e6141f1bbaf5c7b84b1eeb8",
+    "solution/reference/flow/features.md": "4fd7bf493bfaebf376752f816c45023d3d51e8e2769c579fac7ee635d93fd760",
+    "solution/reference/flow/testplan.json": "c9d1ffcf85de3fd5e89fdb3fbf542cff7a098500eba1059fc81b81853344d1a6",
+    "solution/reference/flow/testplan.md": "521e933c2200dee83abdf7b412255a9d696902aa9cb6e8063f75a466752cca52",
+    "solution/reference/model/model.sv": "8d4a852b6683230e5ac256c5df17c0ae12dc40fe94d3f588e66dbf73b16e7fdc",
+    "solution/reference/sources.f": "352901f4d23f40aa29add2136364b4c09e242c1aa1ec4cb176700a51d6ce8eab",
+    "solution/reference/uvm_tb.sv": "3a63b2ced6aab5b4571630924ca269affcaea424e2107633f92cf6dc0b12f65a",
+    "task.json": "d89fc5f770573702de1e43d6dc7d31b2a6cfccacdb88ab92c8b5c7512bcd96f6",
+    "tests/feature_rubric.json": "44c265fe3383c1688644a130b8c2891d9218131fb58027e417fa738d229b5bdd",
+    "tests/model_interface.json": "90e64e9797bd1c848c9892a36f6c81b7f639674ce4c3e343f188d3ae72ffb81c",
+    "tests/requirements.json": "18fd633b91ce08cde92ec354bd4649969c7fe9a70107eabcfba3fe07f148fc39",
+    "tests/testplan_rubric.json": "09e13fb23651def83d15ce5550768718fa6b30083825c751296f0c84d60c9bf1"
+  },
+  "scope": "Full native default three seeds,52542 fixed comparison groups. Data validity from trusted gmii_tx_en, never candidate-controlled; no RTL or expected outputs in model worker.",
+  "rows": [
+    {
+      "name": "fixed_native_default-seed1",
+      "seed": 1,
+      "profile": "fixed_native_default",
+      "runtime": {
+        "events.txt": {
+          "file": "fixed_native_default-seed1/runtime/events.txt.gz",
+          "gzip": true,
+          "sha256": "f68cfff883497a9c28f016b522d107668d71f623c50ae652d22763ef32e1fd55",
+          "content_sha256": "dd21595b50e30cc288fecf9b4f8d6b449cc6d045b95e6ac2b1f2debb42354e39"
+        }
+      },
+      "trusted": {
+        "oracle.json": {
+          "file": "fixed_native_default-seed1/trusted/oracle.json.gz",
+          "gzip": true,
+          "sha256": "3f8cfbbc1e10511b956fb5415da186edbcf27f8d099a828a52a11b6b67a9438f",
+          "content_sha256": "4b83a9777b23b5bcd064c59768ef189ee18250bf2e07ad756ef310e7d765c470"
+        }
+      },
+      "top": "replay",
+      "total_points": 17514,
+      "replay": {
+        "file": "fixed_native_default-seed1/replay.sv.gz",
+        "gzip": true,
+        "sha256": "d466c4980a10343b14a99e1fccf2ba6f21d2a242bab3c4716dcf57b93c173ec3",
+        "content_sha256": "b6e8fec50e76cd6c3f3f0b5cbe0877bb295211cd86519ea723f4152570f6f078"
+      }
+    },
+    {
+      "name": "fixed_native_default-seed7",
+      "seed": 7,
+      "profile": "fixed_native_default",
+      "runtime": {
+        "events.txt": {
+          "file": "fixed_native_default-seed7/runtime/events.txt.gz",
+          "gzip": true,
+          "sha256": "803832a40be3ef210405d68c0cd429ea6630965c7b10663031709b43129363fb",
+          "content_sha256": "08f5a3dfb383d0f5398bfed1480658ec11390ffe0562a541c251733da98ecbb3"
+        }
+      },
+      "trusted": {
+        "oracle.json": {
+          "file": "fixed_native_default-seed7/trusted/oracle.json.gz",
+          "gzip": true,
+          "sha256": "1632e52bb07acb4a50a1ca47ad393ddd8577e0524ab21a06268b9c32f7583096",
+          "content_sha256": "b341bf78e30076abee624ad60d10112dcdaf897d55b9460512bbcd065ec9579c"
+        }
+      },
+      "top": "replay",
+      "total_points": 17514,
+      "replay": {
+        "file": "fixed_native_default-seed7/replay.sv.gz",
+        "gzip": true,
+        "sha256": "d466c4980a10343b14a99e1fccf2ba6f21d2a242bab3c4716dcf57b93c173ec3",
+        "content_sha256": "b6e8fec50e76cd6c3f3f0b5cbe0877bb295211cd86519ea723f4152570f6f078"
+      }
+    },
+    {
+      "name": "fixed_native_default-seed42",
+      "seed": 42,
+      "profile": "fixed_native_default",
+      "runtime": {
+        "events.txt": {
+          "file": "fixed_native_default-seed42/runtime/events.txt.gz",
+          "gzip": true,
+          "sha256": "b69d5c8097874b0401d76a30df00fd1fa0462cd7817f23652d78b3609f0817c5",
+          "content_sha256": "3c9bbea30dc5ffd0e7b46b3e6e1ee7a4d1fa53a637fce4d86cd4dd9e0e5d9d17"
+        }
+      },
+      "trusted": {
+        "oracle.json": {
+          "file": "fixed_native_default-seed42/trusted/oracle.json.gz",
+          "gzip": true,
+          "sha256": "55b9729ee7fed3d8febcb1b21eac1d3419078c2b7284e8403ee119b983a0bb42",
+          "content_sha256": "ba4ddd17348000ffc9920811b3042995bb5f4a7af16b40157d44eff57ca3467a"
+        }
+      },
+      "top": "replay",
+      "total_points": 17514,
+      "replay": {
+        "file": "fixed_native_default-seed42/replay.sv.gz",
+        "gzip": true,
+        "sha256": "d466c4980a10343b14a99e1fccf2ba6f21d2a242bab3c4716dcf57b93c173ec3",
+        "content_sha256": "b6e8fec50e76cd6c3f3f0b5cbe0877bb295211cd86519ea723f4152570f6f078"
+      }
+    }
+  ],
+  "comparators": {
+    "ordered_compare.py": {
+      "file": "comparators/ordered_compare.py",
+      "gzip": false,
+      "sha256": "efb53b4a838045dbcfd11b40f8d6d18b57f7eee9698d80727752db48ab0d06b3",
+      "content_sha256": "efb53b4a838045dbcfd11b40f8d6d18b57f7eee9698d80727752db48ab0d06b3"
+    },
+    "compare.py": {
+      "file": "comparators/compare.py",
+      "gzip": false,
+      "sha256": "f1256a346ac6173f409ecd7569ccfad3e3fee1db5072579e6b64ea158cde0c21",
+      "content_sha256": "f1256a346ac6173f409ecd7569ccfad3e3fee1db5072579e6b64ea158cde0c21"
+    }
+  },
+  "qualification": "MIGRATED_PENDING_FRESH_POSITIVE_AND_NEGATIVE_CONTROLS"
+}

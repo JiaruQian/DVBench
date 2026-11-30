@@ -1,0 +1,169 @@
+{
+  "task_id": "dv-015",
+  "source_version": "d015-v1",
+  "source_index_sha256": "5dbd837ecdfdf0be9b9e39e2168355ec84f27e95a61b6ca7445b4103f6c794d6",
+  "task_files": {
+    "mutants/m1/i2c.sv": "4fdbec4e0f1371f5a3c9150a5bee9335ca33ded19df33f81bf5ed8b1c96dbf78",
+    "mutants/m1/i2c_ctrl.sv": "d6458f61b62058588d13fddb3759802c5eba0d26dabaa1dd20eb91a7a8513839",
+    "mutants/m1/i2c_master.sv": "c8d4fbfcd9b5862c743eed184f89da9341cfd86cb52d4f985b392f9b75ba2a80",
+    "mutants/m1/package.svh": "6550ca300666a758bf908a2c3e7c7dbd5590ee464d57edbbcdfbc8bf9c0764f0",
+    "mutants/m10/i2c.sv": "4fdbec4e0f1371f5a3c9150a5bee9335ca33ded19df33f81bf5ed8b1c96dbf78",
+    "mutants/m10/i2c_ctrl.sv": "2da5a8959f2a3583b19bf4241359b57c9101b04bd7066fe317fe7ac505148251",
+    "mutants/m10/i2c_master.sv": "f9831c796b915e3b8dc14c17206553f6d7b3165bf446ec0b33d0b25fa589ad67",
+    "mutants/m10/package.svh": "6550ca300666a758bf908a2c3e7c7dbd5590ee464d57edbbcdfbc8bf9c0764f0",
+    "mutants/m2/i2c.sv": "4fdbec4e0f1371f5a3c9150a5bee9335ca33ded19df33f81bf5ed8b1c96dbf78",
+    "mutants/m2/i2c_ctrl.sv": "4f1da603be90b60619b99ad2cba5ed5ca9ed919d1310a2d44ab5c6cba0f0d16b",
+    "mutants/m2/i2c_master.sv": "f9831c796b915e3b8dc14c17206553f6d7b3165bf446ec0b33d0b25fa589ad67",
+    "mutants/m2/package.svh": "6550ca300666a758bf908a2c3e7c7dbd5590ee464d57edbbcdfbc8bf9c0764f0",
+    "mutants/m3/i2c.sv": "4fdbec4e0f1371f5a3c9150a5bee9335ca33ded19df33f81bf5ed8b1c96dbf78",
+    "mutants/m3/i2c_ctrl.sv": "d6458f61b62058588d13fddb3759802c5eba0d26dabaa1dd20eb91a7a8513839",
+    "mutants/m3/i2c_master.sv": "11c69f3bc0c83b6d05181e3bbcdecd1079914b38867679c028676f6845435ab2",
+    "mutants/m3/package.svh": "6550ca300666a758bf908a2c3e7c7dbd5590ee464d57edbbcdfbc8bf9c0764f0",
+    "mutants/m4/i2c.sv": "4fdbec4e0f1371f5a3c9150a5bee9335ca33ded19df33f81bf5ed8b1c96dbf78",
+    "mutants/m4/i2c_ctrl.sv": "f86988975077f87e25aa87c99aa3b15930b4060e9642ca7e681e54e02a442f9b",
+    "mutants/m4/i2c_master.sv": "f9831c796b915e3b8dc14c17206553f6d7b3165bf446ec0b33d0b25fa589ad67",
+    "mutants/m4/package.svh": "6550ca300666a758bf908a2c3e7c7dbd5590ee464d57edbbcdfbc8bf9c0764f0",
+    "mutants/m5/i2c.sv": "4fdbec4e0f1371f5a3c9150a5bee9335ca33ded19df33f81bf5ed8b1c96dbf78",
+    "mutants/m5/i2c_ctrl.sv": "31511061dbd86e582ddb5b2a1f2540d15139c8765809b0c977433de24d09e8e7",
+    "mutants/m5/i2c_master.sv": "f9831c796b915e3b8dc14c17206553f6d7b3165bf446ec0b33d0b25fa589ad67",
+    "mutants/m5/package.svh": "6550ca300666a758bf908a2c3e7c7dbd5590ee464d57edbbcdfbc8bf9c0764f0",
+    "mutants/m6/i2c.sv": "4fdbec4e0f1371f5a3c9150a5bee9335ca33ded19df33f81bf5ed8b1c96dbf78",
+    "mutants/m6/i2c_ctrl.sv": "d6458f61b62058588d13fddb3759802c5eba0d26dabaa1dd20eb91a7a8513839",
+    "mutants/m6/i2c_master.sv": "39c53d66977f12ae87c9208cec5702fe636ee0b77cc844830ed718e6215e9408",
+    "mutants/m6/package.svh": "6550ca300666a758bf908a2c3e7c7dbd5590ee464d57edbbcdfbc8bf9c0764f0",
+    "mutants/m7/i2c.sv": "4fdbec4e0f1371f5a3c9150a5bee9335ca33ded19df33f81bf5ed8b1c96dbf78",
+    "mutants/m7/i2c_ctrl.sv": "8b39dedf20a7ac2ff0b5371e5f46991a67bda7cec7a868c4fa053a94903994a6",
+    "mutants/m7/i2c_master.sv": "f9831c796b915e3b8dc14c17206553f6d7b3165bf446ec0b33d0b25fa589ad67",
+    "mutants/m7/package.svh": "6550ca300666a758bf908a2c3e7c7dbd5590ee464d57edbbcdfbc8bf9c0764f0",
+    "mutants/m8/i2c.sv": "4fdbec4e0f1371f5a3c9150a5bee9335ca33ded19df33f81bf5ed8b1c96dbf78",
+    "mutants/m8/i2c_ctrl.sv": "33d7ba60542ac209079e068c3bc6d0596a674f2e570990cf25470f1a954223bb",
+    "mutants/m8/i2c_master.sv": "f9831c796b915e3b8dc14c17206553f6d7b3165bf446ec0b33d0b25fa589ad67",
+    "mutants/m8/package.svh": "6550ca300666a758bf908a2c3e7c7dbd5590ee464d57edbbcdfbc8bf9c0764f0",
+    "mutants/m9/i2c.sv": "4fdbec4e0f1371f5a3c9150a5bee9335ca33ded19df33f81bf5ed8b1c96dbf78",
+    "mutants/m9/i2c_ctrl.sv": "cc98039d7655ef35bb97518a57832788e04c898317a8fc80a0b401c592334777",
+    "mutants/m9/i2c_master.sv": "f9831c796b915e3b8dc14c17206553f6d7b3165bf446ec0b33d0b25fa589ad67",
+    "mutants/m9/package.svh": "6550ca300666a758bf908a2c3e7c7dbd5590ee464d57edbbcdfbc8bf9c0764f0",
+    "rtl/i2c.sv": "4fdbec4e0f1371f5a3c9150a5bee9335ca33ded19df33f81bf5ed8b1c96dbf78",
+    "rtl/i2c_ctrl.sv": "d6458f61b62058588d13fddb3759802c5eba0d26dabaa1dd20eb91a7a8513839",
+    "rtl/i2c_master.sv": "f9831c796b915e3b8dc14c17206553f6d7b3165bf446ec0b33d0b25fa589ad67",
+    "rtl/package.svh": "6550ca300666a758bf908a2c3e7c7dbd5590ee464d57edbbcdfbc8bf9c0764f0",
+    "runtime-evaluation.json": "b050e89d943ee773acde90d441a5713fb3717d217f08e1aabc2195213a04e1e7",
+    "solution/reference/flow/features.json": "2596b236da7c1e8b13ecbefea4aec17ecc594ecf390b7bc8382e61e8a85581dd",
+    "solution/reference/flow/features.md": "1c1effcd2dd7431412e925cf3331eb72ae9a0e2e3a24c04ea8411c8851957b5b",
+    "solution/reference/flow/testplan.json": "85708c3806e45f4f1dee1c7252ca5a75c5fbd977edcf145aac90ee38595aea86",
+    "solution/reference/flow/testplan.md": "bb3cee0a72aef190097fb7d98fba562e9414eb352fde59caf4c3c6787e630849",
+    "solution/reference/interface.sv": "1be9bbafe6de2703d173540c204133e99175d0a02f506e615b0dc47f7d672cc2",
+    "solution/reference/model/model.sv": "5b80d07e732ccfe54c3e021f677d64b0acf84b1e27a147aefe47e5d674ad60f7",
+    "solution/reference/reference_pkg.sv": "65775cd3691b22a4f8bb6303e84be4af68ae0f9f668994b5a2e65366ee30fc86",
+    "solution/reference/sources.f": "dcaf875d68c4ba0b169070d29316d9ae21a60915a95485f55db1f231feb2b176",
+    "solution/reference/top.sv": "b2bf5b540cb71c12f8f9546f4251dceebf550bfed74ac1c5f8307f5a67c29518",
+    "task.json": "154482acb56e747ed7a92b8baa0dc92a547db181c6e2b2ddc1c0089cc801ac0d",
+    "tests/feature_rubric.json": "7d385e71519a17435c3d75460afef8adc2c7afe95fcd9996dd4ecfa06a0048ff",
+    "tests/grading_policy.json": "2935daf1ea39132e79f6c07260ba7daab167b304348c4f72d58afbafab9f8c62",
+    "tests/model_interface.json": "1730a07b6a35f123dc7854ea07b631715f87ab6f672cda07340e4d9b9a52ffc5",
+    "tests/requirements.json": "39b0bb6e5e0e38f238787e6e8dac3f0975785f4f1fbe2508a399f9398a3f155d",
+    "tests/testplan_rubric.json": "9d4dca232883ee0b9ec8cc5e494d4ba30a72142caa69189f7394173ca02d58ac"
+  },
+  "scope": "Three original fixed input histories;full native resolved SCL/SDA and all21 output bits,literal four-state equality with public receive-ACK X;two pullups and no masks.",
+  "rows": [
+    {
+      "name": "seed1",
+      "seed": 1,
+      "profile": null,
+      "runtime": {},
+      "trusted": {
+        "oracle.txt": {
+          "file": "seed1/trusted/oracle.txt.gz",
+          "gzip": true,
+          "sha256": "cb861038007d992aee267c8ce53ff92f1ce7d7aa2e6d72fd54186448eace693d",
+          "content_sha256": "e0ae8817ebc8ac99a700fb0f5253a11919e2f4df48a0acba4a46bdc022ebb0a1"
+        },
+        "input-history.json": {
+          "file": "seed1/trusted/input-history.json.gz",
+          "gzip": true,
+          "sha256": "1dffd5f87c765948d512a23b8245d8d846810f74f52a563c3aefb95053dbfe72",
+          "content_sha256": "8f412a66e874684c5de78c211ee16c0c8a537f6b80ed2bb3780631caaef853fe"
+        }
+      },
+      "top": "replay",
+      "total_points": 16946,
+      "replay": {
+        "file": "seed1/replay.sv.gz",
+        "gzip": true,
+        "sha256": "60b6b86a2b6cc36208819b656bef652af6476f76b94432780e1a27e46bd2eedc",
+        "content_sha256": "76134085593e0a0716e1ee8cdbbb163cb11583937e7abeee1bf97c7a3f9b3464"
+      }
+    },
+    {
+      "name": "seed7",
+      "seed": 7,
+      "profile": null,
+      "runtime": {},
+      "trusted": {
+        "oracle.txt": {
+          "file": "seed7/trusted/oracle.txt.gz",
+          "gzip": true,
+          "sha256": "97c4853eb42da1717ce1e03fd0ce6ab9d3744af985279b102f6e5ccf33f867b5",
+          "content_sha256": "327193beecdf25c1a3881fcbcb55ac4ec26e83de66f27ed1abcecd8894f4f7d2"
+        },
+        "input-history.json": {
+          "file": "seed7/trusted/input-history.json.gz",
+          "gzip": true,
+          "sha256": "9158049ce95875ad9600c029ccf230e74f4d3fcca2d306e3134ec3c66a6fa491",
+          "content_sha256": "f137996c7695db59dd7deba8ebb7babe8c7979316a6f3c5260b6fbdb85ef2de1"
+        }
+      },
+      "top": "replay",
+      "total_points": 16946,
+      "replay": {
+        "file": "seed7/replay.sv.gz",
+        "gzip": true,
+        "sha256": "a540a5366834d2bda618035d9c667e97a585faee238d058addcb0e71bb6563e6",
+        "content_sha256": "d6d856c7c3de0b079aa011846820c82b6852c03c7fada7b666abe223a0b62f31"
+      }
+    },
+    {
+      "name": "seed42",
+      "seed": 42,
+      "profile": null,
+      "runtime": {},
+      "trusted": {
+        "oracle.txt": {
+          "file": "seed42/trusted/oracle.txt.gz",
+          "gzip": true,
+          "sha256": "8090c8b86f3ef1e8ff72da616fcf1cc9110f733358c8d377def87ec37af4f84a",
+          "content_sha256": "fad2a593b81d06ab3ac576d7b2b21ee67c2a5fbbc21a1ac445008bd750b10d4d"
+        },
+        "input-history.json": {
+          "file": "seed42/trusted/input-history.json.gz",
+          "gzip": true,
+          "sha256": "b9ac5a6386935a07078732a3971c69c1a396d04b3863e9b2546d64a417066aa8",
+          "content_sha256": "28cbda226ae937905297007af2329281049518e46241bb3e4a7949a1a3365014"
+        }
+      },
+      "top": "replay",
+      "total_points": 16946,
+      "replay": {
+        "file": "seed42/replay.sv.gz",
+        "gzip": true,
+        "sha256": "2df0545f2fa0a1d009a6e612be52067d5ea41f650dbdba7eac9059f839f0236c",
+        "content_sha256": "4e2301efd59dea612663ccd814264c2fd6673c0bb53723080fd0ed6638ebeae2"
+      }
+    }
+  ],
+  "comparators": {
+    "trusted_stream.py": {
+      "file": "comparators/trusted_stream.py",
+      "gzip": false,
+      "sha256": "0378340597a84443d75c786c580d2597c962ba0412ceb0079603376ec76a9bc9",
+      "content_sha256": "0378340597a84443d75c786c580d2597c962ba0412ceb0079603376ec76a9bc9"
+    },
+    "compare.py": {
+      "file": "comparators/compare.py",
+      "gzip": false,
+      "sha256": "f9d3cd617cf0c952f2257cf2a3f58357eb28e9ba126db57b1a96990c89d547ea",
+      "content_sha256": "f9d3cd617cf0c952f2257cf2a3f58357eb28e9ba126db57b1a96990c89d547ea"
+    }
+  },
+  "qualification": "MIGRATED_PENDING_FRESH_POSITIVE_AND_NEGATIVE_CONTROLS"
+}

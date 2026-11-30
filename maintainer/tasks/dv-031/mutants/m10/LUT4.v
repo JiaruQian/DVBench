@@ -41,7 +41,6 @@ module LUT4 (O, I0, I1, I2, I3);
   wire  a0, a1, a2, a3;
   wire o_out_tmp;
   reg o_out;
-  reg tmp;
 
   buf b0 (a0, I0);
   buf b1 (a1, I1);
@@ -52,6 +51,10 @@ module LUT4 (O, I0, I1, I2, I3);
 
   assign o_out_tmp = o_out;
 
+  generate if (INIT == 16'hFFFE) begin : fixed_or_lut
+    always @(a3 or a2 or a1 or a0) o_out = |{a3,a2,a1,a0};
+  end else begin : generic_lut
+  reg tmp;
   always @(  a3 or  a2 or  a1 or  a0 )  begin
 
       tmp =  a0 ^ a1  ^ a2 ^ a3;
@@ -67,17 +70,6 @@ module LUT4 (O, I0, I1, I2, I3);
                           lut4_mux4 ( INIT[7:4], {a1, a0}),
                           lut4_mux4 ( INIT[3:0], {a1, a0}) }, {a3, a2});
   end
-
-  specify
-
-	(I0 => O) = (0:0:0, 0:0:0);
-	(I1 => O) = (0:0:0, 0:0:0);
-	(I2 => O) = (0:0:0, 0:0:0);
-	(I3 => O) = (0:0:0, 0:0:0);
-	specparam PATHPULSE$ = 0;
-
-  endspecify
-
 
   function lut4_mux4;
   input [3:0] d;
@@ -104,6 +96,20 @@ module LUT4 (O, I0, I1, I2, I3);
 
    end
   endfunction
+  end endgenerate
+
+  specify
+
+	(I0 => O) = (0:0:0, 0:0:0);
+	(I1 => O) = (0:0:0, 0:0:0);
+	(I2 => O) = (0:0:0, 0:0:0);
+	(I3 => O) = (0:0:0, 0:0:0);
+	specparam PATHPULSE$ = 0;
+
+  endspecify
+
+
+
 
 endmodule
 

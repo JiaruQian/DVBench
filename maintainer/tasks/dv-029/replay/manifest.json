@@ -1,0 +1,133 @@
+{
+  "task_id": "dv-029",
+  "source_version": "d029-lognone-v1",
+  "source_index_sha256": "6a41b17cf26b20ef521d5527c1f43bd773891d579ce7198d0ba787afebeaa29c",
+  "task_files": {
+    "mutant-names.json": "262a1048486faf59de64ef21f4f05e6678b6229a2c07d29e012751dfe20ec4d7",
+    "mutants/m1/hdlGPU/rtl/MemoryArbitrator.v": "9abecd69a9d7647d9043e8418dd2392aa151baa29300795f0b1e186a5a1ade3b",
+    "mutants/m10/hdlGPU/rtl/MemoryArbitrator.v": "0c2f712162c59b43981c65996a1959767d8950b074465593cb9432f01b942eaa",
+    "mutants/m2/hdlGPU/rtl/MemoryArbitrator.v": "6efea65569e2ba55b9ff8a72d785c3c03efce3a836084464d29b24f5651edcfb",
+    "mutants/m3/hdlGPU/rtl/MemoryArbitrator.v": "8c41b6b85df04aca66443c9dd14dd590e9a5b6c182a9b570e7d1b515b6adcf36",
+    "mutants/m4/hdlGPU/rtl/MemoryArbitrator.v": "8c8e95b411ac544294c4075340583aa1fa1e55a63c445bd0546e5fef58f69669",
+    "mutants/m5/hdlGPU/rtl/MemoryArbitrator.v": "286d22c7b9878d8f9d8db4fc86e709073fa1c989fe580151469b8b3b2c37d863",
+    "mutants/m6/hdlGPU/rtl/MemoryArbitrator.v": "6d7d813833f1d95ad722b48422e977c10299187e4faacb249b01cbce5e4b0d8e",
+    "mutants/m7/hdlGPU/rtl/MemoryArbitrator.v": "17ed2752c69fe666d410d0e69b7d3dd130a2fd9a06d60fb9053cf886888462b3",
+    "mutants/m8/hdlGPU/rtl/MemoryArbitrator.v": "9699fd17c31bda58404adb6f3c8299cb14af8bb2a53a12067a85cf2f77cfff90",
+    "mutants/m9/hdlGPU/rtl/MemoryArbitrator.v": "da9d88aedcd9c2cce5e38c3d409e26739e4e9f9cd1b1b3af8369ed89447000fe",
+    "rtl/hdlGPU/rtl/MemoryArbitrator.v": "0af9b30c4ab8f7a7da7eb8b4692a4f3e0e1de240b80b3783a31022dc0eceadba",
+    "runtime-evaluation.json": "b050e89d943ee773acde90d441a5713fb3717d217f08e1aabc2195213a04e1e7",
+    "solution/reference/flow/features.json": "fc6531af39c6a249803a5e8fd436d6beb43ee0be0d3e95789c8e27560992d775",
+    "solution/reference/flow/features.md": "5892637feae2614b755b54b5e4203db151954d2faac5a788374b73ea1c6691d4",
+    "solution/reference/flow/testplan.json": "8202193a21d7d0780bf9e2271da030447d14081ec0dc7c7259a50a324f759747",
+    "solution/reference/flow/testplan.md": "14b09e52d8539af82c7268dae920cc0010aa35dd46136b9ebb3da7a7a577c9b7",
+    "solution/reference/model/model.sv": "f8bba0e8d24606263897c19a6b36a5de9919dec259efb6e37f70a198a644e80c",
+    "solution/reference/reference_if.sv": "539c3e8cd96a4c81e0c2c6916f45bee38fe2520e1d6aa6189e4833412f40f335",
+    "solution/reference/reference_pkg.sv": "c9bbb3b7ff1dd4855f45338fe6d8494051ed4de3134780bedcf2d0b88d7244eb",
+    "solution/reference/sources.f": "5f9c85a2c01e5bb9f6979b1c9c502dd883a923ae61e14b846505168598b3e0dc",
+    "solution/reference/top.sv": "7a5c48d3eec000cfd818026fce2f09b4dd5e45aa0d258caa84061e3f6a712b8d",
+    "task.json": "82b77799b779b0b6ae5277d5607eca6768f59555e6e3070af629918c42322826",
+    "tests/feature_rubric.json": "3cc81c8a60a7ca7d48e183d1c467263d6dc674c99ca556a33f6112103631fb99",
+    "tests/model_interface.json": "ef9235dc5b74dd4e8015a4bdb7f6a105c5a11cd2c265f9414e46b6ab575546e2",
+    "tests/requirements.json": "1070399e14d4b20f376803def69dea34fd0eaee39a249f22c0fa05cef81bb788",
+    "tests/testplan_rubric.json": "a04bc035014cf0029b488ec660b625ac32f073269d69c403703f433d9bc3b7b2"
+  },
+  "scope": "Full34445 settled native samples per seed;13841 valid output groups per seed,41523 total. Fixed trusted reference masks only; input-only model worker never receives RTL, expected outputs or validity masks.",
+  "rows": [
+    {
+      "name": "seed1",
+      "seed": 1,
+      "profile": null,
+      "runtime": {
+        "inputs.txt": {
+          "file": "seed1/runtime/inputs.txt.gz",
+          "gzip": true,
+          "sha256": "beabc4291a4d8aae764d6d672834c5c06ecc651460101e5dd0ba29e44d03b45a",
+          "content_sha256": "be67d5bf0b1bd0a6065b5220ab6d55f993d7213968a451cb334e6f092d588164"
+        }
+      },
+      "trusted": {
+        "oracle.log": {
+          "file": "seed1/trusted/oracle.log.gz",
+          "gzip": true,
+          "sha256": "afd839b59c2fc90bf9543054a7167f6e49692339b223ff594bf1c4a978e503ad",
+          "content_sha256": "2a0c9a5b0c34827873324a5f5a1b383f0e1b2c13199617f00a0326d3402b2425"
+        }
+      },
+      "top": "replay",
+      "total_points": 13841,
+      "replay": {
+        "file": "seed1/replay.sv.gz",
+        "gzip": true,
+        "sha256": "2447e88b7ec15344d98ba5f98f6b5877ca7c68c63fda11e82a380f9f3e1cfa82",
+        "content_sha256": "c60a96eabb2e6cebf4be40ce4f14911e4827d53b043037bd1982c11cee559475"
+      }
+    },
+    {
+      "name": "seed7",
+      "seed": 7,
+      "profile": null,
+      "runtime": {
+        "inputs.txt": {
+          "file": "seed7/runtime/inputs.txt.gz",
+          "gzip": true,
+          "sha256": "2303ba9d4ba477e6f3d879c9d0fc725d3d867ac1e60090c0459b115aa6e8b68c",
+          "content_sha256": "3771939d54e608a902794933788c1554ce588ebeefc4d74e285b52602b7db6b7"
+        }
+      },
+      "trusted": {
+        "oracle.log": {
+          "file": "seed7/trusted/oracle.log.gz",
+          "gzip": true,
+          "sha256": "010ca89109a0aec162ff395aecdd79fa90d4555a8ad2a5c5e40b66f0610887b9",
+          "content_sha256": "a29e317c35647b5514227ff5cf6661f9ad0cf8f58213ab7d6f3bf5b7f7835f00"
+        }
+      },
+      "top": "replay",
+      "total_points": 13841,
+      "replay": {
+        "file": "seed7/replay.sv.gz",
+        "gzip": true,
+        "sha256": "2447e88b7ec15344d98ba5f98f6b5877ca7c68c63fda11e82a380f9f3e1cfa82",
+        "content_sha256": "c60a96eabb2e6cebf4be40ce4f14911e4827d53b043037bd1982c11cee559475"
+      }
+    },
+    {
+      "name": "seed42",
+      "seed": 42,
+      "profile": null,
+      "runtime": {
+        "inputs.txt": {
+          "file": "seed42/runtime/inputs.txt.gz",
+          "gzip": true,
+          "sha256": "41fe3aa48c3a41eb04f999ab34cb072145bdeff9dec264fdda80a9723047ff1f",
+          "content_sha256": "4091eeaf72cdfa1cf966d14c25c274934816b3d1c01da8f8e71dcadbff820797"
+        }
+      },
+      "trusted": {
+        "oracle.log": {
+          "file": "seed42/trusted/oracle.log.gz",
+          "gzip": true,
+          "sha256": "faa05eb05587eaa5deb890f00bf1032e6f6cb2a96a1db1f6ea2c1d8223f76f2d",
+          "content_sha256": "f3ea0c9b9890e704b9329a92c5f4c44cbb3f65d2910ce62f130a7d060ac120e8"
+        }
+      },
+      "top": "replay",
+      "total_points": 13841,
+      "replay": {
+        "file": "seed42/replay.sv.gz",
+        "gzip": true,
+        "sha256": "2447e88b7ec15344d98ba5f98f6b5877ca7c68c63fda11e82a380f9f3e1cfa82",
+        "content_sha256": "c60a96eabb2e6cebf4be40ce4f14911e4827d53b043037bd1982c11cee559475"
+      }
+    }
+  ],
+  "comparators": {
+    "compare.py": {
+      "file": "comparators/compare.py",
+      "gzip": false,
+      "sha256": "a2cc27f720bb4fb2b59e0453e48e3e56ddf851eff3fa257730d4e622a7ee1129",
+      "content_sha256": "a2cc27f720bb4fb2b59e0453e48e3e56ddf851eff3fa257730d4e622a7ee1129"
+    }
+  },
+  "qualification": "MIGRATED_PENDING_FRESH_POSITIVE_AND_NEGATIVE_CONTROLS"
+}

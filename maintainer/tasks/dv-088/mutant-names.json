@@ -6,52 +6,203 @@
     {
       "id": "m1",
       "previous_id": "m1",
-      "tree_sha256": "f3192e1d60d2b2d2c0ee5c6918995c758e1e5d849278e7f6a89d48b0a7a17b58"
+      "tree_sha256": "f3192e1d60d2b2d2c0ee5c6918995c758e1e5d849278e7f6a89d48b0a7a17b58",
+      "maintenance_current_files_sha256": {
+        "compile_profile.sv": "2dab3fe8c70d7399fc2ac9a9ee982d864774a2f6ed97d90c040859603dc4deb2",
+        "NV_NVDLA_BDMA_cq.v": "873acb1272189837e299b4f59c6e1ab29b90e6ac8db79b5f834a7272120a9ffa",
+        "NV_NVDLA_BDMA_csb.v": "ce77b1afd0b7fdd7a125d4a71252ff17c4db106fd80bd7bbc8b06c680bf33db9",
+        "NV_NVDLA_BDMA_gate.v": "bd0a00acb6763ab8ce6f783670f58fa46b41eeedd48068aaf4d827b6f81848cc",
+        "NV_NVDLA_BDMA_load.v": "08959ad8ec37318951c7819adca6e1430cf9853f743e83883e444eea1b50dc2b",
+        "NV_NVDLA_BDMA_reg.v": "21fa9724a4112a0364b944f525ae6cb07e42d0ffa382474a635e2a055370072c",
+        "NV_NVDLA_BDMA_store.v": "91987896b00c2a00b7c165ec630b919d5c72bc898d1914d931e698d5b75686c7",
+        "NV_NVDLA_bdma.v": "d751b3c8e8086011602f7e6525a039c4ea58694fb2f2b81bd8e4b31c87852a5f",
+        "nv_ram_rwsp_20x289.v": "b0e7ecaa70b1c742a6676ab6ea5721a6e20b97d9a18fda9b8f9e81ea1a5d190d",
+        "nv_ram_rwsp_245x514.v": "ee287aecce619be9003a2fd7a20c4233a20b3038499a7a79b0d1835e62b685e6",
+        "NV_CLK_gate_power.v": "9ca6ba793be5a4d3451c23e1798cd89273ba2ff5e96132e921f6af58dbb89cb1",
+        "nv_assert_no_x.v": "d3dccb610078c0a9a08065e776f7a9b3e3bcf949eae33d5ce12f34f7b32b8ab3",
+        "NV_BLKBOX_SINK.v": "5e848d986a8033321c882e88ff6617007d99107fbdcc676f5319acde33bbdb39"
+      }
     },
     {
       "id": "m2",
       "previous_id": "s4",
-      "tree_sha256": "c760aa3b4263e791104c98b03b5ad35f40c87cdff9f5194e6d85e594ca01ec90"
+      "tree_sha256": "c760aa3b4263e791104c98b03b5ad35f40c87cdff9f5194e6d85e594ca01ec90",
+      "maintenance_current_files_sha256": {
+        "compile_profile.sv": "2dab3fe8c70d7399fc2ac9a9ee982d864774a2f6ed97d90c040859603dc4deb2",
+        "NV_NVDLA_BDMA_cq.v": "873acb1272189837e299b4f59c6e1ab29b90e6ac8db79b5f834a7272120a9ffa",
+        "NV_NVDLA_BDMA_csb.v": "cb27cb8559738444aae0053de9cf6a79812e7b74a96086f8dbf58a19cc9fab57",
+        "NV_NVDLA_BDMA_gate.v": "bd0a00acb6763ab8ce6f783670f58fa46b41eeedd48068aaf4d827b6f81848cc",
+        "NV_NVDLA_BDMA_load.v": "09337649fe195e745fe9ae6436fc1059b6d3f740caa2c45d49b344687b6d6cff",
+        "NV_NVDLA_BDMA_reg.v": "21fa9724a4112a0364b944f525ae6cb07e42d0ffa382474a635e2a055370072c",
+        "NV_NVDLA_BDMA_store.v": "91987896b00c2a00b7c165ec630b919d5c72bc898d1914d931e698d5b75686c7",
+        "NV_NVDLA_bdma.v": "d751b3c8e8086011602f7e6525a039c4ea58694fb2f2b81bd8e4b31c87852a5f",
+        "nv_ram_rwsp_20x289.v": "b0e7ecaa70b1c742a6676ab6ea5721a6e20b97d9a18fda9b8f9e81ea1a5d190d",
+        "nv_ram_rwsp_245x514.v": "ee287aecce619be9003a2fd7a20c4233a20b3038499a7a79b0d1835e62b685e6",
+        "NV_CLK_gate_power.v": "9ca6ba793be5a4d3451c23e1798cd89273ba2ff5e96132e921f6af58dbb89cb1",
+        "nv_assert_no_x.v": "d3dccb610078c0a9a08065e776f7a9b3e3bcf949eae33d5ce12f34f7b32b8ab3",
+        "NV_BLKBOX_SINK.v": "5e848d986a8033321c882e88ff6617007d99107fbdcc676f5319acde33bbdb39"
+      }
     },
     {
       "id": "m3",
       "previous_id": "s5",
-      "tree_sha256": "5d373363462a9abbf2d4219160db6ede04a811bacba2c5c1c01dc3434cca7af2"
+      "tree_sha256": "5d373363462a9abbf2d4219160db6ede04a811bacba2c5c1c01dc3434cca7af2",
+      "maintenance_current_files_sha256": {
+        "compile_profile.sv": "2dab3fe8c70d7399fc2ac9a9ee982d864774a2f6ed97d90c040859603dc4deb2",
+        "NV_NVDLA_BDMA_cq.v": "873acb1272189837e299b4f59c6e1ab29b90e6ac8db79b5f834a7272120a9ffa",
+        "NV_NVDLA_BDMA_csb.v": "cb27cb8559738444aae0053de9cf6a79812e7b74a96086f8dbf58a19cc9fab57",
+        "NV_NVDLA_BDMA_gate.v": "bd0a00acb6763ab8ce6f783670f58fa46b41eeedd48068aaf4d827b6f81848cc",
+        "NV_NVDLA_BDMA_load.v": "3395318166fa71f8d1dceb3a096701bdb073c3376c6c9d5e6f88775951adce61",
+        "NV_NVDLA_BDMA_reg.v": "21fa9724a4112a0364b944f525ae6cb07e42d0ffa382474a635e2a055370072c",
+        "NV_NVDLA_BDMA_store.v": "91987896b00c2a00b7c165ec630b919d5c72bc898d1914d931e698d5b75686c7",
+        "NV_NVDLA_bdma.v": "d751b3c8e8086011602f7e6525a039c4ea58694fb2f2b81bd8e4b31c87852a5f",
+        "nv_ram_rwsp_20x289.v": "b0e7ecaa70b1c742a6676ab6ea5721a6e20b97d9a18fda9b8f9e81ea1a5d190d",
+        "nv_ram_rwsp_245x514.v": "ee287aecce619be9003a2fd7a20c4233a20b3038499a7a79b0d1835e62b685e6",
+        "NV_CLK_gate_power.v": "9ca6ba793be5a4d3451c23e1798cd89273ba2ff5e96132e921f6af58dbb89cb1",
+        "nv_assert_no_x.v": "d3dccb610078c0a9a08065e776f7a9b3e3bcf949eae33d5ce12f34f7b32b8ab3",
+        "NV_BLKBOX_SINK.v": "5e848d986a8033321c882e88ff6617007d99107fbdcc676f5319acde33bbdb39"
+      }
     },
     {
       "id": "m4",
       "previous_id": "s6",
-      "tree_sha256": "276dea1ff72ba9bfa260147492efc86bf1acf4d29f83e36a54e04d2a75dd35d9"
+      "tree_sha256": "276dea1ff72ba9bfa260147492efc86bf1acf4d29f83e36a54e04d2a75dd35d9",
+      "maintenance_current_files_sha256": {
+        "compile_profile.sv": "2dab3fe8c70d7399fc2ac9a9ee982d864774a2f6ed97d90c040859603dc4deb2",
+        "NV_NVDLA_BDMA_cq.v": "873acb1272189837e299b4f59c6e1ab29b90e6ac8db79b5f834a7272120a9ffa",
+        "NV_NVDLA_BDMA_csb.v": "cb27cb8559738444aae0053de9cf6a79812e7b74a96086f8dbf58a19cc9fab57",
+        "NV_NVDLA_BDMA_gate.v": "bd0a00acb6763ab8ce6f783670f58fa46b41eeedd48068aaf4d827b6f81848cc",
+        "NV_NVDLA_BDMA_load.v": "08959ad8ec37318951c7819adca6e1430cf9853f743e83883e444eea1b50dc2b",
+        "NV_NVDLA_BDMA_reg.v": "21fa9724a4112a0364b944f525ae6cb07e42d0ffa382474a635e2a055370072c",
+        "NV_NVDLA_BDMA_store.v": "2edb91ff5c9ae400ce94721b96f5d7ea8e9026f1fdfb7f79c3a9263b7c1c38bc",
+        "NV_NVDLA_bdma.v": "d751b3c8e8086011602f7e6525a039c4ea58694fb2f2b81bd8e4b31c87852a5f",
+        "nv_ram_rwsp_20x289.v": "b0e7ecaa70b1c742a6676ab6ea5721a6e20b97d9a18fda9b8f9e81ea1a5d190d",
+        "nv_ram_rwsp_245x514.v": "ee287aecce619be9003a2fd7a20c4233a20b3038499a7a79b0d1835e62b685e6",
+        "NV_CLK_gate_power.v": "9ca6ba793be5a4d3451c23e1798cd89273ba2ff5e96132e921f6af58dbb89cb1",
+        "nv_assert_no_x.v": "d3dccb610078c0a9a08065e776f7a9b3e3bcf949eae33d5ce12f34f7b32b8ab3",
+        "NV_BLKBOX_SINK.v": "5e848d986a8033321c882e88ff6617007d99107fbdcc676f5319acde33bbdb39"
+      }
     },
     {
       "id": "m5",
       "previous_id": "s7",
-      "tree_sha256": "c70a1d3db3ecd00838bf2d4b80e1143a741682ab04e94e3837039a33bd484745"
+      "tree_sha256": "c70a1d3db3ecd00838bf2d4b80e1143a741682ab04e94e3837039a33bd484745",
+      "maintenance_current_files_sha256": {
+        "compile_profile.sv": "2dab3fe8c70d7399fc2ac9a9ee982d864774a2f6ed97d90c040859603dc4deb2",
+        "NV_NVDLA_BDMA_cq.v": "873acb1272189837e299b4f59c6e1ab29b90e6ac8db79b5f834a7272120a9ffa",
+        "NV_NVDLA_BDMA_csb.v": "cb27cb8559738444aae0053de9cf6a79812e7b74a96086f8dbf58a19cc9fab57",
+        "NV_NVDLA_BDMA_gate.v": "bd0a00acb6763ab8ce6f783670f58fa46b41eeedd48068aaf4d827b6f81848cc",
+        "NV_NVDLA_BDMA_load.v": "08959ad8ec37318951c7819adca6e1430cf9853f743e83883e444eea1b50dc2b",
+        "NV_NVDLA_BDMA_reg.v": "21fa9724a4112a0364b944f525ae6cb07e42d0ffa382474a635e2a055370072c",
+        "NV_NVDLA_BDMA_store.v": "4a108fd1003fca382ef06be153873b77a76e30e1c39b21f24c659524ce59d175",
+        "NV_NVDLA_bdma.v": "d751b3c8e8086011602f7e6525a039c4ea58694fb2f2b81bd8e4b31c87852a5f",
+        "nv_ram_rwsp_20x289.v": "b0e7ecaa70b1c742a6676ab6ea5721a6e20b97d9a18fda9b8f9e81ea1a5d190d",
+        "nv_ram_rwsp_245x514.v": "ee287aecce619be9003a2fd7a20c4233a20b3038499a7a79b0d1835e62b685e6",
+        "NV_CLK_gate_power.v": "9ca6ba793be5a4d3451c23e1798cd89273ba2ff5e96132e921f6af58dbb89cb1",
+        "nv_assert_no_x.v": "d3dccb610078c0a9a08065e776f7a9b3e3bcf949eae33d5ce12f34f7b32b8ab3",
+        "NV_BLKBOX_SINK.v": "5e848d986a8033321c882e88ff6617007d99107fbdcc676f5319acde33bbdb39"
+      }
     },
     {
       "id": "m6",
       "previous_id": "s8",
-      "tree_sha256": "ac18e58e930809c5af7a097ee7680be8e39fc4a3ae4a50a68d96e37e9f400967"
+      "tree_sha256": "ac18e58e930809c5af7a097ee7680be8e39fc4a3ae4a50a68d96e37e9f400967",
+      "maintenance_current_files_sha256": {
+        "compile_profile.sv": "2dab3fe8c70d7399fc2ac9a9ee982d864774a2f6ed97d90c040859603dc4deb2",
+        "NV_NVDLA_BDMA_cq.v": "873acb1272189837e299b4f59c6e1ab29b90e6ac8db79b5f834a7272120a9ffa",
+        "NV_NVDLA_BDMA_csb.v": "cb27cb8559738444aae0053de9cf6a79812e7b74a96086f8dbf58a19cc9fab57",
+        "NV_NVDLA_BDMA_gate.v": "bd0a00acb6763ab8ce6f783670f58fa46b41eeedd48068aaf4d827b6f81848cc",
+        "NV_NVDLA_BDMA_load.v": "08959ad8ec37318951c7819adca6e1430cf9853f743e83883e444eea1b50dc2b",
+        "NV_NVDLA_BDMA_reg.v": "21fa9724a4112a0364b944f525ae6cb07e42d0ffa382474a635e2a055370072c",
+        "NV_NVDLA_BDMA_store.v": "56545917c97305e44bf41f95ec6cd37dfd6075af498191a6b37ec120d2d1f541",
+        "NV_NVDLA_bdma.v": "d751b3c8e8086011602f7e6525a039c4ea58694fb2f2b81bd8e4b31c87852a5f",
+        "nv_ram_rwsp_20x289.v": "b0e7ecaa70b1c742a6676ab6ea5721a6e20b97d9a18fda9b8f9e81ea1a5d190d",
+        "nv_ram_rwsp_245x514.v": "ee287aecce619be9003a2fd7a20c4233a20b3038499a7a79b0d1835e62b685e6",
+        "NV_CLK_gate_power.v": "9ca6ba793be5a4d3451c23e1798cd89273ba2ff5e96132e921f6af58dbb89cb1",
+        "nv_assert_no_x.v": "d3dccb610078c0a9a08065e776f7a9b3e3bcf949eae33d5ce12f34f7b32b8ab3",
+        "NV_BLKBOX_SINK.v": "5e848d986a8033321c882e88ff6617007d99107fbdcc676f5319acde33bbdb39"
+      }
     },
     {
       "id": "m7",
       "previous_id": "s9",
-      "tree_sha256": "e0cfb965d4f527442d7c8d29b87a992c23aef6592d41f06fcefe7ef240762044"
+      "tree_sha256": "e0cfb965d4f527442d7c8d29b87a992c23aef6592d41f06fcefe7ef240762044",
+      "maintenance_current_files_sha256": {
+        "compile_profile.sv": "2dab3fe8c70d7399fc2ac9a9ee982d864774a2f6ed97d90c040859603dc4deb2",
+        "NV_NVDLA_BDMA_cq.v": "873acb1272189837e299b4f59c6e1ab29b90e6ac8db79b5f834a7272120a9ffa",
+        "NV_NVDLA_BDMA_csb.v": "609bc88a97b65490273269c7a8998d9876aa868f6a7929dd61ce7193c0c69460",
+        "NV_NVDLA_BDMA_gate.v": "bd0a00acb6763ab8ce6f783670f58fa46b41eeedd48068aaf4d827b6f81848cc",
+        "NV_NVDLA_BDMA_load.v": "08959ad8ec37318951c7819adca6e1430cf9853f743e83883e444eea1b50dc2b",
+        "NV_NVDLA_BDMA_reg.v": "21fa9724a4112a0364b944f525ae6cb07e42d0ffa382474a635e2a055370072c",
+        "NV_NVDLA_BDMA_store.v": "91987896b00c2a00b7c165ec630b919d5c72bc898d1914d931e698d5b75686c7",
+        "NV_NVDLA_bdma.v": "d751b3c8e8086011602f7e6525a039c4ea58694fb2f2b81bd8e4b31c87852a5f",
+        "nv_ram_rwsp_20x289.v": "b0e7ecaa70b1c742a6676ab6ea5721a6e20b97d9a18fda9b8f9e81ea1a5d190d",
+        "nv_ram_rwsp_245x514.v": "ee287aecce619be9003a2fd7a20c4233a20b3038499a7a79b0d1835e62b685e6",
+        "NV_CLK_gate_power.v": "9ca6ba793be5a4d3451c23e1798cd89273ba2ff5e96132e921f6af58dbb89cb1",
+        "nv_assert_no_x.v": "d3dccb610078c0a9a08065e776f7a9b3e3bcf949eae33d5ce12f34f7b32b8ab3",
+        "NV_BLKBOX_SINK.v": "5e848d986a8033321c882e88ff6617007d99107fbdcc676f5319acde33bbdb39"
+      }
     },
     {
       "id": "m8",
       "previous_id": "s10",
-      "tree_sha256": "2a0fa97d14a6506a038ea2f24ac4eea7172ac3d181e79ff7f58dc9b1fa7215dd"
+      "tree_sha256": "2a0fa97d14a6506a038ea2f24ac4eea7172ac3d181e79ff7f58dc9b1fa7215dd",
+      "maintenance_current_files_sha256": {
+        "compile_profile.sv": "2dab3fe8c70d7399fc2ac9a9ee982d864774a2f6ed97d90c040859603dc4deb2",
+        "NV_NVDLA_BDMA_cq.v": "873acb1272189837e299b4f59c6e1ab29b90e6ac8db79b5f834a7272120a9ffa",
+        "NV_NVDLA_BDMA_csb.v": "cb27cb8559738444aae0053de9cf6a79812e7b74a96086f8dbf58a19cc9fab57",
+        "NV_NVDLA_BDMA_gate.v": "bd0a00acb6763ab8ce6f783670f58fa46b41eeedd48068aaf4d827b6f81848cc",
+        "NV_NVDLA_BDMA_load.v": "08959ad8ec37318951c7819adca6e1430cf9853f743e83883e444eea1b50dc2b",
+        "NV_NVDLA_BDMA_reg.v": "21fa9724a4112a0364b944f525ae6cb07e42d0ffa382474a635e2a055370072c",
+        "NV_NVDLA_BDMA_store.v": "6e978fdc60105978c93ab496f9bb4c34a7c23f142bd2e5ff7287faf1209bcd5b",
+        "NV_NVDLA_bdma.v": "d751b3c8e8086011602f7e6525a039c4ea58694fb2f2b81bd8e4b31c87852a5f",
+        "nv_ram_rwsp_20x289.v": "b0e7ecaa70b1c742a6676ab6ea5721a6e20b97d9a18fda9b8f9e81ea1a5d190d",
+        "nv_ram_rwsp_245x514.v": "ee287aecce619be9003a2fd7a20c4233a20b3038499a7a79b0d1835e62b685e6",
+        "NV_CLK_gate_power.v": "9ca6ba793be5a4d3451c23e1798cd89273ba2ff5e96132e921f6af58dbb89cb1",
+        "nv_assert_no_x.v": "d3dccb610078c0a9a08065e776f7a9b3e3bcf949eae33d5ce12f34f7b32b8ab3",
+        "NV_BLKBOX_SINK.v": "5e848d986a8033321c882e88ff6617007d99107fbdcc676f5319acde33bbdb39"
+      }
     },
     {
       "id": "m9",
       "previous_id": "n1",
-      "tree_sha256": "4bbbd5704e50decb8ed744569326848080aaccf29c308eeb87f4d21b1a207743"
+      "tree_sha256": "4bbbd5704e50decb8ed744569326848080aaccf29c308eeb87f4d21b1a207743",
+      "maintenance_current_files_sha256": {
+        "compile_profile.sv": "2dab3fe8c70d7399fc2ac9a9ee982d864774a2f6ed97d90c040859603dc4deb2",
+        "NV_NVDLA_BDMA_cq.v": "873acb1272189837e299b4f59c6e1ab29b90e6ac8db79b5f834a7272120a9ffa",
+        "NV_NVDLA_BDMA_csb.v": "cb27cb8559738444aae0053de9cf6a79812e7b74a96086f8dbf58a19cc9fab57",
+        "NV_NVDLA_BDMA_gate.v": "bd0a00acb6763ab8ce6f783670f58fa46b41eeedd48068aaf4d827b6f81848cc",
+        "NV_NVDLA_BDMA_load.v": "f7939822d8c01ac6397fe9530a8e3f5321c0ebf27dfb41bfb9804760f7ba6222",
+        "NV_NVDLA_BDMA_reg.v": "21fa9724a4112a0364b944f525ae6cb07e42d0ffa382474a635e2a055370072c",
+        "NV_NVDLA_BDMA_store.v": "91987896b00c2a00b7c165ec630b919d5c72bc898d1914d931e698d5b75686c7",
+        "NV_NVDLA_bdma.v": "d751b3c8e8086011602f7e6525a039c4ea58694fb2f2b81bd8e4b31c87852a5f",
+        "nv_ram_rwsp_20x289.v": "b0e7ecaa70b1c742a6676ab6ea5721a6e20b97d9a18fda9b8f9e81ea1a5d190d",
+        "nv_ram_rwsp_245x514.v": "ee287aecce619be9003a2fd7a20c4233a20b3038499a7a79b0d1835e62b685e6",
+        "NV_CLK_gate_power.v": "9ca6ba793be5a4d3451c23e1798cd89273ba2ff5e96132e921f6af58dbb89cb1",
+        "nv_assert_no_x.v": "d3dccb610078c0a9a08065e776f7a9b3e3bcf949eae33d5ce12f34f7b32b8ab3",
+        "NV_BLKBOX_SINK.v": "5e848d986a8033321c882e88ff6617007d99107fbdcc676f5319acde33bbdb39"
+      }
     },
     {
       "id": "m10",
       "previous_id": "n2",
-      "tree_sha256": "5bf5a9b936fdaa1f8d913e29f4d4f1fe86a6c5e70a04cbaed86b11f684eccb05"
+      "tree_sha256": "5bf5a9b936fdaa1f8d913e29f4d4f1fe86a6c5e70a04cbaed86b11f684eccb05",
+      "maintenance_current_files_sha256": {
+        "compile_profile.sv": "2dab3fe8c70d7399fc2ac9a9ee982d864774a2f6ed97d90c040859603dc4deb2",
+        "NV_NVDLA_BDMA_cq.v": "873acb1272189837e299b4f59c6e1ab29b90e6ac8db79b5f834a7272120a9ffa",
+        "NV_NVDLA_BDMA_csb.v": "cb27cb8559738444aae0053de9cf6a79812e7b74a96086f8dbf58a19cc9fab57",
+        "NV_NVDLA_BDMA_gate.v": "bd0a00acb6763ab8ce6f783670f58fa46b41eeedd48068aaf4d827b6f81848cc",
+        "NV_NVDLA_BDMA_load.v": "08959ad8ec37318951c7819adca6e1430cf9853f743e83883e444eea1b50dc2b",
+        "NV_NVDLA_BDMA_reg.v": "21fa9724a4112a0364b944f525ae6cb07e42d0ffa382474a635e2a055370072c",
+        "NV_NVDLA_BDMA_store.v": "89f5a5b6563382b650a5ebc8a452a9c530afe1d33c85a306876b7968848f45f5",
+        "NV_NVDLA_bdma.v": "d751b3c8e8086011602f7e6525a039c4ea58694fb2f2b81bd8e4b31c87852a5f",
+        "nv_ram_rwsp_20x289.v": "b0e7ecaa70b1c742a6676ab6ea5721a6e20b97d9a18fda9b8f9e81ea1a5d190d",
+        "nv_ram_rwsp_245x514.v": "ee287aecce619be9003a2fd7a20c4233a20b3038499a7a79b0d1835e62b685e6",
+        "NV_CLK_gate_power.v": "9ca6ba793be5a4d3451c23e1798cd89273ba2ff5e96132e921f6af58dbb89cb1",
+        "nv_assert_no_x.v": "d3dccb610078c0a9a08065e776f7a9b3e3bcf949eae33d5ce12f34f7b32b8ab3",
+        "NV_BLKBOX_SINK.v": "5e848d986a8033321c882e88ff6617007d99107fbdcc676f5319acde33bbdb39"
+      }
     }
-  ]
+  ],
+  "maintenance_binding_note": "tree_sha256 and previous_id are preserved original mutant-renaming provenance, not current repaired tree hashes. maintenance_current_files_sha256 binds the current compiled variant. Original m1..m10 IDs and fault meanings are retained."
 }

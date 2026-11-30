@@ -1,0 +1,252 @@
+{
+  "task_id": "dv-039",
+  "source_version": "qualified-native-capture",
+  "source_receipt_sha256": "5a6f65614bff0034f58bbef50974dbddd59a424c654d6760b8ceb9394e8499e2",
+  "source_comparator_sha256": "18bc99fd8bff924bc957fbeeec9d98616fe496ac6e3169d524c8775493707419",
+  "task_files": {
+    "mutant-names.json": "797754674356911bd2b24aba343749921ff91e00b8879873ec14bc1f9798b9d0",
+    "runtime-evaluation.json": "b050e89d943ee773acde90d441a5713fb3717d217f08e1aabc2195213a04e1e7",
+    "task.json": "5e9cd8a5820ed42b9a38b6d0bc8c095cd891daf02b0ad54fac7825286992067a",
+    "solution/reference/sources.f": "df14b9873c88ad0a9f613c51bdce8a51f7b12457c93479a12da91818eac5408c",
+    "solution/reference/flow/features.json": "a71070e89d008c1b1bf1e9e33658a8337d145210ad9071d105ac15a58ee57ce3",
+    "solution/reference/flow/features.md": "a23f26aab1945ec56c8665671ce79ef9518d2bba7f8991810833547f9a0fa663",
+    "solution/reference/flow/testplan.json": "e0636e3f0b05284d22c1046db14ccb95048c2a95a8bc8c258750d334146a6e93",
+    "solution/reference/flow/testplan.md": "41cad7c387e6392e12af0aaa79a3cea83ccceb73766542394c36274db322171f",
+    "solution/reference/model/model.sv": "47caf2fd40d6ce97c0c865b782c0423cc8f8923cadb37a2bbc69d4552e918f01",
+    "solution/reference/tb/cq_if.sv": "2feda78f25cd6bfe1627de24c1097ec8844075b26ba7e0be41d2ce94bbc834c5",
+    "solution/reference/tb/dvbench_top.sv": "42f223309c47ddfbcb4e4778b920381bfddf47a19c14fcc2430cfb0bbaf689a8",
+    "solution/reference/tb/short_reset_witnesses.svh": "0e2d5ea58cce1c0c668307c1ccc00c8e3f4cacf67cecac0a22ba949ea5b10376",
+    "solution/reference/tb/cq_pkg.sv": "8d2799fbf767c63ae360573e01629d70dad76e11d9acb9f2d605c3384e995af9",
+    "mutants/m7/NV_NVDLA_CDP_RDMA_cq.v": "340349aec02e48bccfd776cb6a1a4f63ca6855ca190719cb79e2a79366a3d531",
+    "mutants/m7/fixed/assertion_library.sv": "49eb126e6f6ed1417cc93b692b13e3686751c6501b22d37342a66853177c8bbd",
+    "mutants/m7/fixed/compile_configuration.sv": "db910cd4f06cc63b3d74f46767c301cc15d098d4ce0b9fc15954b701b3f4cd75",
+    "mutants/m7/deps/verif/small_gold/vmod/vlibs/NV_CLK_gate_power.v": "2a8c9896e74ddfb1ca1c752cbc587bdce4505a22d71377371c1e8505a53355d0",
+    "mutants/m7/deps/verif/small_gold/vmod/vlibs/assertion_task.vh": "07d47c7dea4b4e957c945141d4221349f5500503e029ee54c322ad5f71ba0d93",
+    "mutants/m7/deps/verif/small_gold/vmod/vlibs/NV_BLKBOX_SINK.v": "5e848d986a8033321c882e88ff6617007d99107fbdcc676f5319acde33bbdb39",
+    "mutants/m7/deps/verif/small_gold/vmod/vlibs/assertion_header.vh": "eb4e60196da8ad891c19260b108eb5adb3dc75f98f42cdb13e71c46bca2d029f",
+    "mutants/m7/deps/verif/small_gold/vmod/vlibs/nv_assert_no_x.vlib": "2571706299228f6f0756ee9dcf1f91b03d9d09c953dfd8bcbae9438ff86f835d",
+    "mutants/m7/deps/verif/small_gold/vmod/include/simulate_x_tick.vh": "42bb802622b70f043051ebe99cf9c10d37f1754984600c313ce858c51d96f196",
+    "mutants/m1/NV_NVDLA_CDP_RDMA_cq.v": "9ab55b2381f6cfb7cee6063df97adb987d36720ceb25f54d5a0f7daa99192558",
+    "mutants/m1/fixed/assertion_library.sv": "49eb126e6f6ed1417cc93b692b13e3686751c6501b22d37342a66853177c8bbd",
+    "mutants/m1/fixed/compile_configuration.sv": "db910cd4f06cc63b3d74f46767c301cc15d098d4ce0b9fc15954b701b3f4cd75",
+    "mutants/m1/deps/verif/small_gold/vmod/vlibs/NV_CLK_gate_power.v": "2a8c9896e74ddfb1ca1c752cbc587bdce4505a22d71377371c1e8505a53355d0",
+    "mutants/m1/deps/verif/small_gold/vmod/vlibs/assertion_task.vh": "07d47c7dea4b4e957c945141d4221349f5500503e029ee54c322ad5f71ba0d93",
+    "mutants/m1/deps/verif/small_gold/vmod/vlibs/NV_BLKBOX_SINK.v": "5e848d986a8033321c882e88ff6617007d99107fbdcc676f5319acde33bbdb39",
+    "mutants/m1/deps/verif/small_gold/vmod/vlibs/assertion_header.vh": "eb4e60196da8ad891c19260b108eb5adb3dc75f98f42cdb13e71c46bca2d029f",
+    "mutants/m1/deps/verif/small_gold/vmod/vlibs/nv_assert_no_x.vlib": "2571706299228f6f0756ee9dcf1f91b03d9d09c953dfd8bcbae9438ff86f835d",
+    "mutants/m1/deps/verif/small_gold/vmod/include/simulate_x_tick.vh": "42bb802622b70f043051ebe99cf9c10d37f1754984600c313ce858c51d96f196",
+    "mutants/m8/NV_NVDLA_CDP_RDMA_cq.v": "2f0bef51d18efaddc3636df25866a3edff70d7f13c460b1650a4d626c41bff8e",
+    "mutants/m8/fixed/assertion_library.sv": "49eb126e6f6ed1417cc93b692b13e3686751c6501b22d37342a66853177c8bbd",
+    "mutants/m8/fixed/compile_configuration.sv": "db910cd4f06cc63b3d74f46767c301cc15d098d4ce0b9fc15954b701b3f4cd75",
+    "mutants/m8/deps/verif/small_gold/vmod/vlibs/NV_CLK_gate_power.v": "2a8c9896e74ddfb1ca1c752cbc587bdce4505a22d71377371c1e8505a53355d0",
+    "mutants/m8/deps/verif/small_gold/vmod/vlibs/assertion_task.vh": "07d47c7dea4b4e957c945141d4221349f5500503e029ee54c322ad5f71ba0d93",
+    "mutants/m8/deps/verif/small_gold/vmod/vlibs/NV_BLKBOX_SINK.v": "5e848d986a8033321c882e88ff6617007d99107fbdcc676f5319acde33bbdb39",
+    "mutants/m8/deps/verif/small_gold/vmod/vlibs/assertion_header.vh": "eb4e60196da8ad891c19260b108eb5adb3dc75f98f42cdb13e71c46bca2d029f",
+    "mutants/m8/deps/verif/small_gold/vmod/vlibs/nv_assert_no_x.vlib": "2571706299228f6f0756ee9dcf1f91b03d9d09c953dfd8bcbae9438ff86f835d",
+    "mutants/m8/deps/verif/small_gold/vmod/include/simulate_x_tick.vh": "42bb802622b70f043051ebe99cf9c10d37f1754984600c313ce858c51d96f196",
+    "mutants/m4/NV_NVDLA_CDP_RDMA_cq.v": "e17837dae9d4aa87d190755b633468ac5ab5ff68bf288960063022488f2d54bf",
+    "mutants/m4/fixed/assertion_library.sv": "49eb126e6f6ed1417cc93b692b13e3686751c6501b22d37342a66853177c8bbd",
+    "mutants/m4/fixed/compile_configuration.sv": "db910cd4f06cc63b3d74f46767c301cc15d098d4ce0b9fc15954b701b3f4cd75",
+    "mutants/m4/deps/verif/small_gold/vmod/vlibs/NV_CLK_gate_power.v": "2a8c9896e74ddfb1ca1c752cbc587bdce4505a22d71377371c1e8505a53355d0",
+    "mutants/m4/deps/verif/small_gold/vmod/vlibs/assertion_task.vh": "07d47c7dea4b4e957c945141d4221349f5500503e029ee54c322ad5f71ba0d93",
+    "mutants/m4/deps/verif/small_gold/vmod/vlibs/NV_BLKBOX_SINK.v": "5e848d986a8033321c882e88ff6617007d99107fbdcc676f5319acde33bbdb39",
+    "mutants/m4/deps/verif/small_gold/vmod/vlibs/assertion_header.vh": "eb4e60196da8ad891c19260b108eb5adb3dc75f98f42cdb13e71c46bca2d029f",
+    "mutants/m4/deps/verif/small_gold/vmod/vlibs/nv_assert_no_x.vlib": "2571706299228f6f0756ee9dcf1f91b03d9d09c953dfd8bcbae9438ff86f835d",
+    "mutants/m4/deps/verif/small_gold/vmod/include/simulate_x_tick.vh": "42bb802622b70f043051ebe99cf9c10d37f1754984600c313ce858c51d96f196",
+    "mutants/m2/NV_NVDLA_CDP_RDMA_cq.v": "0f7a2bc2f7810110684a04cb55e3fb38420865c5a5ddf130a0d78f41457cf138",
+    "mutants/m2/fixed/assertion_library.sv": "49eb126e6f6ed1417cc93b692b13e3686751c6501b22d37342a66853177c8bbd",
+    "mutants/m2/fixed/compile_configuration.sv": "db910cd4f06cc63b3d74f46767c301cc15d098d4ce0b9fc15954b701b3f4cd75",
+    "mutants/m2/deps/verif/small_gold/vmod/vlibs/NV_CLK_gate_power.v": "2a8c9896e74ddfb1ca1c752cbc587bdce4505a22d71377371c1e8505a53355d0",
+    "mutants/m2/deps/verif/small_gold/vmod/vlibs/assertion_task.vh": "07d47c7dea4b4e957c945141d4221349f5500503e029ee54c322ad5f71ba0d93",
+    "mutants/m2/deps/verif/small_gold/vmod/vlibs/NV_BLKBOX_SINK.v": "5e848d986a8033321c882e88ff6617007d99107fbdcc676f5319acde33bbdb39",
+    "mutants/m2/deps/verif/small_gold/vmod/vlibs/assertion_header.vh": "eb4e60196da8ad891c19260b108eb5adb3dc75f98f42cdb13e71c46bca2d029f",
+    "mutants/m2/deps/verif/small_gold/vmod/vlibs/nv_assert_no_x.vlib": "2571706299228f6f0756ee9dcf1f91b03d9d09c953dfd8bcbae9438ff86f835d",
+    "mutants/m2/deps/verif/small_gold/vmod/include/simulate_x_tick.vh": "42bb802622b70f043051ebe99cf9c10d37f1754984600c313ce858c51d96f196",
+    "mutants/m3/NV_NVDLA_CDP_RDMA_cq.v": "57b29b5baa15a57b06c1698b645a7d04dd0bbb73243bc581c4539cd927e57dfc",
+    "mutants/m3/fixed/assertion_library.sv": "49eb126e6f6ed1417cc93b692b13e3686751c6501b22d37342a66853177c8bbd",
+    "mutants/m3/fixed/compile_configuration.sv": "db910cd4f06cc63b3d74f46767c301cc15d098d4ce0b9fc15954b701b3f4cd75",
+    "mutants/m3/deps/verif/small_gold/vmod/vlibs/NV_CLK_gate_power.v": "2a8c9896e74ddfb1ca1c752cbc587bdce4505a22d71377371c1e8505a53355d0",
+    "mutants/m3/deps/verif/small_gold/vmod/vlibs/assertion_task.vh": "07d47c7dea4b4e957c945141d4221349f5500503e029ee54c322ad5f71ba0d93",
+    "mutants/m3/deps/verif/small_gold/vmod/vlibs/NV_BLKBOX_SINK.v": "5e848d986a8033321c882e88ff6617007d99107fbdcc676f5319acde33bbdb39",
+    "mutants/m3/deps/verif/small_gold/vmod/vlibs/assertion_header.vh": "eb4e60196da8ad891c19260b108eb5adb3dc75f98f42cdb13e71c46bca2d029f",
+    "mutants/m3/deps/verif/small_gold/vmod/vlibs/nv_assert_no_x.vlib": "2571706299228f6f0756ee9dcf1f91b03d9d09c953dfd8bcbae9438ff86f835d",
+    "mutants/m3/deps/verif/small_gold/vmod/include/simulate_x_tick.vh": "42bb802622b70f043051ebe99cf9c10d37f1754984600c313ce858c51d96f196",
+    "mutants/m10/NV_NVDLA_CDP_RDMA_cq.v": "dc3aaa60da86b001511140c2b63f3b9d3235a49691a1e7843cfce2ec7109eace",
+    "mutants/m10/fixed/assertion_library.sv": "49eb126e6f6ed1417cc93b692b13e3686751c6501b22d37342a66853177c8bbd",
+    "mutants/m10/fixed/compile_configuration.sv": "db910cd4f06cc63b3d74f46767c301cc15d098d4ce0b9fc15954b701b3f4cd75",
+    "mutants/m10/deps/verif/small_gold/vmod/vlibs/NV_CLK_gate_power.v": "2a8c9896e74ddfb1ca1c752cbc587bdce4505a22d71377371c1e8505a53355d0",
+    "mutants/m10/deps/verif/small_gold/vmod/vlibs/assertion_task.vh": "07d47c7dea4b4e957c945141d4221349f5500503e029ee54c322ad5f71ba0d93",
+    "mutants/m10/deps/verif/small_gold/vmod/vlibs/NV_BLKBOX_SINK.v": "5e848d986a8033321c882e88ff6617007d99107fbdcc676f5319acde33bbdb39",
+    "mutants/m10/deps/verif/small_gold/vmod/vlibs/assertion_header.vh": "eb4e60196da8ad891c19260b108eb5adb3dc75f98f42cdb13e71c46bca2d029f",
+    "mutants/m10/deps/verif/small_gold/vmod/vlibs/nv_assert_no_x.vlib": "2571706299228f6f0756ee9dcf1f91b03d9d09c953dfd8bcbae9438ff86f835d",
+    "mutants/m10/deps/verif/small_gold/vmod/include/simulate_x_tick.vh": "42bb802622b70f043051ebe99cf9c10d37f1754984600c313ce858c51d96f196",
+    "mutants/m5/NV_NVDLA_CDP_RDMA_cq.v": "62361060731cdf27620f28291fde60d3519fcb0b88520e6bcda797183d083a12",
+    "mutants/m5/fixed/assertion_library.sv": "49eb126e6f6ed1417cc93b692b13e3686751c6501b22d37342a66853177c8bbd",
+    "mutants/m5/fixed/compile_configuration.sv": "db910cd4f06cc63b3d74f46767c301cc15d098d4ce0b9fc15954b701b3f4cd75",
+    "mutants/m5/deps/verif/small_gold/vmod/vlibs/NV_CLK_gate_power.v": "2a8c9896e74ddfb1ca1c752cbc587bdce4505a22d71377371c1e8505a53355d0",
+    "mutants/m5/deps/verif/small_gold/vmod/vlibs/assertion_task.vh": "07d47c7dea4b4e957c945141d4221349f5500503e029ee54c322ad5f71ba0d93",
+    "mutants/m5/deps/verif/small_gold/vmod/vlibs/NV_BLKBOX_SINK.v": "5e848d986a8033321c882e88ff6617007d99107fbdcc676f5319acde33bbdb39",
+    "mutants/m5/deps/verif/small_gold/vmod/vlibs/assertion_header.vh": "eb4e60196da8ad891c19260b108eb5adb3dc75f98f42cdb13e71c46bca2d029f",
+    "mutants/m5/deps/verif/small_gold/vmod/vlibs/nv_assert_no_x.vlib": "2571706299228f6f0756ee9dcf1f91b03d9d09c953dfd8bcbae9438ff86f835d",
+    "mutants/m5/deps/verif/small_gold/vmod/include/simulate_x_tick.vh": "42bb802622b70f043051ebe99cf9c10d37f1754984600c313ce858c51d96f196",
+    "mutants/m6/NV_NVDLA_CDP_RDMA_cq.v": "6f425024b0f8d38deea849ce6397a1550ae4d51b05e1c33d0297e0912b1dc385",
+    "mutants/m6/fixed/assertion_library.sv": "49eb126e6f6ed1417cc93b692b13e3686751c6501b22d37342a66853177c8bbd",
+    "mutants/m6/fixed/compile_configuration.sv": "db910cd4f06cc63b3d74f46767c301cc15d098d4ce0b9fc15954b701b3f4cd75",
+    "mutants/m6/deps/verif/small_gold/vmod/vlibs/NV_CLK_gate_power.v": "2a8c9896e74ddfb1ca1c752cbc587bdce4505a22d71377371c1e8505a53355d0",
+    "mutants/m6/deps/verif/small_gold/vmod/vlibs/assertion_task.vh": "07d47c7dea4b4e957c945141d4221349f5500503e029ee54c322ad5f71ba0d93",
+    "mutants/m6/deps/verif/small_gold/vmod/vlibs/NV_BLKBOX_SINK.v": "5e848d986a8033321c882e88ff6617007d99107fbdcc676f5319acde33bbdb39",
+    "mutants/m6/deps/verif/small_gold/vmod/vlibs/assertion_header.vh": "eb4e60196da8ad891c19260b108eb5adb3dc75f98f42cdb13e71c46bca2d029f",
+    "mutants/m6/deps/verif/small_gold/vmod/vlibs/nv_assert_no_x.vlib": "2571706299228f6f0756ee9dcf1f91b03d9d09c953dfd8bcbae9438ff86f835d",
+    "mutants/m6/deps/verif/small_gold/vmod/include/simulate_x_tick.vh": "42bb802622b70f043051ebe99cf9c10d37f1754984600c313ce858c51d96f196",
+    "mutants/m9/NV_NVDLA_CDP_RDMA_cq.v": "2fdbbc740a1f53acfd653ef6d554f1adde869055ce326c0722f2a5de20ce654a",
+    "mutants/m9/fixed/assertion_library.sv": "49eb126e6f6ed1417cc93b692b13e3686751c6501b22d37342a66853177c8bbd",
+    "mutants/m9/fixed/compile_configuration.sv": "db910cd4f06cc63b3d74f46767c301cc15d098d4ce0b9fc15954b701b3f4cd75",
+    "mutants/m9/deps/verif/small_gold/vmod/vlibs/NV_CLK_gate_power.v": "2a8c9896e74ddfb1ca1c752cbc587bdce4505a22d71377371c1e8505a53355d0",
+    "mutants/m9/deps/verif/small_gold/vmod/vlibs/assertion_task.vh": "07d47c7dea4b4e957c945141d4221349f5500503e029ee54c322ad5f71ba0d93",
+    "mutants/m9/deps/verif/small_gold/vmod/vlibs/NV_BLKBOX_SINK.v": "5e848d986a8033321c882e88ff6617007d99107fbdcc676f5319acde33bbdb39",
+    "mutants/m9/deps/verif/small_gold/vmod/vlibs/assertion_header.vh": "eb4e60196da8ad891c19260b108eb5adb3dc75f98f42cdb13e71c46bca2d029f",
+    "mutants/m9/deps/verif/small_gold/vmod/vlibs/nv_assert_no_x.vlib": "2571706299228f6f0756ee9dcf1f91b03d9d09c953dfd8bcbae9438ff86f835d",
+    "mutants/m9/deps/verif/small_gold/vmod/include/simulate_x_tick.vh": "42bb802622b70f043051ebe99cf9c10d37f1754984600c313ce858c51d96f196",
+    "tests/feature_rubric.json": "db14c6dfac5963e1a504758acefd069ba49359bc089dcaf1ac8e324dcbcb529a",
+    "tests/testplan_rubric.json": "d874c9eb4d6861414cd68a774e8f348c18d9c5e4d26a8a10a27548d503047b05",
+    "tests/model_interface.json": "882202df9ff0bb31aa4b7887ff0949dae91425ea7e0f89337ae24f540a1f7390",
+    "tests/compile_configuration.sv": "db910cd4f06cc63b3d74f46767c301cc15d098d4ce0b9fc15954b701b3f4cd75",
+    "tests/requirements.json": "0271744bf857858ba9b84e0ffa9cc7b6f7d52aa562b7448e06143d14932d514d",
+    "rtl/NV_NVDLA_CDP_RDMA_cq.v": "31228e4903f1ac9867e905dd28ec8d1978befef2de2b021e3e83a54f72d5dbc0",
+    "rtl/fixed/assertion_library.sv": "49eb126e6f6ed1417cc93b692b13e3686751c6501b22d37342a66853177c8bbd",
+    "rtl/fixed/compile_configuration.sv": "db910cd4f06cc63b3d74f46767c301cc15d098d4ce0b9fc15954b701b3f4cd75",
+    "rtl/deps/verif/small_gold/vmod/vlibs/NV_CLK_gate_power.v": "2a8c9896e74ddfb1ca1c752cbc587bdce4505a22d71377371c1e8505a53355d0",
+    "rtl/deps/verif/small_gold/vmod/vlibs/assertion_task.vh": "07d47c7dea4b4e957c945141d4221349f5500503e029ee54c322ad5f71ba0d93",
+    "rtl/deps/verif/small_gold/vmod/vlibs/NV_BLKBOX_SINK.v": "5e848d986a8033321c882e88ff6617007d99107fbdcc676f5319acde33bbdb39",
+    "rtl/deps/verif/small_gold/vmod/vlibs/assertion_header.vh": "eb4e60196da8ad891c19260b108eb5adb3dc75f98f42cdb13e71c46bca2d029f",
+    "rtl/deps/verif/small_gold/vmod/vlibs/nv_assert_no_x.vlib": "2571706299228f6f0756ee9dcf1f91b03d9d09c953dfd8bcbae9438ff86f835d",
+    "rtl/deps/verif/small_gold/vmod/include/simulate_x_tick.vh": "42bb802622b70f043051ebe99cf9c10d37f1754984600c313ce858c51d96f196",
+    "deps/verif/small_gold/vmod/vlibs/NV_CLK_gate_power.v": "2a8c9896e74ddfb1ca1c752cbc587bdce4505a22d71377371c1e8505a53355d0",
+    "deps/verif/small_gold/vmod/vlibs/assertion_task.vh": "07d47c7dea4b4e957c945141d4221349f5500503e029ee54c322ad5f71ba0d93",
+    "deps/verif/small_gold/vmod/vlibs/NV_BLKBOX_SINK.v": "5e848d986a8033321c882e88ff6617007d99107fbdcc676f5319acde33bbdb39",
+    "deps/verif/small_gold/vmod/vlibs/assertion_header.vh": "eb4e60196da8ad891c19260b108eb5adb3dc75f98f42cdb13e71c46bca2d029f",
+    "deps/verif/small_gold/vmod/vlibs/nv_assert_no_x.vlib": "2571706299228f6f0756ee9dcf1f91b03d9d09c953dfd8bcbae9438ff86f835d",
+    "deps/verif/small_gold/vmod/include/simulate_x_tick.vh": "42bb802622b70f043051ebe99cf9c10d37f1754984600c313ce858c51d96f196"
+  },
+  "rows": [
+    {
+      "name": "seed1",
+      "seed": 1,
+      "profile": null,
+      "top": "replay_top",
+      "total_points": 82790,
+      "compile_flags": [],
+      "replay": {
+        "file": "seed1/replay.sv.gz",
+        "gzip": true,
+        "sha256": "d08cc429cd30029e3946a6bbe68950f6558bbe3fe43913e8d0ebba25894e2311",
+        "content_sha256": "5d2e3fa44584f556d55940d3cff311020a857ad283eb3aeb1f33aa855ab9c667"
+      },
+      "runtime": {
+        "inputs.txt": {
+          "file": "seed1/runtime/inputs.txt.gz",
+          "gzip": true,
+          "sha256": "06bf9238c1f682ce69fbce0caad7aca68dc69a97ba5bfb49052c948c83dbc241",
+          "content_sha256": "9d6f686928c5a38df573485015c8c2fe72df59d130e8b8d6ec4e45adc0e9d722"
+        },
+        "samples.txt": {
+          "file": "seed1/runtime/samples.txt.gz",
+          "gzip": true,
+          "sha256": "c9de4a54ab99677c1cb36b055ea8849e6fc8c9093cf92567fa53c314195ff04e",
+          "content_sha256": "2a2b36cb38167bb29e8a4a184d56e43a43dd250b3410796313b8c58def07da13"
+        }
+      },
+      "trusted": {
+        "history.json": {
+          "file": "seed1/trusted/history.json.gz",
+          "gzip": true,
+          "sha256": "54ecfc2c2b2ca82a2e4a550bfcee4c5cf06d1cb8be6f8b868a77b8f889846fae",
+          "content_sha256": "432349c9e395c3e7ff1b4016ea9795039551a2d7bdddc5f927d440553b6f060d"
+        }
+      }
+    },
+    {
+      "name": "seed7",
+      "seed": 7,
+      "profile": null,
+      "top": "replay_top",
+      "total_points": 82790,
+      "compile_flags": [],
+      "replay": {
+        "file": "seed7/replay.sv.gz",
+        "gzip": true,
+        "sha256": "d08cc429cd30029e3946a6bbe68950f6558bbe3fe43913e8d0ebba25894e2311",
+        "content_sha256": "5d2e3fa44584f556d55940d3cff311020a857ad283eb3aeb1f33aa855ab9c667"
+      },
+      "runtime": {
+        "inputs.txt": {
+          "file": "seed7/runtime/inputs.txt.gz",
+          "gzip": true,
+          "sha256": "e7b8397449ddf38631464e48bae2b6f18b0a87bb4c372c72db8b82198b3c10fb",
+          "content_sha256": "84999080dd9ed1d3c866af4fd35c0dcd030cce5b3f46b752b0b08d22661241bf"
+        },
+        "samples.txt": {
+          "file": "seed7/runtime/samples.txt.gz",
+          "gzip": true,
+          "sha256": "c9de4a54ab99677c1cb36b055ea8849e6fc8c9093cf92567fa53c314195ff04e",
+          "content_sha256": "2a2b36cb38167bb29e8a4a184d56e43a43dd250b3410796313b8c58def07da13"
+        }
+      },
+      "trusted": {
+        "history.json": {
+          "file": "seed7/trusted/history.json.gz",
+          "gzip": true,
+          "sha256": "d502e73d5f7381911a18fecce526ac7f6996ad131cbfd8c9895e32171f417749",
+          "content_sha256": "2e73dcbd9762b003aeb0d351e6521d79734c1bea809c8487545845fd72d913e0"
+        }
+      }
+    },
+    {
+      "name": "seed42",
+      "seed": 42,
+      "profile": null,
+      "top": "replay_top",
+      "total_points": 82790,
+      "compile_flags": [],
+      "replay": {
+        "file": "seed42/replay.sv.gz",
+        "gzip": true,
+        "sha256": "d08cc429cd30029e3946a6bbe68950f6558bbe3fe43913e8d0ebba25894e2311",
+        "content_sha256": "5d2e3fa44584f556d55940d3cff311020a857ad283eb3aeb1f33aa855ab9c667"
+      },
+      "runtime": {
+        "inputs.txt": {
+          "file": "seed42/runtime/inputs.txt.gz",
+          "gzip": true,
+          "sha256": "f39e45a4c4a8bec5c47315d3b2a5d1d5e6e19e4ea80d9b9f6e14dfeb7f171ea0",
+          "content_sha256": "9a978784345314def156ef4ee3a1856412c8508f968ee24fa9d7b128a5507db7"
+        },
+        "samples.txt": {
+          "file": "seed42/runtime/samples.txt.gz",
+          "gzip": true,
+          "sha256": "c9de4a54ab99677c1cb36b055ea8849e6fc8c9093cf92567fa53c314195ff04e",
+          "content_sha256": "2a2b36cb38167bb29e8a4a184d56e43a43dd250b3410796313b8c58def07da13"
+        }
+      },
+      "trusted": {
+        "history.json": {
+          "file": "seed42/trusted/history.json.gz",
+          "gzip": true,
+          "sha256": "0732aaef03d27f059d8335e929f744b8375dff94909d821d7d0ba2c9cc6452e9",
+          "content_sha256": "a186502b0617654704e73812b41a42f50b2857643dc1e53c70123bbac6f9a1b6"
+        }
+      }
+    }
+  ],
+  "comparators": {
+    "compare.py": {
+      "file": "comparators/compare.py",
+      "gzip": false,
+      "sha256": "bbbf3ef46376030c0ab2257084c4e004f76158b263f276dcb34608183310417c",
+      "content_sha256": "bbbf3ef46376030c0ab2257084c4e004f76158b263f276dcb34608183310417c"
+    }
+  },
+  "scope": "Exact qualified native input histories, current RTL/reference HDL and output layout; original public validity comparator; fresh model execution",
+  "qualification": "MIGRATED_PENDING_FRESH_POSITIVE_AND_NEGATIVE_CONTROLS",
+  "reference_stimulus_changes": []
+}

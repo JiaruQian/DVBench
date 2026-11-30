@@ -36,7 +36,7 @@ if(witness_phase>=12)
 witness_data={prng(k,seed,2),prng(k,seed,3),prng(k,seed,4),prng(k,seed,5),prng(k,seed,6),prng(k,seed,7),prng(k,seed,8),prng(k,seed,9)};
 return {1'(witness_phase>=2),1'(witness_phase==2 || witness_phase==8 || witness_phase==12),witness_address,1'b0,1'(witness_phase==3 || witness_phase==13),1'(witness_phase==4 || witness_phase==14),witness_data,1'b1};
 endfunction
-function automatic logic [293:0] sample_pins(input integer k,seed);
+function automatic logic [293:0] prior_sample_pins(input integer k,seed);
 integer witness_set,witness_phase;
 logic [31:0] address;
 logic [255:0] data;
@@ -46,5 +46,15 @@ witness_phase=(k-8296)%32;
 address=32'h51234000+32'(witness_set*64);
 data={8{32'hc35aa53c^32'(witness_set)}};
 return {1'(witness_phase>=2 && witness_phase!=16),1'(witness_phase==2 || witness_phase==8 || witness_phase==16),address,1'b0,1'(witness_phase==3),1'(witness_phase==4),data,1'b1};
+endfunction
+function automatic logic [293:0] sample_pins(input integer k,seed);
+integer group_id,phase_id;
+logic [31:0] a;
+logic [255:0] d;
+if(k<10344) return prior_sample_pins(k,seed);
+group_id=(k-10344)/16;phase_id=(k-10344)%16;
+a=prng(group_id,seed,0)&32'hffffffc0;
+d={prng(k,seed,2),prng(k,seed,3),prng(k,seed,4),prng(k,seed,5),prng(k,seed,6),prng(k,seed,7),prng(k,seed,8),prng(k,seed,9)};
+return {1'(group_id!=0 || phase_id>=2),1'(phase_id==2 || phase_id==8),a,1'b0,1'(phase_id==3),1'(phase_id==4),d,1'b1};
 endfunction
 endpackage

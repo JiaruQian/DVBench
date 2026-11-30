@@ -5,12 +5,12 @@ module registerfile(
     input WriteEnable,
     input [4:0] rs1, rs2,
     input [4:0] rd,
-    input [31:0] WriteData,
-    output [31:0] readdata1,
-    output [31:0] readdata2
+    input [6:0] WriteData,
+    output [6:0] readdata1,
+    output [6:0] readdata2
 );
 
-reg [31:0] regs [31:0];
+reg [6:0] regs [31:0];
 integer i;
 
 // reset + write

@@ -1,0 +1,147 @@
+{
+  "schema": "dvbench-mutant-maintenance-binding-v1",
+  "task_id": "dv-087",
+  "variants": [
+    {
+      "id": "m1",
+      "previous_id": "m1",
+      "provenance": "Original release already used this canonical ID; no rename performed",
+      "maintenance_current_files_sha256": {
+        "clk_div_4.v": "0bb784f72fe1c853475cb393f7d6ceb09dfc2f56a05dd024ae676aa213e30fab",
+        "tof_frame_decay_fsm.v": "a5d9f023d21a54facb765e7db0b6b57067b71cbae28899edaa7ad8ccf9406b46",
+        "tof_plot_bram_dp4.v": "84a713d3b318b2a876248958617a3a9aa7d7e0e9237c2ee21e71191cc1112b19",
+        "tof_plot_point_writer_accum_fsm.v": "c1d7098310de6ea546da23ff58b6739d86f29edfd84bdd5478e0b8e8b342add3",
+        "vga_frame_capture_rgb444.v": "22a0c0e470f58820d86b4f798c483fff087519f79b901761555b070895a9b506",
+        "vga_range_plot_top.v": "4cfed892056c17426020a5c9506a9082e69095f0b92e9430fb85c425caf45598",
+        "vga_timing_640x480_60.v": "c39549f2ead12389d905934e32688dc7ebcbf162c718b2cca18824a00f01c3d7"
+      }
+    },
+    {
+      "id": "m2",
+      "previous_id": "m2",
+      "provenance": "Original release already used this canonical ID; no rename performed",
+      "maintenance_current_files_sha256": {
+        "clk_div_4.v": "0bb784f72fe1c853475cb393f7d6ceb09dfc2f56a05dd024ae676aa213e30fab",
+        "tof_frame_decay_fsm.v": "a5d9f023d21a54facb765e7db0b6b57067b71cbae28899edaa7ad8ccf9406b46",
+        "tof_plot_bram_dp4.v": "84a713d3b318b2a876248958617a3a9aa7d7e0e9237c2ee21e71191cc1112b19",
+        "tof_plot_point_writer_accum_fsm.v": "2d91a96177b2ddab926165eea27abe92d652b520cd41b555981aba5dbe997d1e",
+        "vga_frame_capture_rgb444.v": "22a0c0e470f58820d86b4f798c483fff087519f79b901761555b070895a9b506",
+        "vga_range_plot_top.v": "28fb4dfb8b8a95ef0904fd0b56bc7d7d768988158590c099925a4dd25c8d0138",
+        "vga_timing_640x480_60.v": "c39549f2ead12389d905934e32688dc7ebcbf162c718b2cca18824a00f01c3d7"
+      }
+    },
+    {
+      "id": "m3",
+      "previous_id": "m3",
+      "provenance": "Original release already used this canonical ID; no rename performed",
+      "maintenance_current_files_sha256": {
+        "clk_div_4.v": "0bb784f72fe1c853475cb393f7d6ceb09dfc2f56a05dd024ae676aa213e30fab",
+        "tof_frame_decay_fsm.v": "a5d9f023d21a54facb765e7db0b6b57067b71cbae28899edaa7ad8ccf9406b46",
+        "tof_plot_bram_dp4.v": "84a713d3b318b2a876248958617a3a9aa7d7e0e9237c2ee21e71191cc1112b19",
+        "tof_plot_point_writer_accum_fsm.v": "15ffa1caaf9f63d410b6abe79a00727899b6116270037d1e5ad78dfab9a871e8",
+        "vga_frame_capture_rgb444.v": "22a0c0e470f58820d86b4f798c483fff087519f79b901761555b070895a9b506",
+        "vga_range_plot_top.v": "28fb4dfb8b8a95ef0904fd0b56bc7d7d768988158590c099925a4dd25c8d0138",
+        "vga_timing_640x480_60.v": "c39549f2ead12389d905934e32688dc7ebcbf162c718b2cca18824a00f01c3d7"
+      }
+    },
+    {
+      "id": "m4",
+      "previous_id": "m4",
+      "provenance": "Original release already used this canonical ID; no rename performed",
+      "maintenance_current_files_sha256": {
+        "clk_div_4.v": "0bb784f72fe1c853475cb393f7d6ceb09dfc2f56a05dd024ae676aa213e30fab",
+        "tof_frame_decay_fsm.v": "a5d9f023d21a54facb765e7db0b6b57067b71cbae28899edaa7ad8ccf9406b46",
+        "tof_plot_bram_dp4.v": "84a713d3b318b2a876248958617a3a9aa7d7e0e9237c2ee21e71191cc1112b19",
+        "tof_plot_point_writer_accum_fsm.v": "7e07a692c2263c4e6dd3eb478aa5c25ad1b744ad475aaf3adb847fbb4ce4e850",
+        "vga_frame_capture_rgb444.v": "22a0c0e470f58820d86b4f798c483fff087519f79b901761555b070895a9b506",
+        "vga_range_plot_top.v": "28fb4dfb8b8a95ef0904fd0b56bc7d7d768988158590c099925a4dd25c8d0138",
+        "vga_timing_640x480_60.v": "c39549f2ead12389d905934e32688dc7ebcbf162c718b2cca18824a00f01c3d7"
+      }
+    },
+    {
+      "id": "m5",
+      "previous_id": "m5",
+      "provenance": "Original release already used this canonical ID; no rename performed",
+      "maintenance_current_files_sha256": {
+        "clk_div_4.v": "0bb784f72fe1c853475cb393f7d6ceb09dfc2f56a05dd024ae676aa213e30fab",
+        "tof_frame_decay_fsm.v": "a5d9f023d21a54facb765e7db0b6b57067b71cbae28899edaa7ad8ccf9406b46",
+        "tof_plot_bram_dp4.v": "84a713d3b318b2a876248958617a3a9aa7d7e0e9237c2ee21e71191cc1112b19",
+        "tof_plot_point_writer_accum_fsm.v": "c1d7098310de6ea546da23ff58b6739d86f29edfd84bdd5478e0b8e8b342add3",
+        "vga_frame_capture_rgb444.v": "22a0c0e470f58820d86b4f798c483fff087519f79b901761555b070895a9b506",
+        "vga_range_plot_top.v": "f9372e4cd6747e2f6e5061269e186801fabf3f3137a186ce6c6d914bc3f8e0d1",
+        "vga_timing_640x480_60.v": "c39549f2ead12389d905934e32688dc7ebcbf162c718b2cca18824a00f01c3d7"
+      }
+    },
+    {
+      "id": "m6",
+      "previous_id": "m6",
+      "provenance": "Original release already used this canonical ID; no rename performed",
+      "maintenance_current_files_sha256": {
+        "clk_div_4.v": "0bb784f72fe1c853475cb393f7d6ceb09dfc2f56a05dd024ae676aa213e30fab",
+        "tof_frame_decay_fsm.v": "a5d9f023d21a54facb765e7db0b6b57067b71cbae28899edaa7ad8ccf9406b46",
+        "tof_plot_bram_dp4.v": "84a713d3b318b2a876248958617a3a9aa7d7e0e9237c2ee21e71191cc1112b19",
+        "tof_plot_point_writer_accum_fsm.v": "4b4669242c9fe46b45122115fb08fdd1d7e25f3b36143bc96d6a5fb32c7d7643",
+        "vga_frame_capture_rgb444.v": "22a0c0e470f58820d86b4f798c483fff087519f79b901761555b070895a9b506",
+        "vga_range_plot_top.v": "28fb4dfb8b8a95ef0904fd0b56bc7d7d768988158590c099925a4dd25c8d0138",
+        "vga_timing_640x480_60.v": "c39549f2ead12389d905934e32688dc7ebcbf162c718b2cca18824a00f01c3d7"
+      }
+    },
+    {
+      "id": "m7",
+      "previous_id": "m7",
+      "provenance": "Original release already used this canonical ID; no rename performed",
+      "maintenance_current_files_sha256": {
+        "clk_div_4.v": "0bb784f72fe1c853475cb393f7d6ceb09dfc2f56a05dd024ae676aa213e30fab",
+        "tof_frame_decay_fsm.v": "a5d9f023d21a54facb765e7db0b6b57067b71cbae28899edaa7ad8ccf9406b46",
+        "tof_plot_bram_dp4.v": "84a713d3b318b2a876248958617a3a9aa7d7e0e9237c2ee21e71191cc1112b19",
+        "tof_plot_point_writer_accum_fsm.v": "c1d7098310de6ea546da23ff58b6739d86f29edfd84bdd5478e0b8e8b342add3",
+        "vga_frame_capture_rgb444.v": "22a0c0e470f58820d86b4f798c483fff087519f79b901761555b070895a9b506",
+        "vga_range_plot_top.v": "7e4b27c1000ab21f629fb2a37c2f19a47d9076289d7867b79f46d5fe1f42e276",
+        "vga_timing_640x480_60.v": "c39549f2ead12389d905934e32688dc7ebcbf162c718b2cca18824a00f01c3d7"
+      }
+    },
+    {
+      "id": "m8",
+      "previous_id": "m8",
+      "provenance": "Original release already used this canonical ID; no rename performed",
+      "maintenance_current_files_sha256": {
+        "clk_div_4.v": "0bb784f72fe1c853475cb393f7d6ceb09dfc2f56a05dd024ae676aa213e30fab",
+        "tof_frame_decay_fsm.v": "a5d9f023d21a54facb765e7db0b6b57067b71cbae28899edaa7ad8ccf9406b46",
+        "tof_plot_bram_dp4.v": "84a713d3b318b2a876248958617a3a9aa7d7e0e9237c2ee21e71191cc1112b19",
+        "tof_plot_point_writer_accum_fsm.v": "c1d7098310de6ea546da23ff58b6739d86f29edfd84bdd5478e0b8e8b342add3",
+        "vga_frame_capture_rgb444.v": "22a0c0e470f58820d86b4f798c483fff087519f79b901761555b070895a9b506",
+        "vga_range_plot_top.v": "5be86762c33a2dd9a773a887cf658130ad4e31470dbd6ee2015b51bf3fc727c7",
+        "vga_timing_640x480_60.v": "c39549f2ead12389d905934e32688dc7ebcbf162c718b2cca18824a00f01c3d7"
+      }
+    },
+    {
+      "id": "m9",
+      "previous_id": "m9",
+      "provenance": "Original release already used this canonical ID; no rename performed",
+      "maintenance_current_files_sha256": {
+        "clk_div_4.v": "0bb784f72fe1c853475cb393f7d6ceb09dfc2f56a05dd024ae676aa213e30fab",
+        "tof_frame_decay_fsm.v": "a5d9f023d21a54facb765e7db0b6b57067b71cbae28899edaa7ad8ccf9406b46",
+        "tof_plot_bram_dp4.v": "84a713d3b318b2a876248958617a3a9aa7d7e0e9237c2ee21e71191cc1112b19",
+        "tof_plot_point_writer_accum_fsm.v": "c1d7098310de6ea546da23ff58b6739d86f29edfd84bdd5478e0b8e8b342add3",
+        "vga_frame_capture_rgb444.v": "22a0c0e470f58820d86b4f798c483fff087519f79b901761555b070895a9b506",
+        "vga_range_plot_top.v": "f36121c53407755ec1c022c081164adea04d86887a08b71c0cafe6086e225409",
+        "vga_timing_640x480_60.v": "c39549f2ead12389d905934e32688dc7ebcbf162c718b2cca18824a00f01c3d7"
+      }
+    },
+    {
+      "id": "m10",
+      "previous_id": "m10",
+      "provenance": "Original release already used this canonical ID; no rename performed",
+      "maintenance_current_files_sha256": {
+        "clk_div_4.v": "0bb784f72fe1c853475cb393f7d6ceb09dfc2f56a05dd024ae676aa213e30fab",
+        "tof_frame_decay_fsm.v": "a5d9f023d21a54facb765e7db0b6b57067b71cbae28899edaa7ad8ccf9406b46",
+        "tof_plot_bram_dp4.v": "84a713d3b318b2a876248958617a3a9aa7d7e0e9237c2ee21e71191cc1112b19",
+        "tof_plot_point_writer_accum_fsm.v": "c1d7098310de6ea546da23ff58b6739d86f29edfd84bdd5478e0b8e8b342add3",
+        "vga_frame_capture_rgb444.v": "22a0c0e470f58820d86b4f798c483fff087519f79b901761555b070895a9b506",
+        "vga_range_plot_top.v": "4325a321b66a2eb7d2f03360d54f2428660a9e9c8f11dc40a129a63c13259e40",
+        "vga_timing_640x480_60.v": "c39549f2ead12389d905934e32688dc7ebcbf162c718b2cca18824a00f01c3d7"
+      }
+    }
+  ],
+  "maintenance_binding_note": "tree_sha256 and previous_id are preserved original mutant-renaming provenance, not current repaired tree hashes. maintenance_current_files_sha256 binds the current compiled variant. Original m1..m10 IDs and fault meanings are retained."
+}

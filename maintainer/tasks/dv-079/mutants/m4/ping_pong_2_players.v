@@ -3,7 +3,7 @@ module ping_pong_2_players
 	input clk,reset_n,
 	input video_on,
 	input [3:0] key,
-	input [11:0] pixel_x,pixel_y,
+	input [9:0] pixel_x,pixel_y,
 	output reg [2:0] rgb
 );
 localparam BAR_1_XL=100,

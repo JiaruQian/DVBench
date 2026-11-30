@@ -40,3 +40,15 @@ drive[126:63]=64'haced12345678beef;apply(drive,20);drive[349:349]=1;apply(drive,
 repeat(600) begin
 drive[52:52]=1;drive[126:63]={$urandom,$urandom};drive[62:55]=$urandom;drive[54:54]=$urandom;drive[53:53]=$urandom;apply(drive,1);end
 drive[52:52]=0;apply(drive,300);drive[348:348]=1;apply(drive,3);drive[348:348]=0;apply(drive,10);
+
+// Directed independent-path corners: full payload RAM vs header acceptance,
+// and a header accepted together with a non-final payload beat.
+drive[350]=1;drive[349]=0;drive[179]=0;drive[52]=1;drive[54]=1;
+drive[126:63]=64'h0123456789abcdef;drive[62:55]=8'hff;drive[53]=0;
+apply(drive,260);
+drive[179]=1;apply(drive,1);drive[179]=0;apply(drive,2);
+drive[349]=1;apply(drive,4);drive[52]=0;apply(drive,300);
+drive[179]=1;drive[52]=1;drive[54]=0;apply(drive,1);
+drive[179]=0;drive[54]=1;apply(drive,1);
+drive[52]=0;apply(drive,10);
+drive[348]=1;apply(drive,3);drive[348]=0;apply(drive,10);

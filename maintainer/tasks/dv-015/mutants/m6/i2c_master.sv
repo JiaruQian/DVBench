@@ -33,12 +33,12 @@ module i2c_master (/*AUTOARG*/
    
    logic [1:0]	ph;                    // phase
    logic [11:0]	dvsr_cnt;              // dvst counter
-   logic [11:0]	quand;
+   localparam logic [11:0] quand = `DVSR >> 2;
 
    logic [2:0]	cnt_reg, cnt_nxt;
    logic	ack_reg,ack_nxt;
    
-   logic [7:0] tx_reg, tx_nxt;
+   logic [7:0] tx_reg;
    logic [7:0] rx_reg, rx_nxt;
  
 
@@ -46,7 +46,7 @@ module i2c_master (/*AUTOARG*/
    typedef enum {st_idle, st_start, st_tx_data, st_tx_ack, st_rx_data, st_rx_ack, st_end, st_stop} state_type;
    state_type st_reg, st_nxt;
    
-   assign quand = `DVSR >> 2;             // quarter scl period
+   // Quarter period is a static constant; original 12-bit type retained.
    
    // Phase Generation
    always_ff@(posedge clk)begin

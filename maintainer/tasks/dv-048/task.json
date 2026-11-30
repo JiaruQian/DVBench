@@ -42,64 +42,130 @@
     "selected_top": "dpc_5x5",
     "ports": [
       {
-        "name": "clk",
-        "direction": "In",
-        "width": 1
-      },
-      {
-        "name": "reset_n",
-        "direction": "In",
-        "width": 1
-      },
-      {
         "name": "bayer_format",
         "direction": "In",
-        "width": 1
+        "width": 1,
+        "dimensions": []
       },
       {
-        "name": "i_dpc_threshold",
+        "name": "clk",
         "direction": "In",
-        "width": 8
-      },
-      {
-        "name": "i_video_syn",
-        "direction": "In",
-        "width": 3
+        "width": 1,
+        "dimensions": []
       },
       {
         "name": "i_data_r0",
         "direction": "In",
-        "width": 8
+        "width": 8,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 7,
+            "right": 0
+          }
+        ]
       },
       {
         "name": "i_data_r1",
         "direction": "In",
-        "width": 8
+        "width": 8,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 7,
+            "right": 0
+          }
+        ]
       },
       {
         "name": "i_data_r2",
         "direction": "In",
-        "width": 8
+        "width": 8,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 7,
+            "right": 0
+          }
+        ]
       },
       {
         "name": "i_data_r3",
         "direction": "In",
-        "width": 8
+        "width": 8,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 7,
+            "right": 0
+          }
+        ]
       },
       {
         "name": "i_data_r4",
         "direction": "In",
-        "width": 8
+        "width": 8,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 7,
+            "right": 0
+          }
+        ]
       },
       {
-        "name": "o_video_sync",
-        "direction": "Out",
-        "width": 3
+        "name": "i_dpc_threshold",
+        "direction": "In",
+        "width": 8,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 7,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "i_video_syn",
+        "direction": "In",
+        "width": 3,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 2,
+            "right": 0
+          }
+        ]
       },
       {
         "name": "o_data",
         "direction": "Out",
-        "width": 8
+        "width": 8,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 7,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "o_video_sync",
+        "direction": "Out",
+        "width": 3,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 2,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "reset_n",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
       }
     ],
     "typed_struct_ports_require_package_layout_review": false

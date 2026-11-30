@@ -376,7 +376,6 @@ always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
 end
 // spyglass enable_block STARC-2.10.1.6, NoConstWithXZ, W443
 // synopsys translate_off
-// VCS coverage off
 initial begin
   arreggen_dump = $test$plusargs("arreggen_dump_wr");
   arreggen_abort_on_rowr = $test$plusargs("arreggen_abort_on_rowr");
@@ -432,6 +431,5 @@ always @(posedge nvdla_core_clk) begin
     endcase
   end
 end
-// VCS coverage on
 // synopsys translate_on
 endmodule // NV_NVDLA_BDMA_reg

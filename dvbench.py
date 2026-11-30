@@ -163,9 +163,13 @@ def positive(value):
 
 
 def main(argv=None):
+    effective = list(sys.argv[1:] if argv is None else argv)
+    if effective and effective[0] == 'retest':
+        return subprocess.call([sys.executable, '-B', str(ROOT / 'maintainer/retest.py'), *effective[1:]])
     parser = argparse.ArgumentParser(description='DVBench tasks and hosted/SSH execution client')
     parser.add_argument('--config', type=Path)
     commands = parser.add_subparsers(dest='command', required=True)
+    commands.add_parser('retest', help='Fresh maintainer evaluation with validated recovery adapters')
     tasks = commands.add_parser('tasks')
     tasks.add_argument('action', choices=['list'])
     tasks.add_argument('--level')

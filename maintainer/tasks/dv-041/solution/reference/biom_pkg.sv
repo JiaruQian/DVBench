@@ -694,7 +694,7 @@ package biom_pkg;
       beat(0); beat(8);
       for(int command=0;command<32;command++) begin
         if(command==7) continue;
-        for(int size=0;size<4;size++) for(int signed_value=0;signed_value<2;signed_value++) transaction(command,size,(command+size*4)%16,signed_value);
+        for(int size=0;size<4;size++) for(int lane=0;lane<16;lane++) for(int signed_value=0;signed_value<2;signed_value++) transaction(command,size,lane,signed_value);
       end
       for(int size=0;size<4;size++) for(int lane=0;lane<16;lane++) for(int signed_value=0;signed_value<2;signed_value++) transaction(0,size,lane,signed_value);
       for(int target=1;target<4;target++) begin

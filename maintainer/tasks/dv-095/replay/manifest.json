@@ -1,0 +1,217 @@
+{
+  "task_id": "dv-095",
+  "source_version": "d095-v1",
+  "source_index_sha256": "e8c670a25cb80834f6f2da892819e96674c6759bf6bb965250e102b505a4bb09",
+  "task_files": {
+    "mutant-names.json": "f4caf4722497195f9a61d3a4aacd6a0670ab84c8a6c024a3b5c434b1b7f254a2",
+    "mutants/m1/controller.sv": "f4aad50a70f4c59293523a52a7b827f859471187440fdafbe71b3222fc7d2cc0",
+    "mutants/m1/csr.sv": "26d5d14d2fc7172f6f4d4b1fe784a52a43be8fc37bb48612a47e738fb60cb68c",
+    "mutants/m1/pe.sv": "06e52507b43a0d22544ecb4d8cf98bb1dcdf6364c1b899d8f408e7909e01d568",
+    "mutants/m1/systolic_array.sv": "699829fb7e8e9180b25d9942f0460fc27a0d29f2f375fc883b772a68328d8e51",
+    "mutants/m1/systolic_top.sv": "a86f3fbb9dd7b9115f96e814a1c6c4216a1c7243bcef64661a67c53542ef81ab",
+    "mutants/m10/controller.sv": "31029426578fc8439ffa2841d355f5e5a0bb03da65470276d2a53641088ca124",
+    "mutants/m10/csr.sv": "0e4c3a5850874463d4b7b0c2c6f7d6dc8794442803ea8a8a11d9083764d535bc",
+    "mutants/m10/pe.sv": "06e52507b43a0d22544ecb4d8cf98bb1dcdf6364c1b899d8f408e7909e01d568",
+    "mutants/m10/systolic_array.sv": "699829fb7e8e9180b25d9942f0460fc27a0d29f2f375fc883b772a68328d8e51",
+    "mutants/m10/systolic_top.sv": "a86f3fbb9dd7b9115f96e814a1c6c4216a1c7243bcef64661a67c53542ef81ab",
+    "mutants/m2/controller.sv": "f4aad50a70f4c59293523a52a7b827f859471187440fdafbe71b3222fc7d2cc0",
+    "mutants/m2/csr.sv": "0934a2e30e613f6f670a3434a1597cd466c0757372b01eb78502236c2e42955d",
+    "mutants/m2/pe.sv": "06e52507b43a0d22544ecb4d8cf98bb1dcdf6364c1b899d8f408e7909e01d568",
+    "mutants/m2/systolic_array.sv": "699829fb7e8e9180b25d9942f0460fc27a0d29f2f375fc883b772a68328d8e51",
+    "mutants/m2/systolic_top.sv": "a86f3fbb9dd7b9115f96e814a1c6c4216a1c7243bcef64661a67c53542ef81ab",
+    "mutants/m3/controller.sv": "f4aad50a70f4c59293523a52a7b827f859471187440fdafbe71b3222fc7d2cc0",
+    "mutants/m3/csr.sv": "6931f0ecbb5073dde9dfa16c065d9accfb0fa3f95bb028683e479aaf6b39d23d",
+    "mutants/m3/pe.sv": "06e52507b43a0d22544ecb4d8cf98bb1dcdf6364c1b899d8f408e7909e01d568",
+    "mutants/m3/systolic_array.sv": "699829fb7e8e9180b25d9942f0460fc27a0d29f2f375fc883b772a68328d8e51",
+    "mutants/m3/systolic_top.sv": "a86f3fbb9dd7b9115f96e814a1c6c4216a1c7243bcef64661a67c53542ef81ab",
+    "mutants/m4/controller.sv": "455a6bcdc55f3ed00c2a8ebe28e47c024d0e43925312e782fcf0b103ee4d30fa",
+    "mutants/m4/csr.sv": "0e4c3a5850874463d4b7b0c2c6f7d6dc8794442803ea8a8a11d9083764d535bc",
+    "mutants/m4/pe.sv": "06e52507b43a0d22544ecb4d8cf98bb1dcdf6364c1b899d8f408e7909e01d568",
+    "mutants/m4/systolic_array.sv": "699829fb7e8e9180b25d9942f0460fc27a0d29f2f375fc883b772a68328d8e51",
+    "mutants/m4/systolic_top.sv": "a86f3fbb9dd7b9115f96e814a1c6c4216a1c7243bcef64661a67c53542ef81ab",
+    "mutants/m5/controller.sv": "5eed52aae45fcf52854f2462ceb72d9d8d50084e870a201e6c938c6163e1f564",
+    "mutants/m5/csr.sv": "0e4c3a5850874463d4b7b0c2c6f7d6dc8794442803ea8a8a11d9083764d535bc",
+    "mutants/m5/pe.sv": "06e52507b43a0d22544ecb4d8cf98bb1dcdf6364c1b899d8f408e7909e01d568",
+    "mutants/m5/systolic_array.sv": "699829fb7e8e9180b25d9942f0460fc27a0d29f2f375fc883b772a68328d8e51",
+    "mutants/m5/systolic_top.sv": "a86f3fbb9dd7b9115f96e814a1c6c4216a1c7243bcef64661a67c53542ef81ab",
+    "mutants/m6/controller.sv": "f4aad50a70f4c59293523a52a7b827f859471187440fdafbe71b3222fc7d2cc0",
+    "mutants/m6/csr.sv": "e3b6416db936ad582338b63a7898cf298e5676502f3dd546397aa427e056ca60",
+    "mutants/m6/pe.sv": "06e52507b43a0d22544ecb4d8cf98bb1dcdf6364c1b899d8f408e7909e01d568",
+    "mutants/m6/systolic_array.sv": "699829fb7e8e9180b25d9942f0460fc27a0d29f2f375fc883b772a68328d8e51",
+    "mutants/m6/systolic_top.sv": "a86f3fbb9dd7b9115f96e814a1c6c4216a1c7243bcef64661a67c53542ef81ab",
+    "mutants/m7/controller.sv": "f4aad50a70f4c59293523a52a7b827f859471187440fdafbe71b3222fc7d2cc0",
+    "mutants/m7/csr.sv": "00ba475bd490ef84ccf1abac5995a05a16f1dd5b37d47c52cb9808e390b5e20a",
+    "mutants/m7/pe.sv": "06e52507b43a0d22544ecb4d8cf98bb1dcdf6364c1b899d8f408e7909e01d568",
+    "mutants/m7/systolic_array.sv": "699829fb7e8e9180b25d9942f0460fc27a0d29f2f375fc883b772a68328d8e51",
+    "mutants/m7/systolic_top.sv": "a86f3fbb9dd7b9115f96e814a1c6c4216a1c7243bcef64661a67c53542ef81ab",
+    "mutants/m8/controller.sv": "967c3a016cc55c18a7b249ca08bef69921ee2d03fd743b8e77a75f0e2c808a72",
+    "mutants/m8/csr.sv": "0e4c3a5850874463d4b7b0c2c6f7d6dc8794442803ea8a8a11d9083764d535bc",
+    "mutants/m8/pe.sv": "06e52507b43a0d22544ecb4d8cf98bb1dcdf6364c1b899d8f408e7909e01d568",
+    "mutants/m8/systolic_array.sv": "699829fb7e8e9180b25d9942f0460fc27a0d29f2f375fc883b772a68328d8e51",
+    "mutants/m8/systolic_top.sv": "a86f3fbb9dd7b9115f96e814a1c6c4216a1c7243bcef64661a67c53542ef81ab",
+    "mutants/m9/controller.sv": "f4aad50a70f4c59293523a52a7b827f859471187440fdafbe71b3222fc7d2cc0",
+    "mutants/m9/csr.sv": "0e4c3a5850874463d4b7b0c2c6f7d6dc8794442803ea8a8a11d9083764d535bc",
+    "mutants/m9/pe.sv": "06e52507b43a0d22544ecb4d8cf98bb1dcdf6364c1b899d8f408e7909e01d568",
+    "mutants/m9/systolic_array.sv": "699829fb7e8e9180b25d9942f0460fc27a0d29f2f375fc883b772a68328d8e51",
+    "mutants/m9/systolic_top.sv": "e0afc94eac4a4f610d06236674698ebf58a6e27ddeb6295ad68dde4e8549979f",
+    "rtl/controller.sv": "f4aad50a70f4c59293523a52a7b827f859471187440fdafbe71b3222fc7d2cc0",
+    "rtl/csr.sv": "0e4c3a5850874463d4b7b0c2c6f7d6dc8794442803ea8a8a11d9083764d535bc",
+    "rtl/pe.sv": "06e52507b43a0d22544ecb4d8cf98bb1dcdf6364c1b899d8f408e7909e01d568",
+    "rtl/systolic_array.sv": "699829fb7e8e9180b25d9942f0460fc27a0d29f2f375fc883b772a68328d8e51",
+    "rtl/systolic_top.sv": "a86f3fbb9dd7b9115f96e814a1c6c4216a1c7243bcef64661a67c53542ef81ab",
+    "runtime-evaluation.json": "b050e89d943ee773acde90d441a5713fb3717d217f08e1aabc2195213a04e1e7",
+    "solution/reference/flow/features.json": "d7ea2deaa6127b5d2dc44238a27d3bc823715b9b11302bc737c8c96e10c8894d",
+    "solution/reference/flow/features.md": "deff72027e8422a0c8379c53bf123565773dc88b5faa1504cab66adad4b5ded9",
+    "solution/reference/flow/testplan.json": "e5754972118b50a048e731bce1ff2412784493e20e038e11023af43f379d1621",
+    "solution/reference/flow/testplan.md": "5c71fc6b5717845e45a301135be26b7f715b8caa4e9711e4bd22ecaaf1a66512",
+    "solution/reference/model/model.sv": "9e497f602f236dbaa247a0d99b6edaa3862ccf72acb1d9fccf4bb0dba072aaa6",
+    "solution/reference/sources.f": "57d0a5d21e89ff6bed6095571a23e8a5acf6e3fa5a0331d171cec778f4b1927d",
+    "solution/reference/tb.sv": "fcfc05f1a2cec4f014292d0eec065438a0c70a870b31241f4b8d53328d766174",
+    "task.json": "805391b174b688736589267ffe5affd63b13210ceed09435ea72f2be85bd21c2",
+    "tests/feature_rubric.json": "061990c6ce73b375f06b7a6383a087b7dcc22a670e1176377bd6f2664e7582ad",
+    "tests/model_interface.json": "0aa0a0f043ea7a3b751e615d5714dfe7a8005d3e94aba6000d11ddebd5c949bc",
+    "tests/requirements.json": "cc2585a1b8ff1973bee64aeb5ea44b7536b40a4d76784513af0dccc55e0dc4aa",
+    "tests/testplan_rubric.json": "c22d960d6213c1046ea589f8588c38802f96d163fdb21397f97cb00ed1117ad0"
+  },
+  "scope": "Current task native three-seed independent input histories; output data only under golden native valid flags; validity flags always compared; unknown golden flags rejected",
+  "rows": [
+    {
+      "name": "seed1",
+      "seed": 1,
+      "profile": null,
+      "runtime": {
+        "inputs.txt": {
+          "file": "seed1/runtime/inputs.txt.gz",
+          "gzip": true,
+          "sha256": "34073f45c0e84e8a77332b946d5bf4e3c779b9bb43780f343740e78707234a8e",
+          "content_sha256": "72c1de6b3f25f043a1c4c3793037e9e2839916ae1a8972c034640b452101c4ea"
+        },
+        "samples.txt": {
+          "file": "seed1/runtime/samples.txt.gz",
+          "gzip": true,
+          "sha256": "9d12094f2f3f094d9a9a43f616d550626466ac103aa9e770e4ef8637b1cc6eef",
+          "content_sha256": "92e12779a587b559c85f1dbca89c8f716efc5bafb5adc29f037f439260375b21"
+        }
+      },
+      "trusted": {
+        "history.json": {
+          "file": "seed1/trusted/history.json.gz",
+          "gzip": true,
+          "sha256": "6cf24a08d5910c5b1c821e6346e4cfddc8072fa489bf6fda6c2e530acba15003",
+          "content_sha256": "ca153f5407a0396d2b8548ebeb2326739a48065c7a9cc39251c9f7a6627d9d3c"
+        },
+        "trusted-predictions.log": {
+          "file": "seed1/trusted/trusted-predictions.log.gz",
+          "gzip": true,
+          "sha256": "2a6c86a1246e5905b7c8fb124cc2bd626a1a37cf6642f794a7fbfec145111068",
+          "content_sha256": "f40f25bad2ff5326099e66d9e61c1e2d7782e00744671b3b9ec3e44d3690fafd"
+        }
+      },
+      "top": "replay_top",
+      "total_points": 4198,
+      "replay": {
+        "file": "seed1/replay.sv.gz",
+        "gzip": true,
+        "sha256": "ed5ed0c3e9fabe487cf956ba5f045cb73c91b494e678ca93af26766bdf9792f9",
+        "content_sha256": "7eccadbd76875bc1982bd72803717b021499e38777f286d8baa3eaf7b4de863e"
+      }
+    },
+    {
+      "name": "seed7",
+      "seed": 7,
+      "profile": null,
+      "runtime": {
+        "inputs.txt": {
+          "file": "seed7/runtime/inputs.txt.gz",
+          "gzip": true,
+          "sha256": "e72a0a3e9da63bb4ac4aeae5415495709b70fef4c0719b5203fa5878925fe041",
+          "content_sha256": "77cf7941142485d9771f42166910aad7f78908d245592b82f6863ada4e2f322a"
+        },
+        "samples.txt": {
+          "file": "seed7/runtime/samples.txt.gz",
+          "gzip": true,
+          "sha256": "9d12094f2f3f094d9a9a43f616d550626466ac103aa9e770e4ef8637b1cc6eef",
+          "content_sha256": "92e12779a587b559c85f1dbca89c8f716efc5bafb5adc29f037f439260375b21"
+        }
+      },
+      "trusted": {
+        "history.json": {
+          "file": "seed7/trusted/history.json.gz",
+          "gzip": true,
+          "sha256": "8091ce7e8b80f75980b387c554c018102213563acbac38ca3d038172cd165139",
+          "content_sha256": "a76820cdf1f5c4e5fd97cd869a4eadedb4c3c146dbf74097eb0b864f06932b25"
+        },
+        "trusted-predictions.log": {
+          "file": "seed7/trusted/trusted-predictions.log.gz",
+          "gzip": true,
+          "sha256": "77627abbe7b28011f22acb4979a2136b7c0947a5ca4150b43e6d7d4fa24ceb8f",
+          "content_sha256": "030c0e02b76829ee3b73d823fa18862e033a019dc3de0373eefbcedf77721fd8"
+        }
+      },
+      "top": "replay_top",
+      "total_points": 4198,
+      "replay": {
+        "file": "seed7/replay.sv.gz",
+        "gzip": true,
+        "sha256": "ed5ed0c3e9fabe487cf956ba5f045cb73c91b494e678ca93af26766bdf9792f9",
+        "content_sha256": "7eccadbd76875bc1982bd72803717b021499e38777f286d8baa3eaf7b4de863e"
+      }
+    },
+    {
+      "name": "seed42",
+      "seed": 42,
+      "profile": null,
+      "runtime": {
+        "inputs.txt": {
+          "file": "seed42/runtime/inputs.txt.gz",
+          "gzip": true,
+          "sha256": "e7ed28995f3d19b84b3b2a0f86b3e519a63330c0bc44874ba726d586b2340583",
+          "content_sha256": "e8e8e046bd33f49f55c0f987ea2ad2d514f7f94529e93b883c5f4a243f274d26"
+        },
+        "samples.txt": {
+          "file": "seed42/runtime/samples.txt.gz",
+          "gzip": true,
+          "sha256": "9d12094f2f3f094d9a9a43f616d550626466ac103aa9e770e4ef8637b1cc6eef",
+          "content_sha256": "92e12779a587b559c85f1dbca89c8f716efc5bafb5adc29f037f439260375b21"
+        }
+      },
+      "trusted": {
+        "history.json": {
+          "file": "seed42/trusted/history.json.gz",
+          "gzip": true,
+          "sha256": "d4cf2629f748d3e85f46d00c2d39f55cbe7c6c0ce54b0727298ec1d8be315fb4",
+          "content_sha256": "0ab04399d76528e23526d7d61ec7c17fce3d227bd67e7cac2a9b6f07a5ef08b7"
+        },
+        "trusted-predictions.log": {
+          "file": "seed42/trusted/trusted-predictions.log.gz",
+          "gzip": true,
+          "sha256": "ce9175285159a2a160ad292237cdb822ddb75663fe0c371710aae7e433665bff",
+          "content_sha256": "47f4dee98d054d1d0937bc46e1728b513c9370a73fd912ed868dcc3b3523dc75"
+        }
+      },
+      "top": "replay_top",
+      "total_points": 4198,
+      "replay": {
+        "file": "seed42/replay.sv.gz",
+        "gzip": true,
+        "sha256": "ed5ed0c3e9fabe487cf956ba5f045cb73c91b494e678ca93af26766bdf9792f9",
+        "content_sha256": "7eccadbd76875bc1982bd72803717b021499e38777f286d8baa3eaf7b4de863e"
+      }
+    }
+  ],
+  "comparators": {
+    "trusted_compare.py": {
+      "file": "comparators/trusted_compare.py",
+      "gzip": false,
+      "sha256": "60087a5955c89fb12439fef2dfb220478dc55ff5572fe33f8d256020e2bd145d",
+      "content_sha256": "60087a5955c89fb12439fef2dfb220478dc55ff5572fe33f8d256020e2bd145d"
+    },
+    "compare.py": {
+      "file": "comparators/compare.py",
+      "gzip": false,
+      "sha256": "ac11c7e9a3601b310ccce88052768db94f68c14de770ea230c673a2a334ec782",
+      "content_sha256": "ac11c7e9a3601b310ccce88052768db94f68c14de770ea230c673a2a334ec782"
+    }
+  },
+  "qualification": "MIGRATED_PENDING_FRESH_POSITIVE_AND_NEGATIVE_CONTROLS"
+}

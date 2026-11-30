@@ -29,14 +29,13 @@ module dvbench_model #(
     logic [31:0] payload [0:C_NUM_TAGS-1][0:C_DW_PER_TAG-1];
     integer lengths [0:C_NUM_TAGS-1];
     integer routes [0:C_NUM_TAGS-1];
-    integer ready_at [0:C_NUM_TAGS-1];
+    integer delay_left [0:C_NUM_TAGS-1];
     logic allocated [0:C_NUM_TAGS-1];
     logic final_done [0:C_NUM_TAGS-1];
     logic final_error [0:C_NUM_TAGS-1];
-    integer cycle_number = 0;
     integer head_tag = 0;
     integer cursor = 0;
-    integer eligible_cycle = 0;
+    integer output_gap = 0;
     integer emitted_words;
     integer route_index;
     integer channel_index;
@@ -52,19 +51,22 @@ module dvbench_model #(
         MAIN_DATA_EN = 0; SG_RX_DATA_EN = 0; SG_TX_DATA_EN = 0;
         MAIN_DONE = 0; MAIN_ERR = 0; SG_RX_DONE = 0; SG_RX_ERR = 0; SG_TX_DONE = 0; SG_TX_ERR = 0;
         for (slot_index = 0; slot_index < C_NUM_TAGS; slot_index = slot_index + 1) begin
-            allocated[slot_index] = 0; lengths[slot_index] = 0; ready_at[slot_index] = -1;
+            allocated[slot_index] = 0; lengths[slot_index] = 0; delay_left[slot_index] = -1;
         end
     end
 
     always @(posedge CLK) begin
-        cycle_number = cycle_number + 1;
+        // Bounded ages avoid an artificial signed history-length limit.
+        for (integer age_tag=0;age_tag<C_NUM_TAGS;age_tag=age_tag+1)
+            if(delay_left[age_tag]>0) delay_left[age_tag]=delay_left[age_tag]-1;
+        if(output_gap>0) output_gap=output_gap-1;
         MAIN_DATA_EN <= #1 0; SG_RX_DATA_EN <= #1 0; SG_TX_DATA_EN <= #1 0;
         MAIN_DONE <= #1 0; MAIN_ERR <= #1 0; SG_RX_DONE <= #1 0; SG_RX_ERR <= #1 0; SG_TX_DONE <= #1 0; SG_TX_ERR <= #1 0;
         if (RST) begin
             EXT_TAG <= #1 0; EXT_TAG_VALID <= #1 0;
-            head_tag = 0; cursor = 0; eligible_cycle = cycle_number;
+            head_tag = 0; cursor = 0; output_gap = 0;
             for (slot_index = 0; slot_index < C_NUM_TAGS; slot_index = slot_index + 1) begin
-                allocated[slot_index] = 0; lengths[slot_index] = 0; ready_at[slot_index] = -1;
+                allocated[slot_index] = 0; lengths[slot_index] = 0; delay_left[slot_index] = -1;
             end
         end else begin
             if (!route_initialized) begin
@@ -75,7 +77,7 @@ module dvbench_model #(
             if (INT_TAG_VALID && EXT_TAG_VALID) begin
                 routes[EXT_TAG] = INT_TAG;
                 allocated[EXT_TAG] = 1;
-                lengths[EXT_TAG] = 0; ready_at[EXT_TAG] = -1;
+                lengths[EXT_TAG] = 0; delay_left[EXT_TAG] = -1;
                 next_slot = (EXT_TAG + 1) % C_NUM_TAGS;
             end
             EXT_TAG <= #1 next_slot;
@@ -87,11 +89,11 @@ module dvbench_model #(
                         lengths[TAG] = lengths[TAG] + 1;
                     end
                 if (DONE || ERR) begin
-                    ready_at[TAG] = cycle_number + 10;
+                    delay_left[TAG] = 10;
                     final_done[TAG] = DONE; final_error[TAG] = ERR;
                 end
             end
-            if (ready_at[head_tag] >= 0 && cycle_number >= ready_at[head_tag] && cycle_number >= eligible_cycle) begin
+            if (delay_left[head_tag] == 0 && output_gap == 0) begin
                 emitted_words = lengths[head_tag] - cursor;
                 route_initialized = 1;
                 MAIN_DATA_EN <= #1 0; SG_RX_DATA_EN <= #1 0; SG_TX_DATA_EN <= #1 0;
@@ -118,8 +120,8 @@ module dvbench_model #(
                 end
                 cursor = cursor + emitted_words;
                 if (cursor == lengths[head_tag]) begin
-                    eligible_cycle = cycle_number + ((lengths[head_tag] <= C_PCI_DATA_WORD) ? 2 : 1);
-                    allocated[head_tag] = 0; ready_at[head_tag] = -1;
+                    output_gap = (lengths[head_tag] <= C_PCI_DATA_WORD) ? 2 : 1;
+                    allocated[head_tag] = 0; delay_left[head_tag] = -1;
                     head_tag = (head_tag + 1) % C_NUM_TAGS; cursor = 0;
                 end
             end

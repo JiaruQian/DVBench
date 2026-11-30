@@ -288,5 +288,39 @@
     "cpu_decode.sv",
     "cpu_hazard.sv",
     "cpu_register_file.sv"
-  ]
+  ],
+  "output_validity": {
+    "d_req_addr_o": {
+      "valid_port": "d_req_valid_o",
+      "equals": "1"
+    },
+    "d_req_write_o": {
+      "valid_port": "d_req_valid_o",
+      "equals": "1"
+    },
+    "d_req_wdata_o": {
+      "valid_port": "d_req_valid_o",
+      "equals": "1"
+    },
+    "d_req_wstrb_o": {
+      "valid_port": "d_req_valid_o",
+      "equals": "1"
+    },
+    "trap_cause_o": {
+      "valid_port": "trap_o",
+      "equals": "1"
+    },
+    "trap_badaddr_o": {
+      "valid_port": "trap_o",
+      "equals": "1"
+    },
+    "retire_pc_o": {
+      "valid_port": "retire_valid_o",
+      "equals": "1"
+    },
+    "retire_instruction_o": {
+      "valid_port": "retire_valid_o",
+      "equals": "1"
+    }
+  }
 }

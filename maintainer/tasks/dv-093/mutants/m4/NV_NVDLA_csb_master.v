@@ -1248,7 +1248,7 @@ assign core_resp_pvld = cfgrom_resp_valid |
 //////////////////////////////////////////////////////////////
 ///// functional point                                   /////
 //////////////////////////////////////////////////////////////
-//VCS coverage off
+
 `ifndef DISABLE_FUNCPOINT
   `ifdef ENABLE_FUNCPOINT
     reg funcpoint_cover_off;
@@ -1268,8 +1268,8 @@ assign core_resp_pvld = cfgrom_resp_valid |
     FUNCPOINT_csb_master__read_dummy_client__0_COV : cover property (csb_master__read_dummy_client__0_cov);
   `endif
 `endif
-//VCS coverage on
-//VCS coverage off
+
+
 `ifndef DISABLE_FUNCPOINT
   `ifdef ENABLE_FUNCPOINT
     property csb_master__posted_write_dummy_client__1_cov;
@@ -1281,8 +1281,8 @@ assign core_resp_pvld = cfgrom_resp_valid |
     FUNCPOINT_csb_master__posted_write_dummy_client__1_COV : cover property (csb_master__posted_write_dummy_client__1_cov);
   `endif
 `endif
-//VCS coverage on
-//VCS coverage off
+
+
 `ifndef DISABLE_FUNCPOINT
   `ifdef ENABLE_FUNCPOINT
     property csb_master__non_posted_dummy_client__2_cov;
@@ -1294,7 +1294,7 @@ assign core_resp_pvld = cfgrom_resp_valid |
     FUNCPOINT_csb_master__non_posted_dummy_client__2_COV : cover property (csb_master__non_posted_dummy_client__2_cov);
   `endif
 `endif
-//VCS coverage on
+
 ////////////////////////////////////////////////////////////////////////
 // Assertion //
 ////////////////////////////////////////////////////////////////////////
@@ -1326,7 +1326,7 @@ assign core_resp_pvld = cfgrom_resp_valid |
 `endif // SYNTHESIS
 `endif // FV_ASSERT_ON
 `ifndef SYNTHESIS
-// VCS coverage off
+
   nv_assert_no_x #(0,1,0,"No X's allowed on control signals") zzz_assert_no_x_2x (nvdla_core_clk, `ASSERT_RESET, 1'd1, (^(dummy_resp_valid_w))); // spyglass disable W504 SelfDeterminedExpr-ML 
   nv_assert_never #(0,0,"Error! core response fifo block!") zzz_assert_never_1x (nvdla_core_clk, `ASSERT_RESET, (core_resp_pvld & ~core_resp_prdy)); // spyglass disable W504 SelfDeterminedExpr-ML 
   nv_assert_zero_one_hot #(0,19,0,"Error! Multiple response!") zzz_assert_zero_one_hot_3x (nvdla_core_clk, `ASSERT_RESET, {cfgrom2csb_resp_valid,
@@ -1346,7 +1346,7 @@ assign core_resp_pvld = cfgrom_resp_valid |
                                                                                                                              cdp2csb_resp_valid,
                                                                                                                              rbk2csb_resp_valid,
                                                                                                                              dummy_resp_valid}); // spyglass disable W504 SelfDeterminedExpr-ML 
-// VCS coverage on
+
 `endif
 `undef ASSERT_RESET
 `endif // ASSERT_ON

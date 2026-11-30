@@ -2,7 +2,8 @@
 interface elevator_bus;
   logic clk=0; always #5 clk=~clk;
   logic rst=1;
-  logic [4:0] destinations=0;
+  logic [4:0] destinations=0, calls=0;
+  logic [2:0] directions=3'b111;
   logic [26:0] actual, predicted;
   event observe;
 endinterface
@@ -12,17 +13,19 @@ package dvbench_elevator_pkg;
   class elevator_transaction extends uvm_sequence_item;
     `uvm_object_utils(elevator_transaction)
     bit reset_pin;
-    bit [4:0] destinations;
+    bit [4:0] destinations, calls;
+    bit [2:0] directions;
     int cycles;
     function new(string name="elevator_transaction"); super.new(name); endfunction
   endclass
   class elevator_sequence extends uvm_sequence #(elevator_transaction);
     `uvm_object_utils(elevator_sequence)
     function new(string name="elevator_sequence"); super.new(name); endfunction
-    task send(bit reset_pin, bit [4:0] destinations, int cycles);
+    task send(bit reset_pin, bit [4:0] destinations, int cycles, bit[4:0] calls=0, bit[2:0] directions=3'b111);
       elevator_transaction transaction=elevator_transaction::type_id::create("transaction");
       start_item(transaction);
       transaction.reset_pin=reset_pin; transaction.destinations=destinations; transaction.cycles=cycles;
+      transaction.calls=calls; transaction.directions=directions;
       finish_item(transaction);
     endtask
     task body();
@@ -41,7 +44,59 @@ package dvbench_elevator_pkg;
       end else if(profile=="descent") begin
         send(1,5'b00010,1050000000);
         send(1,5'b00001,20000000);
-      end else `uvm_fatal("PROFILE","Missing explicit qualification profile")
+      end else if(profile=="ordinary_descent") begin
+        send(1,5'b00100,1520000000);
+        send(1,5'b00001,1050000000);
+      end else if(profile=="") begin
+        // Full default reference: native travel/return, insertion, external
+        // edge sampling and warm-reset history. No parameter or clock override.
+        send(1,5'b00010,1012001012);
+        send(1,5'b00001,1018001018);
+        send(0,0,4);
+        send(1,5'b10000,506000506);
+        send(1,5'b00100,2000000000);
+        send(1,0,1600000000);
+        // Return to floor 0, then offer floor 3 with each direction.
+        // Hold the downward insertion across departure from floor 4;
+        // the controller may refuse it while the previous stop is busy.
+        send(1,5'b00001,10000000,0,0);
+        send(1,5'b01000,20000000,0,3'b111);
+        send(1,5'b01000,600000000,0,3'b000);
+        send(1,5'b00001,1370000000,0,0);
+        send(1,0,2000000000,0,0);
+        // Direction-qualified request for floor 3 during upward movement.
+        send(0,0,4);
+        send(1,5'b10000,10000010,0,3'b111);
+        send(1,5'b01000,10000010,0,3'b111);
+        send(1,0,10000010,0,3'b111);
+        send(0,0,4);
+        send(1,0,10000010,5'b01000,3'b111);
+        send(1,0,10000010,0,3'b111);
+        send(1,0,10000010,5'b11111,3'b000);
+        send(0,0,4);
+        // No fresh request after reset: retained request history is compared.
+        send(1,0,10000010,0,3'b111);
+        // Short native dispatch histories exercise every cabin destination,
+        // priority combinations and direction inputs without changing timing.
+        for (int floor_index=0; floor_index<5; floor_index++) begin
+          send(0,0,4);
+          send(1,5'b00001<<floor_index,10000010,0,3'b111);
+        end
+        send(0,0,4);
+        send(1,5'b11111,10000010,0,3'b000);
+        send(0,0,4);
+        send(1,5'b11100,10000010,0,3'b101);
+        // Offer each external button independently. A lower-priority
+        // external pulse must not be hidden by the simultaneous floor-1 pulse.
+        for (int external_floor=0; external_floor<5; external_floor++) begin
+          send(0,0,4);
+          send(1,0,10000010,5'b00001<<external_floor,3'b111);
+          send(1,0,10000010,0,3'b111);
+          // Release/reassert after the four-stage debounce history drains.
+          send(1,0,10000010,5'b00001<<external_floor,3'b000);
+          send(1,0,10000010,0,3'b000);
+        end
+      end else `uvm_fatal("PROFILE","Unknown qualification profile")
       send(0,0,4);
     endtask
   endclass
@@ -57,7 +112,7 @@ package dvbench_elevator_pkg;
       forever begin
         seq_item_port.get_next_item(req);
         @(negedge bus.clk); #1;
-        bus.rst=req.reset_pin; bus.destinations=req.destinations;
+        bus.rst=req.reset_pin; bus.destinations=req.destinations; bus.calls=req.calls; bus.directions=req.directions;
         #1; if (initialized) ->bus.observe;
         #(time'(req.cycles)*10-5); ->bus.observe;
         initialized=1;
@@ -153,8 +208,8 @@ endpackage
 module dvbench_top;
   import uvm_pkg::*; import dvbench_elevator_pkg::*;
   elevator_bus bus();
-  top_module dut(.clk(bus.clk),.rst(bus.rst),.floor_0_p(1'b0),.floor_1_p(1'b0),.floor_2_p(1'b0),.floor_3_p(1'b0),.floor_4_p(1'b0),.floor_0_d(bus.destinations[0]),.floor_1_d(bus.destinations[1]),.floor_2_d(bus.destinations[2]),.floor_3_d(bus.destinations[3]),.floor_4_d(bus.destinations[4]),.direction_1(1'b1),.direction_2(1'b1),.direction_3(1'b1),.led_inside_4(bus.actual[26]),.led_inside_3(bus.actual[25]),.led_inside_2(bus.actual[24]),.led_inside_1(bus.actual[23]),.led_inside_0(bus.actual[22]),.led_outside_4(bus.actual[21]),.led_outside_3(bus.actual[20]),.led_outside_2(bus.actual[19]),.led_outside_1(bus.actual[18]),.led_outside_0(bus.actual[17]),.led_busy(bus.actual[16]),.a_out(bus.actual[15]),.b_out(bus.actual[14]),.c_out(bus.actual[13]),.d_out(bus.actual[12]),.e_out(bus.actual[11]),.f_out(bus.actual[10]),.g_out(bus.actual[9]),.p_out(bus.actual[8]),.an(bus.actual[7:0]));
-  dvbench_model predictor(.clk(bus.clk),.rst(bus.rst),.floor_0_p(1'b0),.floor_1_p(1'b0),.floor_2_p(1'b0),.floor_3_p(1'b0),.floor_4_p(1'b0),.floor_0_d(bus.destinations[0]),.floor_1_d(bus.destinations[1]),.floor_2_d(bus.destinations[2]),.floor_3_d(bus.destinations[3]),.floor_4_d(bus.destinations[4]),.direction_1(1'b1),.direction_2(1'b1),.direction_3(1'b1),.led_inside_4(bus.predicted[26]),.led_inside_3(bus.predicted[25]),.led_inside_2(bus.predicted[24]),.led_inside_1(bus.predicted[23]),.led_inside_0(bus.predicted[22]),.led_outside_4(bus.predicted[21]),.led_outside_3(bus.predicted[20]),.led_outside_2(bus.predicted[19]),.led_outside_1(bus.predicted[18]),.led_outside_0(bus.predicted[17]),.led_busy(bus.predicted[16]),.a_out(bus.predicted[15]),.b_out(bus.predicted[14]),.c_out(bus.predicted[13]),.d_out(bus.predicted[12]),.e_out(bus.predicted[11]),.f_out(bus.predicted[10]),.g_out(bus.predicted[9]),.p_out(bus.predicted[8]),.an(bus.predicted[7:0]));
+  top_module dut(.clk(bus.clk),.rst(bus.rst),.floor_0_p(bus.calls[0]),.floor_1_p(bus.calls[1]),.floor_2_p(bus.calls[2]),.floor_3_p(bus.calls[3]),.floor_4_p(bus.calls[4]),.floor_0_d(bus.destinations[0]),.floor_1_d(bus.destinations[1]),.floor_2_d(bus.destinations[2]),.floor_3_d(bus.destinations[3]),.floor_4_d(bus.destinations[4]),.direction_1(bus.directions[0]),.direction_2(bus.directions[1]),.direction_3(bus.directions[2]),.led_inside_4(bus.actual[26]),.led_inside_3(bus.actual[25]),.led_inside_2(bus.actual[24]),.led_inside_1(bus.actual[23]),.led_inside_0(bus.actual[22]),.led_outside_4(bus.actual[21]),.led_outside_3(bus.actual[20]),.led_outside_2(bus.actual[19]),.led_outside_1(bus.actual[18]),.led_outside_0(bus.actual[17]),.led_busy(bus.actual[16]),.a_out(bus.actual[15]),.b_out(bus.actual[14]),.c_out(bus.actual[13]),.d_out(bus.actual[12]),.e_out(bus.actual[11]),.f_out(bus.actual[10]),.g_out(bus.actual[9]),.p_out(bus.actual[8]),.an(bus.actual[7:0]));
+  dvbench_model predictor(.clk(bus.clk),.rst(bus.rst),.floor_0_p(bus.calls[0]),.floor_1_p(bus.calls[1]),.floor_2_p(bus.calls[2]),.floor_3_p(bus.calls[3]),.floor_4_p(bus.calls[4]),.floor_0_d(bus.destinations[0]),.floor_1_d(bus.destinations[1]),.floor_2_d(bus.destinations[2]),.floor_3_d(bus.destinations[3]),.floor_4_d(bus.destinations[4]),.direction_1(bus.directions[0]),.direction_2(bus.directions[1]),.direction_3(bus.directions[2]),.led_inside_4(bus.predicted[26]),.led_inside_3(bus.predicted[25]),.led_inside_2(bus.predicted[24]),.led_inside_1(bus.predicted[23]),.led_inside_0(bus.predicted[22]),.led_outside_4(bus.predicted[21]),.led_outside_3(bus.predicted[20]),.led_outside_2(bus.predicted[19]),.led_outside_1(bus.predicted[18]),.led_outside_0(bus.predicted[17]),.led_busy(bus.predicted[16]),.a_out(bus.predicted[15]),.b_out(bus.predicted[14]),.c_out(bus.predicted[13]),.d_out(bus.predicted[12]),.e_out(bus.predicted[11]),.f_out(bus.predicted[10]),.g_out(bus.predicted[9]),.p_out(bus.predicted[8]),.an(bus.predicted[7:0]));
   initial begin uvm_config_db#(virtual elevator_bus)::set(null,"*","bus",bus); run_test("dvbench_test"); end
-  initial begin #12000000000; `uvm_fatal("WATCHDOG","early history failed to drain") end
+  initial begin #120000000000; `uvm_fatal("WATCHDOG","full native history failed to drain") end
 endmodule

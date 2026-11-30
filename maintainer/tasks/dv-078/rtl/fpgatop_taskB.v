@@ -12,7 +12,8 @@ module fpgatop_taskB #(
     output reg  [15:0] leds
 );
 
-    reg [27:0] counter = 0;
+    localparam COUNTER_BITS = CPU_HALF_PERIOD > 1 ? $clog2(CPU_HALF_PERIOD) : 1;
+    reg [COUNTER_BITS-1:0] counter = 0;
     reg slow_clk = 0;
     initial begin
         if (CPU_HALF_PERIOD < 1 || CPU_HALF_PERIOD > 268_435_456)
@@ -33,15 +34,12 @@ module fpgatop_taskB #(
         end
     end
 
-    wire [15:0] cpu_leds;
 
     TopLevelProcessor #(
         .MEMFILE(MEMFILE)
     ) cpu (
         .clk(slow_clk),
-        .rst(rst),
-        .sw(sw),
-        .leds(cpu_leds)
+        .rst(rst)
     );
 
     wire [4:0]  rd = cpu.rd;
@@ -49,10 +47,10 @@ module fpgatop_taskB #(
     wire regwrite = cpu.RegWrite;
     wire lui = cpu.Lui;
 
-    reg [15:0] display_data;
+    reg [12:0] display_data;
 
-    reg [3:0] rd_tens;
-    reg [3:0] rd_ones;
+    reg [1:0] rd_tens;
+    reg [2:0] rd_ones;
 
     reg blt_flag;
     reg bge_flag;
@@ -79,7 +77,7 @@ module fpgatop_taskB #(
     //leds map branhc, jup, jalr, if blt, bge wastaken and fail
     always @(posedge slow_clk or posedge rst) begin
         if (rst) begin
-            display_data <= 16'h0000;
+            display_data <= 13'h0000;
             leds  <= 16'h0000;
             blt_flag <= 1'b0;
             bge_flag   <= 1'b0;
@@ -88,14 +86,11 @@ module fpgatop_taskB #(
         else begin
             if (regwrite && rd != 5'd0) begin
                 if (lui) begin
-                    display_data <= wdata[15:0];
+                    display_data <= {wdata[15], wdata[14], wdata[12], wdata[10:8], wdata[6:0]};
                 end
                 else begin
                     display_data <= {
-                        rd_tens,
-                        rd_ones,
-                        wdata[7:4],
-                        wdata[3:0]
+                        1'b0, 1'b0, rd_tens[0], rd_ones[2:0], wdata[6:0]
                     };
                 end
             end
@@ -128,7 +123,7 @@ module fpgatop_taskB #(
 
     seven_seg ssd (
         .clk(clk),
-        .data(display_data),
+        .data({display_data[12],display_data[11],display_data[12],display_data[10],display_data[12],display_data[9:7],display_data[12],display_data[6:0]}),
         .seg(seg),
         .an(an)
     );

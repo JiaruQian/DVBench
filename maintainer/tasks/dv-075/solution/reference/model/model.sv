@@ -15,8 +15,8 @@ module dvbench_model #(
  byte unsigned bytes_q[$];
  int wp,rp,rs1,rs2,ws1,ws2;
  bit full,empty,busy,stage_valid,stage_last,tail;
- int phase,remain,fetch,words,index,off,nb,phase_next;
- logic [LENGTH_BITS-1:0] span;
+ int phase,remain,fetch,words,index,off,phase_next;
+ logic [LENGTH_BITS-1:0] span,nb;
  bit [3:0] mask;
  int wn,rn,oldwp,oldrp,newsize,take;
  bit accept,consume,reload,final_input,oldtail,oldvalid,oldlast;

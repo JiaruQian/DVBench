@@ -141,16 +141,20 @@ the IP headers, and transmits the complete IP payload on an AXI interface.
     // bus width assertions
     parameter BYTE_LANES = KEEP_ENABLE ? KEEP_WIDTH : 1;
 
-    initial begin
-        if (DATA_WIDTH < 64) begin
-            $error("Error: AXIS data with too small, minimum value is 64 bits");
+    generate
+if (DATA_WIDTH < 64) begin : invalid_config_0
+ initial begin
+ $error("Error: AXIS data with too small, minimum value is 64 bits");
             $finish;
-        end
-        if (BYTE_LANES * 8 != DATA_WIDTH) begin
-            $error("Error: AXI stream interface requires byte (8-bit) granularity (instance %m)");
+ end
+end
+if (BYTE_LANES * 8 != DATA_WIDTH) begin : invalid_config_1
+ initial begin
+ $error("Error: AXI stream interface requires byte (8-bit) granularity (instance %m)");
             $finish;
-        end
-    end
+ end
+end
+endgenerate
 
     parameter HEADER_FIFO_ADDR_WIDTH = $clog2(HEADER_FIFO_DEPTH);
 
@@ -456,14 +460,7 @@ the IP headers, and transmits the complete IP payload on an AXI interface.
                     state_next = STATE_IDLE;
                 end
             end
-            STATE_WAIT_PAYLOAD: begin
-                if (s_ip_payload_axis_tready && s_ip_payload_axis_tvalid && s_ip_payload_axis_tlast) begin
-                    hdr_valid_next = 1;
-                    state_next = STATE_IDLE;
-                end else begin
-                    state_next = STATE_WAIT_PAYLOAD;
-                end
-            end
+            // state_reg is initialized IDLE and never assigned; WAIT is unreachable.
         endcase
 
 

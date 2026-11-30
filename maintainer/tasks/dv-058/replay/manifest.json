@@ -1,0 +1,364 @@
+{
+  "task_id": "dv-058",
+  "source_version": "d058-v1",
+  "source_index_sha256": "d7027d30f3316ec7bf7ee99170618c1103534acdb7a36e3b48969e361a8144e9",
+  "task_files": {
+    "mutants/m1/emboss.v": "92012c25ec379fce933fcb5546eeb1db6a9b9bbc1c349c21f64c1d3e6e2ab864",
+    "mutants/m1/font_rom.v": "1e1a9a61ec9f6f018cbc2cff634f3ee593b5837fb14a4959f06735e05db0c73d",
+    "mutants/m1/gaussian_blur.v": "cb9e7a52b949e9b7d219647b446d9553461bbdc271a23422789201e3a5414025",
+    "mutants/m1/greyscale.v": "e39c99d19829d52e4d12cd58544acc4b49d20f2fcf4a0e759d6b66e4057562b7",
+    "mutants/m1/line_buffer.v": "61e4b1511be20884439b95523cd278927b891e99e5e456f5216f0f1a6d62ed63",
+    "mutants/m1/negative.v": "091db66c06413b4df7ecd41871c1791b0786bfb8603f174bcb7f7bee22292856",
+    "mutants/m1/sharpen.v": "89b7d6b0e8255d7b86db611b15f62a38d392f92080e63a74ec57587c76a410e8",
+    "mutants/m1/sobel.v": "cf7a28ce5753f8289b0e59ba0531886dae371d55f17405799d5852a805373b01",
+    "mutants/m1/text_overlay.v": "ee05ff95f720549ca6031325dc6d5b94d10adcc001863f877841b85aba3ffe92",
+    "mutants/m1/threshold.v": "797d3215d3752196a91fbb75d7d488e89cc99a1627d79352428f3ea08a194212",
+    "mutants/m1/video_filter_top.v": "420ef2e2c12e4676609fea7acd5091ec638631a8f3aabae768d1341c30b5d3e5",
+    "mutants/m1/window_generator.v": "83b18c56549af3dec3ef3e4eab25ab950fdd80a130a76f452a40bbe9530d8718",
+    "mutants/m10/emboss.v": "92012c25ec379fce933fcb5546eeb1db6a9b9bbc1c349c21f64c1d3e6e2ab864",
+    "mutants/m10/font_rom.v": "1e1a9a61ec9f6f018cbc2cff634f3ee593b5837fb14a4959f06735e05db0c73d",
+    "mutants/m10/gaussian_blur.v": "cb9e7a52b949e9b7d219647b446d9553461bbdc271a23422789201e3a5414025",
+    "mutants/m10/greyscale.v": "e39c99d19829d52e4d12cd58544acc4b49d20f2fcf4a0e759d6b66e4057562b7",
+    "mutants/m10/line_buffer.v": "61e4b1511be20884439b95523cd278927b891e99e5e456f5216f0f1a6d62ed63",
+    "mutants/m10/negative.v": "091db66c06413b4df7ecd41871c1791b0786bfb8603f174bcb7f7bee22292856",
+    "mutants/m10/sharpen.v": "5fe5acf6a02850b56057c11d8c5e0c897f976b3e0fcf3313e8365b04032a4ec0",
+    "mutants/m10/sobel.v": "cf7a28ce5753f8289b0e59ba0531886dae371d55f17405799d5852a805373b01",
+    "mutants/m10/text_overlay.v": "ee05ff95f720549ca6031325dc6d5b94d10adcc001863f877841b85aba3ffe92",
+    "mutants/m10/threshold.v": "797d3215d3752196a91fbb75d7d488e89cc99a1627d79352428f3ea08a194212",
+    "mutants/m10/video_filter_top.v": "0a53998763bd42f818bedc5d4cb4102104c63c2fd0419153fc9d9e6e29c280a9",
+    "mutants/m10/window_generator.v": "83b18c56549af3dec3ef3e4eab25ab950fdd80a130a76f452a40bbe9530d8718",
+    "mutants/m2/emboss.v": "92012c25ec379fce933fcb5546eeb1db6a9b9bbc1c349c21f64c1d3e6e2ab864",
+    "mutants/m2/font_rom.v": "1e1a9a61ec9f6f018cbc2cff634f3ee593b5837fb14a4959f06735e05db0c73d",
+    "mutants/m2/gaussian_blur.v": "cb9e7a52b949e9b7d219647b446d9553461bbdc271a23422789201e3a5414025",
+    "mutants/m2/greyscale.v": "9ebb903528da633da3dbc7ee0194072b7179b02f022745173b00dcd5146f8f30",
+    "mutants/m2/line_buffer.v": "61e4b1511be20884439b95523cd278927b891e99e5e456f5216f0f1a6d62ed63",
+    "mutants/m2/negative.v": "091db66c06413b4df7ecd41871c1791b0786bfb8603f174bcb7f7bee22292856",
+    "mutants/m2/sharpen.v": "89b7d6b0e8255d7b86db611b15f62a38d392f92080e63a74ec57587c76a410e8",
+    "mutants/m2/sobel.v": "cf7a28ce5753f8289b0e59ba0531886dae371d55f17405799d5852a805373b01",
+    "mutants/m2/text_overlay.v": "ee05ff95f720549ca6031325dc6d5b94d10adcc001863f877841b85aba3ffe92",
+    "mutants/m2/threshold.v": "797d3215d3752196a91fbb75d7d488e89cc99a1627d79352428f3ea08a194212",
+    "mutants/m2/video_filter_top.v": "0a53998763bd42f818bedc5d4cb4102104c63c2fd0419153fc9d9e6e29c280a9",
+    "mutants/m2/window_generator.v": "83b18c56549af3dec3ef3e4eab25ab950fdd80a130a76f452a40bbe9530d8718",
+    "mutants/m3/emboss.v": "92012c25ec379fce933fcb5546eeb1db6a9b9bbc1c349c21f64c1d3e6e2ab864",
+    "mutants/m3/font_rom.v": "1e1a9a61ec9f6f018cbc2cff634f3ee593b5837fb14a4959f06735e05db0c73d",
+    "mutants/m3/gaussian_blur.v": "67a63be668cc72f0b123256797a13865c1d40c31e5b0114df3f939771568bbae",
+    "mutants/m3/greyscale.v": "e39c99d19829d52e4d12cd58544acc4b49d20f2fcf4a0e759d6b66e4057562b7",
+    "mutants/m3/line_buffer.v": "61e4b1511be20884439b95523cd278927b891e99e5e456f5216f0f1a6d62ed63",
+    "mutants/m3/negative.v": "091db66c06413b4df7ecd41871c1791b0786bfb8603f174bcb7f7bee22292856",
+    "mutants/m3/sharpen.v": "89b7d6b0e8255d7b86db611b15f62a38d392f92080e63a74ec57587c76a410e8",
+    "mutants/m3/sobel.v": "cf7a28ce5753f8289b0e59ba0531886dae371d55f17405799d5852a805373b01",
+    "mutants/m3/text_overlay.v": "ee05ff95f720549ca6031325dc6d5b94d10adcc001863f877841b85aba3ffe92",
+    "mutants/m3/threshold.v": "797d3215d3752196a91fbb75d7d488e89cc99a1627d79352428f3ea08a194212",
+    "mutants/m3/video_filter_top.v": "0a53998763bd42f818bedc5d4cb4102104c63c2fd0419153fc9d9e6e29c280a9",
+    "mutants/m3/window_generator.v": "83b18c56549af3dec3ef3e4eab25ab950fdd80a130a76f452a40bbe9530d8718",
+    "mutants/m4/emboss.v": "92012c25ec379fce933fcb5546eeb1db6a9b9bbc1c349c21f64c1d3e6e2ab864",
+    "mutants/m4/font_rom.v": "1e1a9a61ec9f6f018cbc2cff634f3ee593b5837fb14a4959f06735e05db0c73d",
+    "mutants/m4/gaussian_blur.v": "cb9e7a52b949e9b7d219647b446d9553461bbdc271a23422789201e3a5414025",
+    "mutants/m4/greyscale.v": "e39c99d19829d52e4d12cd58544acc4b49d20f2fcf4a0e759d6b66e4057562b7",
+    "mutants/m4/line_buffer.v": "61e4b1511be20884439b95523cd278927b891e99e5e456f5216f0f1a6d62ed63",
+    "mutants/m4/negative.v": "091db66c06413b4df7ecd41871c1791b0786bfb8603f174bcb7f7bee22292856",
+    "mutants/m4/sharpen.v": "89b7d6b0e8255d7b86db611b15f62a38d392f92080e63a74ec57587c76a410e8",
+    "mutants/m4/sobel.v": "cf7a28ce5753f8289b0e59ba0531886dae371d55f17405799d5852a805373b01",
+    "mutants/m4/text_overlay.v": "ee05ff95f720549ca6031325dc6d5b94d10adcc001863f877841b85aba3ffe92",
+    "mutants/m4/threshold.v": "797d3215d3752196a91fbb75d7d488e89cc99a1627d79352428f3ea08a194212",
+    "mutants/m4/video_filter_top.v": "8dd89ada14a2699d4e8a8026492e61d50622be9c89dde3f4a0f68f94fd8c1113",
+    "mutants/m4/window_generator.v": "83b18c56549af3dec3ef3e4eab25ab950fdd80a130a76f452a40bbe9530d8718",
+    "mutants/m5/emboss.v": "92012c25ec379fce933fcb5546eeb1db6a9b9bbc1c349c21f64c1d3e6e2ab864",
+    "mutants/m5/font_rom.v": "1e1a9a61ec9f6f018cbc2cff634f3ee593b5837fb14a4959f06735e05db0c73d",
+    "mutants/m5/gaussian_blur.v": "cb9e7a52b949e9b7d219647b446d9553461bbdc271a23422789201e3a5414025",
+    "mutants/m5/greyscale.v": "e39c99d19829d52e4d12cd58544acc4b49d20f2fcf4a0e759d6b66e4057562b7",
+    "mutants/m5/line_buffer.v": "61e4b1511be20884439b95523cd278927b891e99e5e456f5216f0f1a6d62ed63",
+    "mutants/m5/negative.v": "091db66c06413b4df7ecd41871c1791b0786bfb8603f174bcb7f7bee22292856",
+    "mutants/m5/sharpen.v": "89b7d6b0e8255d7b86db611b15f62a38d392f92080e63a74ec57587c76a410e8",
+    "mutants/m5/sobel.v": "cf7a28ce5753f8289b0e59ba0531886dae371d55f17405799d5852a805373b01",
+    "mutants/m5/text_overlay.v": "ee05ff95f720549ca6031325dc6d5b94d10adcc001863f877841b85aba3ffe92",
+    "mutants/m5/threshold.v": "c3e861ee1ec164d88d7fa0d1051e2f95acfc7402f3d78b5357e651701619c2d3",
+    "mutants/m5/video_filter_top.v": "0a53998763bd42f818bedc5d4cb4102104c63c2fd0419153fc9d9e6e29c280a9",
+    "mutants/m5/window_generator.v": "83b18c56549af3dec3ef3e4eab25ab950fdd80a130a76f452a40bbe9530d8718",
+    "mutants/m6/emboss.v": "92012c25ec379fce933fcb5546eeb1db6a9b9bbc1c349c21f64c1d3e6e2ab864",
+    "mutants/m6/font_rom.v": "1e1a9a61ec9f6f018cbc2cff634f3ee593b5837fb14a4959f06735e05db0c73d",
+    "mutants/m6/gaussian_blur.v": "cb9e7a52b949e9b7d219647b446d9553461bbdc271a23422789201e3a5414025",
+    "mutants/m6/greyscale.v": "e39c99d19829d52e4d12cd58544acc4b49d20f2fcf4a0e759d6b66e4057562b7",
+    "mutants/m6/line_buffer.v": "61e4b1511be20884439b95523cd278927b891e99e5e456f5216f0f1a6d62ed63",
+    "mutants/m6/negative.v": "091db66c06413b4df7ecd41871c1791b0786bfb8603f174bcb7f7bee22292856",
+    "mutants/m6/sharpen.v": "89b7d6b0e8255d7b86db611b15f62a38d392f92080e63a74ec57587c76a410e8",
+    "mutants/m6/sobel.v": "cf7a28ce5753f8289b0e59ba0531886dae371d55f17405799d5852a805373b01",
+    "mutants/m6/text_overlay.v": "ee05ff95f720549ca6031325dc6d5b94d10adcc001863f877841b85aba3ffe92",
+    "mutants/m6/threshold.v": "797d3215d3752196a91fbb75d7d488e89cc99a1627d79352428f3ea08a194212",
+    "mutants/m6/video_filter_top.v": "3dc057df474f387745923983a0a1a5e6aedda377df65d7a7342c44da850800c5",
+    "mutants/m6/window_generator.v": "83b18c56549af3dec3ef3e4eab25ab950fdd80a130a76f452a40bbe9530d8718",
+    "mutants/m7/emboss.v": "92012c25ec379fce933fcb5546eeb1db6a9b9bbc1c349c21f64c1d3e6e2ab864",
+    "mutants/m7/font_rom.v": "1e1a9a61ec9f6f018cbc2cff634f3ee593b5837fb14a4959f06735e05db0c73d",
+    "mutants/m7/gaussian_blur.v": "cb9e7a52b949e9b7d219647b446d9553461bbdc271a23422789201e3a5414025",
+    "mutants/m7/greyscale.v": "e39c99d19829d52e4d12cd58544acc4b49d20f2fcf4a0e759d6b66e4057562b7",
+    "mutants/m7/line_buffer.v": "61e4b1511be20884439b95523cd278927b891e99e5e456f5216f0f1a6d62ed63",
+    "mutants/m7/negative.v": "091db66c06413b4df7ecd41871c1791b0786bfb8603f174bcb7f7bee22292856",
+    "mutants/m7/sharpen.v": "89b7d6b0e8255d7b86db611b15f62a38d392f92080e63a74ec57587c76a410e8",
+    "mutants/m7/sobel.v": "cf7a28ce5753f8289b0e59ba0531886dae371d55f17405799d5852a805373b01",
+    "mutants/m7/text_overlay.v": "ee05ff95f720549ca6031325dc6d5b94d10adcc001863f877841b85aba3ffe92",
+    "mutants/m7/threshold.v": "797d3215d3752196a91fbb75d7d488e89cc99a1627d79352428f3ea08a194212",
+    "mutants/m7/video_filter_top.v": "f19aef78a0cd35d959b8bd729a6fad70b285f02c1137f1739c238df2b7de3324",
+    "mutants/m7/window_generator.v": "83b18c56549af3dec3ef3e4eab25ab950fdd80a130a76f452a40bbe9530d8718",
+    "mutants/m8/emboss.v": "92012c25ec379fce933fcb5546eeb1db6a9b9bbc1c349c21f64c1d3e6e2ab864",
+    "mutants/m8/font_rom.v": "1e1a9a61ec9f6f018cbc2cff634f3ee593b5837fb14a4959f06735e05db0c73d",
+    "mutants/m8/gaussian_blur.v": "cb9e7a52b949e9b7d219647b446d9553461bbdc271a23422789201e3a5414025",
+    "mutants/m8/greyscale.v": "e39c99d19829d52e4d12cd58544acc4b49d20f2fcf4a0e759d6b66e4057562b7",
+    "mutants/m8/line_buffer.v": "61e4b1511be20884439b95523cd278927b891e99e5e456f5216f0f1a6d62ed63",
+    "mutants/m8/negative.v": "091db66c06413b4df7ecd41871c1791b0786bfb8603f174bcb7f7bee22292856",
+    "mutants/m8/sharpen.v": "89b7d6b0e8255d7b86db611b15f62a38d392f92080e63a74ec57587c76a410e8",
+    "mutants/m8/sobel.v": "cf7a28ce5753f8289b0e59ba0531886dae371d55f17405799d5852a805373b01",
+    "mutants/m8/text_overlay.v": "ee05ff95f720549ca6031325dc6d5b94d10adcc001863f877841b85aba3ffe92",
+    "mutants/m8/threshold.v": "797d3215d3752196a91fbb75d7d488e89cc99a1627d79352428f3ea08a194212",
+    "mutants/m8/video_filter_top.v": "9992a4dc6c6c7f34dbf250e51f6cd91602c2485be65df52fc209ce6905656a32",
+    "mutants/m8/window_generator.v": "83b18c56549af3dec3ef3e4eab25ab950fdd80a130a76f452a40bbe9530d8718",
+    "mutants/m9/emboss.v": "92012c25ec379fce933fcb5546eeb1db6a9b9bbc1c349c21f64c1d3e6e2ab864",
+    "mutants/m9/font_rom.v": "1e1a9a61ec9f6f018cbc2cff634f3ee593b5837fb14a4959f06735e05db0c73d",
+    "mutants/m9/gaussian_blur.v": "cb9e7a52b949e9b7d219647b446d9553461bbdc271a23422789201e3a5414025",
+    "mutants/m9/greyscale.v": "e39c99d19829d52e4d12cd58544acc4b49d20f2fcf4a0e759d6b66e4057562b7",
+    "mutants/m9/line_buffer.v": "61e4b1511be20884439b95523cd278927b891e99e5e456f5216f0f1a6d62ed63",
+    "mutants/m9/negative.v": "df6f9f6d46b16324064711c85635938c50e52444376f7be5f6271d7c040d8b51",
+    "mutants/m9/sharpen.v": "89b7d6b0e8255d7b86db611b15f62a38d392f92080e63a74ec57587c76a410e8",
+    "mutants/m9/sobel.v": "cf7a28ce5753f8289b0e59ba0531886dae371d55f17405799d5852a805373b01",
+    "mutants/m9/text_overlay.v": "ee05ff95f720549ca6031325dc6d5b94d10adcc001863f877841b85aba3ffe92",
+    "mutants/m9/threshold.v": "797d3215d3752196a91fbb75d7d488e89cc99a1627d79352428f3ea08a194212",
+    "mutants/m9/video_filter_top.v": "0a53998763bd42f818bedc5d4cb4102104c63c2fd0419153fc9d9e6e29c280a9",
+    "mutants/m9/window_generator.v": "83b18c56549af3dec3ef3e4eab25ab950fdd80a130a76f452a40bbe9530d8718",
+    "rtl/emboss.v": "92012c25ec379fce933fcb5546eeb1db6a9b9bbc1c349c21f64c1d3e6e2ab864",
+    "rtl/font_rom.v": "1e1a9a61ec9f6f018cbc2cff634f3ee593b5837fb14a4959f06735e05db0c73d",
+    "rtl/gaussian_blur.v": "cb9e7a52b949e9b7d219647b446d9553461bbdc271a23422789201e3a5414025",
+    "rtl/greyscale.v": "e39c99d19829d52e4d12cd58544acc4b49d20f2fcf4a0e759d6b66e4057562b7",
+    "rtl/line_buffer.v": "61e4b1511be20884439b95523cd278927b891e99e5e456f5216f0f1a6d62ed63",
+    "rtl/negative.v": "091db66c06413b4df7ecd41871c1791b0786bfb8603f174bcb7f7bee22292856",
+    "rtl/sharpen.v": "89b7d6b0e8255d7b86db611b15f62a38d392f92080e63a74ec57587c76a410e8",
+    "rtl/sobel.v": "cf7a28ce5753f8289b0e59ba0531886dae371d55f17405799d5852a805373b01",
+    "rtl/text_overlay.v": "ee05ff95f720549ca6031325dc6d5b94d10adcc001863f877841b85aba3ffe92",
+    "rtl/threshold.v": "797d3215d3752196a91fbb75d7d488e89cc99a1627d79352428f3ea08a194212",
+    "rtl/video_filter_top.v": "0a53998763bd42f818bedc5d4cb4102104c63c2fd0419153fc9d9e6e29c280a9",
+    "rtl/window_generator.v": "83b18c56549af3dec3ef3e4eab25ab950fdd80a130a76f452a40bbe9530d8718",
+    "runtime-evaluation.json": "b050e89d943ee773acde90d441a5713fb3717d217f08e1aabc2195213a04e1e7",
+    "solution/reference/flow/features.json": "c0cd1c8887b56952cce1c46dfb7e3dfdce3529f8dc9e64a0dfda357f5ed6b30f",
+    "solution/reference/flow/features.md": "e13d36fa693b9650413fdcd0d526522c6d9e15b438c72fae6cc35e90eb0192ef",
+    "solution/reference/flow/testplan.json": "23c83fffb9af0be52ea9a3a3d3e053ff2dbce82ae4f7138ed2f7bfac843f6d8d",
+    "solution/reference/flow/testplan.md": "71dc746e5c3a794055477b2bf2ebf6c6755313fa31f6be1b8984b6b3f40e020e",
+    "solution/reference/model/model.sv": "158731b56daa52d34ba58cb8eaad55fccd11568d5a0ea55479cccc2c4f21d55f",
+    "solution/reference/sources.f": "f590f745490675c47430d163f3049e206cefc6dbc6d61969f7a9a7d9880a6de2",
+    "solution/reference/tb_top.sv": "a5117ebfe9d19b2346a5de2554f071934ac9d646ed09076408c8bc982fde2a5b",
+    "solution/reference/video_if.sv": "01a0e9173683c90b02932c8df48e7d7f57d1b510f4a33e9fd491579c5fb5c0d9",
+    "solution/reference/video_pkg.sv": "5f1858095dcb7455faea7e04550acaea72353f661ebd9dd0c073fcf78608d362",
+    "task.json": "bf0c00894c4ba0e62f00af5166cc9b17e76f32d96d63a2e4051a2b5981f9b7f5",
+    "tests/feature_rubric.json": "d578dbaa6b281fd0151e3d0524fd478a29d4fcc9c66c253dbd7d871cd7cedcc5",
+    "tests/model_interface.json": "d871550dfb1f9cc93c64b5f5f4515bc801a4d11a64f551140124216168f56788",
+    "tests/requirements.json": "4f1ff70e51bc8e55b6dcdd30e87ba61b29852a6b8b2fb65b7eeb296c0bc4c6d8",
+    "tests/testplan_rubric.json": "af977f93af1df84052e33ad9705a28828c15860e19ce3939ea051f744050ab1f"
+  },
+  "scope": "All113258958 native samples across3distinct input histories. Exact raw four-state equality; no masks, sample thinning, profile or seed reduction. Trusted model logs are hash-bound and independently equal to current captured RTL on every sample.",
+  "rows": [
+    {
+      "name": "seed1",
+      "seed": 1,
+      "profile": null,
+      "runtime": {
+        "inputs.txt": {
+          "gzip": true,
+          "sha256": "936a444d0704f2ec73ef09bc70fd0004d4fcf1a14a3c1c3051b6f627bc6861b7",
+          "content_sha256": "56f947d3fe73a3e4dcb6e6e1378ff142227a9767622002a2da5aad9637431e97",
+          "chunks": [
+            {
+              "file": "seed1/runtime/inputs.txt.gz.part0",
+              "sha256": "619f76aabada10bc9fa34b3c8add535fe0667a98e9fcb1981d48ac367134ae18"
+            },
+            {
+              "file": "seed1/runtime/inputs.txt.gz.part1",
+              "sha256": "a259121d31d8bff27724764011c614bce58a90e832295ea434d2c14254fd8532"
+            },
+            {
+              "file": "seed1/runtime/inputs.txt.gz.part2",
+              "sha256": "c304508dd33030809849b48f8ad583d5575cbbc2ba9e1a50969dfba674f2fdbe"
+            }
+          ]
+        },
+        "samples.txt": {
+          "gzip": true,
+          "sha256": "b6164b300bce9cb77e7d3396e4b8f2a7ddd39b3efa8022e26109d1ea84a2207a",
+          "content_sha256": "e92a60cdbdc539bd31fe8550c58f511730a9a59f701e4a6457a220150ee52e57",
+          "chunks": [
+            {
+              "file": "seed1/runtime/samples.txt.gz.part0",
+              "sha256": "05640f069fb04c5e1c72360087f4e828d25c27ea38109270e5a006cfba445252"
+            },
+            {
+              "file": "seed1/runtime/samples.txt.gz.part1",
+              "sha256": "ba1f7e816a530b4868a21f7ac46b084e5af9445d7fe06ba55ee77bd1cd79f8d8"
+            }
+          ]
+        }
+      },
+      "trusted": {
+        "trusted-predictions.log.gz": {
+          "gzip": false,
+          "sha256": "b758e813872bd3415fcbe62c77724d96e300155063f4976d7dd6cfca97eeef7e",
+          "content_sha256": "b758e813872bd3415fcbe62c77724d96e300155063f4976d7dd6cfca97eeef7e",
+          "chunks": [
+            {
+              "file": "seed1/trusted/trusted-predictions.log.gz.part0",
+              "sha256": "946a7befce28c7188132beee5238930ec298d400698e0bc5d1a225930f653f28"
+            },
+            {
+              "file": "seed1/trusted/trusted-predictions.log.gz.part1",
+              "sha256": "3652c42c410057fe2f2feefd9f8840cf7c746085ec4be13dd0c1cc1904cd3edb"
+            }
+          ]
+        }
+      },
+      "top": "replay_top",
+      "total_points": 37752986,
+      "replay": {
+        "file": "seed1/replay.sv.gz",
+        "gzip": true,
+        "sha256": "6b9b89c84c345a22fb45baea02d02ed98a4e5d9a030ce85aac83393272480c56",
+        "content_sha256": "6b75f1dc293a33a628cb5a93d80e6857c3598e10a08b9a725e658034a4a5e67e"
+      }
+    },
+    {
+      "name": "seed7",
+      "seed": 7,
+      "profile": null,
+      "runtime": {
+        "inputs.txt": {
+          "gzip": true,
+          "sha256": "8f76bf0dc2c2493d679c9ba95f8d46648c00c7669139623d2f7947deae5b8321",
+          "content_sha256": "38fc224aa110a5c46fc18285f8213033bae4a44d31d342d3dd52b8d57360c14b",
+          "chunks": [
+            {
+              "file": "seed7/runtime/inputs.txt.gz.part0",
+              "sha256": "1714c9c9505a89f66009a3f0fb95eef6a08b1b47fcbd0ce1aa3161b345a3e2a4"
+            },
+            {
+              "file": "seed7/runtime/inputs.txt.gz.part1",
+              "sha256": "d916fe0f8dfb1bdfecbd2ee1597bacf19681d9dbaf939aa4622dafa0326573f0"
+            },
+            {
+              "file": "seed7/runtime/inputs.txt.gz.part2",
+              "sha256": "aba10bfe58f5f77397d02c694e3f13e5007d2d63fe7001267abcdfc4dcc4124a"
+            }
+          ]
+        },
+        "samples.txt": {
+          "gzip": true,
+          "sha256": "b6164b300bce9cb77e7d3396e4b8f2a7ddd39b3efa8022e26109d1ea84a2207a",
+          "content_sha256": "e92a60cdbdc539bd31fe8550c58f511730a9a59f701e4a6457a220150ee52e57",
+          "chunks": [
+            {
+              "file": "seed7/runtime/samples.txt.gz.part0",
+              "sha256": "05640f069fb04c5e1c72360087f4e828d25c27ea38109270e5a006cfba445252"
+            },
+            {
+              "file": "seed7/runtime/samples.txt.gz.part1",
+              "sha256": "ba1f7e816a530b4868a21f7ac46b084e5af9445d7fe06ba55ee77bd1cd79f8d8"
+            }
+          ]
+        }
+      },
+      "trusted": {
+        "trusted-predictions.log.gz": {
+          "gzip": false,
+          "sha256": "58cf978b53c81d157d20f8f9296a853b295acaf5c7749d555ef2ba76db735807",
+          "content_sha256": "58cf978b53c81d157d20f8f9296a853b295acaf5c7749d555ef2ba76db735807",
+          "chunks": [
+            {
+              "file": "seed7/trusted/trusted-predictions.log.gz.part0",
+              "sha256": "b0d5608d687512150a300f1e05eeacd39cefcfe51de81235dfc7ab6a99efe75e"
+            },
+            {
+              "file": "seed7/trusted/trusted-predictions.log.gz.part1",
+              "sha256": "ef404dd7b1bd802a49b89a302cd7ee2e6bc8e1e37d95fe324701fa92bebbab43"
+            }
+          ]
+        }
+      },
+      "top": "replay_top",
+      "total_points": 37752986,
+      "replay": {
+        "file": "seed7/replay.sv.gz",
+        "gzip": true,
+        "sha256": "6b9b89c84c345a22fb45baea02d02ed98a4e5d9a030ce85aac83393272480c56",
+        "content_sha256": "6b75f1dc293a33a628cb5a93d80e6857c3598e10a08b9a725e658034a4a5e67e"
+      }
+    },
+    {
+      "name": "seed42",
+      "seed": 42,
+      "profile": null,
+      "runtime": {
+        "inputs.txt": {
+          "gzip": true,
+          "sha256": "9652c2b28fc3f16f1e4b76ea734168ca6322dc8b83c27259f878258df2bf33cf",
+          "content_sha256": "8533f4e202ef1be7466af8c0ad63ec48953ed8fcce79b6edda5d3205df38350e",
+          "chunks": [
+            {
+              "file": "seed42/runtime/inputs.txt.gz.part0",
+              "sha256": "92f503fced18ec2011dc02e042c18a5a6676b8881f4d74e6c3d576f767a74e8a"
+            },
+            {
+              "file": "seed42/runtime/inputs.txt.gz.part1",
+              "sha256": "3ee212a625f52b71131cf6caa45d1282146e76b71384c8cecc2113794da2d077"
+            },
+            {
+              "file": "seed42/runtime/inputs.txt.gz.part2",
+              "sha256": "c47c33e9577a9138aefaff9bfeaa3c9a1b4c93398a0c2df82a3ea6064c79164a"
+            }
+          ]
+        },
+        "samples.txt": {
+          "gzip": true,
+          "sha256": "b6164b300bce9cb77e7d3396e4b8f2a7ddd39b3efa8022e26109d1ea84a2207a",
+          "content_sha256": "e92a60cdbdc539bd31fe8550c58f511730a9a59f701e4a6457a220150ee52e57",
+          "chunks": [
+            {
+              "file": "seed42/runtime/samples.txt.gz.part0",
+              "sha256": "05640f069fb04c5e1c72360087f4e828d25c27ea38109270e5a006cfba445252"
+            },
+            {
+              "file": "seed42/runtime/samples.txt.gz.part1",
+              "sha256": "ba1f7e816a530b4868a21f7ac46b084e5af9445d7fe06ba55ee77bd1cd79f8d8"
+            }
+          ]
+        }
+      },
+      "trusted": {
+        "trusted-predictions.log.gz": {
+          "gzip": false,
+          "sha256": "bce39c28e5367f320f56f29f50d5551c7c9da38c5526f2d3b911891abeef58df",
+          "content_sha256": "bce39c28e5367f320f56f29f50d5551c7c9da38c5526f2d3b911891abeef58df",
+          "chunks": [
+            {
+              "file": "seed42/trusted/trusted-predictions.log.gz.part0",
+              "sha256": "cacc7c06b1ec781bf400d9ac22acbaf03798ab247910a3344adb7e15f4881aa2"
+            },
+            {
+              "file": "seed42/trusted/trusted-predictions.log.gz.part1",
+              "sha256": "64a7cb18b203d288394a3de9114a3340df18b94bd186430b86619b72528b92a0"
+            }
+          ]
+        }
+      },
+      "top": "replay_top",
+      "total_points": 37752986,
+      "replay": {
+        "file": "seed42/replay.sv.gz",
+        "gzip": true,
+        "sha256": "6b9b89c84c345a22fb45baea02d02ed98a4e5d9a030ce85aac83393272480c56",
+        "content_sha256": "6b75f1dc293a33a628cb5a93d80e6857c3598e10a08b9a725e658034a4a5e67e"
+      }
+    }
+  ],
+  "comparators": {
+    "compare.py": {
+      "file": "comparators/compare.py",
+      "gzip": false,
+      "sha256": "2e606d8de87a0ed6a410cf585f52bf41bf0eb26e730bca4cfae05fc36efe6d02",
+      "content_sha256": "2e606d8de87a0ed6a410cf585f52bf41bf0eb26e730bca4cfae05fc36efe6d02"
+    }
+  },
+  "qualification": "MIGRATED_PENDING_FRESH_POSITIVE_AND_NEGATIVE_CONTROLS"
+}

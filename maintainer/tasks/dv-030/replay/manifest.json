@@ -1,0 +1,200 @@
+{
+  "task_id": "dv-030",
+  "source_version": "qualified-native-path-complete",
+  "source_receipt_sha256": "c735b1fbb9c687c0f257203dc3749f21deac4f79c68e20110017dc0513f4b8f9",
+  "source_comparator_sha256": "3a32891e10aefc53f22a67e670092a2852bb4e25935a47bfb5fee187abfdc053",
+  "task_files": {
+    "runtime-evaluation.json": "b050e89d943ee773acde90d441a5713fb3717d217f08e1aabc2195213a04e1e7",
+    "task.json": "51d6379dc6a4e09c6816a67424b74d2c20ec4f9c77349ff8eab53315cb14ebd1",
+    "solution/reference/sources.f": "07ed426c806a364bc7c88fe9333d7afb746756f928f5081ae26a2ed9e82b5b59",
+    "solution/reference/stimulus.svh": "81653ddfa75df5d3d40100a7e84921865154560370be3dcc79b5e96e2663209c",
+    "solution/reference/native_pkg.sv": "345fb55acef5ace854c87184c7e16c3978b7c7e573141fa2235298f896db86ca",
+    "solution/reference/top.sv": "f897e7cbc5215f9a1bc9d5bd98c55e03ce39ee49e579d2cb16d29eecc87ae75b",
+    "solution/reference/native_if.sv": "7527eb12bfa8febdebd7a1af1c2c56c85d79558cf42751942491943365595771",
+    "solution/reference/flow/features.json": "c0bbe3b06188be141a9721de74848402ea74a59175df7c7d0354860e1b85376d",
+    "solution/reference/flow/features.md": "b22cb5913f0d172575a5bf215696a780b8f8a863479f009b658359eafbf262d8",
+    "solution/reference/flow/testplan.json": "a4cd3b6e89edab6df7d2b9390575c18124da479f556770919583bb7c31c3266f",
+    "solution/reference/flow/testplan.md": "80fcd5f7c0c13dc224bd81938fc9238ce730fda1c6c4e144f102d4319cd6b885",
+    "solution/reference/model/model.sv": "e962df72b908626a4864f63a85785c7a26ee8eba73f59e9a053303c8e59f38b7",
+    "mutants/m7/seg7_display.v": "590932b8f648a917a6c3e14a621bfd3161e258ebf69d857553f2f6e9649d0ecd",
+    "mutants/m7/Digital_lock_top.v": "7540c5040b02c1aaadfc8ae6d0db698e5cae158ef440522ea5a4176a2795ec6e",
+    "mutants/m7/clock_manager.v": "05c674a880930b77ce8989f519723039e973b3795fa535690f69d11c8f07d78d",
+    "mutants/m7/lcd_controller.v": "7952af8d379ec562839feaa1617b4bc368862da6a178e3b54a6850178a90b53c",
+    "mutants/m7/digital_lock_fsm.v": "c84e3d9191288a0e2cfbe8dd77bcdbe3c8b77e2a035c9d76db160302ed93e1ee",
+    "mutants/m1/seg7_display.v": "590932b8f648a917a6c3e14a621bfd3161e258ebf69d857553f2f6e9649d0ecd",
+    "mutants/m1/Digital_lock_top.v": "7540c5040b02c1aaadfc8ae6d0db698e5cae158ef440522ea5a4176a2795ec6e",
+    "mutants/m1/clock_manager.v": "05c674a880930b77ce8989f519723039e973b3795fa535690f69d11c8f07d78d",
+    "mutants/m1/lcd_controller.v": "7952af8d379ec562839feaa1617b4bc368862da6a178e3b54a6850178a90b53c",
+    "mutants/m1/digital_lock_fsm.v": "5de13062d7954d60523861af2d4b5cbd0c0304607e645b7a9d70179717386be2",
+    "mutants/m8/seg7_display.v": "590932b8f648a917a6c3e14a621bfd3161e258ebf69d857553f2f6e9649d0ecd",
+    "mutants/m8/Digital_lock_top.v": "7540c5040b02c1aaadfc8ae6d0db698e5cae158ef440522ea5a4176a2795ec6e",
+    "mutants/m8/clock_manager.v": "05c674a880930b77ce8989f519723039e973b3795fa535690f69d11c8f07d78d",
+    "mutants/m8/lcd_controller.v": "7952af8d379ec562839feaa1617b4bc368862da6a178e3b54a6850178a90b53c",
+    "mutants/m8/digital_lock_fsm.v": "b31b0bff0815e562e73388e3548d20b83f01c2f1433979413ce5680d5c2a55d6",
+    "mutants/m4/seg7_display.v": "590932b8f648a917a6c3e14a621bfd3161e258ebf69d857553f2f6e9649d0ecd",
+    "mutants/m4/Digital_lock_top.v": "7540c5040b02c1aaadfc8ae6d0db698e5cae158ef440522ea5a4176a2795ec6e",
+    "mutants/m4/clock_manager.v": "05c674a880930b77ce8989f519723039e973b3795fa535690f69d11c8f07d78d",
+    "mutants/m4/lcd_controller.v": "5149f9da38fe8957d17fd76a75638426d7586fcd490831ec98f6c78bc70fe795",
+    "mutants/m4/digital_lock_fsm.v": "eb60573d00d1497da99caf753fd7bd8353528c6fc92db5328dd10d5af67a78cb",
+    "mutants/m2/seg7_display.v": "590932b8f648a917a6c3e14a621bfd3161e258ebf69d857553f2f6e9649d0ecd",
+    "mutants/m2/Digital_lock_top.v": "7540c5040b02c1aaadfc8ae6d0db698e5cae158ef440522ea5a4176a2795ec6e",
+    "mutants/m2/clock_manager.v": "05c674a880930b77ce8989f519723039e973b3795fa535690f69d11c8f07d78d",
+    "mutants/m2/lcd_controller.v": "7952af8d379ec562839feaa1617b4bc368862da6a178e3b54a6850178a90b53c",
+    "mutants/m2/digital_lock_fsm.v": "fe16dca84daf16940ae38c89f93b8e00556f6244cc67a8808d18038d1b011332",
+    "mutants/m3/seg7_display.v": "590932b8f648a917a6c3e14a621bfd3161e258ebf69d857553f2f6e9649d0ecd",
+    "mutants/m3/Digital_lock_top.v": "7540c5040b02c1aaadfc8ae6d0db698e5cae158ef440522ea5a4176a2795ec6e",
+    "mutants/m3/clock_manager.v": "05c674a880930b77ce8989f519723039e973b3795fa535690f69d11c8f07d78d",
+    "mutants/m3/lcd_controller.v": "7952af8d379ec562839feaa1617b4bc368862da6a178e3b54a6850178a90b53c",
+    "mutants/m3/digital_lock_fsm.v": "32e4a0d761c4cf757b605fbe7f1a459d86c35a8e7fd7db9f0e653b53f8bc4665",
+    "mutants/m10/seg7_display.v": "590932b8f648a917a6c3e14a621bfd3161e258ebf69d857553f2f6e9649d0ecd",
+    "mutants/m10/Digital_lock_top.v": "7540c5040b02c1aaadfc8ae6d0db698e5cae158ef440522ea5a4176a2795ec6e",
+    "mutants/m10/clock_manager.v": "05c674a880930b77ce8989f519723039e973b3795fa535690f69d11c8f07d78d",
+    "mutants/m10/lcd_controller.v": "7952af8d379ec562839feaa1617b4bc368862da6a178e3b54a6850178a90b53c",
+    "mutants/m10/digital_lock_fsm.v": "07cf7db8c78e57488fc944bb55fe84076210d5c9627b071bd79c06fbbf36d048",
+    "mutants/m5/seg7_display.v": "590932b8f648a917a6c3e14a621bfd3161e258ebf69d857553f2f6e9649d0ecd",
+    "mutants/m5/Digital_lock_top.v": "7540c5040b02c1aaadfc8ae6d0db698e5cae158ef440522ea5a4176a2795ec6e",
+    "mutants/m5/clock_manager.v": "05c674a880930b77ce8989f519723039e973b3795fa535690f69d11c8f07d78d",
+    "mutants/m5/lcd_controller.v": "7952af8d379ec562839feaa1617b4bc368862da6a178e3b54a6850178a90b53c",
+    "mutants/m5/digital_lock_fsm.v": "8dc68b6db6ade385dd3f0049c21c077ac00e3829b75f1ab8e21e133a4af0d856",
+    "mutants/m6/seg7_display.v": "590932b8f648a917a6c3e14a621bfd3161e258ebf69d857553f2f6e9649d0ecd",
+    "mutants/m6/Digital_lock_top.v": "7540c5040b02c1aaadfc8ae6d0db698e5cae158ef440522ea5a4176a2795ec6e",
+    "mutants/m6/clock_manager.v": "05c674a880930b77ce8989f519723039e973b3795fa535690f69d11c8f07d78d",
+    "mutants/m6/lcd_controller.v": "7952af8d379ec562839feaa1617b4bc368862da6a178e3b54a6850178a90b53c",
+    "mutants/m6/digital_lock_fsm.v": "26471dd377ab8539592d933ed3e342123d9e583c619c9fd55ff05784506ebaa8",
+    "mutants/m9/seg7_display.v": "590932b8f648a917a6c3e14a621bfd3161e258ebf69d857553f2f6e9649d0ecd",
+    "mutants/m9/Digital_lock_top.v": "7540c5040b02c1aaadfc8ae6d0db698e5cae158ef440522ea5a4176a2795ec6e",
+    "mutants/m9/clock_manager.v": "05c674a880930b77ce8989f519723039e973b3795fa535690f69d11c8f07d78d",
+    "mutants/m9/lcd_controller.v": "7952af8d379ec562839feaa1617b4bc368862da6a178e3b54a6850178a90b53c",
+    "mutants/m9/digital_lock_fsm.v": "36fa033f4de490868f8ba8974dd0d73009575bc08dffa505fb5932d756a8183e",
+    "tests/feature_rubric.json": "bb21378e22e20c2d4bae75b4420d8e147097b687f1ff5ecf944ee12e4cec70dc",
+    "tests/testplan_rubric.json": "bf53d423ab41d3e9608757c98bee1fe994b7eced2ef5fb08d6d4f08050ac209f",
+    "tests/grading_policy.json": "eaf8a3b2f11fef4c93e66624aefdf813f8b0c09bf75151038e1e93d806664b6a",
+    "tests/model_interface.json": "795009bd8ac9e14888ae739357d95bab95d78666f7885946a1f005ee56829164",
+    "tests/requirements.json": "e1e41d2c4d31e929b76b3851effc319557389537de611b2fdec4c6b15b295fc9",
+    "rtl/seg7_display.v": "590932b8f648a917a6c3e14a621bfd3161e258ebf69d857553f2f6e9649d0ecd",
+    "rtl/Digital_lock_top.v": "7540c5040b02c1aaadfc8ae6d0db698e5cae158ef440522ea5a4176a2795ec6e",
+    "rtl/clock_manager.v": "05c674a880930b77ce8989f519723039e973b3795fa535690f69d11c8f07d78d",
+    "rtl/lcd_controller.v": "7952af8d379ec562839feaa1617b4bc368862da6a178e3b54a6850178a90b53c",
+    "rtl/digital_lock_fsm.v": "eb60573d00d1497da99caf753fd7bd8353528c6fc92db5328dd10d5af67a78cb"
+  },
+  "rows": [
+    {
+      "name": "seed1",
+      "seed": 1,
+      "profile": null,
+      "top": "replay",
+      "total_points": 369745,
+      "model_filename": "model.sv",
+      "sources": [
+        "model.sv",
+        "replay.sv"
+      ],
+      "simulation_timeout_seconds": 21600,
+      "public_sources": {
+        "stimulus.svh": {
+          "file": "seed1/stimulus.svh.gz",
+          "gzip": true,
+          "sha256": "98e113c4684163560c1dfe2e5b36039bc04f5e138b64b828c25cd7c2fe9d1f86",
+          "content_sha256": "81653ddfa75df5d3d40100a7e84921865154560370be3dcc79b5e96e2663209c"
+        }
+      },
+      "replay": {
+        "file": "seed1/replay.sv.gz",
+        "gzip": true,
+        "sha256": "9b4b3b390f75d010436375e6e33e91a2a805b31a6ccd61816a9d4c78b40076b0",
+        "content_sha256": "407871efd30db55cd98b81559de656fe2a150872d6cdd85c47425166a499b9c1"
+      },
+      "runtime": {},
+      "trusted": {
+        "golden.json": {
+          "file": "seed1/golden.json.gz",
+          "gzip": true,
+          "sha256": "e731deb78469cd4fd99cdf3e2f75ec95b5781e6faa29483d43b85cc0a3fa95fe",
+          "content_sha256": "bc74f5e3a3b0b3d1f9e71f46e8f95f2d9c6bfafd6963b7ebfa87401f0f8b3624"
+        }
+      }
+    },
+    {
+      "name": "seed7",
+      "seed": 7,
+      "profile": null,
+      "top": "replay",
+      "total_points": 369745,
+      "model_filename": "model.sv",
+      "sources": [
+        "model.sv",
+        "replay.sv"
+      ],
+      "simulation_timeout_seconds": 21600,
+      "public_sources": {
+        "stimulus.svh": {
+          "file": "seed7/stimulus.svh.gz",
+          "gzip": true,
+          "sha256": "98e113c4684163560c1dfe2e5b36039bc04f5e138b64b828c25cd7c2fe9d1f86",
+          "content_sha256": "81653ddfa75df5d3d40100a7e84921865154560370be3dcc79b5e96e2663209c"
+        }
+      },
+      "replay": {
+        "file": "seed7/replay.sv.gz",
+        "gzip": true,
+        "sha256": "9b4b3b390f75d010436375e6e33e91a2a805b31a6ccd61816a9d4c78b40076b0",
+        "content_sha256": "407871efd30db55cd98b81559de656fe2a150872d6cdd85c47425166a499b9c1"
+      },
+      "runtime": {},
+      "trusted": {
+        "golden.json": {
+          "file": "seed7/golden.json.gz",
+          "gzip": true,
+          "sha256": "53e86c2ee3236dd112f38025ca0e303b8e9babb724f84d306f5521013dde35ed",
+          "content_sha256": "5c311d49ef27d95d19d0e263496fc40cf47e70729d59974ccf0e304d15e50f12"
+        }
+      }
+    },
+    {
+      "name": "seed42",
+      "seed": 42,
+      "profile": null,
+      "top": "replay",
+      "total_points": 369745,
+      "model_filename": "model.sv",
+      "sources": [
+        "model.sv",
+        "replay.sv"
+      ],
+      "simulation_timeout_seconds": 21600,
+      "public_sources": {
+        "stimulus.svh": {
+          "file": "seed42/stimulus.svh.gz",
+          "gzip": true,
+          "sha256": "98e113c4684163560c1dfe2e5b36039bc04f5e138b64b828c25cd7c2fe9d1f86",
+          "content_sha256": "81653ddfa75df5d3d40100a7e84921865154560370be3dcc79b5e96e2663209c"
+        }
+      },
+      "replay": {
+        "file": "seed42/replay.sv.gz",
+        "gzip": true,
+        "sha256": "9b4b3b390f75d010436375e6e33e91a2a805b31a6ccd61816a9d4c78b40076b0",
+        "content_sha256": "407871efd30db55cd98b81559de656fe2a150872d6cdd85c47425166a499b9c1"
+      },
+      "runtime": {},
+      "trusted": {
+        "golden.json": {
+          "file": "seed42/golden.json.gz",
+          "gzip": true,
+          "sha256": "0ffddfe885d445985e8aadc626a3e7454f9e45b045fe8fcd1cdcf6641103a0e3",
+          "content_sha256": "0f213561461b0800a69326401c1ce3e9c48b73f4f13e8848cf9a4f2de04a43a0"
+        }
+      }
+    }
+  ],
+  "comparators": {
+    "compare.py": {
+      "file": "comparators/compare.py",
+      "gzip": false,
+      "sha256": "d3931d73976a6f5c7b666d5c0447f19dfbee9409972b232ac34d248ec50d261a",
+      "content_sha256": "d3931d73976a6f5c7b666d5c0447f19dfbee9409972b232ac34d248ec50d261a"
+    }
+  },
+  "scope": "Original path-complete native clock stimulus; original union-of-observation-times four-state comparison; independent model receives no golden outputs",
+  "qualification": "MIGRATED_PENDING_FRESH_POSITIVE_AND_NEGATIVE_CONTROLS"
+}

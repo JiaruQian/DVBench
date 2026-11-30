@@ -33,11 +33,12 @@ logic [127:0] schedule[0:10],keywork,counter,plaintext,intermediate;
 integer key_age,cipher_age,core_job,outer_job;
 logic [127:0] old_counter;
 logic core_available;
+logic key_just_completed;
 assign oBlock=intermediate^plaintext;
 assign idle=(outer_job==0);
 always @(posedge clk or posedge rst) begin : history_step
  logic ca,ka,ea;logic [127:0] rk;
- if(rst)begin counter=0;plaintext=0;intermediate=0;keywork=0;key_age=-1;cipher_age=-1;core_job=0;outer_job=0;end
+ if(rst)begin counter=0;plaintext=0;intermediate=0;keywork=0;key_age=-1;cipher_age=-1;core_job=0;outer_job=0;key_just_completed=0;end
  else begin
   old_counter=counter;
   ca=(core_job==0);ka=(key_age<0);ea=(cipher_age<0);
@@ -51,8 +52,8 @@ always @(posedge clk or posedge rst) begin : history_step
   // old_counter is supplied below from the nonblocking input-history snapshot.
   if(cipher_age<0)begin if(start)begin intermediate=old_counter;cipher_age=0;end end
   else begin intermediate=(cipher_age==0?intermediate:transform(intermediate,cipher_age<10))^rk;cipher_age++;if(cipher_age==11)cipher_age=-1;end
-  if(key_age<0)begin if(load)begin schedule[0]=key;keywork=key;key_age=1;end end
-  else begin keywork=expand(keywork,key_age);schedule[key_age]=keywork;key_age++;if(key_age==11)key_age=-1;end
+  if(key_age<0)begin if(load)begin if(!key_just_completed)schedule[0]=key;keywork=key;key_age=1;end key_just_completed=0;end
+  else begin keywork=expand(keywork,key_age);schedule[key_age]=keywork;key_age++;if(key_age==11)begin key_age=-1;key_just_completed=1;end end
  end
 end
 

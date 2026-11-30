@@ -111,6 +111,20 @@
       "checker": "Drive inputs at falling clock edges and sample all native actual and independent model outputs after 2 ns. Model state updates only at rising edges. Compare with four-state !==, require 4096 observations and fail on every mismatch or empty run. Numerical uninitialized payload is not assigned an invented value; preserve four-state unknowns until an accepted capture initializes it.",
       "implementation_id": "aluexe_if.prepare+aluexe_sequence+aluexe_scoreboard",
       "source": "tb/aluexe_if.sv;tb/aluexe_pkg.sv;model/model.sv"
+    },
+    {
+      "test_id": "T-maintenance-full-domain",
+      "feature_ids": [
+        "F5"
+      ],
+      "requirement_ids": [
+        "R-dv-053-005"
+      ],
+      "stimulus": "The first 4096 original cycles remain. A new synchronous reset and full 128-row sweep prepare zero tags. For 1024 patterns, a normal way1/slot3 metadata write places pattern bits into update PC[39:30]; lookup PC and every other metadata tag are zero. Four cycles per pattern allow the delayed write and lookup to settle. This drives the native XOR table's ten suffix columns independently with its 251-bit prefix zero, without internal access. Subsequent blocks exercise all 40 PC/target bits, both ways, all lanes, relative and extended target storage and misses. The unchanged independent model and four-state full-output scoreboard remain connected; dynamic verification is required.",
+      "expected": "Public native behavior remains governed by the unchanged specification; every observed output is predicted only from input history.",
+      "checker": "Retain existing independent model and four-state scoreboard. Any mismatch fails; coverage does not mask functional errors.",
+      "implementation_id": "prepare_extended",
+      "source": "tb/aluexe_if.sv"
     }
   ]
 }

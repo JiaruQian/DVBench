@@ -10,6 +10,7 @@ task histories();
   c.MaxFL=(f<6)?f:((f%5==0)?16'hffff:((f%5==1)?16'd20:16'd1518));
   c.HugEn=f%3==0;c.DlyCrcEn=f%2;c.r_IFG=f%3==1;
   c.r_Pro=f%4==0;c.r_Bro=f%4==1;c.PassAll=f%3==0;c.ControlFrmAddressOK=f%2;
+  c.MAC={$urandom,$urandom};
   c.r_HASH0=$urandom;c.r_HASH1=$urandom;
   repeat((f%6==0)?2:30)drive(c);
   c.MRxDV=1;c.MRxD=(f%7==0)?3:5;drive(c);
@@ -173,4 +174,10 @@ task histories();
  c.MRxD=4'he;drive(c);
  c.MRxDV=0;repeat(12)drive(c);
  c.Reset=1;drive(c);c.Reset=0;c.MRxDV=0;repeat(32)drive(c);
+ // Full-width counter history: Preamble stays active with nibble 3.
+ c='0;c.Reset=1;c.MaxFL=16'hffff;c.r_IFG=1;c.r_Pro=1;drive(c);
+ c.Reset=0;drive(c);c.MRxDV=1;c.MRxD=3;
+ repeat(65540)begin c.MAC={$urandom,$urandom};drive(c);end
+ c.MRxDV=0;drive(c);c.MRxDV=1;c.MRxD=5;drive(c);c.MRxD=13;drive(c);
+ c.MRxD=3;repeat(9)drive(c);c.MRxDV=0;repeat(8)drive(c);
 endtask

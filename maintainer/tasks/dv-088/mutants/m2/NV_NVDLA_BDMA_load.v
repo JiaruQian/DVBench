@@ -175,11 +175,9 @@ always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
   end else begin
   if ((cmd_ready) == 1'b1) begin
     tran_valid <= cmd_valid;
-// VCS coverage off
   end else if ((cmd_ready) == 1'b0) begin
   end else begin
     tran_valid <= 'bx; // spyglass disable STARC-2.10.1.6 W443 NoWidthInBasedNum-ML -- (Constant containing x or z used, Based number `bx contains an X, Width specification missing for based number)
-// VCS coverage on
   end
   end
 end
@@ -211,9 +209,7 @@ end
 `endif // SYNTHESIS
 `endif // FV_ASSERT_ON
 `ifndef SYNTHESIS
-// VCS coverage off
   nv_assert_no_x #(0,1,0,"No X's allowed on control signals") zzz_assert_no_x_1x (nvdla_core_clk, `ASSERT_RESET, 1'd1, (^(cmd_ready))); // spyglass disable W504 SelfDeterminedExpr-ML 
-// VCS coverage on
 `endif
 `undef ASSERT_RESET
 `endif // ASSERT_ON
@@ -305,9 +301,7 @@ end
 `endif // ASSERT_OFF_RESET_IS_X
 `endif // SYNTHESIS
 `endif // FV_ASSERT_ON
-// VCS coverage off
   nv_assert_never #(0,0,"Line Address is overlapped within one single command") zzz_assert_never_2x (nvdla_core_clk, `ASSERT_RESET, (reg_line_size<<5) > reg_line_stride); // spyglass disable W504 SelfDeterminedExpr-ML 
-// VCS coverage on
 `undef ASSERT_RESET
 `endif // ASSERT_ON
 `ifdef SPYGLASS_ASSERT_ON
@@ -529,6 +523,14 @@ reg p1_skid_ready;
 reg p1_skid_ready_flop;
 reg p1_skid_valid;
 //## pipe (1) randomizer
+`ifdef PRAND_OFF
+// Static specialization of the published zero-stall/no-override profile.
+always @(mc_dma_rd_req_vld or p1_pipe_rand_ready or dma_rd_req_pd) begin
+  p1_pipe_rand_valid = mc_dma_rd_req_vld;
+  mc_dma_rd_req_rdy = p1_pipe_rand_ready;
+  p1_pipe_rand_data = dma_rd_req_pd[78:0];
+end
+`else
 `ifndef SYNTHESIS
 reg p1_pipe_rand_active;
 `endif
@@ -546,15 +548,12 @@ always @(
   mc_dma_rd_req_rdy = p1_pipe_rand_ready;
   p1_pipe_rand_data = dma_rd_req_pd[78:0];
   `else
-// VCS coverage off
   p1_pipe_rand_valid = (p1_pipe_rand_active)? 1'b0 : mc_dma_rd_req_vld;
   mc_dma_rd_req_rdy = (p1_pipe_rand_active)? 1'b0 : p1_pipe_rand_ready;
   p1_pipe_rand_data = (p1_pipe_rand_active)? 'bx : dma_rd_req_pd[78:0];
-// VCS coverage on
   `endif
 end
 `ifndef SYNTHESIS
-// VCS coverage off
 //// randomization init   
 integer p1_pipe_stall_cycles;
 integer p1_pipe_stall_probability;
@@ -627,7 +626,6 @@ reg prand_no_rollpli0;
 `endif
 `endif
 function [31:0] prand_inst0;
-//VCS coverage off
     input [31:0] min;
     input [31:0] max;
     reg [32:0] diff;
@@ -663,7 +661,6 @@ function [31:0] prand_inst0;
 `endif
 `endif
     end
-//VCS coverage on
 endfunction
 `ifdef SYNTH_LEVEL1_COMPILE
 `else
@@ -678,7 +675,6 @@ reg prand_no_rollpli1;
 `endif
 `endif
 function [31:0] prand_inst1;
-//VCS coverage off
     input [31:0] min;
     input [31:0] max;
     reg [32:0] diff;
@@ -714,10 +710,9 @@ function [31:0] prand_inst1;
 `endif
 `endif
     end
-//VCS coverage on
 endfunction
 `endif
-// VCS coverage on
+`endif
 //## pipe (1) skid buffer
 always @(
   p1_pipe_rand_valid
@@ -740,9 +735,7 @@ always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
   end
 end
 always @(posedge nvdla_core_clk) begin
-// VCS sop_coverage_off start
   p1_skid_data <= (p1_skid_catch)? p1_pipe_rand_data : p1_skid_data;
-// VCS sop_coverage_off end
 end
 always @(
   p1_skid_ready_flop
@@ -752,9 +745,7 @@ always @(
   or p1_skid_data
   ) begin
   p1_skid_pipe_valid = (p1_skid_ready_flop)? p1_pipe_rand_valid : p1_skid_valid;
-// VCS sop_coverage_off start
   p1_skid_pipe_data = (p1_skid_ready_flop)? p1_pipe_rand_data : p1_skid_data;
-// VCS sop_coverage_off end
 end
 //## pipe (1) valid-ready-bubble-collapse
 always @(
@@ -771,9 +762,7 @@ always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
   end
 end
 always @(posedge nvdla_core_clk) begin
-// VCS sop_coverage_off start
   p1_pipe_data <= (p1_pipe_ready_bc && p1_skid_pipe_valid)? p1_skid_pipe_data : p1_pipe_data;
-// VCS sop_coverage_off end
 end
 always @(
   p1_pipe_ready_bc
@@ -821,9 +810,7 @@ wire p1_assert_clk = nvdla_core_clk;
 `endif // SYNTHESIS
 `endif // FV_ASSERT_ON
 `ifndef SYNTHESIS
-// VCS coverage off
   nv_assert_no_x #(0,1,0,"No X's allowed on control signals") zzz_assert_no_x_3x (nvdla_core_clk, `ASSERT_RESET, nvdla_core_rstn, (mc_int_rd_req_valid^mc_int_rd_req_ready^mc_dma_rd_req_vld^mc_dma_rd_req_rdy)); // spyglass disable W504 SelfDeterminedExpr-ML 
-// VCS coverage on
 `endif
 `undef ASSERT_RESET
 `endif // ASSERT_ON
@@ -867,9 +854,7 @@ wire p1_assert_clk = nvdla_core_clk;
 `endif // ASSERT_OFF_RESET_IS_X
 `endif // SYNTHESIS
 `endif // FV_ASSERT_ON
-// VCS coverage off
   nv_assert_hold_throughout_event_interval #(0,1,0,"valid removed before ready") zzz_assert_hold_throughout_event_interval_4x (nvdla_core_clk, `ASSERT_RESET, (mc_dma_rd_req_vld && !mc_dma_rd_req_rdy), (mc_dma_rd_req_vld), (mc_dma_rd_req_rdy)); // spyglass disable W504 SelfDeterminedExpr-ML 
-// VCS coverage on
 `undef ASSERT_RESET
 `endif // ASSERT_ON
 `ifdef SPYGLASS_ASSERT_ON
@@ -927,6 +912,14 @@ reg p2_skid_ready;
 reg p2_skid_ready_flop;
 reg p2_skid_valid;
 //## pipe (2) randomizer
+`ifdef PRAND_OFF
+// Static specialization of the published zero-stall/no-override profile.
+always @(cv_dma_rd_req_vld or p2_pipe_rand_ready or dma_rd_req_pd) begin
+  p2_pipe_rand_valid = cv_dma_rd_req_vld;
+  cv_dma_rd_req_rdy = p2_pipe_rand_ready;
+  p2_pipe_rand_data = dma_rd_req_pd[78:0];
+end
+`else
 `ifndef SYNTHESIS
 reg p2_pipe_rand_active;
 `endif
@@ -944,15 +937,12 @@ always @(
   cv_dma_rd_req_rdy = p2_pipe_rand_ready;
   p2_pipe_rand_data = dma_rd_req_pd[78:0];
   `else
-// VCS coverage off
   p2_pipe_rand_valid = (p2_pipe_rand_active)? 1'b0 : cv_dma_rd_req_vld;
   cv_dma_rd_req_rdy = (p2_pipe_rand_active)? 1'b0 : p2_pipe_rand_ready;
   p2_pipe_rand_data = (p2_pipe_rand_active)? 'bx : dma_rd_req_pd[78:0];
-// VCS coverage on
   `endif
 end
 `ifndef SYNTHESIS
-// VCS coverage off
 //// randomization init   
 integer p2_pipe_stall_cycles;
 integer p2_pipe_stall_probability;
@@ -1025,7 +1015,6 @@ reg prand_no_rollpli0;
 `endif
 `endif
 function [31:0] prand_inst0;
-//VCS coverage off
     input [31:0] min;
     input [31:0] max;
     reg [32:0] diff;
@@ -1061,7 +1050,6 @@ function [31:0] prand_inst0;
 `endif
 `endif
     end
-//VCS coverage on
 endfunction
 `ifdef SYNTH_LEVEL1_COMPILE
 `else
@@ -1076,7 +1064,6 @@ reg prand_no_rollpli1;
 `endif
 `endif
 function [31:0] prand_inst1;
-//VCS coverage off
     input [31:0] min;
     input [31:0] max;
     reg [32:0] diff;
@@ -1112,10 +1099,9 @@ function [31:0] prand_inst1;
 `endif
 `endif
     end
-//VCS coverage on
 endfunction
 `endif
-// VCS coverage on
+`endif
 //## pipe (2) skid buffer
 always @(
   p2_pipe_rand_valid
@@ -1138,9 +1124,7 @@ always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
   end
 end
 always @(posedge nvdla_core_clk) begin
-// VCS sop_coverage_off start
   p2_skid_data <= (p2_skid_catch)? p2_pipe_rand_data : p2_skid_data;
-// VCS sop_coverage_off end
 end
 always @(
   p2_skid_ready_flop
@@ -1150,9 +1134,7 @@ always @(
   or p2_skid_data
   ) begin
   p2_skid_pipe_valid = (p2_skid_ready_flop)? p2_pipe_rand_valid : p2_skid_valid;
-// VCS sop_coverage_off start
   p2_skid_pipe_data = (p2_skid_ready_flop)? p2_pipe_rand_data : p2_skid_data;
-// VCS sop_coverage_off end
 end
 //## pipe (2) valid-ready-bubble-collapse
 always @(
@@ -1169,9 +1151,7 @@ always @(posedge nvdla_core_clk or negedge nvdla_core_rstn) begin
   end
 end
 always @(posedge nvdla_core_clk) begin
-// VCS sop_coverage_off start
   p2_pipe_data <= (p2_pipe_ready_bc && p2_skid_pipe_valid)? p2_skid_pipe_data : p2_pipe_data;
-// VCS sop_coverage_off end
 end
 always @(
   p2_pipe_ready_bc
@@ -1219,9 +1199,7 @@ wire p2_assert_clk = nvdla_core_clk;
 `endif // SYNTHESIS
 `endif // FV_ASSERT_ON
 `ifndef SYNTHESIS
-// VCS coverage off
   nv_assert_no_x #(0,1,0,"No X's allowed on control signals") zzz_assert_no_x_5x (nvdla_core_clk, `ASSERT_RESET, nvdla_core_rstn, (cv_int_rd_req_valid^cv_int_rd_req_ready^cv_dma_rd_req_vld^cv_dma_rd_req_rdy)); // spyglass disable W504 SelfDeterminedExpr-ML 
-// VCS coverage on
 `endif
 `undef ASSERT_RESET
 `endif // ASSERT_ON
@@ -1265,9 +1243,7 @@ wire p2_assert_clk = nvdla_core_clk;
 `endif // ASSERT_OFF_RESET_IS_X
 `endif // SYNTHESIS
 `endif // FV_ASSERT_ON
-// VCS coverage off
   nv_assert_hold_throughout_event_interval #(0,1,0,"valid removed before ready") zzz_assert_hold_throughout_event_interval_6x (nvdla_core_clk, `ASSERT_RESET, (cv_dma_rd_req_vld && !cv_dma_rd_req_rdy), (cv_dma_rd_req_vld), (cv_dma_rd_req_rdy)); // spyglass disable W504 SelfDeterminedExpr-ML 
-// VCS coverage on
 `undef ASSERT_RESET
 `endif // ASSERT_ON
 `ifdef SPYGLASS_ASSERT_ON

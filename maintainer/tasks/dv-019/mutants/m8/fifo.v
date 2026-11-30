@@ -19,7 +19,7 @@ module fifo
 	 
 	 //register file operation
 	 always @(posedge clk) begin
-		if(wr && !full && !(wr&&rd&&empty)) array_reg[wr_ptr]<=wr_data;
+		if(wr && !full && (!rd || !empty)) array_reg[wr_ptr]<=wr_data;
 	 end
 	 assign rd_data=array_reg[rd_ptr];
 	 

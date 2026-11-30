@@ -1,0 +1,169 @@
+{
+  "task_id": "dv-003",
+  "source_version": "qualified-native-capture",
+  "source_receipt_sha256": "690025e8833a9a57bc1fe117135f13e628c8d279c9cf80939d5cdc1ef6613bfa",
+  "source_comparator_sha256": "18bc99fd8bff924bc957fbeeec9d98616fe496ac6e3169d524c8775493707419",
+  "task_files": {
+    "runtime-evaluation.json": "b050e89d943ee773acde90d441a5713fb3717d217f08e1aabc2195213a04e1e7",
+    "task.json": "44392c1f19b46bf53bc4387a5f1cfab876191df660c018e81c4ffef7267c918a",
+    "solution/reference/sources.f": "e902dec5df7e97e4277a91340167ace7ab20e7ebb3b056fdc2aab66982ee6b43",
+    "solution/reference/flow/features.json": "4c67b18ea56128a15cabdddab15965f2cdb4f9527ff141f6e183b019fc9abd35",
+    "solution/reference/flow/features.md": "88b08a29f0b9cb21304a0959cd063d055f94d8b81a9988abf7df9e931b2094bd",
+    "solution/reference/flow/testplan.json": "1a5615cfbeae5d6c36ab073adf28570d601ed5554591bc63bca371a543ae50bc",
+    "solution/reference/flow/testplan.md": "edd117327cd8dc9ab5518cf2177f96740fff9128f0f3af771e28994bdd5d3f5e",
+    "solution/reference/model/model.sv": "5e9f30dd0232ce0075dfce3154306d75ac0945c12fc1c67eb7979ca13074b702",
+    "solution/reference/tb/dvbench_top.sv": "50b1a69d95ae4ac0fdab449174c0a916888cd55970975ffb5b0327ea9fae6a5b",
+    "solution/reference/tb/aluexe_if.sv": "16708dd4d801e8654f146f3e482b107f85b0e464f30747656631ce90dafe10b9",
+    "solution/reference/tb/aluexe_pkg.sv": "c89c217a21b6bfcb97be59e6ffd165d59cc525ee03909eddd908267fe4517996",
+    "mutants/m7/MemAddrCalcUnit.sv": "bac64baef8878541041a7eaf46d3eb21b029e6572056619e69ea23513e7a7638",
+    "mutants/m7/ALUExeUnit.sv": "abe7e9632219d82ef5b7415fe479e702bf4efd7f3c3b933c9eb24f6b22d4fbb7",
+    "mutants/m1/MemAddrCalcUnit.sv": "32a303236b572234a64e4f104120c220873ecd7abfad1f8c71cd56552bdc11bb",
+    "mutants/m1/ALUExeUnit.sv": "abe7e9632219d82ef5b7415fe479e702bf4efd7f3c3b933c9eb24f6b22d4fbb7",
+    "mutants/m8/MemAddrCalcUnit.sv": "ce185f0f5c3dd76805755edf0b2fc67f7e977284edd87ce82f7723274c37b139",
+    "mutants/m8/ALUExeUnit.sv": "abe7e9632219d82ef5b7415fe479e702bf4efd7f3c3b933c9eb24f6b22d4fbb7",
+    "mutants/m4/MemAddrCalcUnit.sv": "e6e217ee3b1b986503da365ae1ea64f6396d91b7b7c3dd6d5a5ff088d039a659",
+    "mutants/m4/ALUExeUnit.sv": "abe7e9632219d82ef5b7415fe479e702bf4efd7f3c3b933c9eb24f6b22d4fbb7",
+    "mutants/m2/MemAddrCalcUnit.sv": "6b5723358136c48350c8ac93cad607b73a23804593e92a5d447e676ac5fa5625",
+    "mutants/m2/ALUExeUnit.sv": "abe7e9632219d82ef5b7415fe479e702bf4efd7f3c3b933c9eb24f6b22d4fbb7",
+    "mutants/m3/MemAddrCalcUnit.sv": "b23a9b34ab6ac33601a144e729db275eb9d3008d3b76dfa2049eeafb87f3d3b1",
+    "mutants/m3/ALUExeUnit.sv": "abe7e9632219d82ef5b7415fe479e702bf4efd7f3c3b933c9eb24f6b22d4fbb7",
+    "mutants/m10/MemAddrCalcUnit.sv": "fe2528059629af35445c71fca6c5b9141672ff926b2732074342f53ef7084c47",
+    "mutants/m10/ALUExeUnit.sv": "8370c10b4bcdfc47a2ecfe4baf85008092e345db0511597d2a888d26ee604a0d",
+    "mutants/m5/MemAddrCalcUnit.sv": "31b6e6566757711239be38d161d3ea8d4fecdaa9a0266b0843b45fef600b8a35",
+    "mutants/m5/ALUExeUnit.sv": "abe7e9632219d82ef5b7415fe479e702bf4efd7f3c3b933c9eb24f6b22d4fbb7",
+    "mutants/m6/MemAddrCalcUnit.sv": "f14fd95c1c6599244f1fab9f34a1ca5900b974e44c10d1fa84f770f59219aaa3",
+    "mutants/m6/ALUExeUnit.sv": "abe7e9632219d82ef5b7415fe479e702bf4efd7f3c3b933c9eb24f6b22d4fbb7",
+    "mutants/m9/MemAddrCalcUnit.sv": "6e4ed12b047d33ff558a49a56acc14f62cbd36c5f707865e6ded32fee391a729",
+    "mutants/m9/ALUExeUnit.sv": "abe7e9632219d82ef5b7415fe479e702bf4efd7f3c3b933c9eb24f6b22d4fbb7",
+    "tests/feature_rubric.json": "bcbb76dc268a3ec99b6bde4c6819d2b3f3c4054f65741ae382148c7fc83ede0c",
+    "tests/testplan_rubric.json": "cd50b6693bc179473b0440b0733e3015736665709297db6b11adca3faf177674",
+    "tests/model_interface.json": "d7c0885f892223c0b23d3bc412f666f756148f3b0d1435965f42dd10900707e9",
+    "tests/build-config.json": "7d00370b121e81b6f44d219265c20c3a52fd90d6535ae56d59aeaad452eb5097",
+    "tests/native_top.sv": "03398190d27066c03f4d74dfbd3b761e6f1ccc8741dc104556c16be987a822b3",
+    "tests/requirements.json": "7b8a7b758bff94fb59fb62b911561ecc4dde00c15da92ad7fc48b6de7decf241",
+    "rtl/MemAddrCalcUnit.sv": "fe2528059629af35445c71fca6c5b9141672ff926b2732074342f53ef7084c47",
+    "rtl/ALUExeUnit.sv": "abe7e9632219d82ef5b7415fe479e702bf4efd7f3c3b933c9eb24f6b22d4fbb7"
+  },
+  "rows": [
+    {
+      "name": "seed1",
+      "seed": 1,
+      "profile": null,
+      "top": "replay_top",
+      "total_points": 8187,
+      "compile_flags": [],
+      "replay": {
+        "file": "seed1/replay.sv.gz",
+        "gzip": true,
+        "sha256": "be247d4ebea1c0d1d7d7891d9533977a67bae777b0a7dd91801fc3b05f8865bc",
+        "content_sha256": "1f40cf42962d523969039dc220575964e6cdb724e5a241044f88c183c7eaf7c2"
+      },
+      "runtime": {
+        "inputs.txt": {
+          "file": "seed1/runtime/inputs.txt.gz",
+          "gzip": true,
+          "sha256": "31b13df55d80a39072c5058eb3dec5d74254e90c364c6e8bd6c3ea36e4437cd7",
+          "content_sha256": "2271cd9f057a71dcabad6c5de8925b1880ad409a45092b235a15e0d51a44809a"
+        },
+        "samples.txt": {
+          "file": "seed1/runtime/samples.txt.gz",
+          "gzip": true,
+          "sha256": "7eb2e33fc4556ada2f28c4e7e9921a00b5996592b930b6b0edf60237971a5eda",
+          "content_sha256": "3bf9fd7b86a697570c1c7220a7c57467a3875ef68b8c7e37cdd600187d720b62"
+        }
+      },
+      "trusted": {
+        "history.json": {
+          "file": "seed1/trusted/history.json.gz",
+          "gzip": true,
+          "sha256": "7906c91187d3652924f229110fd5b3773d5adaeecc1fd6a7b9eceb9a848deaec",
+          "content_sha256": "23ce4394af2cebeb7e4391d7f856adccadf59ce8e9bb88867e6887b5d52b5de4"
+        }
+      }
+    },
+    {
+      "name": "seed7",
+      "seed": 7,
+      "profile": null,
+      "top": "replay_top",
+      "total_points": 8187,
+      "compile_flags": [],
+      "replay": {
+        "file": "seed7/replay.sv.gz",
+        "gzip": true,
+        "sha256": "be247d4ebea1c0d1d7d7891d9533977a67bae777b0a7dd91801fc3b05f8865bc",
+        "content_sha256": "1f40cf42962d523969039dc220575964e6cdb724e5a241044f88c183c7eaf7c2"
+      },
+      "runtime": {
+        "inputs.txt": {
+          "file": "seed7/runtime/inputs.txt.gz",
+          "gzip": true,
+          "sha256": "fd371807ccaadbb5bc4c4f398d0361246136b5ebe3ea82e80d635dca6eea0013",
+          "content_sha256": "c8b713b3a53cf55f3a2bda803835a6e4aa4d16be5138579db6659845745ef150"
+        },
+        "samples.txt": {
+          "file": "seed7/runtime/samples.txt.gz",
+          "gzip": true,
+          "sha256": "7eb2e33fc4556ada2f28c4e7e9921a00b5996592b930b6b0edf60237971a5eda",
+          "content_sha256": "3bf9fd7b86a697570c1c7220a7c57467a3875ef68b8c7e37cdd600187d720b62"
+        }
+      },
+      "trusted": {
+        "history.json": {
+          "file": "seed7/trusted/history.json.gz",
+          "gzip": true,
+          "sha256": "8bf7ea74075c6960e9ec0e188063d194cd41600b91bd34a9225b5971b205ab05",
+          "content_sha256": "bdd045fd7f4a10431425be1d1ef43d4389c1cb1b772a5bbdecbfb38d2536bcfd"
+        }
+      }
+    },
+    {
+      "name": "seed42",
+      "seed": 42,
+      "profile": null,
+      "top": "replay_top",
+      "total_points": 8187,
+      "compile_flags": [],
+      "replay": {
+        "file": "seed42/replay.sv.gz",
+        "gzip": true,
+        "sha256": "be247d4ebea1c0d1d7d7891d9533977a67bae777b0a7dd91801fc3b05f8865bc",
+        "content_sha256": "1f40cf42962d523969039dc220575964e6cdb724e5a241044f88c183c7eaf7c2"
+      },
+      "runtime": {
+        "inputs.txt": {
+          "file": "seed42/runtime/inputs.txt.gz",
+          "gzip": true,
+          "sha256": "685a532399d587acc1174c1a58f7e78ee3a0877c287b8124bc9a0febfc5f1d33",
+          "content_sha256": "fcd7b3bb256303702dfda44da99b57a3f2bdcdc51bea153281a63e3dcd53c680"
+        },
+        "samples.txt": {
+          "file": "seed42/runtime/samples.txt.gz",
+          "gzip": true,
+          "sha256": "7eb2e33fc4556ada2f28c4e7e9921a00b5996592b930b6b0edf60237971a5eda",
+          "content_sha256": "3bf9fd7b86a697570c1c7220a7c57467a3875ef68b8c7e37cdd600187d720b62"
+        }
+      },
+      "trusted": {
+        "history.json": {
+          "file": "seed42/trusted/history.json.gz",
+          "gzip": true,
+          "sha256": "3ce28ba0569df475e2e12518b0ded7611df0e320bfb638cc9f52349f85a1d674",
+          "content_sha256": "b3fc487c22ef1cf658b1682ede671f3a8430c1035aa0df8df4f48ce5f7fbfe0a"
+        }
+      }
+    }
+  ],
+  "comparators": {
+    "compare.py": {
+      "file": "comparators/compare.py",
+      "gzip": false,
+      "sha256": "bbbf3ef46376030c0ab2257084c4e004f76158b263f276dcb34608183310417c",
+      "content_sha256": "bbbf3ef46376030c0ab2257084c4e004f76158b263f276dcb34608183310417c"
+    }
+  },
+  "scope": "Exact qualified native input histories, current RTL/reference HDL and output layout; original public validity comparator; fresh model execution",
+  "qualification": "MIGRATED_PENDING_FRESH_POSITIVE_AND_NEGATIVE_CONTROLS",
+  "reference_stimulus_changes": [],
+  "equivalence_transfer": null
+}

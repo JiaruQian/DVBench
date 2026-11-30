@@ -1,0 +1,300 @@
+{
+  "task_id": "dv-062",
+  "source_version": "d062-v1",
+  "source_index_sha256": "a4a6b365ccf86c2326e04058d85480b4f471c858c6d95247cbe9503bf609ab56",
+  "task_files": {
+    "mutant-names.json": "c2a56b9be9ba173e1fb8347281e20093b7a4b5ec6b7132248c91b82fb3e4ebb6",
+    "runtime-evaluation.json": "b050e89d943ee773acde90d441a5713fb3717d217f08e1aabc2195213a04e1e7",
+    "task.json": "213823922ce5848e6a160a14ef7e785229f8fdff190498184dc0e31fb14d811d",
+    "solution/reference/sources.f": "349086f54aeffa99553429f879ad71fd99cc4076e53c8cfbaaa722423f13c431",
+    "solution/reference/tb_top.sv": "336a4e8c7839142678c488f68e46501772461c8018fd1aaeebfb1b59336855ae",
+    "solution/reference/sigmoid_pkg.sv": "18e5e843e6c0ec18f972fb59d7ac5641f913f23d1e333e45385959cd31bca2fe",
+    "solution/reference/sigmoid_if.sv": "96006e5df363875ac42032b2c335e23465f1744b52c2f3f6e3d48b7b99e5c87b",
+    "solution/reference/flow/features.json": "f02bb1751bfc8053caad3068f48c58913bbbcadd04d4e83cd9400b015bfea67a",
+    "solution/reference/flow/features.md": "624701c46817dea72391f3b77194988c3c32066a6e482e4a955d5f4afe33febe",
+    "solution/reference/flow/testplan.json": "a01dc2a702dda8505012f6f5b2743cc880145186adff4c43c381195bac5149e7",
+    "solution/reference/flow/testplan.md": "74b4e16e40f276ccda2dd76e15c56b8002d6340e27da51440ceb64d2fbcee09f",
+    "solution/reference/model/model.sv": "50b015ba00741f463886152c18cb6784da89b9c63a6a9d157175f187ffd2ad2e",
+    "mutants/m7/backfill/fp8_pkg.sv": "de9475cd6077bfc841ab0b41e8a16ea92122ee44d18b9709cb25f09964eb7250",
+    "mutants/m7/npu/common/fp32_mul_pipeline.sv": "f6c8c2712c5cb628e91a90b176399bb7c2ba36ae2a262d4201ff06840a8cad8f",
+    "mutants/m7/npu/common/fp32_subnormal_normalize.sv": "bf06922decceb7406377b35246a0d3dc0b11cd477da83b73ab50bf935fd23343",
+    "mutants/m7/npu/common/fp32_exp_mul_u19_u4.sv": "4ea2a85951e8e5918bd860dfbf5baae7d6791df6bc0f4962f7d62761c7e6dc10",
+    "mutants/m7/npu/common/fp32_unpack.sv": "8f9afb99a4b64b829e2de2f3048076f6918946b012523e11c684d1ac1557379d",
+    "mutants/m7/npu/common/fp32_exp_approx.sv": "963428878c86f9455a1601632c9671637703fc615d32e898e588a54b353cdd3b",
+    "mutants/m7/npu/common/fp32_recip_pipeline.sv": "e35ea2e7312e957eda08738385070ddd842fe7552b4740d1a93c1091fffac57e",
+    "mutants/m7/npu/common/kogge_stone_adder_48.sv": "b2d8917d2ede01d4f4773175558d1d21396c191d878cac3a8649e71745ee44e9",
+    "mutants/m7/npu/common/fp32_sigmoid_pipeline.sv": "398433363e5d0bc3fa211b6ff591a3ddff6cf232a663eac09ce5d868aa65ab53",
+    "mutants/m7/npu/common/fp32_add_one_pipeline.sv": "ebddc0321fbc62ba67440c014798f4cabc8c56756e13b03a5d62ade1be960169",
+    "mutants/m7/npu/common/fp32_mul_round_prepare.sv": "cbd8bda6af8c0801777837f82fea0cfdcc232690c1b774344b4bb30f3459d0e8",
+    "mutants/m7/npu/common/fp32_mul_round_pack.sv": "b8d4236dee81b43738031688cf94dac268f1dc452876a66555a0aa1e18fad240",
+    "mutants/m1/backfill/fp8_pkg.sv": "de9475cd6077bfc841ab0b41e8a16ea92122ee44d18b9709cb25f09964eb7250",
+    "mutants/m1/npu/common/fp32_mul_pipeline.sv": "f6c8c2712c5cb628e91a90b176399bb7c2ba36ae2a262d4201ff06840a8cad8f",
+    "mutants/m1/npu/common/fp32_subnormal_normalize.sv": "bf06922decceb7406377b35246a0d3dc0b11cd477da83b73ab50bf935fd23343",
+    "mutants/m1/npu/common/fp32_exp_mul_u19_u4.sv": "4ea2a85951e8e5918bd860dfbf5baae7d6791df6bc0f4962f7d62761c7e6dc10",
+    "mutants/m1/npu/common/fp32_unpack.sv": "8f9afb99a4b64b829e2de2f3048076f6918946b012523e11c684d1ac1557379d",
+    "mutants/m1/npu/common/fp32_exp_approx.sv": "963428878c86f9455a1601632c9671637703fc615d32e898e588a54b353cdd3b",
+    "mutants/m1/npu/common/fp32_recip_pipeline.sv": "e35ea2e7312e957eda08738385070ddd842fe7552b4740d1a93c1091fffac57e",
+    "mutants/m1/npu/common/kogge_stone_adder_48.sv": "b2d8917d2ede01d4f4773175558d1d21396c191d878cac3a8649e71745ee44e9",
+    "mutants/m1/npu/common/fp32_sigmoid_pipeline.sv": "4528a9eb5bc4a8a83a82722d9277ca5ce4d1c20566133942f2586ad2a41ddde9",
+    "mutants/m1/npu/common/fp32_add_one_pipeline.sv": "ebddc0321fbc62ba67440c014798f4cabc8c56756e13b03a5d62ade1be960169",
+    "mutants/m1/npu/common/fp32_mul_round_prepare.sv": "cbd8bda6af8c0801777837f82fea0cfdcc232690c1b774344b4bb30f3459d0e8",
+    "mutants/m1/npu/common/fp32_mul_round_pack.sv": "b8d4236dee81b43738031688cf94dac268f1dc452876a66555a0aa1e18fad240",
+    "mutants/m8/backfill/fp8_pkg.sv": "de9475cd6077bfc841ab0b41e8a16ea92122ee44d18b9709cb25f09964eb7250",
+    "mutants/m8/npu/common/fp32_mul_pipeline.sv": "f6c8c2712c5cb628e91a90b176399bb7c2ba36ae2a262d4201ff06840a8cad8f",
+    "mutants/m8/npu/common/fp32_subnormal_normalize.sv": "bf06922decceb7406377b35246a0d3dc0b11cd477da83b73ab50bf935fd23343",
+    "mutants/m8/npu/common/fp32_exp_mul_u19_u4.sv": "4ea2a85951e8e5918bd860dfbf5baae7d6791df6bc0f4962f7d62761c7e6dc10",
+    "mutants/m8/npu/common/fp32_unpack.sv": "8f9afb99a4b64b829e2de2f3048076f6918946b012523e11c684d1ac1557379d",
+    "mutants/m8/npu/common/fp32_exp_approx.sv": "963428878c86f9455a1601632c9671637703fc615d32e898e588a54b353cdd3b",
+    "mutants/m8/npu/common/fp32_recip_pipeline.sv": "e35ea2e7312e957eda08738385070ddd842fe7552b4740d1a93c1091fffac57e",
+    "mutants/m8/npu/common/kogge_stone_adder_48.sv": "b2d8917d2ede01d4f4773175558d1d21396c191d878cac3a8649e71745ee44e9",
+    "mutants/m8/npu/common/fp32_sigmoid_pipeline.sv": "bc4d3cdd36ad93d9ccf75a43da763f0ad05c9314412004765e2912b5e875c8c3",
+    "mutants/m8/npu/common/fp32_add_one_pipeline.sv": "ebddc0321fbc62ba67440c014798f4cabc8c56756e13b03a5d62ade1be960169",
+    "mutants/m8/npu/common/fp32_mul_round_prepare.sv": "cbd8bda6af8c0801777837f82fea0cfdcc232690c1b774344b4bb30f3459d0e8",
+    "mutants/m8/npu/common/fp32_mul_round_pack.sv": "b8d4236dee81b43738031688cf94dac268f1dc452876a66555a0aa1e18fad240",
+    "mutants/m4/backfill/fp8_pkg.sv": "de9475cd6077bfc841ab0b41e8a16ea92122ee44d18b9709cb25f09964eb7250",
+    "mutants/m4/npu/common/fp32_mul_pipeline.sv": "f6c8c2712c5cb628e91a90b176399bb7c2ba36ae2a262d4201ff06840a8cad8f",
+    "mutants/m4/npu/common/fp32_subnormal_normalize.sv": "bf06922decceb7406377b35246a0d3dc0b11cd477da83b73ab50bf935fd23343",
+    "mutants/m4/npu/common/fp32_exp_mul_u19_u4.sv": "4ea2a85951e8e5918bd860dfbf5baae7d6791df6bc0f4962f7d62761c7e6dc10",
+    "mutants/m4/npu/common/fp32_unpack.sv": "8f9afb99a4b64b829e2de2f3048076f6918946b012523e11c684d1ac1557379d",
+    "mutants/m4/npu/common/fp32_exp_approx.sv": "963428878c86f9455a1601632c9671637703fc615d32e898e588a54b353cdd3b",
+    "mutants/m4/npu/common/fp32_recip_pipeline.sv": "e35ea2e7312e957eda08738385070ddd842fe7552b4740d1a93c1091fffac57e",
+    "mutants/m4/npu/common/kogge_stone_adder_48.sv": "b2d8917d2ede01d4f4773175558d1d21396c191d878cac3a8649e71745ee44e9",
+    "mutants/m4/npu/common/fp32_sigmoid_pipeline.sv": "86ec2efcecb7cd0f2afbd0dc700a04db2445826839307429467806bafb7dac82",
+    "mutants/m4/npu/common/fp32_add_one_pipeline.sv": "ebddc0321fbc62ba67440c014798f4cabc8c56756e13b03a5d62ade1be960169",
+    "mutants/m4/npu/common/fp32_mul_round_prepare.sv": "cbd8bda6af8c0801777837f82fea0cfdcc232690c1b774344b4bb30f3459d0e8",
+    "mutants/m4/npu/common/fp32_mul_round_pack.sv": "b8d4236dee81b43738031688cf94dac268f1dc452876a66555a0aa1e18fad240",
+    "mutants/m2/backfill/fp8_pkg.sv": "de9475cd6077bfc841ab0b41e8a16ea92122ee44d18b9709cb25f09964eb7250",
+    "mutants/m2/npu/common/fp32_mul_pipeline.sv": "2dabe05d1d2e7c134a0842851488476712acea895554f0c9c4abd89e72389107",
+    "mutants/m2/npu/common/fp32_subnormal_normalize.sv": "bf06922decceb7406377b35246a0d3dc0b11cd477da83b73ab50bf935fd23343",
+    "mutants/m2/npu/common/fp32_exp_mul_u19_u4.sv": "4ea2a85951e8e5918bd860dfbf5baae7d6791df6bc0f4962f7d62761c7e6dc10",
+    "mutants/m2/npu/common/fp32_unpack.sv": "8f9afb99a4b64b829e2de2f3048076f6918946b012523e11c684d1ac1557379d",
+    "mutants/m2/npu/common/fp32_exp_approx.sv": "963428878c86f9455a1601632c9671637703fc615d32e898e588a54b353cdd3b",
+    "mutants/m2/npu/common/fp32_recip_pipeline.sv": "e35ea2e7312e957eda08738385070ddd842fe7552b4740d1a93c1091fffac57e",
+    "mutants/m2/npu/common/kogge_stone_adder_48.sv": "b2d8917d2ede01d4f4773175558d1d21396c191d878cac3a8649e71745ee44e9",
+    "mutants/m2/npu/common/fp32_sigmoid_pipeline.sv": "e2b988bdf5f16fe074caf060d5f0a6450d4721f51b90714f1a28ba252b32d79e",
+    "mutants/m2/npu/common/fp32_add_one_pipeline.sv": "ebddc0321fbc62ba67440c014798f4cabc8c56756e13b03a5d62ade1be960169",
+    "mutants/m2/npu/common/fp32_mul_round_prepare.sv": "5215abb9f79ba4709ec6cc4870193197d169cd44027fc19467b3ffda0cbe32d5",
+    "mutants/m2/npu/common/fp32_mul_round_pack.sv": "b8d4236dee81b43738031688cf94dac268f1dc452876a66555a0aa1e18fad240",
+    "mutants/m3/backfill/fp8_pkg.sv": "de9475cd6077bfc841ab0b41e8a16ea92122ee44d18b9709cb25f09964eb7250",
+    "mutants/m3/npu/common/fp32_mul_pipeline.sv": "f6c8c2712c5cb628e91a90b176399bb7c2ba36ae2a262d4201ff06840a8cad8f",
+    "mutants/m3/npu/common/fp32_subnormal_normalize.sv": "bf06922decceb7406377b35246a0d3dc0b11cd477da83b73ab50bf935fd23343",
+    "mutants/m3/npu/common/fp32_exp_mul_u19_u4.sv": "4ea2a85951e8e5918bd860dfbf5baae7d6791df6bc0f4962f7d62761c7e6dc10",
+    "mutants/m3/npu/common/fp32_unpack.sv": "8f9afb99a4b64b829e2de2f3048076f6918946b012523e11c684d1ac1557379d",
+    "mutants/m3/npu/common/fp32_exp_approx.sv": "c12f56846c35995dcafd6f98db0a7e07ab5e53917291cf2ada8d65ab0af9895e",
+    "mutants/m3/npu/common/fp32_recip_pipeline.sv": "e35ea2e7312e957eda08738385070ddd842fe7552b4740d1a93c1091fffac57e",
+    "mutants/m3/npu/common/kogge_stone_adder_48.sv": "b2d8917d2ede01d4f4773175558d1d21396c191d878cac3a8649e71745ee44e9",
+    "mutants/m3/npu/common/fp32_sigmoid_pipeline.sv": "e2b988bdf5f16fe074caf060d5f0a6450d4721f51b90714f1a28ba252b32d79e",
+    "mutants/m3/npu/common/fp32_add_one_pipeline.sv": "ebddc0321fbc62ba67440c014798f4cabc8c56756e13b03a5d62ade1be960169",
+    "mutants/m3/npu/common/fp32_mul_round_prepare.sv": "cbd8bda6af8c0801777837f82fea0cfdcc232690c1b774344b4bb30f3459d0e8",
+    "mutants/m3/npu/common/fp32_mul_round_pack.sv": "b8d4236dee81b43738031688cf94dac268f1dc452876a66555a0aa1e18fad240",
+    "mutants/m10/backfill/fp8_pkg.sv": "de9475cd6077bfc841ab0b41e8a16ea92122ee44d18b9709cb25f09964eb7250",
+    "mutants/m10/npu/common/fp32_mul_pipeline.sv": "b6fa58ce6859879826b5ada6250638eeac1a564f8a2d823d7fb8d99fed0e40ad",
+    "mutants/m10/npu/common/fp32_subnormal_normalize.sv": "bf06922decceb7406377b35246a0d3dc0b11cd477da83b73ab50bf935fd23343",
+    "mutants/m10/npu/common/fp32_exp_mul_u19_u4.sv": "4ea2a85951e8e5918bd860dfbf5baae7d6791df6bc0f4962f7d62761c7e6dc10",
+    "mutants/m10/npu/common/fp32_unpack.sv": "8f9afb99a4b64b829e2de2f3048076f6918946b012523e11c684d1ac1557379d",
+    "mutants/m10/npu/common/fp32_exp_approx.sv": "963428878c86f9455a1601632c9671637703fc615d32e898e588a54b353cdd3b",
+    "mutants/m10/npu/common/fp32_recip_pipeline.sv": "e35ea2e7312e957eda08738385070ddd842fe7552b4740d1a93c1091fffac57e",
+    "mutants/m10/npu/common/kogge_stone_adder_48.sv": "b2d8917d2ede01d4f4773175558d1d21396c191d878cac3a8649e71745ee44e9",
+    "mutants/m10/npu/common/fp32_sigmoid_pipeline.sv": "e2b988bdf5f16fe074caf060d5f0a6450d4721f51b90714f1a28ba252b32d79e",
+    "mutants/m10/npu/common/fp32_add_one_pipeline.sv": "ebddc0321fbc62ba67440c014798f4cabc8c56756e13b03a5d62ade1be960169",
+    "mutants/m10/npu/common/fp32_mul_round_prepare.sv": "cbd8bda6af8c0801777837f82fea0cfdcc232690c1b774344b4bb30f3459d0e8",
+    "mutants/m10/npu/common/fp32_mul_round_pack.sv": "b8d4236dee81b43738031688cf94dac268f1dc452876a66555a0aa1e18fad240",
+    "mutants/m5/backfill/fp8_pkg.sv": "de9475cd6077bfc841ab0b41e8a16ea92122ee44d18b9709cb25f09964eb7250",
+    "mutants/m5/npu/common/fp32_mul_pipeline.sv": "f6c8c2712c5cb628e91a90b176399bb7c2ba36ae2a262d4201ff06840a8cad8f",
+    "mutants/m5/npu/common/fp32_subnormal_normalize.sv": "bf06922decceb7406377b35246a0d3dc0b11cd477da83b73ab50bf935fd23343",
+    "mutants/m5/npu/common/fp32_exp_mul_u19_u4.sv": "4ea2a85951e8e5918bd860dfbf5baae7d6791df6bc0f4962f7d62761c7e6dc10",
+    "mutants/m5/npu/common/fp32_unpack.sv": "8f9afb99a4b64b829e2de2f3048076f6918946b012523e11c684d1ac1557379d",
+    "mutants/m5/npu/common/fp32_exp_approx.sv": "963428878c86f9455a1601632c9671637703fc615d32e898e588a54b353cdd3b",
+    "mutants/m5/npu/common/fp32_recip_pipeline.sv": "e35ea2e7312e957eda08738385070ddd842fe7552b4740d1a93c1091fffac57e",
+    "mutants/m5/npu/common/kogge_stone_adder_48.sv": "b2d8917d2ede01d4f4773175558d1d21396c191d878cac3a8649e71745ee44e9",
+    "mutants/m5/npu/common/fp32_sigmoid_pipeline.sv": "cfa9953e067c5abbdef9493e958e2b3bfa80707367afb5392690c4bf3a8a5b81",
+    "mutants/m5/npu/common/fp32_add_one_pipeline.sv": "ebddc0321fbc62ba67440c014798f4cabc8c56756e13b03a5d62ade1be960169",
+    "mutants/m5/npu/common/fp32_mul_round_prepare.sv": "cbd8bda6af8c0801777837f82fea0cfdcc232690c1b774344b4bb30f3459d0e8",
+    "mutants/m5/npu/common/fp32_mul_round_pack.sv": "b8d4236dee81b43738031688cf94dac268f1dc452876a66555a0aa1e18fad240",
+    "mutants/m6/backfill/fp8_pkg.sv": "de9475cd6077bfc841ab0b41e8a16ea92122ee44d18b9709cb25f09964eb7250",
+    "mutants/m6/npu/common/fp32_mul_pipeline.sv": "f6c8c2712c5cb628e91a90b176399bb7c2ba36ae2a262d4201ff06840a8cad8f",
+    "mutants/m6/npu/common/fp32_subnormal_normalize.sv": "bf06922decceb7406377b35246a0d3dc0b11cd477da83b73ab50bf935fd23343",
+    "mutants/m6/npu/common/fp32_exp_mul_u19_u4.sv": "4ea2a85951e8e5918bd860dfbf5baae7d6791df6bc0f4962f7d62761c7e6dc10",
+    "mutants/m6/npu/common/fp32_unpack.sv": "8f9afb99a4b64b829e2de2f3048076f6918946b012523e11c684d1ac1557379d",
+    "mutants/m6/npu/common/fp32_exp_approx.sv": "963428878c86f9455a1601632c9671637703fc615d32e898e588a54b353cdd3b",
+    "mutants/m6/npu/common/fp32_recip_pipeline.sv": "e35ea2e7312e957eda08738385070ddd842fe7552b4740d1a93c1091fffac57e",
+    "mutants/m6/npu/common/kogge_stone_adder_48.sv": "b2d8917d2ede01d4f4773175558d1d21396c191d878cac3a8649e71745ee44e9",
+    "mutants/m6/npu/common/fp32_sigmoid_pipeline.sv": "ea5afe4b66060871e1917ebd599ccfcaf8130096f0f3956dc417007546e44243",
+    "mutants/m6/npu/common/fp32_add_one_pipeline.sv": "ebddc0321fbc62ba67440c014798f4cabc8c56756e13b03a5d62ade1be960169",
+    "mutants/m6/npu/common/fp32_mul_round_prepare.sv": "cbd8bda6af8c0801777837f82fea0cfdcc232690c1b774344b4bb30f3459d0e8",
+    "mutants/m6/npu/common/fp32_mul_round_pack.sv": "b8d4236dee81b43738031688cf94dac268f1dc452876a66555a0aa1e18fad240",
+    "mutants/m9/backfill/fp8_pkg.sv": "de9475cd6077bfc841ab0b41e8a16ea92122ee44d18b9709cb25f09964eb7250",
+    "mutants/m9/npu/common/fp32_mul_pipeline.sv": "f6c8c2712c5cb628e91a90b176399bb7c2ba36ae2a262d4201ff06840a8cad8f",
+    "mutants/m9/npu/common/fp32_subnormal_normalize.sv": "bf06922decceb7406377b35246a0d3dc0b11cd477da83b73ab50bf935fd23343",
+    "mutants/m9/npu/common/fp32_exp_mul_u19_u4.sv": "4ea2a85951e8e5918bd860dfbf5baae7d6791df6bc0f4962f7d62761c7e6dc10",
+    "mutants/m9/npu/common/fp32_unpack.sv": "8f9afb99a4b64b829e2de2f3048076f6918946b012523e11c684d1ac1557379d",
+    "mutants/m9/npu/common/fp32_exp_approx.sv": "963428878c86f9455a1601632c9671637703fc615d32e898e588a54b353cdd3b",
+    "mutants/m9/npu/common/fp32_recip_pipeline.sv": "e35ea2e7312e957eda08738385070ddd842fe7552b4740d1a93c1091fffac57e",
+    "mutants/m9/npu/common/kogge_stone_adder_48.sv": "b2d8917d2ede01d4f4773175558d1d21396c191d878cac3a8649e71745ee44e9",
+    "mutants/m9/npu/common/fp32_sigmoid_pipeline.sv": "edc5319b44b19204ffcc9607078fc1abeb9867cd221f56c0845eee23e9ca01b5",
+    "mutants/m9/npu/common/fp32_add_one_pipeline.sv": "ebddc0321fbc62ba67440c014798f4cabc8c56756e13b03a5d62ade1be960169",
+    "mutants/m9/npu/common/fp32_mul_round_prepare.sv": "cbd8bda6af8c0801777837f82fea0cfdcc232690c1b774344b4bb30f3459d0e8",
+    "mutants/m9/npu/common/fp32_mul_round_pack.sv": "b8d4236dee81b43738031688cf94dac268f1dc452876a66555a0aa1e18fad240",
+    "tests/feature_rubric.json": "3f069d6e1185466721f52b9a8446b4af220cf48a9387fee73c65a68383a5311f",
+    "tests/testplan_rubric.json": "d86ef1d2674aad246d8120032d7da4914bd95d729397bd8009e6bd7b844cffa8",
+    "tests/model_interface.json": "cd0c0cf0a3a55f8f06318af4c44d63332abca02bba15b75239eebb0189798c41",
+    "tests/requirements.json": "fb21bbc0692e2f061a08fc519ab56e29802486ac1ca876f64ac215205b8ba57b",
+    "rtl/backfill/fp8_pkg.sv": "de9475cd6077bfc841ab0b41e8a16ea92122ee44d18b9709cb25f09964eb7250",
+    "rtl/npu/common/fp32_mul_pipeline.sv": "f6c8c2712c5cb628e91a90b176399bb7c2ba36ae2a262d4201ff06840a8cad8f",
+    "rtl/npu/common/fp32_subnormal_normalize.sv": "bf06922decceb7406377b35246a0d3dc0b11cd477da83b73ab50bf935fd23343",
+    "rtl/npu/common/fp32_exp_mul_u19_u4.sv": "4ea2a85951e8e5918bd860dfbf5baae7d6791df6bc0f4962f7d62761c7e6dc10",
+    "rtl/npu/common/fp32_unpack.sv": "8f9afb99a4b64b829e2de2f3048076f6918946b012523e11c684d1ac1557379d",
+    "rtl/npu/common/fp32_exp_approx.sv": "963428878c86f9455a1601632c9671637703fc615d32e898e588a54b353cdd3b",
+    "rtl/npu/common/fp32_recip_pipeline.sv": "e35ea2e7312e957eda08738385070ddd842fe7552b4740d1a93c1091fffac57e",
+    "rtl/npu/common/kogge_stone_adder_48.sv": "b2d8917d2ede01d4f4773175558d1d21396c191d878cac3a8649e71745ee44e9",
+    "rtl/npu/common/fp32_sigmoid_pipeline.sv": "e2b988bdf5f16fe074caf060d5f0a6450d4721f51b90714f1a28ba252b32d79e",
+    "rtl/npu/common/fp32_add_one_pipeline.sv": "ebddc0321fbc62ba67440c014798f4cabc8c56756e13b03a5d62ade1be960169",
+    "rtl/npu/common/fp32_mul_round_prepare.sv": "cbd8bda6af8c0801777837f82fea0cfdcc232690c1b774344b4bb30f3459d0e8",
+    "rtl/npu/common/fp32_mul_round_pack.sv": "b8d4236dee81b43738031688cf94dac268f1dc452876a66555a0aa1e18fad240"
+  },
+  "scope": "Both FTZ profiles; valid always compared, result and invalid only under Golden valid1; denominator independent of candidate valid. Exact ordered native input history and full sample window identity required. Only candidate model and three native driver sources enter worker; control reuse binds identical compiled closure; unrelated reference Markdown/JSON/source-list metadata excluded and separately recorded.",
+  "rows": [
+    {
+      "name": "seed1",
+      "seed": 1,
+      "profile": null,
+      "runtime": {},
+      "trusted": {
+        "expected.json": {
+          "file": "seed1/trusted/expected.json.gz",
+          "gzip": true,
+          "sha256": "339c620c31f0f46447f9461ddfb46f8545024ca2b10511196325823db93b7635",
+          "content_sha256": "a0ef93a66713109350e3aafc77c1d377e5509391c9439017defb1b6b45f481f3"
+        }
+      },
+      "top": "dvbench_top",
+      "model_filename": "submission/model/model.sv",
+      "replay_filename": "submission/tb_top.sv",
+      "sources": [
+        "submission/model/model.sv",
+        "submission/sigmoid_if.sv",
+        "submission/sigmoid_pkg.sv",
+        "submission/tb_top.sv"
+      ],
+      "uvm": true,
+      "public_sources": {
+        "submission/sigmoid_if.sv": {
+          "file": "seed1/harness/submission/sigmoid_if.sv.gz",
+          "gzip": true,
+          "sha256": "8e66b1543a6fd3976e9cc7223ca2e1ac1efb0f59b795bac6b8708644bef27002",
+          "content_sha256": "96006e5df363875ac42032b2c335e23465f1744b52c2f3f6e3d48b7b99e5c87b"
+        },
+        "submission/sigmoid_pkg.sv": {
+          "file": "seed1/harness/submission/sigmoid_pkg.sv.gz",
+          "gzip": true,
+          "sha256": "e5327ea485254299ab5bb13682c38940f70ce5eb7e554241236349b00430dfcd",
+          "content_sha256": "ae6e87a110d81a53606ebd57022be19cd3582bf9e9376441f5ebecfccf3552b5"
+        }
+      },
+      "replay": {
+        "file": "seed1/replay.sv.gz",
+        "gzip": true,
+        "sha256": "a39fc13f1f5b2c361442d56ca0d3af1f7fe12efeeb3b98a3890f4c35525b80bf",
+        "content_sha256": "d56f36855eb79b76b9c7796472643b4b63f864f2ac709121921d4953b83fc75f"
+      }
+    },
+    {
+      "name": "seed7",
+      "seed": 7,
+      "profile": null,
+      "runtime": {},
+      "trusted": {
+        "expected.json": {
+          "file": "seed7/trusted/expected.json.gz",
+          "gzip": true,
+          "sha256": "bd846720501e65a4f9e4e1321eaca618996370e758c70b07ff87f7822f4ba307",
+          "content_sha256": "0510e3e2ee38b8fc0b0f8df63cb07f7822d27febf9261d703ec7f4c9a96fd6d9"
+        }
+      },
+      "top": "dvbench_top",
+      "model_filename": "submission/model/model.sv",
+      "replay_filename": "submission/tb_top.sv",
+      "sources": [
+        "submission/model/model.sv",
+        "submission/sigmoid_if.sv",
+        "submission/sigmoid_pkg.sv",
+        "submission/tb_top.sv"
+      ],
+      "uvm": true,
+      "public_sources": {
+        "submission/sigmoid_if.sv": {
+          "file": "seed7/harness/submission/sigmoid_if.sv.gz",
+          "gzip": true,
+          "sha256": "8e66b1543a6fd3976e9cc7223ca2e1ac1efb0f59b795bac6b8708644bef27002",
+          "content_sha256": "96006e5df363875ac42032b2c335e23465f1744b52c2f3f6e3d48b7b99e5c87b"
+        },
+        "submission/sigmoid_pkg.sv": {
+          "file": "seed7/harness/submission/sigmoid_pkg.sv.gz",
+          "gzip": true,
+          "sha256": "e5327ea485254299ab5bb13682c38940f70ce5eb7e554241236349b00430dfcd",
+          "content_sha256": "ae6e87a110d81a53606ebd57022be19cd3582bf9e9376441f5ebecfccf3552b5"
+        }
+      },
+      "replay": {
+        "file": "seed7/replay.sv.gz",
+        "gzip": true,
+        "sha256": "a39fc13f1f5b2c361442d56ca0d3af1f7fe12efeeb3b98a3890f4c35525b80bf",
+        "content_sha256": "d56f36855eb79b76b9c7796472643b4b63f864f2ac709121921d4953b83fc75f"
+      }
+    },
+    {
+      "name": "seed42",
+      "seed": 42,
+      "profile": null,
+      "runtime": {},
+      "trusted": {
+        "expected.json": {
+          "file": "seed42/trusted/expected.json.gz",
+          "gzip": true,
+          "sha256": "73de3f666bad9dea8312f604b0e16dd3cf78d7b97f0153ca4c35631eebfa556d",
+          "content_sha256": "7779bd43a7287d032acb522437851461e65aab919615fcfb665f6bd3aeb605c1"
+        }
+      },
+      "top": "dvbench_top",
+      "model_filename": "submission/model/model.sv",
+      "replay_filename": "submission/tb_top.sv",
+      "sources": [
+        "submission/model/model.sv",
+        "submission/sigmoid_if.sv",
+        "submission/sigmoid_pkg.sv",
+        "submission/tb_top.sv"
+      ],
+      "uvm": true,
+      "public_sources": {
+        "submission/sigmoid_if.sv": {
+          "file": "seed42/harness/submission/sigmoid_if.sv.gz",
+          "gzip": true,
+          "sha256": "8e66b1543a6fd3976e9cc7223ca2e1ac1efb0f59b795bac6b8708644bef27002",
+          "content_sha256": "96006e5df363875ac42032b2c335e23465f1744b52c2f3f6e3d48b7b99e5c87b"
+        },
+        "submission/sigmoid_pkg.sv": {
+          "file": "seed42/harness/submission/sigmoid_pkg.sv.gz",
+          "gzip": true,
+          "sha256": "e5327ea485254299ab5bb13682c38940f70ce5eb7e554241236349b00430dfcd",
+          "content_sha256": "ae6e87a110d81a53606ebd57022be19cd3582bf9e9376441f5ebecfccf3552b5"
+        }
+      },
+      "replay": {
+        "file": "seed42/replay.sv.gz",
+        "gzip": true,
+        "sha256": "a39fc13f1f5b2c361442d56ca0d3af1f7fe12efeeb3b98a3890f4c35525b80bf",
+        "content_sha256": "d56f36855eb79b76b9c7796472643b4b63f864f2ac709121921d4953b83fc75f"
+      }
+    }
+  ],
+  "comparators": {
+    "compare.py": {
+      "file": "comparators/compare.py",
+      "gzip": false,
+      "sha256": "88d9b49bc9e2bdef4052531d520d7b5acafb8c80323c1ab7e7e06536a85621cb",
+      "content_sha256": "88d9b49bc9e2bdef4052531d520d7b5acafb8c80323c1ab7e7e06536a85621cb"
+    }
+  },
+  "qualification": "MIGRATED_PENDING_FRESH_POSITIVE_AND_NEGATIVE_CONTROLS",
+  "binding_migrations": []
+}

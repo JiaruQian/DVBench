@@ -20,9 +20,7 @@ module pc_align (
   output [`NUM_FETCH-1:0] pc_mask_o   
   );
 
-  wire [31:0] offset_mask;
-
-  assign offset_mask = `ICACHE_ALIGN - 1; //e.g. num_fetch=2(8B align)  
+  localparam [31:0] offset_mask = `ICACHE_ALIGN - 1; //e.g. num_fetch=2(8B align)  
                                           //     => offset_mask = 0111
 
   assign pc_aligned_o = pc_i & (~offset_mask);

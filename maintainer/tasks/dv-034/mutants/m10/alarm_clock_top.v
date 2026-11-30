@@ -1,3 +1,4 @@
+// reset-only scalar encoding v3: expanded value is {4{scalar}}.
 module alarm_clock_top (clock,
 			key,
 			reset,
@@ -27,122 +28,78 @@ output [7:0] ms_hour,
 
 output alarm_sound;
 
+wire [1:0] encoded_ms_hour;
+wire [3:0] encoded_ls_hour;
+wire [2:0] encoded_ms_minute;
+wire [3:0] encoded_ls_minute;
+
 // Defining the interconnecting internal wires
 
 wire one_second,
-     one_minute,
-     load_new_c,
-     load_new_a,
-     show_current_time,
-     show_a,
-     shift,
-     reset_count;
+     one_minute;
 
-wire [3:0] key_buffer_ms_hr,
-	   key_buffer_ls_hr,
-	   key_buffer_ms_min,
-	   key_buffer_ls_min,
-	   current_time_ms_hr,
-	   current_time_ls_hr,
-	   current_time_ms_min,
-	   current_time_ls_min,
-	   alarm_time_ms_hr,
-	   alarm_time_ls_hr,
-	   alarm_time_ms_min,
-	   alarm_time_ls_min;
+wire [1:0] current_time_ms_hr;
+wire [3:0] current_time_ls_hr;
+wire [2:0] current_time_ms_min;
+wire [3:0] current_time_ls_min;
 
 // Instantiate lower sub-modules, Use interconnect(Internal) signals for connecting the sub modules
 
 // Instantiate the timing generator module
 
 Timing_Generator time_gen1 (.clock(clock),
-			    .reset(reset),
-			    .fastwatch(fastwatch),
-			    .one_second(one_second),
-			    .one_minute(one_minute),
-			    .reset_count(reset_count));
+.reset(reset),
+.fastwatch(fastwatch),
+.one_second(one_second),
+.one_minute(one_minute));
 
 // Instantiate the counter module
 
 counter counter1 (.one_minute(one_minute),
-		  .new_current_time_ms_min(key_buffer_ms_min),
-		  .new_current_time_ls_min(key_buffer_ls_min),
-		  .new_current_time_ms_hr(key_buffer_ms_hr),
-		  .new_current_time_ls_hr(key_buffer_ls_hr),
-		  .load_new_c(load_new_c),
-		  .clk(clock),
-		  .reset(reset),
-		  .current_time_ms_min(current_time_ms_min),
-		  .current_time_ls_min(current_time_ls_min),
-		  .current_time_ms_hr(current_time_ms_hr),
-		  .current_time_ls_hr(current_time_ls_hr)
-		  );
+.clk(clock),
+.reset(reset),
+.current_time_ms_min(current_time_ms_min),
+.current_time_ls_min(current_time_ls_min),
+.current_time_ms_hr(current_time_ms_hr),
+.current_time_ls_hr(current_time_ls_hr));
 
 // Instantiate the alarm register module
 
-alarm_reg alarm_reg1 (.new_alarm_ms_hr(key_buffer_ms_hr),
-		      .new_alarm_ls_hr(key_buffer_ls_hr),
-		      .new_alarm_ms_min(key_buffer_ms_min),
-		      .new_alarm_ls_min(key_buffer_ls_min),
-		      .load_new_alarm(load_new_a),
-		      .clock(clock),
-		      .reset(reset),
-		      .alarm_time_ms_hr(alarm_time_ms_hr),
-		      .alarm_time_ls_hr(alarm_time_ls_hr),
-		      .alarm_time_ms_min(alarm_time_ms_min),
-		      .alarm_time_ls_min(alarm_time_ls_min)
-		      );
+
 
 // Instantiate the key register module
 
-keyreg keyreg1 (.reset(reset),
-		.clock(clock),
-		.shift(shift),
-		.key(key),
-		.key_buffer_ls_min(key_buffer_ls_min),
-		.key_buffer_ms_min(key_buffer_ms_min),
-		.key_buffer_ls_hr(key_buffer_ls_hr),
-		.key_buffer_ms_hr(key_buffer_ms_hr)
-		);
+
 
 // Instantiate the Alarm FSM Controller
 
 Alarm_Controller Alarm_Controller1 (.clock(clock),
-				    .reset(reset),
-				    .one_second(one_second),
-				    .time_button(time_button),
-				    .alarm_button(alarm_button),
-				    .key(key),
-				    .load_new_a(load_new_a),
-				    .show_a(show_a),
-				    .reset_count(reset_count),
-				    .show_new_time(show_current_time),
-				    .load_new_c(load_new_c),
-				    .shift(shift)
-				    );
+.reset(reset),
+.one_second(one_second),
+.time_button(time_button),
+.alarm_button(alarm_button),
+.key(key));
 
 // Instantiate the lcd driver 4 module
 
-lcd_driver_4 lcd_display (.alarm_time_ms_hr(alarm_time_ms_hr),
-			  .alarm_time_ls_hr(alarm_time_ls_hr),
-			  .alarm_time_ms_min(alarm_time_ms_min),
-			  .alarm_time_ls_min(alarm_time_ls_min),
+lcd_driver_4 lcd_display (
 			  .current_time_ms_hr(current_time_ms_hr),
 			  .current_time_ls_hr(current_time_ls_hr),
 			  .current_time_ms_min(current_time_ms_min),
 			  .current_time_ls_min(current_time_ls_min),
-			  .display_ms_hr(ms_hour),
-			  .display_ls_hr(ls_hour),
-			  .display_ms_min(ms_minute),
-			  .display_ls_min(ls_minute),
-			  .sound_a(alarm_sound),
-			  .key_ms_hr(key_buffer_ms_hr),
-			  .key_ls_hr(key_buffer_ls_hr),
-			  .key_ms_min(key_buffer_ms_min),
-			  .key_ls_min(key_buffer_ls_min),
-			  .show_a(show_a),
-			  .show_current_time(show_current_time)
+			  .display_ms_hr(encoded_ms_hour),
+			  .display_ls_hr(encoded_ls_hour),
+			  .display_ms_min(encoded_ms_minute),
+			  .display_ls_min(encoded_ls_minute),
+			  .sound_a(alarm_sound)
 			  );
+
+
+// Internal encoding preserves X startup and the original ASCII byte values.
+assign ms_hour = {(^{encoded_ms_hour[0], encoded_ms_hour[0]}), (^{encoded_ms_hour[0], encoded_ms_hour[0]}), ~(^{encoded_ms_hour[0], encoded_ms_hour[0]}), ~(^{encoded_ms_hour[0], encoded_ms_hour[0]}), ((encoded_ms_hour == 2'd3) ? 4'hA : {(^{encoded_ms_hour[0], encoded_ms_hour[0]}), (^{encoded_ms_hour[0], encoded_ms_hour[0]}), encoded_ms_hour})};
+assign ls_hour = {(^{encoded_ls_hour[0], encoded_ls_hour[0]}), (^{encoded_ls_hour[0], encoded_ls_hour[0]}), ~(^{encoded_ls_hour[0], encoded_ls_hour[0]}), ~(^{encoded_ls_hour[0], encoded_ls_hour[0]}), encoded_ls_hour};
+assign ms_minute = {(^{encoded_ms_minute[0], encoded_ms_minute[0]}), (^{encoded_ms_minute[0], encoded_ms_minute[0]}), ~(^{encoded_ms_minute[0], encoded_ms_minute[0]}), ~(^{encoded_ms_minute[0], encoded_ms_minute[0]}), ((encoded_ms_minute == 3'd6) ? 4'hA : {(^{encoded_ms_minute[0], encoded_ms_minute[0]}), encoded_ms_minute})};
+assign ls_minute = {(^{encoded_ls_minute[0], encoded_ls_minute[0]}), (^{encoded_ls_minute[0], encoded_ls_minute[0]}), ~(^{encoded_ls_minute[0], encoded_ls_minute[0]}), ~(^{encoded_ls_minute[0], encoded_ls_minute[0]}), encoded_ls_minute};
 
 endmodule
 

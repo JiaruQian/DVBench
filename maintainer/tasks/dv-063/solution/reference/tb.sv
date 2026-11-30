@@ -10,7 +10,7 @@ class dvbench_sequence extends uvm_sequence #(dvbench_item);
  `uvm_object_utils(dvbench_sequence)
  function new(string name="dvbench_sequence");super.new(name);endfunction
  task body();dvbench_item t;int seed;if(!$value$plusargs("ntb_random_seed=%d",seed))seed=1;
- for(int k=0;k<6440;k++)begin t=dvbench_item::type_id::create("t");start_item(t);t.pins=sample_pins(k,seed);finish_item(t);end
+ for(int k=0;k<7400;k++)begin t=dvbench_item::type_id::create("t");start_item(t);t.pins=sample_pins(k,seed);finish_item(t);end
  endtask
 endclass
 class dvbench_driver extends uvm_driver #(dvbench_item);

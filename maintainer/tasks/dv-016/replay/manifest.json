@@ -1,0 +1,162 @@
+{
+  "task_id": "dv-016",
+  "source_version": "d016-v1",
+  "source_index_sha256": "46b9be155a36cd9fa397c7bd446948c3ffe6e52e1e15820a80eea3f5c2e56f70",
+  "task_files": {
+    "mutant-names.json": "3e66749d269b9f9e90b90e3e20393a25cee11cfaed07592e85172cc65da50018",
+    "mutants/m1/chksum_calc.v": "09cbb17f1d3ec5f654f8ae69e3e62640fb5b53d4392cf996cc04f510280dc66f",
+    "mutants/m1/gbe_rx_filter.v": "2eadbb86842ad0396809b03a246e1f9afcafe94a7342707f419cd721740ba482",
+    "mutants/m10/chksum_calc.v": "09cbb17f1d3ec5f654f8ae69e3e62640fb5b53d4392cf996cc04f510280dc66f",
+    "mutants/m10/gbe_rx_filter.v": "9baf09d21062bcbbd68d615b7d9949f6925c0ab6f7ead3bfeb05ce03a9fd5a2a",
+    "mutants/m2/chksum_calc.v": "09cbb17f1d3ec5f654f8ae69e3e62640fb5b53d4392cf996cc04f510280dc66f",
+    "mutants/m2/gbe_rx_filter.v": "5dad144428da4f8e0da226c4eb08238e6760aafcd0bf72fce20c5b3429942009",
+    "mutants/m3/chksum_calc.v": "09cbb17f1d3ec5f654f8ae69e3e62640fb5b53d4392cf996cc04f510280dc66f",
+    "mutants/m3/gbe_rx_filter.v": "c4bc4cc4c08da2a9484779a071df9f21984109a4cf35cea57f727de144207b91",
+    "mutants/m4/chksum_calc.v": "09cbb17f1d3ec5f654f8ae69e3e62640fb5b53d4392cf996cc04f510280dc66f",
+    "mutants/m4/gbe_rx_filter.v": "624128f8684cc458e1cee1f58bc7bac297249ddd332be1004be34b90c2999c20",
+    "mutants/m5/chksum_calc.v": "09cbb17f1d3ec5f654f8ae69e3e62640fb5b53d4392cf996cc04f510280dc66f",
+    "mutants/m5/gbe_rx_filter.v": "874fbae8f20d2dd51041639fb6b9f3db3b3b5d5ff40b48c4de7ebcd8c54eba65",
+    "mutants/m6/chksum_calc.v": "09cbb17f1d3ec5f654f8ae69e3e62640fb5b53d4392cf996cc04f510280dc66f",
+    "mutants/m6/gbe_rx_filter.v": "7e2da8876209de632bbe731af2a06a75c8cd3af4ae00d9d99bdf5f7dedc4f54c",
+    "mutants/m7/chksum_calc.v": "09cbb17f1d3ec5f654f8ae69e3e62640fb5b53d4392cf996cc04f510280dc66f",
+    "mutants/m7/gbe_rx_filter.v": "0d9d36378438280c1c95b2b182cb039f7c021d2b8ff01b391f2e5c059d54a871",
+    "mutants/m8/chksum_calc.v": "09cbb17f1d3ec5f654f8ae69e3e62640fb5b53d4392cf996cc04f510280dc66f",
+    "mutants/m8/gbe_rx_filter.v": "15d49a99fa8932864d9a4e0af0f31e03a895ae37997fd87a21824e8440ce7b50",
+    "mutants/m9/chksum_calc.v": "09cbb17f1d3ec5f654f8ae69e3e62640fb5b53d4392cf996cc04f510280dc66f",
+    "mutants/m9/gbe_rx_filter.v": "036e9b3d0e8afe93600b260f4260c686803eb58f74b33d9ac6954c8741e494a9",
+    "rtl/chksum_calc.v": "09cbb17f1d3ec5f654f8ae69e3e62640fb5b53d4392cf996cc04f510280dc66f",
+    "rtl/gbe_rx_filter.v": "75f7cca0a12f815b38a200e0589e92ba7cf4e5e98d5ff8273a4a8cedbac2faa6",
+    "runtime-evaluation.json": "b050e89d943ee773acde90d441a5713fb3717d217f08e1aabc2195213a04e1e7",
+    "solution/reference/dvbench_top.sv": "a9ea9d56b1c9a4c7504cdbcfeb2b0c75801ff6c97b01e5529bd12e6460a88404",
+    "solution/reference/flow/features.json": "55720170541df88f6575c711f6386dcf5898876f85902654083e55e418308f75",
+    "solution/reference/flow/features.md": "b4869dc303e01a67cb762b57ce39ea4997ab0be16d7e935ec8a2180c359c679e",
+    "solution/reference/flow/testplan.json": "9cb65c2ceae3a5a89054a0f543fd2a3475e6862a940f6f1594905ccc4724ab4c",
+    "solution/reference/flow/testplan.md": "22253d0d4ab49ab770baef888f0fced577293ad85bde541e59d30d1c7afd3856",
+    "solution/reference/gbe_if.sv": "18f56ef9f36ff676220b6ae6764b6583ae9a18d139d54ea2e631a446e0bde1c0",
+    "solution/reference/gbe_pkg.sv": "f7468533c7c1754e190dd83f4d0df665432d206b35059c72e52c83610fbaa25e",
+    "solution/reference/model/model.sv": "501f845be4ca9b878dbc22abf8bf666190f2c708a48856c2c96acd80cf71eb1d",
+    "solution/reference/sources.f": "5ad9d1a8f3a8e39346ba0ff8f203f54b45bbbeb2e58228a22021f26497b3f1c2",
+    "task.json": "b87e3a4a630b966c4361578b3254cd9be2a4fa0e872c3ffbbe1dc24c22a39571",
+    "tests/feature_rubric.json": "d9e3d223c81769bf4f3fd7027d680315089e572b7149c3f772103deddf9cec7b",
+    "tests/model_interface.json": "48bbcaaf50a22e5a0cfcdcc8cc0718ba86b9db4f3a9a1ae984a43e8c8af947c4",
+    "tests/replay_sources.f": "32fde40a721d67582f8790bcdc6de88d59ca5ed4b1e14f55db1854bd59637d5d",
+    "tests/replay_tb.sv": "4a834b13e569c9bb4c2003e9aab0fe07bf481610f177ab4c4d66e5e54c0fafa1",
+    "tests/requirements.json": "29f1e32bd798cd9a6e6ffafc226fba9a55d7f4ac2eb06a9564bd8919f053e1e1",
+    "tests/testplan_rubric.json": "03655013a8c1b60016a36c483807c6328f0a80d2e1220f2d54be36c96fdc0684"
+  },
+  "scope": "Native 2ns post clk/rst observations, all92 public bits; three distinct input histories,1356072 points/seed; full chronology and no time scaling",
+  "rows": [
+    {
+      "name": "seed1",
+      "seed": 1,
+      "profile": null,
+      "runtime": {
+        "inputs.txt": {
+          "file": "seed1/runtime/inputs.txt.gz",
+          "gzip": true,
+          "sha256": "8c30275004dab8ad5c8f11a6a603bfca32a24dd370bc32f95095f2a2f05e9420",
+          "content_sha256": "2cdb0950da6c64df7fefa39035d51926988bb6713b24b259c4f80f2383289bf1"
+        }
+      },
+      "trusted": {
+        "oracle.txt": {
+          "file": "seed1/trusted/oracle.txt.gz",
+          "gzip": true,
+          "sha256": "d9fa6cf491f4cbc91c48ba896c61c6f435382175d3e139be49bf0370591fc2ba",
+          "content_sha256": "5ae74a1b3108bd95ddcd8059efa5200f0272a799524f85e7bb5bd05e05454eb2"
+        }
+      },
+      "top": "replay",
+      "total_points": 1356072,
+      "replay_path_migration": {
+        "original_sha256": "236fc0a28abf869b77b9c3ed81dbb19fba54ebf0ca8f092a3d192aac32bdb5d5",
+        "current_sha256": "8091895bb09e443d243e63828849783b56e0bc5e1ae4d9d80a128a9afafd6b23",
+        "reason": "Relocate identical input-only data to the worker runtime directory"
+      },
+      "replay": {
+        "file": "seed1/replay.sv.gz",
+        "gzip": true,
+        "sha256": "8087bb468c73a2864402df1c77708348fa588a60416196c189673e26c3fb8952",
+        "content_sha256": "8091895bb09e443d243e63828849783b56e0bc5e1ae4d9d80a128a9afafd6b23"
+      }
+    },
+    {
+      "name": "seed7",
+      "seed": 7,
+      "profile": null,
+      "runtime": {
+        "inputs.txt": {
+          "file": "seed7/runtime/inputs.txt.gz",
+          "gzip": true,
+          "sha256": "f7aae5c00bae72ef421b912c365f958f534493425a65b01f934aed7364dcba92",
+          "content_sha256": "eb30fdbf2739fb76ef1fcd54d64ef1ce7c57de50c6a4406789cba48cd1ed5d9c"
+        }
+      },
+      "trusted": {
+        "oracle.txt": {
+          "file": "seed7/trusted/oracle.txt.gz",
+          "gzip": true,
+          "sha256": "75765f88c412fbf4ed8084a05892aab6493ecd73d9fbe6b416ab3aa4d08b23e3",
+          "content_sha256": "f3cea8de2252ccf96116a9ef17428372f1961c6c8ad87f74a1038a1bcd37083c"
+        }
+      },
+      "top": "replay",
+      "total_points": 1356072,
+      "replay_path_migration": {
+        "original_sha256": "236fc0a28abf869b77b9c3ed81dbb19fba54ebf0ca8f092a3d192aac32bdb5d5",
+        "current_sha256": "8091895bb09e443d243e63828849783b56e0bc5e1ae4d9d80a128a9afafd6b23",
+        "reason": "Relocate identical input-only data to the worker runtime directory"
+      },
+      "replay": {
+        "file": "seed7/replay.sv.gz",
+        "gzip": true,
+        "sha256": "8087bb468c73a2864402df1c77708348fa588a60416196c189673e26c3fb8952",
+        "content_sha256": "8091895bb09e443d243e63828849783b56e0bc5e1ae4d9d80a128a9afafd6b23"
+      }
+    },
+    {
+      "name": "seed42",
+      "seed": 42,
+      "profile": null,
+      "runtime": {
+        "inputs.txt": {
+          "file": "seed42/runtime/inputs.txt.gz",
+          "gzip": true,
+          "sha256": "02cb0416770924dc77cd088e31c8bd08c6f1c97a3ab9678bc55f8526249cb456",
+          "content_sha256": "523de329331fb79a22864eb1dc3d01523f50f5f60185143202c7452ee8308854"
+        }
+      },
+      "trusted": {
+        "oracle.txt": {
+          "file": "seed42/trusted/oracle.txt.gz",
+          "gzip": true,
+          "sha256": "0be846050848aed358e86e59f841309455931f509bfa3570dd3ce20e150a309b",
+          "content_sha256": "72e82f9b583ce84815feaf2425ca71d70f024376114b80072f4612283189be4d"
+        }
+      },
+      "top": "replay",
+      "total_points": 1356072,
+      "replay_path_migration": {
+        "original_sha256": "236fc0a28abf869b77b9c3ed81dbb19fba54ebf0ca8f092a3d192aac32bdb5d5",
+        "current_sha256": "8091895bb09e443d243e63828849783b56e0bc5e1ae4d9d80a128a9afafd6b23",
+        "reason": "Relocate identical input-only data to the worker runtime directory"
+      },
+      "replay": {
+        "file": "seed42/replay.sv.gz",
+        "gzip": true,
+        "sha256": "8087bb468c73a2864402df1c77708348fa588a60416196c189673e26c3fb8952",
+        "content_sha256": "8091895bb09e443d243e63828849783b56e0bc5e1ae4d9d80a128a9afafd6b23"
+      }
+    }
+  ],
+  "comparators": {
+    "compare.py": {
+      "file": "comparators/compare.py",
+      "gzip": false,
+      "sha256": "1523a4add55b590a5b3b17e6a1704182dd1ee7934ce049f0ef1bebf51aa0eb5a",
+      "content_sha256": "1523a4add55b590a5b3b17e6a1704182dd1ee7934ce049f0ef1bebf51aa0eb5a"
+    }
+  },
+  "qualification": "MIGRATED_PENDING_FRESH_POSITIVE_AND_NEGATIVE_CONTROLS",
+  "binding_migrations": []
+}

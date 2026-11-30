@@ -33,6 +33,11 @@ Management RPC is distinct from the task feedback API. The latter uses a run/tas
 
 ## Repairs the execution adapter must consume
 
+The fresh retest entry `python3 -B dvbench.py retest` now installs the recovery
+adapters before execution. See [repair scope, commands and deployment boundaries](../docs/EVALUATION_RETEST.md).
+Use this entry for the listed affected stages instead of run-specific recovery scripts.
+It requires the qualified private runtime; it does not provision a new evaluation service.
+
 The updated task assets and `runtime_policy.py` are portable. Historical experiment orchestrators are not bundled: they depend on a particular server's paths and license infrastructure. Integrate the following behaviors before using this release for scored runs; copying a helper without calling it does not update an external evaluator.
 
 1. **Source order.** Use `rtl_compile_files` (also mirrored in `rtl_sources`) for golden and mutant compilation. `ordered_sources(task, config)` provides the package-first ordering used by the repaired feedback path. Never sort files alphabetically. In dv-094, `backfill/apb_ntt_pkg.sv` must precede its consumers.

@@ -4,11 +4,11 @@ task histories();
  c='0;c.reset=1;repeat(3)drive(c);c.reset=0;
  // Exhaust all external metadata states and message encodings; both source/owner relations,
  // hit-selection precedence, message-valid and network availability.
- for(int st=0;st<8;st++)for(int msg=0;msg<32;msg++)for(int flags=0;flags<64;flags++)begin
+ for(int st=0;st<8;st++)for(int msg=0;msg<32;msg++)for(int flags=0;flags<64;flags++)for(int relation=0;relation<2;relation++)begin
   c='0;
   c.dc2_message_valid=flags[0];c.dc2_message_tshr_hit=flags[1];c.dc2_message_cache_hit=flags[2];c.dc2_message_cache_valid=flags[3];
   c.ni_forwarded_request_network_available=flags[4];c.instr_request_pending=flags[5];
-  c.dc2_message_type=msg;c.dc2_message_source=(flags%2)?4'd3:4'd7;
+  c.dc2_message_type=msg;c.dc2_message_source=relation?4'd3:4'd7;
   c.dc2_message_cache_state=st;c.dc2_replacement_state=st;
   c.dc2_message_cache_owner=3;c.dc2_replacement_owner=3;
   c.dc2_message_cache_sharers_list=(flags%3==0)?16'hffff:((flags%3==1)?16'h8:16'h8080);

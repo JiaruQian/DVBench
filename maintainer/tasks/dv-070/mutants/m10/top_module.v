@@ -40,7 +40,7 @@ module top_module(
     [7:0]an
 );
     
-    wire [7:0] a,b,c,d,e,f,g,p;
+    wire [14:0] glyph;
     // my wires: // - A. Emre Eser & Yusuf E. Koksal
     wire clk50hz;
     wire floor_4_p_clean, floor_3_p_clean, floor_2_p_clean, floor_1_p_clean, floor_0_p_clean;
@@ -54,7 +54,7 @@ module top_module(
     debouncer pb3(.clk(clk50hz), .rst(reset), .noisy_in(floor_3_p), .clean_out(floor_3_p_clean));
     debouncer pb4(.clk(clk50hz), .rst(reset), .noisy_in(floor_4_p), .clean_out(floor_4_p_clean));
     
-    ssd seven_segment_display(clk,reset,a,b,c,d,e,f,g,p,
+    ssd seven_segment_display(clk,reset,glyph,
 		a_out,b_out,c_out,d_out,e_out,f_out,g_out,p_out,
 		an);
 		
@@ -65,6 +65,6 @@ module top_module(
         floor_0_d,floor_1_d,floor_2_d,floor_3_d,floor_4_d,
         led_inside_0,led_inside_1,led_inside_2,led_inside_3,led_inside_4,
         led_outside_0,led_outside_1,led_outside_2,led_outside_3,led_outside_4, led_busy,
-        a,b,c,d,e,f,g,p);
+        glyph);
 	
 endmodule

@@ -443,140 +443,72 @@ module top #
 
     // ------------wires of piplin(input = input of 32 pont fft & output = to stage 1 (butterfly2))-------//
     //----------------instant of pipeling (reg1)-------//
-    pipeline_stage # (.N(N)) reg1
-    (
-      .clk(clk),
-      .rst(rst),
-      .in1_r(in0_r),
-      .in1_i(16'b0),
-      .in2_r(in1_r),
-      .in2_i(0),
-      .in3_r(in2_r),
-      .in3_i(0),
-      .in4_r(in3_r),
-      .in4_i(0),
-      .in5_r(in4_r),
-      .in5_i(0),
-      .in6_r(in5_r),
-      .in6_i(0),
-      .in7_r(in6_r),
-      .in7_i(0),
-      .in8_r(in7_r),
-      .in8_i(0),
-      .in9_r(in8_r),
-      .in9_i(0),
-      .in10_r(in9_r),
-      .in10_i(0),
-      .in11_r(in10_r),
-      .in11_i(0),
-      .in12_r(in11_r),
-      .in12_i(0),
-      .in13_r(in12_r),
-      .in13_i(0),
-      .in14_r(in13_r),
-      .in14_i(0),
-      .in15_r(in14_r),
-      .in15_i(0),
-      .in16_r(in15_r),
-      .in16_i(0),
-      .in17_r(in16_r),
-      .in17_i(0),
-      .in18_r(in17_r),
-      .in18_i(0),
-      .in19_r(in18_r),
-      .in19_i(0),
-      .in20_r(in19_r),
-      .in20_i(0),
-      .in21_r(in20_r),
-      .in21_i(0),
-      .in22_r(in21_r),
-      .in22_i(0),
-      .in23_r(in22_r),
-      .in23_i(0),
-      .in24_r(in23_r),
-      .in24_i(0),
-      .in25_r(in24_r),
-      .in25_i(0),
-      .in26_r(in25_r),
-      .in26_i(0),
-      .in27_r(in26_r),
-      .in27_i(0),
-      .in28_r(in27_r),
-      .in28_i(0),
-      .in29_r(in28_r),
-      .in29_i(0),
-      .in30_r(in29_r),
-      .in30_i(0),
-      .in31_r(in30_r),
-      .in31_i(0),
-      .in32_r(in31_r),
-      .in32_i(0),
-    
-      .out1_r(in0_butterfly_2),
-      .out1_i(),
-      .out2_r(in1_butterfly_2),
-      .out2_i(),
-      .out3_r(in2_butterfly_2),
-      .out3_i(),
-      .out4_r(in3_butterfly_2),
-      .out4_i(),
-      .out5_r(in4_butterfly_2),
-      .out5_i(),
-      .out6_r(in5_butterfly_2),
-      .out6_i(),
-      .out7_r(in6_butterfly_2),
-      .out7_i(),
-      .out8_r(in7_butterfly_2),
-      .out8_i(),
-      .out9_r(in8_butterfly_2),
-      .out9_i(),
-      .out10_r(in9_butterfly_2),
-      .out10_i(),
-      .out11_r(in10_butterfly_2),
-      .out11_i(),
-      .out12_r(in11_butterfly_2),
-      .out12_i(),
-      .out13_r(in12_butterfly_2),
-      .out13_i(),
-      .out14_r(in13_butterfly_2),
-      .out14_i(),
-      .out15_r(in14_butterfly_2),
-      .out15_i(),
-      .out16_r(in15_butterfly_2),
-      .out16_i(),
-      .out17_r(in16_butterfly_2),
-      .out17_i(),
-      .out18_r(in17_butterfly_2),
-      .out18_i(),
-      .out19_r(in18_butterfly_2),
-      .out19_i(),
-      .out20_r(in19_butterfly_2),
-      .out20_i(),
-      .out21_r(in20_butterfly_2),
-      .out21_i(),
-      .out22_r(in21_butterfly_2),
-      .out22_i(),
-      .out23_r(in22_butterfly_2),
-      .out23_i(),
-      .out24_r(in23_butterfly_2),
-      .out24_i(),
-      .out25_r(in24_butterfly_2),
-      .out25_i(),
-      .out26_r(in25_butterfly_2),
-      .out26_i(),
-      .out27_r(in26_butterfly_2),
-      .out27_i(),
-      .out28_r(in27_butterfly_2),
-      .out28_i(),
-      .out29_r(in28_butterfly_2),
-      .out29_i(),
-      .out30_r(in29_butterfly_2),
-      .out30_i(),
-      .out31_r(in30_butterfly_2),
-      .out31_i(),
-      .out32_r(in31_butterfly_2),
-      .out32_i()
-    );
+    pipeline_stage_real #(.N(N)) reg1(.clk(clk),
+.rst(rst),
+.in1_r(in0_r),
+.in2_r(in1_r),
+.in3_r(in2_r),
+.in4_r(in3_r),
+.in5_r(in4_r),
+.in6_r(in5_r),
+.in7_r(in6_r),
+.in8_r(in7_r),
+.in9_r(in8_r),
+.in10_r(in9_r),
+.in11_r(in10_r),
+.in12_r(in11_r),
+.in13_r(in12_r),
+.in14_r(in13_r),
+.in15_r(in14_r),
+.in16_r(in15_r),
+.in17_r(in16_r),
+.in18_r(in17_r),
+.in19_r(in18_r),
+.in20_r(in19_r),
+.in21_r(in20_r),
+.in22_r(in21_r),
+.in23_r(in22_r),
+.in24_r(in23_r),
+.in25_r(in24_r),
+.in26_r(in25_r),
+.in27_r(in26_r),
+.in28_r(in27_r),
+.in29_r(in28_r),
+.in30_r(in29_r),
+.in31_r(in30_r),
+.in32_r(in31_r),
+.out1_r(in0_butterfly_2),
+.out2_r(in1_butterfly_2),
+.out3_r(in2_butterfly_2),
+.out4_r(in3_butterfly_2),
+.out5_r(in4_butterfly_2),
+.out6_r(in5_butterfly_2),
+.out7_r(in6_butterfly_2),
+.out8_r(in7_butterfly_2),
+.out9_r(in8_butterfly_2),
+.out10_r(in9_butterfly_2),
+.out11_r(in10_butterfly_2),
+.out12_r(in11_butterfly_2),
+.out13_r(in12_butterfly_2),
+.out14_r(in13_butterfly_2),
+.out15_r(in14_butterfly_2),
+.out16_r(in15_butterfly_2),
+.out17_r(in16_butterfly_2),
+.out18_r(in17_butterfly_2),
+.out19_r(in18_butterfly_2),
+.out20_r(in19_butterfly_2),
+.out21_r(in20_butterfly_2),
+.out22_r(in21_butterfly_2),
+.out23_r(in22_butterfly_2),
+.out24_r(in23_butterfly_2),
+.out25_r(in24_butterfly_2),
+.out26_r(in25_butterfly_2),
+.out27_r(in26_butterfly_2),
+.out28_r(in27_butterfly_2),
+.out29_r(in28_butterfly_2),
+.out30_r(in29_butterfly_2),
+.out31_r(in30_butterfly_2),
+.out32_r(in31_butterfly_2));
 
     mux # (.N(N)) M_in1_r_mac1
     (
@@ -589,7 +521,10 @@ module top #
        .c(M_out1_r_mac1)
     );
 
-    mux # (.N(N)) M_in1_i_mac1
+    generate if (N == 16) begin : static_M_in1_i_mac1
+  mux_static_M_in1_i_mac1 M_in1_i_mac1(.a2(out0_i_mac), .a3(out0_i_mac), .a4(out0_i_mac), .a5(out0_i_mac), .sel(M_sel_mac), .c(M_out1_i_mac1));
+end else begin : generic_M_in1_i_mac1
+mux # (.N(N)) M_in1_i_mac1
     (
        .a1(0),
        .a2(out0_i_mac),
@@ -599,6 +534,7 @@ module top #
        .sel(M_sel_mac),
        .c(M_out1_i_mac1)
     );
+end endgenerate
 
     mux # (.N(N)) M_in2_r_mac1
     (
@@ -611,7 +547,10 @@ module top #
        .c(M_out2_r_mac1)
     );
 
-    mux # (.N(N)) M_in2_i_mac1
+    generate if (N == 16) begin : static_M_in2_i_mac1
+  mux_static_M_in2_i_mac1 M_in2_i_mac1(.a2(out2_i_mac), .a3(out4_i_mac), .a4(out8_i_mac), .a5(out16_i_mac), .sel(M_sel_mac), .c(M_out2_i_mac1));
+end else begin : generic_M_in2_i_mac1
+mux # (.N(N)) M_in2_i_mac1
     (
        .a1(0),
        .a2(out2_i_mac),
@@ -621,6 +560,7 @@ module top #
        .sel(M_sel_mac),
        .c(M_out2_i_mac1)
     );
+end endgenerate
 
     mux # (.N(N)) M_in1_r_mac2
     (
@@ -633,7 +573,10 @@ module top #
        .c(M_out1_r_mac2)
     );
 
-    mux # (.N(N)) M_in1_i_mac2
+    generate if (N == 16) begin : static_M_in1_i_mac2
+  mux_static_M_in1_i_mac2 M_in1_i_mac2(.a2(out1_i_mac), .a3(out2_i_mac), .a4(out2_i_mac), .a5(out2_i_mac), .sel(M_sel_mac), .c(M_out1_i_mac2));
+end else begin : generic_M_in1_i_mac2
+mux # (.N(N)) M_in1_i_mac2
     (
        .a1(0),
        .a2(out1_i_mac),
@@ -643,6 +586,7 @@ module top #
        .sel(M_sel_mac),
        .c(M_out1_i_mac2)
     );
+end endgenerate
 
     mux # (.N(N)) M_in2_r_mac2
     (
@@ -655,7 +599,10 @@ module top #
        .c(M_out2_r_mac2)
     );
 
-    mux # (.N(N)) M_in2_i_mac2
+    generate if (N == 16) begin : static_M_in2_i_mac2
+  mux_static_M_in2_i_mac2 M_in2_i_mac2(.a2(out3_i_mac), .a3(out6_i_mac), .a4(out10_i_mac), .a5(out18_i_mac), .sel(M_sel_mac), .c(M_out2_i_mac2));
+end else begin : generic_M_in2_i_mac2
+mux # (.N(N)) M_in2_i_mac2
     (
        .a1(0),
        .a2(out3_i_mac),
@@ -665,6 +612,7 @@ module top #
        .sel(M_sel_mac),
        .c(M_out2_i_mac2)
     );
+end endgenerate
 
     mux # (.N(N)) M_in1_r_mac3
     (
@@ -677,7 +625,10 @@ module top #
        .c(M_out1_r_mac3)
     );
 
-    mux # (.N(N)) M_in1_i_mac3
+    generate if (N == 16) begin : static_M_in1_i_mac3
+  mux_static_M_in1_i_mac3 M_in1_i_mac3(.a2(out4_i_mac), .a3(out1_i_mac), .a4(out4_i_mac), .a5(out4_i_mac), .sel(M_sel_mac), .c(M_out1_i_mac3));
+end else begin : generic_M_in1_i_mac3
+mux # (.N(N)) M_in1_i_mac3
     (
        .a1(0),
        .a2(out4_i_mac),
@@ -687,6 +638,7 @@ module top #
        .sel(M_sel_mac),
        .c(M_out1_i_mac3)
     );
+end endgenerate
 
     mux # (.N(N)) M_in2_r_mac3
     (
@@ -699,7 +651,10 @@ module top #
        .c(M_out2_r_mac3)
     );
 
-    mux # (.N(N)) M_in2_i_mac3
+    generate if (N == 16) begin : static_M_in2_i_mac3
+  mux_static_M_in2_i_mac3 M_in2_i_mac3(.a2(out6_i_mac), .a3(out5_i_mac), .a4(out12_i_mac), .a5(out20_i_mac), .sel(M_sel_mac), .c(M_out2_i_mac3));
+end else begin : generic_M_in2_i_mac3
+mux # (.N(N)) M_in2_i_mac3
     (
        .a1(0),
        .a2(out6_i_mac),
@@ -709,6 +664,7 @@ module top #
        .sel(M_sel_mac),
        .c(M_out2_i_mac3)
     );
+end endgenerate
 
     mux # (.N(N)) M_in1_r_mac4
     (
@@ -721,7 +677,10 @@ module top #
        .c(M_out1_r_mac4)
     );
 
-    mux # (.N(N)) M_in1_i_mac4
+    generate if (N == 16) begin : static_M_in1_i_mac4
+  mux_static_M_in1_i_mac4 M_in1_i_mac4(.a2(out5_i_mac), .a3(out3_i_mac), .a4(out6_i_mac), .a5(out6_i_mac), .sel(M_sel_mac), .c(M_out1_i_mac4));
+end else begin : generic_M_in1_i_mac4
+mux # (.N(N)) M_in1_i_mac4
     (
        .a1(0),
        .a2(out5_i_mac),
@@ -731,6 +690,7 @@ module top #
        .sel(M_sel_mac),
        .c(M_out1_i_mac4)
     );
+end endgenerate
 
     mux # (.N(N)) M_in2_r_mac4
     (
@@ -743,7 +703,10 @@ module top #
        .c(M_out2_r_mac4)
     );
 
-    mux # (.N(N)) M_in2_i_mac4
+    generate if (N == 16) begin : static_M_in2_i_mac4
+  mux_static_M_in2_i_mac4 M_in2_i_mac4(.a2(out7_i_mac), .a3(out7_i_mac), .a4(out14_i_mac), .a5(out22_i_mac), .sel(M_sel_mac), .c(M_out2_i_mac4));
+end else begin : generic_M_in2_i_mac4
+mux # (.N(N)) M_in2_i_mac4
     (
        .a1(0),
        .a2(out7_i_mac),
@@ -753,6 +716,7 @@ module top #
        .sel(M_sel_mac),
        .c(M_out2_i_mac4)
     );
+end endgenerate
 
     mux # (.N(N)) M_in1_r_mac5
     (
@@ -765,7 +729,10 @@ module top #
        .c(M_out1_r_mac5)
     );
 
-    mux # (.N(N)) M_in1_i_mac5
+    generate if (N == 16) begin : static_M_in1_i_mac5
+  mux_static_M_in1_i_mac5 M_in1_i_mac5(.a2(out8_i_mac), .a3(out8_i_mac), .a4(out1_i_mac), .a5(out8_i_mac), .sel(M_sel_mac), .c(M_out1_i_mac5));
+end else begin : generic_M_in1_i_mac5
+mux # (.N(N)) M_in1_i_mac5
     (
        .a1(0),
        .a2(out8_i_mac),
@@ -775,6 +742,7 @@ module top #
        .sel(M_sel_mac),
        .c(M_out1_i_mac5)
     );
+end endgenerate
 
     mux # (.N(N)) M_in2_r_mac5
     (
@@ -787,7 +755,10 @@ module top #
        .c(M_out2_r_mac5)
     );
 
-    mux # (.N(N)) M_in2_i_mac5
+    generate if (N == 16) begin : static_M_in2_i_mac5
+  mux_static_M_in2_i_mac5 M_in2_i_mac5(.a2(out10_i_mac), .a3(out12_i_mac), .a4(out9_i_mac), .a5(out24_i_mac), .sel(M_sel_mac), .c(M_out2_i_mac5));
+end else begin : generic_M_in2_i_mac5
+mux # (.N(N)) M_in2_i_mac5
     (
        .a1(0),
        .a2(out10_i_mac),
@@ -797,6 +768,7 @@ module top #
        .sel(M_sel_mac),
        .c(M_out2_i_mac5)
     );
+end endgenerate
     mux # (.N(N)) M_in1_r_mac6
     (
        .a1(in10_butterfly_2),
@@ -808,7 +780,10 @@ module top #
        .c(M_out1_r_mac6)
     );
 
-    mux # (.N(N)) M_in1_i_mac6
+    generate if (N == 16) begin : static_M_in1_i_mac6
+  mux_static_M_in1_i_mac6 M_in1_i_mac6(.a2(out9_i_mac), .a3(out10_i_mac), .a4(out3_i_mac), .a5(out10_i_mac), .sel(M_sel_mac), .c(M_out1_i_mac6));
+end else begin : generic_M_in1_i_mac6
+mux # (.N(N)) M_in1_i_mac6
     (
        .a1(0),
        .a2(out9_i_mac),
@@ -818,6 +793,7 @@ module top #
        .sel(M_sel_mac),
        .c(M_out1_i_mac6)
     );
+end endgenerate
     mux # (.N(N)) M_in2_r_mac6
     (
        .a1(in26_butterfly_2),
@@ -829,7 +805,10 @@ module top #
        .c(M_out2_r_mac6)
     );
 
-    mux # (.N(N)) M_in2_i_mac6
+    generate if (N == 16) begin : static_M_in2_i_mac6
+  mux_static_M_in2_i_mac6 M_in2_i_mac6(.a2(out11_i_mac), .a3(out14_i_mac), .a4(out11_i_mac), .a5(out26_i_mac), .sel(M_sel_mac), .c(M_out2_i_mac6));
+end else begin : generic_M_in2_i_mac6
+mux # (.N(N)) M_in2_i_mac6
     (
        .a1(0),
        .a2(out11_i_mac),
@@ -839,6 +818,7 @@ module top #
        .sel(M_sel_mac),
        .c(M_out2_i_mac6)
     );
+end endgenerate
     mux # (.N(N)) M_in1_r_mac7
     (
        .a1(in6_butterfly_2),
@@ -850,7 +830,10 @@ module top #
        .c(M_out1_r_mac7)
     );
 
-    mux # (.N(N)) M_in1_i_mac7
+    generate if (N == 16) begin : static_M_in1_i_mac7
+  mux_static_M_in1_i_mac7 M_in1_i_mac7(.a2(out12_i_mac), .a3(out9_i_mac), .a4(out5_i_mac), .a5(out12_i_mac), .sel(M_sel_mac), .c(M_out1_i_mac7));
+end else begin : generic_M_in1_i_mac7
+mux # (.N(N)) M_in1_i_mac7
     (
        .a1(0),
        .a2(out12_i_mac),
@@ -860,6 +843,7 @@ module top #
        .sel(M_sel_mac),
        .c(M_out1_i_mac7)
     );
+end endgenerate
     mux # (.N(N)) M_in2_r_mac7
     (
        .a1(in22_butterfly_2),
@@ -871,7 +855,10 @@ module top #
        .c(M_out2_r_mac7)
     );
 
-    mux # (.N(N)) M_in2_i_mac7
+    generate if (N == 16) begin : static_M_in2_i_mac7
+  mux_static_M_in2_i_mac7 M_in2_i_mac7(.a2(out14_i_mac), .a3(out13_i_mac), .a4(out13_i_mac), .a5(out28_i_mac), .sel(M_sel_mac), .c(M_out2_i_mac7));
+end else begin : generic_M_in2_i_mac7
+mux # (.N(N)) M_in2_i_mac7
     (
        .a1(0),
        .a2(out14_i_mac),
@@ -881,6 +868,7 @@ module top #
        .sel(M_sel_mac),
        .c(M_out2_i_mac7)
     );
+end endgenerate
     mux # (.N(N)) M_in1_r_mac8
     (
        .a1(in14_butterfly_2),
@@ -892,7 +880,10 @@ module top #
        .c(M_out1_r_mac8)
     );
 
-    mux # (.N(N)) M_in1_i_mac8
+    generate if (N == 16) begin : static_M_in1_i_mac8
+  mux_static_M_in1_i_mac8 M_in1_i_mac8(.a2(out13_i_mac), .a3(out11_i_mac), .a4(out7_i_mac), .a5(out14_i_mac), .sel(M_sel_mac), .c(M_out1_i_mac8));
+end else begin : generic_M_in1_i_mac8
+mux # (.N(N)) M_in1_i_mac8
     (
        .a1(0),
        .a2(out13_i_mac),
@@ -902,6 +893,7 @@ module top #
        .sel(M_sel_mac),
        .c(M_out1_i_mac8)
     );
+end endgenerate
     mux # (.N(N)) M_in2_r_mac8
     (
        .a1(in30_butterfly_2),
@@ -913,7 +905,10 @@ module top #
        .c(M_out2_r_mac8)
     );
 
-    mux # (.N(N)) M_in2_i_mac8
+    generate if (N == 16) begin : static_M_in2_i_mac8
+  mux_static_M_in2_i_mac8 M_in2_i_mac8(.a2(out15_i_mac), .a3(out15_i_mac), .a4(out15_i_mac), .a5(out30_i_mac), .sel(M_sel_mac), .c(M_out2_i_mac8));
+end else begin : generic_M_in2_i_mac8
+mux # (.N(N)) M_in2_i_mac8
     (
        .a1(0),
        .a2(out15_i_mac),
@@ -923,6 +918,7 @@ module top #
        .sel(M_sel_mac),
        .c(M_out2_i_mac8)
     );
+end endgenerate
     mux # (.N(N)) M_in1_r_mac9
     (
        .a1(in1_butterfly_2),
@@ -934,7 +930,10 @@ module top #
        .c(M_out1_r_mac9)
     );
 
-    mux # (.N(N)) M_in1_i_mac9
+    generate if (N == 16) begin : static_M_in1_i_mac9
+  mux_static_M_in1_i_mac9 M_in1_i_mac9(.a2(out16_i_mac), .a3(out16_i_mac), .a4(out16_i_mac), .a5(out1_i_mac), .sel(M_sel_mac), .c(M_out1_i_mac9));
+end else begin : generic_M_in1_i_mac9
+mux # (.N(N)) M_in1_i_mac9
     (
        .a1(0),
        .a2(out16_i_mac),
@@ -944,6 +943,7 @@ module top #
        .sel(M_sel_mac),
        .c(M_out1_i_mac9)
     );
+end endgenerate
     mux # (.N(N)) M_in2_r_mac9
     (
        .a1(in17_butterfly_2),
@@ -955,7 +955,10 @@ module top #
        .c(M_out2_r_mac9)
     );
 
-    mux # (.N(N)) M_in2_i_mac9
+    generate if (N == 16) begin : static_M_in2_i_mac9
+  mux_static_M_in2_i_mac9 M_in2_i_mac9(.a2(out18_i_mac), .a3(out20_i_mac), .a4(out24_i_mac), .a5(out17_i_mac), .sel(M_sel_mac), .c(M_out2_i_mac9));
+end else begin : generic_M_in2_i_mac9
+mux # (.N(N)) M_in2_i_mac9
     (
        .a1(0),
        .a2(out18_i_mac),
@@ -965,6 +968,7 @@ module top #
        .sel(M_sel_mac),
        .c(M_out2_i_mac9)
     );
+end endgenerate
     mux # (.N(N)) M_in1_r_mac10
     (
        .a1(in9_butterfly_2),
@@ -976,7 +980,10 @@ module top #
        .c(M_out1_r_mac10)
     );
 
-    mux # (.N(N)) M_in1_i_mac10
+    generate if (N == 16) begin : static_M_in1_i_mac10
+  mux_static_M_in1_i_mac10 M_in1_i_mac10(.a2(out17_i_mac), .a3(out18_i_mac), .a4(out18_i_mac), .a5(out3_i_mac), .sel(M_sel_mac), .c(M_out1_i_mac10));
+end else begin : generic_M_in1_i_mac10
+mux # (.N(N)) M_in1_i_mac10
     (
        .a1(0),
        .a2(out17_i_mac),
@@ -986,6 +993,7 @@ module top #
        .sel(M_sel_mac),
        .c(M_out1_i_mac10)
     );
+end endgenerate
     mux # (.N(N)) M_in2_r_mac10
     (
        .a1(in25_butterfly_2),
@@ -997,7 +1005,10 @@ module top #
        .c(M_out2_r_mac10)
     );
 
-    mux # (.N(N)) M_in2_i_mac10
+    generate if (N == 16) begin : static_M_in2_i_mac10
+  mux_static_M_in2_i_mac10 M_in2_i_mac10(.a2(out19_i_mac), .a3(out22_i_mac), .a4(out26_i_mac), .a5(out19_i_mac), .sel(M_sel_mac), .c(M_out2_i_mac10));
+end else begin : generic_M_in2_i_mac10
+mux # (.N(N)) M_in2_i_mac10
     (
        .a1(0),
        .a2(out19_i_mac),
@@ -1007,6 +1018,7 @@ module top #
        .sel(M_sel_mac),
        .c(M_out2_i_mac10)
     );
+end endgenerate
     mux # (.N(N)) M_in1_r_mac11
     (
        .a1(in5_butterfly_2),
@@ -1018,7 +1030,10 @@ module top #
        .c(M_out1_r_mac11)
     );
 
-    mux # (.N(N)) M_in1_i_mac11
+    generate if (N == 16) begin : static_M_in1_i_mac11
+  mux_static_M_in1_i_mac11 M_in1_i_mac11(.a2(out20_i_mac), .a3(out17_i_mac), .a4(out20_i_mac), .a5(out5_i_mac), .sel(M_sel_mac), .c(M_out1_i_mac11));
+end else begin : generic_M_in1_i_mac11
+mux # (.N(N)) M_in1_i_mac11
     (
        .a1(0),
        .a2(out20_i_mac),
@@ -1028,6 +1043,7 @@ module top #
        .sel(M_sel_mac),
        .c(M_out1_i_mac11)
     );
+end endgenerate
     mux # (.N(N)) M_in2_r_mac11
     (
        .a1(in21_butterfly_2),
@@ -1039,7 +1055,10 @@ module top #
        .c(M_out2_r_mac11)
     );
 
-    mux # (.N(N)) M_in2_i_mac11
+    generate if (N == 16) begin : static_M_in2_i_mac11
+  mux_static_M_in2_i_mac11 M_in2_i_mac11(.a2(out22_i_mac), .a3(out21_i_mac), .a4(out28_i_mac), .a5(out21_i_mac), .sel(M_sel_mac), .c(M_out2_i_mac11));
+end else begin : generic_M_in2_i_mac11
+mux # (.N(N)) M_in2_i_mac11
     (
        .a1(0),
        .a2(out22_i_mac),
@@ -1049,6 +1068,7 @@ module top #
        .sel(M_sel_mac),
        .c(M_out2_i_mac11)
     );
+end endgenerate
     mux # (.N(N)) M_in1_r_mac12
     (
        .a1(in13_butterfly_2),
@@ -1060,7 +1080,10 @@ module top #
        .c(M_out1_r_mac12)
     );
 
-    mux # (.N(N)) M_in1_i_mac12
+    generate if (N == 16) begin : static_M_in1_i_mac12
+  mux_static_M_in1_i_mac12 M_in1_i_mac12(.a2(out21_i_mac), .a3(out19_i_mac), .a4(out22_i_mac), .a5(out7_i_mac), .sel(M_sel_mac), .c(M_out1_i_mac12));
+end else begin : generic_M_in1_i_mac12
+mux # (.N(N)) M_in1_i_mac12
     (
        .a1(0),
        .a2(out21_i_mac),
@@ -1070,6 +1093,7 @@ module top #
        .sel(M_sel_mac),
        .c(M_out1_i_mac12)
     );
+end endgenerate
     mux # (.N(N)) M_in2_r_mac12
     (
        .a1(in29_butterfly_2),
@@ -1081,7 +1105,10 @@ module top #
        .c(M_out2_r_mac12)
     );
 
-    mux # (.N(N)) M_in2_i_mac12
+    generate if (N == 16) begin : static_M_in2_i_mac12
+  mux_static_M_in2_i_mac12 M_in2_i_mac12(.a2(out23_i_mac), .a3(out23_i_mac), .a4(out30_i_mac), .a5(out23_i_mac), .sel(M_sel_mac), .c(M_out2_i_mac12));
+end else begin : generic_M_in2_i_mac12
+mux # (.N(N)) M_in2_i_mac12
     (
        .a1(0),
        .a2(out23_i_mac),
@@ -1091,6 +1118,7 @@ module top #
        .sel(M_sel_mac),
        .c(M_out2_i_mac12)
     );
+end endgenerate
     mux # (.N(N)) M_in1_r_mac13
     (
        .a1(in3_butterfly_2),
@@ -1102,7 +1130,10 @@ module top #
        .c(M_out1_r_mac13)
     );
 
-    mux # (.N(N)) M_in1_i_mac13
+    generate if (N == 16) begin : static_M_in1_i_mac13
+  mux_static_M_in1_i_mac13 M_in1_i_mac13(.a2(out24_i_mac), .a3(out24_i_mac), .a4(out17_i_mac), .a5(out9_i_mac), .sel(M_sel_mac), .c(M_out1_i_mac13));
+end else begin : generic_M_in1_i_mac13
+mux # (.N(N)) M_in1_i_mac13
     (
        .a1(0),
        .a2(out24_i_mac),
@@ -1112,6 +1143,7 @@ module top #
        .sel(M_sel_mac),
        .c(M_out1_i_mac13)
     );
+end endgenerate
     mux # (.N(N)) M_in2_r_mac13
     (
        .a1(in19_butterfly_2),
@@ -1123,7 +1155,10 @@ module top #
        .c(M_out2_r_mac13)
     );
 
-    mux # (.N(N)) M_in2_i_mac13
+    generate if (N == 16) begin : static_M_in2_i_mac13
+  mux_static_M_in2_i_mac13 M_in2_i_mac13(.a2(out26_i_mac), .a3(out28_i_mac), .a4(out25_i_mac), .a5(out25_i_mac), .sel(M_sel_mac), .c(M_out2_i_mac13));
+end else begin : generic_M_in2_i_mac13
+mux # (.N(N)) M_in2_i_mac13
     (
        .a1(0),
        .a2(out26_i_mac),
@@ -1133,6 +1168,7 @@ module top #
        .sel(M_sel_mac),
        .c(M_out2_i_mac13)
     );
+end endgenerate
     mux # (.N(N)) M_in1_r_mac14
     (
        .a1(in11_butterfly_2),
@@ -1144,7 +1180,10 @@ module top #
        .c(M_out1_r_mac14)
     );
 
-    mux # (.N(N)) M_in1_i_mac14
+    generate if (N == 16) begin : static_M_in1_i_mac14
+  mux_static_M_in1_i_mac14 M_in1_i_mac14(.a2(out25_i_mac), .a3(out26_i_mac), .a4(out19_i_mac), .a5(out11_i_mac), .sel(M_sel_mac), .c(M_out1_i_mac14));
+end else begin : generic_M_in1_i_mac14
+mux # (.N(N)) M_in1_i_mac14
     (
        .a1(0),
        .a2(out25_i_mac),
@@ -1154,6 +1193,7 @@ module top #
        .sel(M_sel_mac),
        .c(M_out1_i_mac14)
     );
+end endgenerate
     mux # (.N(N)) M_in2_r_mac14
     (
        .a1(in27_butterfly_2),
@@ -1165,7 +1205,10 @@ module top #
        .c(M_out2_r_mac14)
     );
 
-    mux # (.N(N)) M_in2_i_mac14
+    generate if (N == 16) begin : static_M_in2_i_mac14
+  mux_static_M_in2_i_mac14 M_in2_i_mac14(.a2(out27_i_mac), .a3(out30_i_mac), .a4(out27_i_mac), .a5(out27_i_mac), .sel(M_sel_mac), .c(M_out2_i_mac14));
+end else begin : generic_M_in2_i_mac14
+mux # (.N(N)) M_in2_i_mac14
     (
        .a1(0),
        .a2(out27_i_mac),
@@ -1175,6 +1218,7 @@ module top #
        .sel(M_sel_mac),
        .c(M_out2_i_mac14)
     );
+end endgenerate
     mux # (.N(N)) M_in1_r_mac15
     (
        .a1(in7_butterfly_2),
@@ -1186,7 +1230,10 @@ module top #
        .c(M_out1_r_mac15)
     );
 
-    mux # (.N(N)) M_in1_i_mac15
+    generate if (N == 16) begin : static_M_in1_i_mac15
+  mux_static_M_in1_i_mac15 M_in1_i_mac15(.a2(out28_i_mac), .a3(out25_i_mac), .a4(out21_i_mac), .a5(out13_i_mac), .sel(M_sel_mac), .c(M_out1_i_mac15));
+end else begin : generic_M_in1_i_mac15
+mux # (.N(N)) M_in1_i_mac15
     (
        .a1(0),
        .a2(out28_i_mac),
@@ -1196,6 +1243,7 @@ module top #
        .sel(M_sel_mac),
        .c(M_out1_i_mac15)
     );
+end endgenerate
     mux # (.N(N)) M_in2_r_mac15
     (
        .a1(in23_butterfly_2),
@@ -1207,7 +1255,10 @@ module top #
        .c(M_out2_r_mac15)
     );
 
-    mux # (.N(N)) M_in2_i_mac15
+    generate if (N == 16) begin : static_M_in2_i_mac15
+  mux_static_M_in2_i_mac15 M_in2_i_mac15(.a2(out30_i_mac), .a3(out29_i_mac), .a4(out29_i_mac), .a5(out29_i_mac), .sel(M_sel_mac), .c(M_out2_i_mac15));
+end else begin : generic_M_in2_i_mac15
+mux # (.N(N)) M_in2_i_mac15
     (
        .a1(0),
        .a2(out30_i_mac),
@@ -1217,6 +1268,7 @@ module top #
        .sel(M_sel_mac),
        .c(M_out2_i_mac15)
     );
+end endgenerate
     mux # (.N(N)) M_in1_r_mac16
     (
        .a1(in15_butterfly_2),
@@ -1228,7 +1280,10 @@ module top #
        .c(M_out1_r_mac16)
     );
 
-    mux # (.N(N)) M_in1_i_mac16
+    generate if (N == 16) begin : static_M_in1_i_mac16
+  mux_static_M_in1_i_mac16 M_in1_i_mac16(.a2(out29_i_mac), .a3(out27_i_mac), .a4(out23_i_mac), .a5(out15_i_mac), .sel(M_sel_mac), .c(M_out1_i_mac16));
+end else begin : generic_M_in1_i_mac16
+mux # (.N(N)) M_in1_i_mac16
     (
        .a1(0),
        .a2(out29_i_mac),
@@ -1238,6 +1293,7 @@ module top #
        .sel(M_sel_mac),
        .c(M_out1_i_mac16)
     );
+end endgenerate
     mux # (.N(N)) M_in2_r_mac16
     (
        .a1(in31_butterfly_2),
@@ -1249,7 +1305,10 @@ module top #
        .c(M_out2_r_mac16)
     );
 
-    mux # (.N(N)) M_in2_i_mac16
+    generate if (N == 16) begin : static_M_in2_i_mac16
+  mux_static_M_in2_i_mac16 M_in2_i_mac16(.a2(out31_i_mac), .a3(out31_i_mac), .a4(out31_i_mac), .a5(out31_i_mac), .sel(M_sel_mac), .c(M_out2_i_mac16));
+end else begin : generic_M_in2_i_mac16
+mux # (.N(N)) M_in2_i_mac16
     (
        .a1(0),
        .a2(out31_i_mac),
@@ -1259,7 +1318,11 @@ module top #
        .sel(M_sel_mac),
        .c(M_out2_i_mac16)
     );
-    mux # (.N(N)) M_r_mac1
+end endgenerate
+    generate if (N == 16) begin : static_M_r_mac1
+  mux_static_M_r_mac1 M_r_mac1(.a1({twiddle0_r[8], twiddle0_r[0]}), .a2({twiddle0_r[8], twiddle0_r[0]}), .a3({twiddle0_r[8], twiddle0_r[0]}), .a4({twiddle0_r[8], twiddle0_r[0]}), .a5({twiddle0_r[8], twiddle0_r[0]}), .sel(M_sel_mac_twiddle), .c(outMux1_twiddle_r));
+end else begin : generic_M_r_mac1
+mux # (.N(N)) M_r_mac1
     (
        .a1(twiddle0_r),
        .a2(twiddle0_r),
@@ -1269,7 +1332,11 @@ module top #
        .sel(M_sel_mac_twiddle),
        .c(outMux1_twiddle_r)
     );
-    mux # (.N(N)) M_i_mac1
+end endgenerate
+    generate if (N == 16) begin : static_M_i_mac1
+  mux_static_M_i_mac1 M_i_mac1(.sel(M_sel_mac_twiddle), .c(outMux1_twiddle_i));
+end else begin : generic_M_i_mac1
+mux # (.N(N)) M_i_mac1
     (
        .a1(0),
        .a2(0),
@@ -1279,8 +1346,12 @@ module top #
        .sel(M_sel_mac_twiddle),
        .c(outMux1_twiddle_i)
     );
+end endgenerate
 
-    mux # (.N(N)) M_r_mac2
+    generate if (N == 16) begin : static_M_r_mac2
+  mux_static_M_r_mac2 M_r_mac2(.a1({twiddle0_r[8], twiddle0_r[0]}), .a2({twiddle8_r[0]}), .a3({twiddle4_r[2], twiddle4_r[0]}), .a4({twiddle2_r[2], twiddle2_r[0]}), .a5({twiddle1_r[0], twiddle1_r[2]}), .sel(M_sel_mac_twiddle), .c(outMux2_twiddle_r));
+end else begin : generic_M_r_mac2
+mux # (.N(N)) M_r_mac2
     (
        .a1(twiddle0_r),
        .a2(twiddle8_r),
@@ -1290,7 +1361,11 @@ module top #
        .sel(M_sel_mac_twiddle),
        .c(outMux2_twiddle_r)
     );
-    mux # (.N(N)) M_i_mac2
+end endgenerate
+    generate if (N == 16) begin : static_M_i_mac2
+  mux_static_M_i_mac2 M_i_mac2(.a2({twiddle8_i[8], twiddle8_i[0]}), .a3({twiddle4_i[2], twiddle4_i[0]}), .a4({twiddle2_i[1], twiddle2_i[0]}), .a5({twiddle1_i[0], twiddle1_i[1]}), .sel(M_sel_mac_twiddle), .c(outMux2_twiddle_i));
+end else begin : generic_M_i_mac2
+mux # (.N(N)) M_i_mac2
     (
        .a1(0),
        .a2(twiddle8_i),
@@ -1300,7 +1375,11 @@ module top #
        .sel(M_sel_mac_twiddle),
        .c(outMux2_twiddle_i)
     );
-    mux # (.N(N)) M_r_mac3
+end endgenerate
+    generate if (N == 16) begin : static_M_r_mac3
+  mux_static_M_r_mac3 M_r_mac3(.a1({twiddle0_r[8], twiddle0_r[0]}), .a2({twiddle0_r[8], twiddle0_r[0]}), .a3({twiddle8_r[0]}), .a4({twiddle4_r[2], twiddle4_r[0]}), .a5({twiddle2_r[2], twiddle2_r[0]}), .sel(M_sel_mac_twiddle), .c(outMux3_twiddle_r));
+end else begin : generic_M_r_mac3
+mux # (.N(N)) M_r_mac3
     (
        .a1(twiddle0_r),
        .a2(twiddle0_r),
@@ -1310,7 +1389,11 @@ module top #
        .sel(M_sel_mac_twiddle),
        .c(outMux3_twiddle_r)
     );
-   mux # (.N(N)) M_i_mac3
+end endgenerate
+   generate if (N == 16) begin : static_M_i_mac3
+  mux_static_M_i_mac3 M_i_mac3(.a3({twiddle8_i[8], twiddle8_i[0]}), .a4({twiddle4_i[2], twiddle4_i[0]}), .a5({twiddle2_i[1], twiddle2_i[0]}), .sel(M_sel_mac_twiddle), .c(outMux3_twiddle_i));
+end else begin : generic_M_i_mac3
+mux # (.N(N)) M_i_mac3
     (
        .a1(0),
        .a2(0),
@@ -1320,7 +1403,11 @@ module top #
        .sel(M_sel_mac_twiddle),
        .c(outMux3_twiddle_i)
     );
-    mux # (.N(N)) M_r_mac4
+end endgenerate
+    generate if (N == 16) begin : static_M_r_mac4
+  mux_static_M_r_mac4 M_r_mac4(.a1({twiddle0_r[8], twiddle0_r[0]}), .a2({twiddle8_r[0]}), .a3({twiddle12_r[2], twiddle12_r[0]}), .a4({twiddle6_r[1], twiddle6_r[0]}), .a5({twiddle3_r[2], twiddle3_r[0]}), .sel(M_sel_mac_twiddle), .c(outMux4_twiddle_r));
+end else begin : generic_M_r_mac4
+mux # (.N(N)) M_r_mac4
     (
        .a1(twiddle0_r),
        .a2(twiddle8_r),
@@ -1330,7 +1417,11 @@ module top #
        .sel(M_sel_mac_twiddle),
        .c(outMux4_twiddle_r)
     );
-    mux # (.N(N)) M_i_mac4
+end endgenerate
+    generate if (N == 16) begin : static_M_i_mac4
+  mux_static_M_i_mac4 M_i_mac4(.a2({twiddle8_i[8], twiddle8_i[0]}), .a3({twiddle12_i[2], twiddle12_i[0]}), .a4({twiddle6_i[2], twiddle6_i[0]}), .a5({twiddle3_i[1], twiddle3_i[0]}), .sel(M_sel_mac_twiddle), .c(outMux4_twiddle_i));
+end else begin : generic_M_i_mac4
+mux # (.N(N)) M_i_mac4
     (
        .a1(0),
        .a2(twiddle8_i),
@@ -1340,7 +1431,11 @@ module top #
        .sel(M_sel_mac_twiddle),
        .c(outMux4_twiddle_i)
     );
-    mux # (.N(N)) M_r_mac5
+end endgenerate
+    generate if (N == 16) begin : static_M_r_mac5
+  mux_static_M_r_mac5 M_r_mac5(.a1({twiddle0_r[8], twiddle0_r[0]}), .a2({twiddle0_r[8], twiddle0_r[0]}), .a3({twiddle0_r[8], twiddle0_r[0]}), .a4({twiddle8_r[0]}), .a5({twiddle4_r[2], twiddle4_r[0]}), .sel(M_sel_mac_twiddle), .c(outMux5_twiddle_r));
+end else begin : generic_M_r_mac5
+mux # (.N(N)) M_r_mac5
     (
        .a1(twiddle0_r),
        .a2(twiddle0_r),
@@ -1350,7 +1445,11 @@ module top #
        .sel(M_sel_mac_twiddle),
        .c(outMux5_twiddle_r)
     );
-    mux # (.N(N)) M_i_mac5
+end endgenerate
+    generate if (N == 16) begin : static_M_i_mac5
+  mux_static_M_i_mac5 M_i_mac5(.a4({twiddle8_i[8], twiddle8_i[0]}), .a5({twiddle4_i[2], twiddle4_i[0]}), .sel(M_sel_mac_twiddle), .c(outMux5_twiddle_i));
+end else begin : generic_M_i_mac5
+mux # (.N(N)) M_i_mac5
     (
        .a1(0),
        .a2(0),
@@ -1360,7 +1459,11 @@ module top #
        .sel(M_sel_mac_twiddle),
        .c(outMux5_twiddle_i)
     );
-    mux # (.N(N)) M_r_mac6
+end endgenerate
+    generate if (N == 16) begin : static_M_r_mac6
+  mux_static_M_r_mac6 M_r_mac6(.a1({twiddle0_r[8], twiddle0_r[0]}), .a2({twiddle8_r[0]}), .a3({twiddle4_r[2], twiddle4_r[0]}), .a4({twiddle10_r[1], twiddle10_r[0]}), .a5({twiddle5_r[1], twiddle5_r[0]}), .sel(M_sel_mac_twiddle), .c(outMux6_twiddle_r));
+end else begin : generic_M_r_mac6
+mux # (.N(N)) M_r_mac6
     (
        .a1(twiddle0_r),
        .a2(twiddle8_r),
@@ -1370,7 +1473,11 @@ module top #
        .sel(M_sel_mac_twiddle),
        .c(outMux6_twiddle_r)
     );
-    mux # (.N(N)) M_i_mac6
+end endgenerate
+    generate if (N == 16) begin : static_M_i_mac6
+  mux_static_M_i_mac6 M_i_mac6(.a2({twiddle8_i[8], twiddle8_i[0]}), .a3({twiddle4_i[2], twiddle4_i[0]}), .a4({twiddle10_i[2], twiddle10_i[0]}), .a5({twiddle5_i[2], twiddle5_i[0]}), .sel(M_sel_mac_twiddle), .c(outMux6_twiddle_i));
+end else begin : generic_M_i_mac6
+mux # (.N(N)) M_i_mac6
     (
        .a1(0),
        .a2(twiddle8_i),
@@ -1380,7 +1487,11 @@ module top #
        .sel(M_sel_mac_twiddle),
        .c(outMux6_twiddle_i)
     );
-    mux # (.N(N)) M_r_mac7
+end endgenerate
+    generate if (N == 16) begin : static_M_r_mac7
+  mux_static_M_r_mac7 M_r_mac7(.a1({twiddle0_r[8], twiddle0_r[0]}), .a2({twiddle0_r[8], twiddle0_r[0]}), .a3({twiddle8_r[0]}), .a4({twiddle12_r[2], twiddle12_r[0]}), .a5({twiddle6_r[1], twiddle6_r[0]}), .sel(M_sel_mac_twiddle), .c(outMux7_twiddle_r));
+end else begin : generic_M_r_mac7
+mux # (.N(N)) M_r_mac7
     (
        .a1(twiddle0_r),
        .a2(twiddle0_r),
@@ -1390,7 +1501,11 @@ module top #
        .sel(M_sel_mac_twiddle),
        .c(outMux7_twiddle_r)
     );
-    mux # (.N(N)) M_i_mac7
+end endgenerate
+    generate if (N == 16) begin : static_M_i_mac7
+  mux_static_M_i_mac7 M_i_mac7(.a3({twiddle8_i[8], twiddle8_i[0]}), .a4({twiddle12_i[2], twiddle12_i[0]}), .a5({twiddle6_i[2], twiddle6_i[0]}), .sel(M_sel_mac_twiddle), .c(outMux7_twiddle_i));
+end else begin : generic_M_i_mac7
+mux # (.N(N)) M_i_mac7
     (
        .a1(0),
        .a2(0),
@@ -1400,7 +1515,11 @@ module top #
        .sel(M_sel_mac_twiddle),
        .c(outMux7_twiddle_i)
     );
-    mux # (.N(N)) M_r_mac8
+end endgenerate
+    generate if (N == 16) begin : static_M_r_mac8
+  mux_static_M_r_mac8 M_r_mac8(.a1({twiddle0_r[8], twiddle0_r[0]}), .a2({twiddle8_r[0]}), .a3({twiddle12_r[2], twiddle12_r[0]}), .a4({twiddle14_r[2], twiddle14_r[0]}), .a5({twiddle7_r[0], twiddle7_r[1]}), .sel(M_sel_mac_twiddle), .c(outMux8_twiddle_r));
+end else begin : generic_M_r_mac8
+mux # (.N(N)) M_r_mac8
     (
        .a1(twiddle0_r),
        .a2(twiddle8_r),
@@ -1410,7 +1529,11 @@ module top #
        .sel(M_sel_mac_twiddle),
        .c(outMux8_twiddle_r)
     );
-    mux # (.N(N)) M_i_mac8
+end endgenerate
+    generate if (N == 16) begin : static_M_i_mac8
+  mux_static_M_i_mac8 M_i_mac8(.a2({twiddle8_i[8], twiddle8_i[0]}), .a3({twiddle12_i[2], twiddle12_i[0]}), .a4({twiddle14_i[1], twiddle14_i[0]}), .a5({twiddle7_i[0], twiddle7_i[2]}), .sel(M_sel_mac_twiddle), .c(outMux8_twiddle_i));
+end else begin : generic_M_i_mac8
+mux # (.N(N)) M_i_mac8
     (
        .a1(0),
        .a2(twiddle8_i),
@@ -1420,7 +1543,11 @@ module top #
        .sel(M_sel_mac_twiddle),
        .c(outMux8_twiddle_i)
     );
-    mux # (.N(N)) M_r_mac9
+end endgenerate
+    generate if (N == 16) begin : static_M_r_mac9
+  mux_static_M_r_mac9 M_r_mac9(.a1({twiddle0_r[8], twiddle0_r[0]}), .a2({twiddle0_r[8], twiddle0_r[0]}), .a3({twiddle0_r[8], twiddle0_r[0]}), .a4({twiddle0_r[8], twiddle0_r[0]}), .a5({twiddle8_r[0]}), .sel(M_sel_mac_twiddle), .c(outMux9_twiddle_r));
+end else begin : generic_M_r_mac9
+mux # (.N(N)) M_r_mac9
     (
        .a1(twiddle0_r),
        .a2(twiddle0_r),
@@ -1430,7 +1557,11 @@ module top #
        .sel(M_sel_mac_twiddle),
        .c(outMux9_twiddle_r)
     );
-    mux # (.N(N)) M_i_mac9
+end endgenerate
+    generate if (N == 16) begin : static_M_i_mac9
+  mux_static_M_i_mac9 M_i_mac9(.a5({twiddle8_i[8], twiddle8_i[0]}), .sel(M_sel_mac_twiddle), .c(outMux9_twiddle_i));
+end else begin : generic_M_i_mac9
+mux # (.N(N)) M_i_mac9
     (
        .a1(0),
        .a2(0),
@@ -1440,7 +1571,11 @@ module top #
        .sel(M_sel_mac_twiddle),
        .c(outMux9_twiddle_i)
     );
-    mux # (.N(N)) M_r_mac10
+end endgenerate
+    generate if (N == 16) begin : static_M_r_mac10
+  mux_static_M_r_mac10 M_r_mac10(.a1({twiddle0_r[8], twiddle0_r[0]}), .a2({twiddle8_r[0]}), .a3({twiddle4_r[2], twiddle4_r[0]}), .a4({twiddle2_r[2], twiddle2_r[0]}), .a5({twiddle9_r[0], twiddle9_r[4]}), .sel(M_sel_mac_twiddle), .c(outMux10_twiddle_r));
+end else begin : generic_M_r_mac10
+mux # (.N(N)) M_r_mac10
     (
        .a1(twiddle0_r),
        .a2(twiddle8_r),
@@ -1450,7 +1585,11 @@ module top #
        .sel(M_sel_mac_twiddle),
        .c(outMux10_twiddle_r)
     );
-    mux # (.N(N)) M_i_mac10
+end endgenerate
+    generate if (N == 16) begin : static_M_i_mac10
+  mux_static_M_i_mac10 M_i_mac10(.a2({twiddle8_i[8], twiddle8_i[0]}), .a3({twiddle4_i[2], twiddle4_i[0]}), .a4({twiddle2_i[1], twiddle2_i[0]}), .a5({twiddle9_i[0], twiddle9_i[2]}), .sel(M_sel_mac_twiddle), .c(outMux10_twiddle_i));
+end else begin : generic_M_i_mac10
+mux # (.N(N)) M_i_mac10
     (
        .a1(0),
        .a2(twiddle8_i),
@@ -1460,7 +1599,11 @@ module top #
        .sel(M_sel_mac_twiddle),
        .c(outMux10_twiddle_i)
     );
-    mux # (.N(N)) M_r_mac11
+end endgenerate
+    generate if (N == 16) begin : static_M_r_mac11
+  mux_static_M_r_mac11 M_r_mac11(.a1({twiddle0_r[8], twiddle0_r[0]}), .a2({twiddle0_r[8], twiddle0_r[0]}), .a3({twiddle8_r[0]}), .a4({twiddle4_r[2], twiddle4_r[0]}), .a5({twiddle10_r[1], twiddle10_r[0]}), .sel(M_sel_mac_twiddle), .c(outMux11_twiddle_r));
+end else begin : generic_M_r_mac11
+mux # (.N(N)) M_r_mac11
     (
        .a1(twiddle0_r),
        .a2(twiddle0_r),
@@ -1470,7 +1613,11 @@ module top #
        .sel(M_sel_mac_twiddle),
        .c(outMux11_twiddle_r)
     );
-    mux # (.N(N)) M_i_mac11
+end endgenerate
+    generate if (N == 16) begin : static_M_i_mac11
+  mux_static_M_i_mac11 M_i_mac11(.a3({twiddle8_i[8], twiddle8_i[0]}), .a4({twiddle4_i[2], twiddle4_i[0]}), .a5({twiddle10_i[2], twiddle10_i[0]}), .sel(M_sel_mac_twiddle), .c(outMux11_twiddle_i));
+end else begin : generic_M_i_mac11
+mux # (.N(N)) M_i_mac11
     (
        .a1(0),
        .a2(0),
@@ -1480,7 +1627,11 @@ module top #
        .sel(M_sel_mac_twiddle),
        .c(outMux11_twiddle_i)
     );
-    mux # (.N(N)) M_r_mac12
+end endgenerate
+    generate if (N == 16) begin : static_M_r_mac12
+  mux_static_M_r_mac12 M_r_mac12(.a1({twiddle0_r[8], twiddle0_r[0]}), .a2({twiddle8_r[0]}), .a3({twiddle12_r[2], twiddle12_r[0]}), .a4({twiddle6_r[1], twiddle6_r[0]}), .a5({twiddle11_r[1], twiddle11_r[0]}), .sel(M_sel_mac_twiddle), .c(outMux12_twiddle_r));
+end else begin : generic_M_r_mac12
+mux # (.N(N)) M_r_mac12
     (
        .a1(twiddle0_r),
        .a2(twiddle8_r),
@@ -1490,7 +1641,11 @@ module top #
        .sel(M_sel_mac_twiddle),
        .c(outMux12_twiddle_r)
     );
-    mux # (.N(N)) M_i_mac12
+end endgenerate
+    generate if (N == 16) begin : static_M_i_mac12
+  mux_static_M_i_mac12 M_i_mac12(.a2({twiddle8_i[8], twiddle8_i[0]}), .a3({twiddle12_i[2], twiddle12_i[0]}), .a4({twiddle6_i[2], twiddle6_i[0]}), .a5({twiddle11_i[2], twiddle11_i[0]}), .sel(M_sel_mac_twiddle), .c(outMux12_twiddle_i));
+end else begin : generic_M_i_mac12
+mux # (.N(N)) M_i_mac12
     (
        .a1(0),
        .a2(twiddle8_i),
@@ -1500,7 +1655,11 @@ module top #
        .sel(M_sel_mac_twiddle),
        .c(outMux12_twiddle_i)
     );
-    mux # (.N(N)) M_r_mac13
+end endgenerate
+    generate if (N == 16) begin : static_M_r_mac13
+  mux_static_M_r_mac13 M_r_mac13(.a1({twiddle0_r[8], twiddle0_r[0]}), .a2({twiddle0_r[8], twiddle0_r[0]}), .a3({twiddle0_r[8], twiddle0_r[0]}), .a4({twiddle8_r[0]}), .a5({twiddle12_r[2], twiddle12_r[0]}), .sel(M_sel_mac_twiddle), .c(outMux13_twiddle_r));
+end else begin : generic_M_r_mac13
+mux # (.N(N)) M_r_mac13
     (
        .a1(twiddle0_r),
        .a2(twiddle0_r),
@@ -1510,7 +1669,11 @@ module top #
        .sel(M_sel_mac_twiddle),
        .c(outMux13_twiddle_r)
     );
-    mux # (.N(N)) M_i_mac13
+end endgenerate
+    generate if (N == 16) begin : static_M_i_mac13
+  mux_static_M_i_mac13 M_i_mac13(.a4({twiddle8_i[8], twiddle8_i[0]}), .a5({twiddle12_i[2], twiddle12_i[0]}), .sel(M_sel_mac_twiddle), .c(outMux13_twiddle_i));
+end else begin : generic_M_i_mac13
+mux # (.N(N)) M_i_mac13
     (
        .a1(0),
        .a2(0),
@@ -1520,8 +1683,12 @@ module top #
        .sel(M_sel_mac_twiddle),
        .c(outMux13_twiddle_i)
     );
+end endgenerate
 
-    mux # (.N(N)) M_r_mac14
+    generate if (N == 16) begin : static_M_r_mac14
+  mux_static_M_r_mac14 M_r_mac14(.a1({twiddle0_r[8], twiddle0_r[0]}), .a2({twiddle8_r[0]}), .a3({twiddle4_r[2], twiddle4_r[0]}), .a4({twiddle10_r[1], twiddle10_r[0]}), .a5({twiddle13_r[2], twiddle13_r[0]}), .sel(M_sel_mac_twiddle), .c(outMux14_twiddle_r));
+end else begin : generic_M_r_mac14
+mux # (.N(N)) M_r_mac14
     (
        .a1(twiddle0_r),
        .a2(twiddle8_r),
@@ -1531,7 +1698,11 @@ module top #
        .sel(M_sel_mac_twiddle),
        .c(outMux14_twiddle_r)
     );
-    mux # (.N(N)) M_i_mac14
+end endgenerate
+    generate if (N == 16) begin : static_M_i_mac14
+  mux_static_M_i_mac14 M_i_mac14(.a2({twiddle8_i[8], twiddle8_i[0]}), .a3({twiddle4_i[2], twiddle4_i[0]}), .a4({twiddle10_i[2], twiddle10_i[0]}), .a5({twiddle13_i[1], twiddle13_i[0]}), .sel(M_sel_mac_twiddle), .c(outMux14_twiddle_i));
+end else begin : generic_M_i_mac14
+mux # (.N(N)) M_i_mac14
     (
        .a1(0),
        .a2(twiddle8_i),
@@ -1541,7 +1712,11 @@ module top #
        .sel(M_sel_mac_twiddle),
        .c(outMux14_twiddle_i)
     );
-    mux # (.N(N)) M_r_mac15
+end endgenerate
+    generate if (N == 16) begin : static_M_r_mac15
+  mux_static_M_r_mac15 M_r_mac15(.a1({twiddle0_r[8], twiddle0_r[0]}), .a2({twiddle0_r[8], twiddle0_r[0]}), .a3({twiddle8_r[0]}), .a4({twiddle12_r[2], twiddle12_r[0]}), .a5({twiddle14_r[2], twiddle14_r[0]}), .sel(M_sel_mac_twiddle), .c(outMux15_twiddle_r));
+end else begin : generic_M_r_mac15
+mux # (.N(N)) M_r_mac15
     (
        .a1(twiddle0_r),
        .a2(twiddle0_r),
@@ -1551,7 +1726,11 @@ module top #
        .sel(M_sel_mac_twiddle),
        .c(outMux15_twiddle_r)
     );
-    mux # (.N(N)) M_i_mac15
+end endgenerate
+    generate if (N == 16) begin : static_M_i_mac15
+  mux_static_M_i_mac15 M_i_mac15(.a3({twiddle8_i[8], twiddle8_i[0]}), .a4({twiddle12_i[2], twiddle12_i[0]}), .a5({twiddle14_i[1], twiddle14_i[0]}), .sel(M_sel_mac_twiddle), .c(outMux15_twiddle_i));
+end else begin : generic_M_i_mac15
+mux # (.N(N)) M_i_mac15
     (
        .a1(0),
        .a2(0),
@@ -1561,7 +1740,11 @@ module top #
        .sel(M_sel_mac_twiddle),
        .c(outMux15_twiddle_i)
     );
-    mux # (.N(N)) M_r_mac16
+end endgenerate
+    generate if (N == 16) begin : static_M_r_mac16
+  mux_static_M_r_mac16 M_r_mac16(.a1({twiddle0_r[8], twiddle0_r[0]}), .a2({twiddle8_r[0]}), .a3({twiddle12_r[2], twiddle12_r[0]}), .a4({twiddle14_r[2], twiddle14_r[0]}), .a5({twiddle15_r[0], twiddle15_r[1]}), .sel(M_sel_mac_twiddle), .c(outMux16_twiddle_r));
+end else begin : generic_M_r_mac16
+mux # (.N(N)) M_r_mac16
     (
        .a1(twiddle0_r),
        .a2(twiddle8_r),
@@ -1571,7 +1754,11 @@ module top #
        .sel(M_sel_mac_twiddle),
        .c(outMux16_twiddle_r)
     );
-    mux # (.N(N)) M_i_mac16
+end endgenerate
+    generate if (N == 16) begin : static_M_i_mac16
+  mux_static_M_i_mac16 M_i_mac16(.a2({twiddle8_i[8], twiddle8_i[0]}), .a3({twiddle12_i[2], twiddle12_i[0]}), .a4({twiddle14_i[1], twiddle14_i[0]}), .a5({twiddle15_i[0], twiddle15_i[1]}), .sel(M_sel_mac_twiddle), .c(outMux16_twiddle_i));
+end else begin : generic_M_i_mac16
+mux # (.N(N)) M_i_mac16
     (
        .a1(0),
        .a2(twiddle8_i),
@@ -1581,9 +1768,13 @@ module top #
        .sel(M_sel_mac_twiddle),
        .c(outMux16_twiddle_i)
     );
+end endgenerate
 
     //-------------------instanst of mac----------//
-    butterfly2 # (.N(N), .Q(Q)) b2_1
+    generate if (N == 16 && Q == 8) begin : compact_b2_1
+ butterfly_compact_b2_1 #(.N(N),.Q(Q)) b2_1(.twiddle_r_bits({outMux1_twiddle_r[8], outMux1_twiddle_r[0]}), .twiddle_i_bits({outMux1_twiddle_i[0]}), .clk(clk2), .rst(rst), .in0_r(M_out1_r_mac1), .in0_i(M_out1_i_mac1), .in1_r(M_out2_r_mac1), .in1_i(M_out2_i_mac1), .out0_r(out0_r_mac), .out0_i(out0_i_mac), .out1_r(out1_r_mac), .out1_i(out1_i_mac));
+end else begin : generic_b2_1
+butterfly2 # (.N(N), .Q(Q)) b2_1
     (
        .clk(clk2),
        .rst(rst),
@@ -1599,7 +1790,11 @@ module top #
        .out1_i(out1_i_mac)
     
     );
-    butterfly2 # (.N(N), .Q(Q)) b2_2
+end endgenerate
+    generate if (N == 16 && Q == 8) begin : compact_b2_2
+ butterfly_compact_b2_2 #(.N(N),.Q(Q)) b2_2(.twiddle_r_bits({outMux2_twiddle_r[9], outMux2_twiddle_r[8], outMux2_twiddle_r[5], outMux2_twiddle_r[4], outMux2_twiddle_r[3], outMux2_twiddle_r[2], outMux2_twiddle_r[0]}), .twiddle_i_bits({outMux2_twiddle_i[8], outMux2_twiddle_i[5], outMux2_twiddle_i[4], outMux2_twiddle_i[3], outMux2_twiddle_i[2], outMux2_twiddle_i[1], outMux2_twiddle_i[0]}), .clk(clk2), .rst(rst), .in0_r(M_out1_r_mac2), .in0_i(M_out1_i_mac2), .in1_r(M_out2_r_mac2), .in1_i(M_out2_i_mac2), .out0_r(out2_r_mac), .out0_i(out2_i_mac), .out1_r(out3_r_mac), .out1_i(out3_i_mac));
+end else begin : generic_b2_2
+butterfly2 # (.N(N), .Q(Q)) b2_2
     (
        .clk(clk2),
        .rst(rst),
@@ -1614,7 +1809,11 @@ module top #
        .out1_r(out3_r_mac),
        .out1_i(out3_i_mac)
     );
-    butterfly2 # (.N(N), .Q(Q)) b2_3
+end endgenerate
+    generate if (N == 16 && Q == 8) begin : compact_b2_3
+ butterfly_compact_b2_3 #(.N(N),.Q(Q)) b2_3(.twiddle_r_bits({outMux3_twiddle_r[8], outMux3_twiddle_r[4], outMux3_twiddle_r[3], outMux3_twiddle_r[2], outMux3_twiddle_r[0]}), .twiddle_i_bits({outMux3_twiddle_i[8], outMux3_twiddle_i[5], outMux3_twiddle_i[2], outMux3_twiddle_i[1], outMux3_twiddle_i[0]}), .clk(clk2), .rst(rst), .in0_r(M_out1_r_mac3), .in0_i(M_out1_i_mac3), .in1_r(M_out2_r_mac3), .in1_i(M_out2_i_mac3), .out0_r(out4_r_mac), .out0_i(out4_i_mac), .out1_r(out5_r_mac), .out1_i(out5_i_mac));
+end else begin : generic_b2_3
+butterfly2 # (.N(N), .Q(Q)) b2_3
     (
        .clk(clk2),
        .rst(rst),
@@ -1629,7 +1828,11 @@ module top #
        .out1_r(out5_r_mac),
        .out1_i(out5_i_mac)
     );
-    butterfly2 # (.N(N), .Q(Q)) b2_4
+end endgenerate
+    generate if (N == 16 && Q == 8) begin : compact_b2_4
+ butterfly_compact_b2_4 #(.N(N),.Q(Q)) b2_4(.twiddle_r_bits({outMux4_twiddle_r[8], outMux4_twiddle_r[6], outMux4_twiddle_r[4], outMux4_twiddle_r[3], outMux4_twiddle_r[2], outMux4_twiddle_r[1], outMux4_twiddle_r[0]}), .twiddle_i_bits({outMux4_twiddle_i[8], outMux4_twiddle_i[6], outMux4_twiddle_i[5], outMux4_twiddle_i[4], outMux4_twiddle_i[3], outMux4_twiddle_i[2], outMux4_twiddle_i[1], outMux4_twiddle_i[0]}), .clk(clk2), .rst(rst), .in0_r(M_out1_r_mac4), .in0_i(M_out1_i_mac4), .in1_r(M_out2_r_mac4), .in1_i(M_out2_i_mac4), .out0_r(out6_r_mac), .out0_i(out6_i_mac), .out1_r(out7_r_mac), .out1_i(out7_i_mac));
+end else begin : generic_b2_4
+butterfly2 # (.N(N), .Q(Q)) b2_4
     (
         .clk(clk2),
        .rst(rst),
@@ -1644,7 +1847,11 @@ module top #
        .out1_r(out7_r_mac),
        .out1_i(out7_i_mac)
     );
-    butterfly2 # (.N(N), .Q(Q)) b2_5
+end endgenerate
+    generate if (N == 16 && Q == 8) begin : compact_b2_5
+ butterfly_compact_b2_5 #(.N(N),.Q(Q)) b2_5(.twiddle_r_bits({outMux5_twiddle_r[8], outMux5_twiddle_r[2], outMux5_twiddle_r[0]}), .twiddle_i_bits({outMux5_twiddle_i[8], outMux5_twiddle_i[2], outMux5_twiddle_i[0]}), .clk(clk2), .rst(rst), .in0_r(M_out1_r_mac5), .in0_i(M_out1_i_mac5), .in1_r(M_out2_r_mac5), .in1_i(M_out2_i_mac5), .out0_r(out8_r_mac), .out0_i(out8_i_mac), .out1_r(out9_r_mac), .out1_i(out9_i_mac));
+end else begin : generic_b2_5
+butterfly2 # (.N(N), .Q(Q)) b2_5
     (
        .clk(clk2),
        .rst(rst),
@@ -1659,7 +1866,11 @@ module top #
        .out1_r(out9_r_mac),
        .out1_i(out9_i_mac)
     );
-    butterfly2 # (.N(N), .Q(Q)) b2_6
+end endgenerate
+    generate if (N == 16 && Q == 8) begin : compact_b2_6
+ butterfly_compact_b2_6 #(.N(N),.Q(Q)) b2_6(.twiddle_r_bits({outMux6_twiddle_r[9], outMux6_twiddle_r[8], outMux6_twiddle_r[5], outMux6_twiddle_r[4], outMux6_twiddle_r[2], outMux6_twiddle_r[1], outMux6_twiddle_r[0]}), .twiddle_i_bits({outMux6_twiddle_i[8], outMux6_twiddle_i[6], outMux6_twiddle_i[5], outMux6_twiddle_i[4], outMux6_twiddle_i[3], outMux6_twiddle_i[2], outMux6_twiddle_i[0]}), .clk(clk2), .rst(rst), .in0_r(M_out1_r_mac6), .in0_i(M_out1_i_mac6), .in1_r(M_out2_r_mac6), .in1_i(M_out2_i_mac6), .out0_r(out10_r_mac), .out0_i(out10_i_mac), .out1_r(out11_r_mac), .out1_i(out11_i_mac));
+end else begin : generic_b2_6
+butterfly2 # (.N(N), .Q(Q)) b2_6
     (
        .clk(clk2),
        .rst(rst),
@@ -1674,7 +1885,11 @@ module top #
        .out1_r(out11_r_mac),
        .out1_i(out11_i_mac)
     );
-    butterfly2 # (.N(N), .Q(Q)) b2_7
+end endgenerate
+    generate if (N == 16 && Q == 8) begin : compact_b2_7
+ butterfly_compact_b2_7 #(.N(N),.Q(Q)) b2_7(.twiddle_r_bits({outMux7_twiddle_r[8], outMux7_twiddle_r[6], outMux7_twiddle_r[2], outMux7_twiddle_r[1], outMux7_twiddle_r[0]}), .twiddle_i_bits({outMux7_twiddle_i[8], outMux7_twiddle_i[4], outMux7_twiddle_i[3], outMux7_twiddle_i[2], outMux7_twiddle_i[0]}), .clk(clk2), .rst(rst), .in0_r(M_out1_r_mac7), .in0_i(M_out1_i_mac7), .in1_r(M_out2_r_mac7), .in1_i(M_out2_i_mac7), .out0_r(out12_r_mac), .out0_i(out12_i_mac), .out1_r(out13_r_mac), .out1_i(out13_i_mac));
+end else begin : generic_b2_7
+butterfly2 # (.N(N), .Q(Q)) b2_7
     (
        .clk(clk2),
        .rst(rst),
@@ -1689,7 +1904,11 @@ module top #
        .out1_r(out13_r_mac),
        .out1_i(out13_i_mac)
     );
-    butterfly2 # (.N(N), .Q(Q)) b2_8
+end endgenerate
+    generate if (N == 16 && Q == 8) begin : compact_b2_8
+ butterfly_compact_b2_8 #(.N(N),.Q(Q)) b2_8(.twiddle_r_bits({outMux8_twiddle_r[8], outMux8_twiddle_r[4], outMux8_twiddle_r[3], outMux8_twiddle_r[2], outMux8_twiddle_r[1], outMux8_twiddle_r[0]}), .twiddle_i_bits({outMux8_twiddle_i[9], outMux8_twiddle_i[8], outMux8_twiddle_i[5], outMux8_twiddle_i[4], outMux8_twiddle_i[2], outMux8_twiddle_i[1], outMux8_twiddle_i[0]}), .clk(clk2), .rst(rst), .in0_r(M_out1_r_mac8), .in0_i(M_out1_i_mac8), .in1_r(M_out2_r_mac8), .in1_i(M_out2_i_mac8), .out0_r(out14_r_mac), .out0_i(out14_i_mac), .out1_r(out15_r_mac), .out1_i(out15_i_mac));
+end else begin : generic_b2_8
+butterfly2 # (.N(N), .Q(Q)) b2_8
     (
        .clk(clk2),
        .rst(rst),
@@ -1704,7 +1923,11 @@ module top #
        .out1_r(out15_r_mac),
        .out1_i(out15_i_mac)
     );
-    butterfly2 # (.N(N), .Q(Q)) b2_9
+end endgenerate
+    generate if (N == 16 && Q == 8) begin : compact_b2_9
+ butterfly_compact_b2_9 #(.N(N),.Q(Q)) b2_9(.twiddle_r_bits({outMux9_twiddle_r[8], outMux9_twiddle_r[0]}), .twiddle_i_bits({outMux9_twiddle_i[8], outMux9_twiddle_i[0]}), .clk(clk2), .rst(rst), .in0_r(M_out1_r_mac9), .in0_i(M_out1_i_mac9), .in1_r(M_out2_r_mac9), .in1_i(M_out2_i_mac9), .out0_r(out16_r_mac), .out0_i(out16_i_mac), .out1_r(out17_r_mac), .out1_i(out17_i_mac));
+end else begin : generic_b2_9
+butterfly2 # (.N(N), .Q(Q)) b2_9
     (
        .clk(clk2),
        .rst(rst),
@@ -1719,7 +1942,11 @@ module top #
        .out1_r(out17_r_mac),
        .out1_i(out17_i_mac)
     );
-    butterfly2 # (.N(N), .Q(Q)) b2_10
+end endgenerate
+    generate if (N == 16 && Q == 8) begin : compact_b2_10
+ butterfly_compact_b2_10 #(.N(N),.Q(Q)) b2_10(.twiddle_r_bits({outMux10_twiddle_r[8], outMux10_twiddle_r[5], outMux10_twiddle_r[4], outMux10_twiddle_r[3], outMux10_twiddle_r[2], outMux10_twiddle_r[0]}), .twiddle_i_bits({outMux10_twiddle_i[9], outMux10_twiddle_i[8], outMux10_twiddle_i[5], outMux10_twiddle_i[4], outMux10_twiddle_i[2], outMux10_twiddle_i[1], outMux10_twiddle_i[0]}), .clk(clk2), .rst(rst), .in0_r(M_out1_r_mac10), .in0_i(M_out1_i_mac10), .in1_r(M_out2_r_mac10), .in1_i(M_out2_i_mac10), .out0_r(out18_r_mac), .out0_i(out18_i_mac), .out1_r(out19_r_mac), .out1_i(out19_i_mac));
+end else begin : generic_b2_10
+butterfly2 # (.N(N), .Q(Q)) b2_10
     (
        .clk(clk2),
        .rst(rst),
@@ -1734,7 +1961,11 @@ module top #
        .out1_r(out19_r_mac),
        .out1_i(out19_i_mac)
     );
-    butterfly2 # (.N(N), .Q(Q)) b2_11
+end endgenerate
+    generate if (N == 16 && Q == 8) begin : compact_b2_11
+ butterfly_compact_b2_11 #(.N(N),.Q(Q)) b2_11(.twiddle_r_bits({outMux11_twiddle_r[8], outMux11_twiddle_r[5], outMux11_twiddle_r[2], outMux11_twiddle_r[1], outMux11_twiddle_r[0]}), .twiddle_i_bits({outMux11_twiddle_i[8], outMux11_twiddle_i[4], outMux11_twiddle_i[3], outMux11_twiddle_i[2], outMux11_twiddle_i[0]}), .clk(clk2), .rst(rst), .in0_r(M_out1_r_mac11), .in0_i(M_out1_i_mac11), .in1_r(M_out2_r_mac11), .in1_i(M_out2_i_mac11), .out0_r(out20_r_mac), .out0_i(out20_i_mac), .out1_r(out21_r_mac), .out1_i(out21_i_mac));
+end else begin : generic_b2_11
+butterfly2 # (.N(N), .Q(Q)) b2_11
     (
        .clk(clk2),
        .rst(rst),
@@ -1749,7 +1980,11 @@ module top #
        .out1_r(out21_r_mac),
        .out1_i(out21_i_mac)
     );
-    butterfly2 # (.N(N), .Q(Q)) b2_12
+end endgenerate
+    generate if (N == 16 && Q == 8) begin : compact_b2_12
+ butterfly_compact_b2_12 #(.N(N),.Q(Q)) b2_12(.twiddle_r_bits({outMux12_twiddle_r[9], outMux12_twiddle_r[8], outMux12_twiddle_r[6], outMux12_twiddle_r[4], outMux12_twiddle_r[2], outMux12_twiddle_r[1], outMux12_twiddle_r[0]}), .twiddle_i_bits({outMux12_twiddle_i[8], outMux12_twiddle_i[6], outMux12_twiddle_i[5], outMux12_twiddle_i[4], outMux12_twiddle_i[3], outMux12_twiddle_i[2], outMux12_twiddle_i[0]}), .clk(clk2), .rst(rst), .in0_r(M_out1_r_mac12), .in0_i(M_out1_i_mac12), .in1_r(M_out2_r_mac12), .in1_i(M_out2_i_mac12), .out0_r(out22_r_mac), .out0_i(out22_i_mac), .out1_r(out23_r_mac), .out1_i(out23_i_mac));
+end else begin : generic_b2_12
+butterfly2 # (.N(N), .Q(Q)) b2_12
     (
        .clk(clk2),
        .rst(rst),
@@ -1764,7 +1999,11 @@ module top #
        .out1_r(out23_r_mac),
        .out1_i(out23_i_mac)
     );
-    butterfly2 # (.N(N), .Q(Q)) b2_13
+end endgenerate
+    generate if (N == 16 && Q == 8) begin : compact_b2_13
+ butterfly_compact_b2_13 #(.N(N),.Q(Q)) b2_13(.twiddle_r_bits({outMux13_twiddle_r[8], outMux13_twiddle_r[2], outMux13_twiddle_r[0]}), .twiddle_i_bits({outMux13_twiddle_i[8], outMux13_twiddle_i[2], outMux13_twiddle_i[0]}), .clk(clk2), .rst(rst), .in0_r(M_out1_r_mac13), .in0_i(M_out1_i_mac13), .in1_r(M_out2_r_mac13), .in1_i(M_out2_i_mac13), .out0_r(out24_r_mac), .out0_i(out24_i_mac), .out1_r(out25_r_mac), .out1_i(out25_i_mac));
+end else begin : generic_b2_13
+butterfly2 # (.N(N), .Q(Q)) b2_13
     (
        .clk(clk2),
        .rst(rst),
@@ -1779,7 +2018,11 @@ module top #
        .out1_r(out25_r_mac),
        .out1_i(out25_i_mac)
     );
-    butterfly2 # (.N(N), .Q(Q)) b2_14
+end endgenerate
+    generate if (N == 16 && Q == 8) begin : compact_b2_14
+ butterfly_compact_b2_14 #(.N(N),.Q(Q)) b2_14(.twiddle_r_bits({outMux14_twiddle_r[8], outMux14_twiddle_r[5], outMux14_twiddle_r[4], outMux14_twiddle_r[3], outMux14_twiddle_r[2], outMux14_twiddle_r[1], outMux14_twiddle_r[0]}), .twiddle_i_bits({outMux14_twiddle_i[8], outMux14_twiddle_i[6], outMux14_twiddle_i[5], outMux14_twiddle_i[4], outMux14_twiddle_i[3], outMux14_twiddle_i[2], outMux14_twiddle_i[1], outMux14_twiddle_i[0]}), .clk(clk2), .rst(rst), .in0_r(M_out1_r_mac14), .in0_i(M_out1_i_mac14), .in1_r(M_out2_r_mac14), .in1_i(M_out2_i_mac14), .out0_r(out26_r_mac), .out0_i(out26_i_mac), .out1_r(out27_r_mac), .out1_i(out27_i_mac));
+end else begin : generic_b2_14
+butterfly2 # (.N(N), .Q(Q)) b2_14
     (
        .clk(clk2),
        .rst(rst),
@@ -1794,7 +2037,11 @@ module top #
        .out1_r(out27_r_mac),
        .out1_i(out27_i_mac)
     );
-    butterfly2 # (.N(N), .Q(Q)) b2_15
+end endgenerate
+    generate if (N == 16 && Q == 8) begin : compact_b2_15
+ butterfly_compact_b2_15 #(.N(N),.Q(Q)) b2_15(.twiddle_r_bits({outMux15_twiddle_r[8], outMux15_twiddle_r[4], outMux15_twiddle_r[3], outMux15_twiddle_r[2], outMux15_twiddle_r[0]}), .twiddle_i_bits({outMux15_twiddle_i[8], outMux15_twiddle_i[5], outMux15_twiddle_i[2], outMux15_twiddle_i[1], outMux15_twiddle_i[0]}), .clk(clk2), .rst(rst), .in0_r(M_out1_r_mac15), .in0_i(M_out1_i_mac15), .in1_r(M_out2_r_mac15), .in1_i(M_out2_i_mac15), .out0_r(out28_r_mac), .out0_i(out28_i_mac), .out1_r(out29_r_mac), .out1_i(out29_i_mac));
+end else begin : generic_b2_15
+butterfly2 # (.N(N), .Q(Q)) b2_15
     (
        .clk(clk2),
        .rst(rst),
@@ -1809,7 +2056,11 @@ module top #
        .out1_r(out29_r_mac),
        .out1_i(out29_i_mac)
     );
-    butterfly2 # (.N(N), .Q(Q)) b2_16
+end endgenerate
+    generate if (N == 16 && Q == 8) begin : compact_b2_16
+ butterfly_compact_b2_16 #(.N(N),.Q(Q)) b2_16(.twiddle_r_bits({outMux16_twiddle_r[8], outMux16_twiddle_r[4], outMux16_twiddle_r[3], outMux16_twiddle_r[2], outMux16_twiddle_r[1], outMux16_twiddle_r[0]}), .twiddle_i_bits({outMux16_twiddle_i[8], outMux16_twiddle_i[5], outMux16_twiddle_i[4], outMux16_twiddle_i[3], outMux16_twiddle_i[2], outMux16_twiddle_i[1], outMux16_twiddle_i[0]}), .clk(clk2), .rst(rst), .in0_r(M_out1_r_mac16), .in0_i(M_out1_i_mac16), .in1_r(M_out2_r_mac16), .in1_i(M_out2_i_mac16), .out0_r(out30_r_mac), .out0_i(out30_i_mac), .out1_r(out31_r_mac), .out1_i(out31_i_mac));
+end else begin : generic_b2_16
+butterfly2 # (.N(N), .Q(Q)) b2_16
     (
        .clk(clk2),
        .rst(rst),
@@ -1824,6 +2075,7 @@ module top #
        .out1_r(out31_r_mac),
        .out1_i(out31_i_mac)
     );
+end endgenerate
 
     // ------------wires of piplin(input = output of stage 5 & output = output of 32 pont fft)-------//
     //--------instant of pipeling (reg6) -------

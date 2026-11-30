@@ -14,13 +14,13 @@ interface yapp_if ();
   logic reset = 1'b1;
   initial begin
     repeat (5) @(posedge clk);
-    reset = 1'b0;
+    #1; reset = 1'b0;
   end
 
   task pulse_reset();             // F06: Reset during transfer (data discard is expected; sb flushes synchronously)
-    reset = 1'b1;
+    #1; reset = 1'b1;
     repeat (5) @(posedge clk);
-    reset = 1'b0;
+    #1; reset = 1'b0;
   endtask
 
   task set_half(int unsigned h);  // F05: Runtime frequency change (called during inter-packet idle)

@@ -137,8 +137,8 @@
         "R-ELEV-006",
         "R-ELEV-007"
       ],
-      "scenario": "After native reset, request floor 4 and run for enough derived cycles, inserting a serviceable request in the same direction during travel; after stopping, request floor 0 for downward travel, and separately reset during movement; wait for 250 internal count cycles per floor and the door window, and actually compare LEDs, busy, and displayed floor/direction.",
-      "checked_target": "Independently maintain the current floor/target and movement/door state from input history; use 250 internal count cycles per floor transition, and clear the corresponding request LEDs after the door count at a stop; reset during movement returns to floor 0 and idle."
+      "scenario": "After native reset, request floor 4 and run for enough derived cycles, inserting a serviceable request in the same direction during travel; after stopping, request floor 0 for downward travel, and separately reset during movement; wait through the native threshold-250 timer (251 enabled counting edges from zero) plus the controller start/completion edges and the door window, and actually compare LEDs, busy, and displayed floor/direction.",
+      "checked_target": "Independently maintain the current floor/target and movement/door state from input history; use the native threshold-250 timer with 251 enabled counting edges from zero and retain the controller start/completion edges, and clear both corresponding request LEDs when arrival at the requested floor is processed, before the door count completes; reset during movement returns to floor 0 and idle."
     },
     {
       "obligation_id": "scan",
@@ -148,6 +148,15 @@
       ],
       "scenario": "After native reset, continuously observe all eight an lines and a_out..p_out over idle, upward-travel, stopping, and downward-travel histories; cover all 8 scan positions and transitions between positions, sampling stably after the rising edge of the main clk.",
       "checked_target": "Independently predict the scan select and the floor/direction/busy-idle segment codes at that position, with an consistent with the segment codes; reset sets an=0xff, and normal operation cycles through eight digits. Merely counting coverage without comparing segment codes is not sufficient. Strict diagnostics of internal clock-division/scanning constants do not expand public obligations."
+    },
+    {
+      "obligation_id": "call_history_warm_reset",
+      "requirement_ids": [
+        "R-ELEV-006",
+        "R-ELEV-007"
+      ],
+      "scenario": "Reset four source cycles after the long journeys. Hold only external call floor3 high for 10000010 source cycles, remove all calls for 10000010, then hold external calls11111 with directions000 for 10000010. Apply another four-cycle reset and leave all requests low for 10000010 cycles.",
+      "checked_target": "Input-history sampling generates the first rising call pulse on the third derived edge and the elevator consumes it on the fourth. Simultaneous offers choose floors1,2,3,4,0 in priority order. Warm reset clears movement, lamps and busy but retains the selected request/acceptance record and last busy-stop floor, so the post-reset no-request history must be predicted with retained records."
     }
   ],
   "stimulus_criteria": {
@@ -189,6 +198,16 @@
       {
         "criterion_id": "part_2",
         "definition": "Actually compare display relationships for different movement states"
+      }
+    ],
+    "call_history_warm_reset": [
+      {
+        "criterion_id": "part_1",
+        "definition": "Drive and release external call inputs and compare delayed pulse acceptance with native history."
+      },
+      {
+        "criterion_id": "part_2",
+        "definition": "Establish a prior request/acceptance history, reset, remove requests and compare retained-history behavior after release."
       }
     ]
   },

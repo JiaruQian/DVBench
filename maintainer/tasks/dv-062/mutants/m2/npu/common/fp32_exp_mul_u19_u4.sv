@@ -38,17 +38,15 @@ module fp32_exp_mul_u19_u4 (
         partial3_s1_q <= partial3_comb;
     end
 
-    kogge_stone_adder_48 #(.WIDTH(14)) u_low_pair_adder (
-        .a_i({5'd0, partial0_s1_q}),
-        .b_i({partial1_s1_q, 5'd0}),
-        .cin_i(1'b0),
+    sigmoid_adder_w14_a3e00_b1f_c0 u_low_pair_adder (
+        .a_i({partial0_s1_q[8], partial0_s1_q[7], partial0_s1_q[6], partial0_s1_q[5], partial0_s1_q[4], partial0_s1_q[3], partial0_s1_q[2], partial0_s1_q[1], partial0_s1_q[0]}),
+        .b_i({partial1_s1_q[8], partial1_s1_q[7], partial1_s1_q[6], partial1_s1_q[5], partial1_s1_q[4], partial1_s1_q[3], partial1_s1_q[2], partial1_s1_q[1], partial1_s1_q[0]}),
         .sum_o(low_pair_comb)
     );
 
-    kogge_stone_adder_48 #(.WIDTH(13)) u_high_pair_adder (
-        .a_i({4'd0, partial2_s1_q}),
-        .b_i({partial3_s1_q, 5'd0}),
-        .cin_i(1'b0),
+    sigmoid_adder_w13_a1e00_b1f_c0 u_high_pair_adder (
+        .a_i({partial2_s1_q[8], partial2_s1_q[7], partial2_s1_q[6], partial2_s1_q[5], partial2_s1_q[4], partial2_s1_q[3], partial2_s1_q[2], partial2_s1_q[1], partial2_s1_q[0]}),
+        .b_i({partial3_s1_q[7], partial3_s1_q[6], partial3_s1_q[5], partial3_s1_q[4], partial3_s1_q[3], partial3_s1_q[2], partial3_s1_q[1], partial3_s1_q[0]}),
         .sum_o(high_pair_comb)
     );
 
@@ -58,10 +56,9 @@ module fp32_exp_mul_u19_u4 (
     end
 
     // The high chunk starts at bit10, so only a 13-bit addition is needed here, and the low 10 bits can be concatenated directly.
-    kogge_stone_adder_48 #(.WIDTH(13)) u_upper_product_adder (
-        .a_i(high_pair_s2_q),
-        .b_i({9'd0, low_pair_s2_q[13:10]}),
-        .cin_i(1'b0),
+    sigmoid_adder_w13_a0_b1ff0_c0 u_upper_product_adder (
+        .a_i({high_pair_s2_q[12], high_pair_s2_q[11], high_pair_s2_q[10], high_pair_s2_q[9], high_pair_s2_q[8], high_pair_s2_q[7], high_pair_s2_q[6], high_pair_s2_q[5], high_pair_s2_q[4], high_pair_s2_q[3], high_pair_s2_q[2], high_pair_s2_q[1], high_pair_s2_q[0]}),
+        .b_i({low_pair_s2_q[13], low_pair_s2_q[12], low_pair_s2_q[11], low_pair_s2_q[10]}),
         .sum_o(upper_product_comb)
     );
 

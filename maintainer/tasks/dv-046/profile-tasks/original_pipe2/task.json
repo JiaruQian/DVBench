@@ -268,5 +268,27 @@
     "cv32e40p/rtl/vendor/pulp_platform_fpnew/src/fpnew_classifier.sv",
     "cv32e40p/rtl/vendor/pulp_platform_fpnew/src/fpnew_rounding.sv",
     "cv32e40p/rtl/vendor/pulp_platform_fpnew/src/fpnew_fma.sv"
-  ]
+  ],
+  "output_validity": {
+    "result_o": {
+      "valid_port": "out_valid_o",
+      "equals": "1"
+    },
+    "status_o": {
+      "valid_port": "out_valid_o",
+      "equals": "1"
+    },
+    "tag_o": {
+      "valid_port": "out_valid_o",
+      "equals": "1"
+    },
+    "mask_o": {
+      "valid_port": "out_valid_o",
+      "equals": "1"
+    },
+    "aux_o": {
+      "valid_port": "out_valid_o",
+      "equals": "1"
+    }
+  }
 }

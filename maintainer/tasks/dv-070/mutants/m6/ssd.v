@@ -29,19 +29,19 @@
 //
 //////////////////////////////////////////////////////////////////////////////////
 
-module ssd(clk,reset,a,b,c,d,e,f,g,p,
+module ssd(clk,reset,glyph,
 		a_out,b_out,c_out,d_out,e_out,f_out,g_out,p_out,
 		an
           );
 
 input clk, reset;// set clock and reset as input(1 bit)
-input [7:0] a,b,c,d,e,f,g,p;
+input [14:0] glyph;
 
 output reg a_out,b_out,c_out,d_out,e_out,f_out,g_out,p_out;
 output reg [7:0] an;
 
 reg [3:0] state;//holds state number (3 bit)
-reg [19:0] counter;//counter to slow the input clock
+reg [16:0] counter;//counter to slow the input clock
 
 // always block: speed of the clock reduced by 100000
 // times so that display works properly
@@ -90,69 +90,69 @@ begin
 //state 1 gives the led outputs to the AN0	
 	begin
 		an[7:0] <= 8'b11111110;
-		a_out  <= a[0];
-		b_out  <= b[0];
-		c_out  <= c[0];
-		d_out  <= d[0];
-		e_out  <= e[0];
-		f_out  <= f[0];
-		g_out  <= g[0];
-		p_out  <= p[0];
+		a_out  <= glyph[0];
+		b_out  <= 1'b0;
+		c_out  <= glyph[3];
+		d_out  <= glyph[5];
+		e_out  <= glyph[8];
+		f_out  <= glyph[10];
+		g_out  <= glyph[13];
+		p_out  <= 1'b1;
 	end
 	else if(state == 4'b0010) 
 //state 2 gives the led outputs to the AN1		
 	begin
 		an[7:0] <= 8'b11111101;
-		a_out  <= a[1];
-		b_out  <= b[1];
-		c_out  <= c[1];
-		d_out  <= d[1];
-		e_out  <= e[1];
-		f_out  <= f[1];
-		g_out  <= g[1];
-		p_out  <= p[1];
+		a_out  <= 1'b1;
+		b_out  <= 1'b1;
+		c_out  <= 1'b1;
+		d_out  <= 1'b1;
+		e_out  <= 1'b1;
+		f_out  <= 1'b1;
+		g_out  <= 1'b0;
+		p_out  <= 1'b1;
 
 	end
 	else if(state == 4'b0011) 
 //state 3 gives the led outputs to the AN2		
 	begin
 		an[7:0] <= 8'b11111011;
-		a_out  <= a[2];
-		b_out  <= b[2];
-		c_out  <= c[2];
-		d_out  <= d[2];
-		e_out  <= e[2];
-		f_out  <= f[2];
-		g_out  <= g[2];
-		p_out  <= p[2];
+		a_out  <= 1'b1;
+		b_out  <= 1'b1;
+		c_out  <= 1'b1;
+		d_out  <= 1'b0;
+		e_out  <= 1'b0;
+		f_out  <= 1'b0;
+		g_out  <= 1'b1;
+		p_out  <= 1'b1;
 
 	end
 	else if(state == 4'b0100)	
 //state 4 gives the led outputs to the AN3	
 	begin
 		an[7:0] <= 8'b11110111;
-		a_out  <= a[3];
-		b_out  <= b[3];
-		c_out  <= c[3];
-		d_out  <= d[3];
-		e_out  <= e[3];
-		f_out  <= f[3];
-		g_out  <= g[3];
-		p_out  <= p[3];
+		a_out  <= 1'b0;
+		b_out  <= 1'b1;
+		c_out  <= 1'b1;
+		d_out  <= 1'b1;
+		e_out  <= 1'b0;
+		f_out  <= 1'b0;
+		g_out  <= 1'b0;
+		p_out  <= 1'b1;
 
 	end
 	else if(state == 4'b0101)	
 //state 4 gives the led outputs to the AN4	
 	begin
 		an[7:0] <= 8'b11101111;
-		a_out  <= a[4];
-		b_out  <= b[4];
-		c_out  <= c[4];
-		d_out  <= d[4];
-		e_out  <= e[4];
-		f_out  <= f[4];
-		g_out  <= g[4];
-		p_out  <= p[4];
+		a_out  <= glyph[1];
+		b_out  <= glyph[2];
+		c_out  <= glyph[4];
+		d_out  <= glyph[6];
+		e_out  <= 1'b0;
+		f_out  <= glyph[11];
+		g_out  <= 1'b0;
+		p_out  <= 1'b1;
 
 	end
 
@@ -160,14 +160,14 @@ begin
 //state 4 gives the led outputs to the AN5	
 	begin
 		an[7:0] <= 8'b11011111;
-		a_out  <= a[5];
-		b_out  <= b[5];
-		c_out  <= c[5];
-		d_out  <= d[5];
-		e_out  <= e[5];
-		f_out  <= f[5];
-		g_out  <= g[5];
-		p_out  <= p[5];
+		a_out  <= 1'b1;
+		b_out  <= 1'b0;
+		c_out  <= 1'b0;
+		d_out  <= glyph[7];
+		e_out  <= glyph[9];
+		f_out  <= glyph[12];
+		g_out  <= glyph[14];
+		p_out  <= 1'b1;
 
 	end
 
@@ -175,14 +175,14 @@ begin
 //state 4 gives the led outputs to the AN6	
 	begin
 		an[7:0] <= 8'b10111111;
-		a_out  <= a[6];
-		b_out  <= b[6];
-		c_out  <= c[6];
-		d_out  <= d[6];
-		e_out  <= e[6];
-		f_out  <= f[6];
-		g_out  <= g[6];
-		p_out  <= p[6];
+		a_out  <= 1'b1;
+		b_out  <= 1'b1;
+		c_out  <= 1'b1;
+		d_out  <= 1'b1;
+		e_out  <= 1'b1;
+		f_out  <= 1'b1;
+		g_out  <= 1'b0;
+		p_out  <= 1'b1;
 
 	end
 
@@ -190,14 +190,14 @@ begin
 //state 4 gives the led outputs to the AN7	
 	begin
 		an[7:0] <= 8'b01111111;
-		a_out  <= a[7];
-		b_out  <= b[7];
-		c_out  <= c[7];
-		d_out  <= d[7];
-		e_out  <= e[7];
-		f_out  <= f[7];
-		g_out  <= g[7];
-		p_out  <= p[7];
+		a_out  <= 1'b1;
+		b_out  <= 1'b1;
+		c_out  <= 1'b1;
+		d_out  <= 1'b1;
+		e_out  <= 1'b1;
+		f_out  <= 1'b1;
+		g_out  <= 1'b0;
+		p_out  <= 1'b1;
 
 	end
 

@@ -174,7 +174,7 @@
       "description": "Branches, jumps, and links",
       "setup": "Establish equal operands, positive and negative operands, and operands with reversed unsigned ordering; place recognizable side effects at skipped locations, and output link values through STORE.",
       "stimulus": "Taken/not-taken outcomes for six branch types, positive and negative offsets, J/JAL/JR/JALR, link rd boundaries, and aligned and misaligned jump targets.",
-      "expected": "An independent ISA interpreter calculates the next PC, link values, and exceptions; compare fetch addresses, retirement sequences, and valid STORE operations, confirming that flushed instructions have no side effects.",
+      "expected": "The target of a taken BRANCH is (byte PC + 4*sign_extend(imm15)) modulo 2^32; J/JAL use imm22 instead. For example PC=4 and displacement=2 yields target=12, and PC=64 with displacement=-2 yields target=56. The independent interpreter also calculates link PC+4, JR/JALR alignment exceptions and flush effects; compare accepted fetch targets, retirement sequences and public STORE effects after settling.",
       "sampling": "Accept before the rising edge and sample valid ports stably 1ns after the edge; observe synchronous-reset short pulses between edges.",
       "checker": "Use an input-history interpreter or independent relational prediction, compare valid ports using four-state logic, and report errors; use activity counts to prevent vacuity."
     },
@@ -198,7 +198,7 @@
       "description": "Illegal instructions, instruction-fetch errors, and alignment exceptions",
       "setup": "First set tvec, then, through a legal peer, separately return an illegal encoding, an instruction-fetch error, and a misaligned operation.",
       "stimulus": "Single errors and combinations of instruction-fetch error with legal misaligned/trap encodings; different low address bits for byte/halfword/word accesses.",
-      "expected": "The interpreter calculates priority and cause/badaddr/EPC from input encodings/error bits, compares trap cycle by cycle, and confirms that the instruction produces no retire/data side effects.",
+      "expected": "The interpreter calculates priority and cause/badaddr/EPC from input encodings/error bits, compares trap cycle by cycle, and confirms that the instruction produces no retire/data side effects. Explicitly return fetch error with a syntactically legal CSRR at address 0x0b and CSRW at address 0x01; both must report cause=1 and badaddr=that instruction, whereas malformed encodings under fetch error retain cause=3 and badaddr=the fetch PC.",
       "sampling": "Accept before the rising edge and sample valid ports stably 1ns after the edge; observe synchronous-reset short pulses between edges.",
       "checker": "Use an input-history interpreter or independent relational prediction, compare valid ports using four-state logic, and report errors; use activity counts to prevent vacuity."
     },

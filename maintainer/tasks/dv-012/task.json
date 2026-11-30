@@ -31,7 +31,7 @@
   ],
   "model_interface": {
     "top": "dvbench_model",
-    "file": "solution/s4_model/model.sv",
+    "file": "solution/reference/model/model.sv",
     "ports": [
       {
         "direction": "In",

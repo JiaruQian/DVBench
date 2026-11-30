@@ -36,7 +36,7 @@ The top level has a total of 12 ports:
 | complete | output | 1 | Transmit idle indication |
 | diagnostic | output | 3 | State indication |
 
-(Clock/reset) The rising edge of `Clk` is the main clock edge for all sequential logic; `Reset` is a **synchronous active-high** reset, sampled on the rising edge of `Clk`, and clears the sequential registers during reset. `clk_en` is an active-high clock enable that gates almost all `posedge Clk` logic except `clkDiv`; when `clk_en=0`, the state machine and data registers hold their values.
+(Clock/reset) The rising edge of `Clk` clocks the main sequential domain; the free-running read divider uses the falling edge; `Reset` is a **synchronous active-high** reset, sampled on the rising edge of `Clk`, and resets the main-domain registers; CRC state is initialized to 32'hffffffff, while counters, data and control registers reset to zero (the state register resets to StateIdle). `clk_en` is an active-high clock enable that gates almost all `posedge Clk` logic except `clkDiv`; when `clk_en=0`, the state machine and data registers hold their values.
 
 (FIFO side) `iEmpty` indicates that the external FIFO is empty and is active-high; `i8Data[15:0]` is the 16-bit data word output by the FIFO; `oRead` is the read request; `Addres[8:0]` is the read address.
 
@@ -110,7 +110,7 @@ The applicable domain and undefined scope follow the explicit description in def
 
 ['R-ETH-006']
 IEEE802TX
-This module has no internal storage array; its “resources” consist of counters and pipeline registers: preamble counter `r4CntrPreamble` (4 bits), header counter `r4CntrHeader` (4 bits), data counter `r11DataCounter` (11 bits), IFG counter `r6IFG_counter` (6 bits), CRC 32-bit register `CRC_reg`, and output delay registers `delayed_FCS_data`/`delayed_tx_en`/`dstate`. All counters and registers are cleared on `Reset`; `r11DataCounter` is cleared when `wFinishData` and is cleared by default every cycle outside the `StateData` state (`EthernetTx.v:197`, so `Addres` is always 0 between frames); `r6IFG_counter` is cleared when leaving IFG.
+This module has no internal storage array; its “resources” consist of counters and pipeline registers: preamble counter `r4CntrPreamble` (4 bits), header counter `r4CntrHeader` (4 bits), data counter `r11DataCounter` (11 bits), IFG counter `r6IFG_counter` (6 bits), CRC 32-bit register `CRC_reg`, and output delay registers `delayed_FCS_data`/`delayed_tx_en`/`dstate`. At `Reset`, CRC state initializes to 32'hffffffff; the other counters, data and control registers reset to zero, and state/dstate reset to StateIdle. The read divider samples Reset on the falling edge; `r11DataCounter` is cleared when `wFinishData` and is cleared by default every cycle outside the `StateData` state (`EthernetTx.v:197`, so `Addres` is always 0 between frames); `r6IFG_counter` is cleared when leaving IFG.
 
 The upper limit on data length is determined by `r11DataCounter==1023` (counting up to 1023, addresses 0..511). The input provides no MTU or maximum frame length requirement; the actual boundary is defined by this constant; see I4.
 
@@ -133,8 +133,8 @@ The applicable domain and undefined scope follow the explicit description in def
 ['R-ETH-008']
 IEEE802TX
 - **I1**: `oRead` is free-running and inconsistent with the “read request” semantics and internal `wReadFifo` (see Section 2).
-- **I2**: The header field byte order is determined by `case` of `FCS_data` offset by 6 relative to `r8HeaderData`, and `r8HeaderData` is unused (see Section 3).
-- **I3**: There are unused registers and redundant conditions (`addrCnt`, `r8PreambleData`, `r8HeaderData`, `r8SFD`, `rFIFOData`, `wFinishDataFifo`) (see Section 4).
+- **I2**: The transmitted header byte order is C8 60 00 98 CC BE 12 34 56 78 9A BC (see Section 3).
+- **I3**: The two data-finish conditions wFinishData and wFinishDataFifo are redundant; both use the same FIFO-empty or 1023-byte-counter condition (see Section 4).
 - **I4**: The maximum frame length/MTU is not specified in the input; the boundary is defined by the `1023` constant (see Section 6).
 Timing and sampling follow the explicit description in definition; there are no additional clock or latency assumptions.
 The applicable domain and undefined scope follow the explicit description in definition, without further restricting legal inputs.

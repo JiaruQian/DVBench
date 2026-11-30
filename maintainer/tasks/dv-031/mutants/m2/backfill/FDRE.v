@@ -186,10 +186,11 @@ module FDRE #(
   output Q,
   
   input C,
-  input CE,
-  input D,
-  input R
+  input D
 );
+  localparam CE = 1'b1;
+  localparam R = 1'b0;
+
 
     wire o_out;
 `ifdef XIL_TIMING
@@ -197,11 +198,12 @@ module FDRE #(
     wire R_dly;
 `endif
 
-    wire D_in, CE_in;
-    wire R_in;
-    wire [0:0] IS_C_INVERTED_BIN;
-    wire [0:0] IS_D_INVERTED_BIN;
-    wire [0:0] IS_R_INVERTED_BIN;
+    wire D_in;
+    localparam CE_in = 1'b1;
+    localparam R_in = ^{1'b0, IS_R_INVERTED};
+    localparam [0:0] IS_C_INVERTED_BIN = IS_C_INVERTED;
+    localparam [0:0] IS_D_INVERTED_BIN = IS_D_INVERTED;
+    localparam [0:0] IS_R_INVERTED_BIN = IS_R_INVERTED;
     
     reg q_out = INIT;
     reg notifier;
@@ -242,6 +244,11 @@ module FDRE #(
     assign notifier1 = 1'bx;
 `endif
 
+    generate if (INIT === 1'b0) begin : init_zero
+    always @(glblGSR)
+      if (glblGSR) begin set_int = 1'b0; rst_int = 1'b1; end
+      else begin set_int = 1'b0; rst_int = 1'b0; end
+    end else begin : other_init
     always @(glblGSR)
       if (glblGSR) 
         if (INIT) begin
@@ -257,6 +264,8 @@ module FDRE #(
         rst_int = 1'b0;
       end
 
+    end endgenerate
+
 `ifdef XIL_TIMING
     sffsrce_fdre (o_out, IS_C_INVERTED_BIN, C_dly, D_in, CE_in, set_int, rst_int, R_in, notifier1);
 `else
@@ -265,40 +274,26 @@ module FDRE #(
 
     always @(o_out) q_out = o_out;
 
-    assign IS_C_INVERTED_BIN   = IS_C_INVERTED;
-    assign IS_D_INVERTED_BIN   = IS_D_INVERTED;
-    assign IS_R_INVERTED_BIN = IS_R_INVERTED;
+    
+    
+    
 `ifdef XIL_TIMING
-    assign CE_in = CE_dly || (CE === 1'bz);
-    assign D_in = D_dly ^ IS_D_INVERTED_BIN;
-    assign R_in = (R_dly ^ IS_R_INVERTED_BIN) && (R !== 1'bz);
+    
+    assign D_in = ^{D_dly, IS_D_INVERTED_BIN};
+    
 `else
-    assign CE_in = CE || (CE === 1'bz);
-    assign D_in = D ^ IS_D_INVERTED_BIN;
-    assign R_in = (R ^ IS_R_INVERTED_BIN) && (R !== 1'bz);
+    
+    assign D_in = ^{D, IS_D_INVERTED_BIN};
+    
 `endif
 
   specify
   (C => Q) = (100:100:100, 100:100:100);
 `ifdef XIL_TIMING
-  $period (negedge C &&& CE, 0:0:0, notifier);
-  $period (posedge C &&& CE, 0:0:0, notifier);
-  $setuphold (negedge C, negedge CE, 0:0:0, 0:0:0, notifier,ce_clk_enable_n,ce_clk_enable_n,C_dly,CE_dly);
   $setuphold (negedge C, negedge D, 0:0:0, 0:0:0, notifier,in_clk_enable_n,in_clk_enable_n,C_dly,D_dly);
-  $setuphold (negedge C, negedge R, 0:0:0, 0:0:0, notifier,rst_clk_enable_n,rst_clk_enable_n,C_dly,R_dly);
-  $setuphold (negedge C, posedge CE, 0:0:0, 0:0:0, notifier,ce_clk_enable_n,ce_clk_enable_n,C_dly,CE_dly);
   $setuphold (negedge C, posedge D, 0:0:0, 0:0:0, notifier,in_clk_enable_n,in_clk_enable_n,C_dly,D_dly);
-  $setuphold (negedge C, posedge R, 0:0:0, 0:0:0, notifier,rst_clk_enable_n,rst_clk_enable_n,C_dly,R_dly);
-  $setuphold (posedge C, negedge CE, 0:0:0, 0:0:0, notifier,ce_clk_enable_p,ce_clk_enable_p,C_dly,CE_dly);
   $setuphold (posedge C, negedge D, 0:0:0, 0:0:0, notifier,in_clk_enable_p,in_clk_enable_p,C_dly,D_dly);
-  $setuphold (posedge C, negedge R, 0:0:0, 0:0:0, notifier,rst_clk_enable_p,rst_clk_enable_p,C_dly,R_dly);
-  $setuphold (posedge C, posedge CE, 0:0:0, 0:0:0, notifier,ce_clk_enable_p,ce_clk_enable_p,C_dly,CE_dly);
   $setuphold (posedge C, posedge D, 0:0:0, 0:0:0, notifier,in_clk_enable_p,in_clk_enable_p,C_dly,D_dly);
-  $setuphold (posedge C, posedge R, 0:0:0, 0:0:0, notifier,rst_clk_enable_p,rst_clk_enable_p,C_dly,R_dly);
-  $width (negedge C &&& CE, 0:0:0, 0, notifier);
-  $width (negedge R &&& init_enable, 0:0:0, 0, notifier);
-  $width (posedge C &&& CE, 0:0:0, 0, notifier);
-  $width (posedge R &&& init_enable, 0:0:0, 0, notifier);
 `endif
   specparam PATHPULSE$ = 0;
   endspecify

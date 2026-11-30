@@ -34,20 +34,26 @@
 // 
 ////////////////////////////////////////////////////////////////////////////////
 
-module ALU32Bit(ALUControl, A, B, ALUResult, Zero);
+module ALU32Bit #(parameter FIXED_ADD_AND=0) (ALUControl, A, B, ALUResult, Zero);
 
 	input   [3:0]   ALUControl; // control bits for ALU operation
 	input   [31:0]  A, B;	    // inputs
-
-	integer temp,i,x;
-	reg [31:0] y;
-	reg sign;
 	output  reg [31:0]  ALUResult;	// answer
 	output  reg     Zero;	    // Zero=1 if ALUResult == 0
 
     /* Please fill in the implementation here... */
 
 
+	generate if(FIXED_ADD_AND) begin: fixed_add_and
+    always @(ALUControl,A,B) begin
+		if (ALUControl == 0) ALUResult <= A & B;
+if (ALUControl == 2) ALUResult <= { (A[31:16] + B[31:16]), (A[15:0] + B[15:0]) };
+    end
+	end else begin: full_alu
+
+	integer temp,i,x;
+	reg [31:0] y;
+	reg sign;
     always @(ALUControl,A,B)
     begin
 		case (ALUControl)
@@ -158,6 +164,8 @@ module ALU32Bit(ALUControl, A, B, ALUResult, Zero);
 			end
 		endcase
 	end
+
+	end endgenerate
 
 
 	always @(ALUResult) begin

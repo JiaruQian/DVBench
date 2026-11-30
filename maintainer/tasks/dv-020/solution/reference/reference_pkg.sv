@@ -162,6 +162,18 @@ class reference_sequence extends uvm_sequence #(reference_item);
     idle(100,6);
     request_port(1,22'h8005,0,0,7);idle(20,7);
     request_port(1,22'h8205,0,0,7);idle(20,7);
+    // Keep the native open-row context across idle and direction/bank changes.
+    // Drain read returns before releasing the external DQ source for writes.
+    for(int bank=0;bank<4;bank++) begin
+      int address;
+      address=((bank>>1)<<21)|((bank&1)<<8)|22'h12000;
+      idle(24,10);pins[1000]=0;
+      request_port(0,address,$urandom,bank,10);idle(24,10);
+      request_port(0,address|8'hff,$urandom,3-bank,10);idle(24,10);
+      pins[1000]=1;pins[1001 +:16]=$urandom;
+      request_port(1,address,0,0,11);idle(24,11);
+      request_port(1,address|8'hff,0,0,11);idle(24,11);
+    end
     idle(1700,8);
     pins[44 +: 1]=0;pins[41 +: 1]=1;pins[42 +: 1]=1;send(1024'd36028797018898432,9);
     pins[1000]=0;pins[44 +: 1]=1;idle(5040,9);

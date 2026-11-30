@@ -52,13 +52,13 @@ requirement_ids: ["dv-022/R04"]
 
 module: reorder_queue
 
-definition: On the final beat, DONE for the corresponding route equals the final input DONE OR ERR, and ERR equals the final ERR; controls are 0 on non-final beats and inactive beats. Packets are cleared after ordered output, and cleared slots may be reallocated when EXT_TAG_VALID permits; all 32 slots may wrap around for multiple rounds. Invisible routes likewise consume and clear their packets and must not block subsequent visible routes.
+definition: On the final beat, DONE for the corresponding route equals the final input DONE OR ERR, and ERR equals the final ERR; controls are 0 on non-final beats and inactive beats, subject to the initial routing exception in R06. Packets are cleared after ordered output, and cleared slots may be reallocated when EXT_TAG_VALID permits; all 32 slots may wrap around for multiple rounds. Invisible routes likewise consume and clear their packets and must not block subsequent visible routes.
 
 interface: ["CLK", "DONE", "ERR", "TAG", "MAIN_DONE", "MAIN_ERR", "SG_RX_DONE", "SG_RX_ERR", "SG_TX_DONE", "SG_TX_ERR"]
 
 timing: Sample inputs on the rising edge of CLK and compare after a #1 delay/NBA settling; valid payload is delimited by route/count from independent input history, and the guard is not determined from DUT outputs; reset additionally covers synchronism between edges.
 
-boundary: On the final beat, DONE for the corresponding route equals the final input DONE OR ERR, and ERR equals the final ERR; controls are 0 on non-final beats and inactive beats. Packets are cleared after ordered output, and cleared slots may be reallocated when EXT_TAG_VALID permits; all 32 slots may wrap around for multiple rounds. Invisible routes likewise consume and clear their packets and must not block subsequent visible routes.
+boundary: On the final beat, DONE for the corresponding route equals the final input DONE OR ERR, and ERR equals the final ERR; controls are 0 on non-final beats and inactive beats, subject to the initial routing exception in R06. Packets are cleared after ordered output, and cleared slots may be reallocated when EXT_TAG_VALID permits; all 32 slots may wrap around for multiple rounds. Invisible routes likewise consume and clear their packets and must not block subsequent visible routes.
 
 parent_id: null
 
@@ -84,12 +84,12 @@ requirement_ids: ["dv-022/R06"]
 
 module: reorder_queue
 
-definition: Post-edge controls are 0 after reset, but non-reset idle route count and ENG_DATA before the first output-ready packet may be uninitialized and must not be required to be 0. After the first packet establishes the route, count/DONE/ERR return to 0 on every inactive output edge; on active edges, exposed route/count, DONE/ERR, and valid DWs must be checked, and X/Z must not be masked during the active window.
+definition: Post-edge controls are 0 after reset, but non-reset idle route count, DONE, ERR and ENG_DATA before the first output-ready packet may be uninitialized and must not be required to be 0. After the first packet establishes the route, count/DONE/ERR return to 0 on every inactive output edge; on active edges, exposed route/count, DONE/ERR, and valid DWs must be checked, and X/Z must not be masked during the active window.
 
 interface: ["CLK", "ENG_DATA", "MAIN_DATA_EN", "MAIN_DONE", "MAIN_ERR", "SG_RX_DATA_EN", "SG_RX_DONE", "SG_RX_ERR", "SG_TX_DATA_EN", "SG_TX_DONE", "SG_TX_ERR"]
 
 timing: Sample inputs on the rising edge of CLK and compare after a #1 delay/NBA settling; valid payload is delimited by route/count from independent input history, and the guard is not determined from DUT outputs; reset additionally covers synchronism between edges.
 
-boundary: Post-edge controls are 0 after reset, but non-reset idle route count and ENG_DATA before the first output-ready packet may be uninitialized and must not be required to be 0. After the first packet establishes the route, count/DONE/ERR return to 0 on every inactive output edge; on active edges, exposed route/count, DONE/ERR, and valid DWs must be checked, and X/Z must not be masked during the active window.
+boundary: Post-edge controls are 0 after reset, but non-reset idle route count, DONE, ERR and ENG_DATA before the first output-ready packet may be uninitialized and must not be required to be 0. After the first packet establishes the route, count/DONE/ERR return to 0 on every inactive output edge; on active edges, exposed route/count, DONE/ERR, and valid DWs must be checked, and X/Z must not be masked during the active window.
 
 parent_id: null

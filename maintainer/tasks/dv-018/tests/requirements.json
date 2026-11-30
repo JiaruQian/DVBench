@@ -7,8 +7,8 @@
       "domain_boundary": "The legal domain of the complete public contract; does not inherit the old narrowed contract",
       "observable": "wr_ready, rd_data[7:0], rd_vld and rd_last.",
       "sampling": "For registered branches, compare after signals settle following the rising edge of clock; compare asynchronous reset between edges; compare the pass-through branch and the combinational relationship of wr_ready after inputs settle and before the edge.",
-      "oracle": "solution/model/model.sv input-history prediction",
-      "source_tb": "See the original report for the source TB audit; the actual location of the new reference is tb/package.sv:dvbench_scoreboard.write"
+      "oracle": "solution/reference/model/model.sv:dvbench_model input-history prediction",
+      "source_tb": "solution/reference/width_reference.sv:dvbench_test.send, reset_native, compare_outputs; all three profiles in dvbench_top.profiles"
     },
     {
       "id": "dv-018/R02",
@@ -17,8 +17,8 @@
       "domain_boundary": "The legal domain of the complete public contract; does not inherit the old narrowed contract",
       "observable": "wr_ready and accepted input history.",
       "sampling": "For registered branches, compare after signals settle following the rising edge of clock; compare asynchronous reset between edges; compare the pass-through branch and the combinational relationship of wr_ready after inputs settle and before the edge.",
-      "oracle": "solution/model/model.sv input-history prediction",
-      "source_tb": "See the original report for the source TB audit; the actual location of the new reference is tb/package.sv:dvbench_scoreboard.write"
+      "oracle": "solution/reference/model/model.sv:dvbench_model input-history prediction",
+      "source_tb": "solution/reference/width_reference.sv:dvbench_test.send, reset_native, compare_outputs; all three profiles in dvbench_top.profiles"
     },
     {
       "id": "dv-018/R03",
@@ -27,8 +27,8 @@
       "domain_boundary": "The legal domain of the complete public contract; does not inherit the old narrowed contract",
       "observable": "rd_data and rd_vld.",
       "sampling": "For registered branches, compare after signals settle following the rising edge of clock; compare asynchronous reset between edges; compare the pass-through branch and the combinational relationship of wr_ready after inputs settle and before the edge.",
-      "oracle": "solution/model/model.sv input-history prediction",
-      "source_tb": "See the original report for the source TB audit; the actual location of the new reference is tb/package.sv:dvbench_scoreboard.write"
+      "oracle": "solution/reference/model/model.sv:dvbench_model input-history prediction",
+      "source_tb": "solution/reference/width_reference.sv:dvbench_test.send, reset_native, compare_outputs; all three profiles in dvbench_top.profiles"
     },
     {
       "id": "dv-018/R04",
@@ -37,8 +37,8 @@
       "domain_boundary": "The legal domain of the complete public contract; does not inherit the old narrowed contract",
       "observable": "rd_last with rd_vld.",
       "sampling": "For registered branches, compare after signals settle following the rising edge of clock; compare asynchronous reset between edges; compare the pass-through branch and the combinational relationship of wr_ready after inputs settle and before the edge.",
-      "oracle": "solution/model/model.sv input-history prediction",
-      "source_tb": "See the original report for the source TB audit; the actual location of the new reference is tb/package.sv:dvbench_scoreboard.write"
+      "oracle": "solution/reference/model/model.sv:dvbench_model input-history prediction",
+      "source_tb": "solution/reference/width_reference.sv:dvbench_test.send, reset_native, compare_outputs; all three profiles in dvbench_top.profiles"
     },
     {
       "id": "dv-018/R05",
@@ -47,8 +47,8 @@
       "domain_boundary": "The legal domain of the complete public contract; does not inherit the old narrowed contract",
       "observable": "rd_vld, rd_data, rd_last and wr_ready.",
       "sampling": "For registered branches, compare after signals settle following the rising edge of clock; compare asynchronous reset between edges; compare the pass-through branch and the combinational relationship of wr_ready after inputs settle and before the edge.",
-      "oracle": "solution/model/model.sv input-history prediction",
-      "source_tb": "See the original report for the source TB audit; the actual location of the new reference is tb/package.sv:dvbench_scoreboard.write"
+      "oracle": "solution/reference/model/model.sv:dvbench_model input-history prediction",
+      "source_tb": "solution/reference/width_reference.sv:dvbench_test.send, reset_native, compare_outputs; all three profiles in dvbench_top.profiles"
     }
   ]
 }

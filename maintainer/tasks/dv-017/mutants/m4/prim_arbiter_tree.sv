@@ -123,10 +123,10 @@ module prim_arbiter_tree #(
 
             // backward path (grants and prefix sum)
             // grant if selected, ready and request asserted
-            assign gnt_o[offset]       = req_i[offset] & sel_tree[Pa] & ready_i;
+            assign gnt_o[offset]       = req_i[offset] & sel_tree[Pa];
             // only update mask if there is a valid request
             assign prio_mask_d[offset] = (|req_i) ?
-                                         mask_tree[Pa] | sel_tree[Pa] & ~ready_i :
+                                         mask_tree[Pa] :
                                          prio_mask_q[offset];
           end else begin : gen_tie_off
             // forward path
@@ -157,11 +157,18 @@ module prim_arbiter_tree #(
 
           // backward path (grants and prefix sum)
           // this propagates the selction index back and computes a hot one mask
-          assign sel_tree[C0] = sel_tree[Pa] & ~sel;
-          assign sel_tree[C1] = sel_tree[Pa] &  sel;
-          // this performs a prefix sum for masking the input requests in the next cycle
-          assign mask_tree[C0] = mask_tree[Pa];
-          assign mask_tree[C1] = mask_tree[Pa] | sel_tree[C0];
+          if (level == 0) begin : gen_root_constants
+            // Root selection is permanently 1 and the root prefix is permanently 0.
+            assign sel_tree[C0] = ~sel;
+            assign sel_tree[C1] = sel;
+            assign mask_tree[C0] = mask_tree[Pa];
+            assign mask_tree[C1] = sel_tree[C0];
+          end else begin : gen_inner_nodes
+            assign sel_tree[C0] = sel_tree[Pa] & ~sel;
+            assign sel_tree[C1] = sel_tree[Pa] & sel;
+            assign mask_tree[C0] = mask_tree[Pa];
+            assign mask_tree[C1] = mask_tree[Pa] | sel_tree[C0];
+          end
         end
       end : gen_level
     end : gen_tree

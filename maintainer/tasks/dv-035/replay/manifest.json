@@ -1,0 +1,164 @@
+{
+  "task_id": "dv-035",
+  "source_version": "d035-v1",
+  "source_index_sha256": "9e19eda2b31768ba7bfc21d391e4ad953cd330e88c9afea1f72ebf8394514345",
+  "task_files": {
+    "mutant-names.json": "df682874848ae727004bd1ab0d5795462505078ff4132b188eb5a26df6aa9155",
+    "mutants/m1/axis_fifo.v": "ce4d4f061ffbd5f5ba087b5c955997b38aac8272c145f14b9da707e19697bbd1",
+    "mutants/m1/ip_fifo.v": "4823b8e4406c17c43a5502174a564c3d6dbf3db2bfd980bd143ec8bc0fa7db5a",
+    "mutants/m10/axis_fifo.v": "ce4d4f061ffbd5f5ba087b5c955997b38aac8272c145f14b9da707e19697bbd1",
+    "mutants/m10/ip_fifo.v": "d3fbc6cc568721f64b5d3a4c57f3a28e5770ad611a462822a19e923ad667c94f",
+    "mutants/m2/axis_fifo.v": "ce4d4f061ffbd5f5ba087b5c955997b38aac8272c145f14b9da707e19697bbd1",
+    "mutants/m2/ip_fifo.v": "7192e3bcd07e3fa4cf2ef352623742ddc5c3cf01ee854945896bf1448f4e3e70",
+    "mutants/m3/axis_fifo.v": "ce4d4f061ffbd5f5ba087b5c955997b38aac8272c145f14b9da707e19697bbd1",
+    "mutants/m3/ip_fifo.v": "12a35d5e0f985cefdd0ee7a5eb8d542753cbcae42bd3ecf931acae93ebaebeeb",
+    "mutants/m4/axis_fifo.v": "911592f05c342615dff30e540c727262624c0f48f1f3826fbb66b03811e88617",
+    "mutants/m4/ip_fifo.v": "cf7dae96bc02331146c990a634d9c9f48163db3572647d0d5e2965bc3dc31dd2",
+    "mutants/m5/axis_fifo.v": "c01dbe57bf1ce52526bd75bc5807883f41e00027622d3df1853ad3b40a1c3238",
+    "mutants/m5/ip_fifo.v": "cf7dae96bc02331146c990a634d9c9f48163db3572647d0d5e2965bc3dc31dd2",
+    "mutants/m6/axis_fifo.v": "ce4d4f061ffbd5f5ba087b5c955997b38aac8272c145f14b9da707e19697bbd1",
+    "mutants/m6/ip_fifo.v": "ad48a2e839a320fe00f6d233f3e5eb8d18cbb4564acb1cbcbc2ac39c122e47e2",
+    "mutants/m7/axis_fifo.v": "ce4d4f061ffbd5f5ba087b5c955997b38aac8272c145f14b9da707e19697bbd1",
+    "mutants/m7/ip_fifo.v": "ee4fa559c7d8e7ab5ff2a0f8b106a1a84ab920aa03568c42cbe2111e4d2bff28",
+    "mutants/m8/axis_fifo.v": "503baa62ecbd4febcf729059022386edb8414655d8f23bc14745e7bfa4e1adbc",
+    "mutants/m8/ip_fifo.v": "cf7dae96bc02331146c990a634d9c9f48163db3572647d0d5e2965bc3dc31dd2",
+    "mutants/m9/axis_fifo.v": "ce4d4f061ffbd5f5ba087b5c955997b38aac8272c145f14b9da707e19697bbd1",
+    "mutants/m9/ip_fifo.v": "10099cecb4e06d67052e9c1279d94197399757611fe26215f45d8dea272e22cf",
+    "rtl/axis_fifo.v": "ce4d4f061ffbd5f5ba087b5c955997b38aac8272c145f14b9da707e19697bbd1",
+    "rtl/ip_fifo.v": "cf7dae96bc02331146c990a634d9c9f48163db3572647d0d5e2965bc3dc31dd2",
+    "runtime-evaluation.json": "b050e89d943ee773acde90d441a5713fb3717d217f08e1aabc2195213a04e1e7",
+    "solution/reference/flow/features.json": "c31a159eaa6b4df43e2113324d3f863c83c212ddad6098c8d70dbeced6700c89",
+    "solution/reference/flow/features.md": "4a68f6609696f828b8c6ba310047234886b001d99e05b50e5901fd4bb0e15f62",
+    "solution/reference/flow/testplan.json": "e646c36b37070b8d8f9aa83f98a072f469ab6c9bc17065a5695543a53428ac4d",
+    "solution/reference/flow/testplan.md": "47b578ff2d98aa65e6333f1030d238f3411c8fbc48a4559b4c3c0ff18441f3cb",
+    "solution/reference/model/model.sv": "1e44f38c582bdabd00f25fe6ffbba68a0a1fa620ab9ca1bbea026c1b6fb1c242",
+    "solution/reference/native_if.sv": "ed9a06b1cd5a42129cf2d89ae8c5dbb9e1ebc8625b68d5fe741a3f7ff253cf5d",
+    "solution/reference/native_pkg.sv": "4d7af54b6b82e5b5d05eb824192f1a9b6109e3d4fad419a57c473de488929e9d",
+    "solution/reference/sources.f": "07ed426c806a364bc7c88fe9333d7afb746756f928f5081ae26a2ed9e82b5b59",
+    "solution/reference/stimulus.svh": "8d579fa345562a0152d350b561c4c4f47cec5c64389bd0e1a5e650d807a1b8d0",
+    "solution/reference/top.sv": "393bba8a717f1aef1a667e1e88b25b416348874911df64e7fdcff5ee832b9eda",
+    "task.json": "3d3c6b9a7e48bea7799c2f10918dd5deedd7a96cfc2382ceb822e0b14470f366",
+    "tests/feature_rubric.json": "35eb40af691c67aa9ab4bdfbd6009645213353f939212f7373e6d3b7a574be9b",
+    "tests/grading_policy.json": "eaf8a3b2f11fef4c93e66624aefdf813f8b0c09bf75151038e1e93d806664b6a",
+    "tests/model_interface.json": "dc2a5ffe8fd43c76634bf8f753d5f597afd55e4486c37de4f8b994fbca89bc4f",
+    "tests/requirements.json": "f18deb393f8f7a2d8a97dedf80140040a60e6bba06cef28737270352562039aa",
+    "tests/testplan_rubric.json": "533eb3e27d31212a430f84eac4a5a59b10ed3b5a460cdaff2c98bd8f5d846775"
+  },
+  "scope": "Three exact native ordered event histories; header and payload masks from trusted golden valid, never candidate state; 4857 points per seed",
+  "rows": [
+    {
+      "name": "seed1",
+      "seed": 1,
+      "profile": null,
+      "runtime": {
+        "inputs.txt": {
+          "file": "seed1/runtime/inputs.txt.gz",
+          "gzip": true,
+          "sha256": "1290e6e8bd776fbc655c1df903033ce97a659d6314fab33091be0e5b5fdc599f",
+          "content_sha256": "08e4d1fcefd1574e9b1e5f92e607fa03ad8eadaf5c4ce44aa74690e34c543c97"
+        },
+        "samples.txt": {
+          "file": "seed1/runtime/samples.txt.gz",
+          "gzip": true,
+          "sha256": "64638879139bf9856931a4b5cf8c905b735898f5a2c21dfc716aa96a172a804a",
+          "content_sha256": "6d054e09dc772f4693f9f5c3bfe2437d82bb740f9a22442d549c7c4b6f8d604f"
+        }
+      },
+      "trusted": {
+        "expected.json": {
+          "file": "seed1/trusted/expected.json.gz",
+          "gzip": true,
+          "sha256": "4bdca34f44738ea9f69647112ad4864dc269f05f3f2b7116e0c8c5328748c673",
+          "content_sha256": "f822c25746403dfadc69d775b9f869c2181795409ebd6977d935f5df1f1cb00a"
+        }
+      },
+      "top": "replay_top",
+      "total_points": 4857,
+      "replay": {
+        "file": "seed1/replay.sv.gz",
+        "gzip": true,
+        "sha256": "84f6f4ddf9f4555dae449ef0a83e5ae066f714cd79a8cffeb8d74c41a8cad7f4",
+        "content_sha256": "6fd4e1f529ff9fe956772a6273c0a2f7c81e6b5ce234da03aca48c533cf9a96b"
+      }
+    },
+    {
+      "name": "seed7",
+      "seed": 7,
+      "profile": null,
+      "runtime": {
+        "inputs.txt": {
+          "file": "seed7/runtime/inputs.txt.gz",
+          "gzip": true,
+          "sha256": "2f6a3d1231866b36333f572849e1104b16825463f8ff9521c2eba3f93889bfd3",
+          "content_sha256": "38539393530ecea3adafd9be2af6c68a1878c3e3ddf43211890d8f481879e6a0"
+        },
+        "samples.txt": {
+          "file": "seed7/runtime/samples.txt.gz",
+          "gzip": true,
+          "sha256": "64638879139bf9856931a4b5cf8c905b735898f5a2c21dfc716aa96a172a804a",
+          "content_sha256": "6d054e09dc772f4693f9f5c3bfe2437d82bb740f9a22442d549c7c4b6f8d604f"
+        }
+      },
+      "trusted": {
+        "expected.json": {
+          "file": "seed7/trusted/expected.json.gz",
+          "gzip": true,
+          "sha256": "dda77e55d17256dc96c0193db1296fc143dcfbbcb41b55cd4ad917d8a3a3c30f",
+          "content_sha256": "5093fec0f24d285927c98897c1cedb1305332935456f31a93c58e6792e2ffab5"
+        }
+      },
+      "top": "replay_top",
+      "total_points": 4857,
+      "replay": {
+        "file": "seed7/replay.sv.gz",
+        "gzip": true,
+        "sha256": "84f6f4ddf9f4555dae449ef0a83e5ae066f714cd79a8cffeb8d74c41a8cad7f4",
+        "content_sha256": "6fd4e1f529ff9fe956772a6273c0a2f7c81e6b5ce234da03aca48c533cf9a96b"
+      }
+    },
+    {
+      "name": "seed42",
+      "seed": 42,
+      "profile": null,
+      "runtime": {
+        "inputs.txt": {
+          "file": "seed42/runtime/inputs.txt.gz",
+          "gzip": true,
+          "sha256": "f17cf414f1db61303862826097130714f83980ff09e14b9e9907b043cccccc32",
+          "content_sha256": "123f13bca12de49a2e2592d35a4ceb2385b98647287eccf138d43f8a79150292"
+        },
+        "samples.txt": {
+          "file": "seed42/runtime/samples.txt.gz",
+          "gzip": true,
+          "sha256": "64638879139bf9856931a4b5cf8c905b735898f5a2c21dfc716aa96a172a804a",
+          "content_sha256": "6d054e09dc772f4693f9f5c3bfe2437d82bb740f9a22442d549c7c4b6f8d604f"
+        }
+      },
+      "trusted": {
+        "expected.json": {
+          "file": "seed42/trusted/expected.json.gz",
+          "gzip": true,
+          "sha256": "3139ab22aad76b4fc4d9e4b1a75db65be0592e525bf0d32ac15d8c08945afb00",
+          "content_sha256": "e0826c69e5fb329bb8b6bd248d8a256771a267d766e1c40dd4dba32a18826651"
+        }
+      },
+      "top": "replay_top",
+      "total_points": 4857,
+      "replay": {
+        "file": "seed42/replay.sv.gz",
+        "gzip": true,
+        "sha256": "84f6f4ddf9f4555dae449ef0a83e5ae066f714cd79a8cffeb8d74c41a8cad7f4",
+        "content_sha256": "6fd4e1f529ff9fe956772a6273c0a2f7c81e6b5ce234da03aca48c533cf9a96b"
+      }
+    }
+  ],
+  "comparators": {
+    "compare.py": {
+      "file": "comparators/compare.py",
+      "gzip": false,
+      "sha256": "77d73b3fbb1b4cc64b74d8f475555d45939d8132aa312d9702845a95dda633bd",
+      "content_sha256": "77d73b3fbb1b4cc64b74d8f475555d45939d8132aa312d9702845a95dda633bd"
+    }
+  },
+  "qualification": "MIGRATED_PENDING_FRESH_POSITIVE_AND_NEGATIVE_CONTROLS"
+}

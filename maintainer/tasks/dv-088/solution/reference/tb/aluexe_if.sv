@@ -119,6 +119,10 @@ task prepare_performance(input integer index);
   csb2bdma_req_pd={7'b0,1'b0,write_register,register_value,12'b0,selected_register};
 endtask
 task prepare(input integer index);
+  if(index>=580728)begin prepare_ack_patterns(index-580728);return;end
+  if(index>=400504)begin prepare_context_patterns(index-400504);return;end
+  if(index>=334968)begin prepare_queue_patterns(index-334968);return;end
+  if(index>=203896) begin prepare_stress(index-203896);return;end
   if(index>=69896) begin prepare_performance(index-69896);return;end
   if(index>=4096) begin prepare_hardening(index-4096);return;end
   if(index==0) begin
@@ -177,6 +181,185 @@ task prepare(input integer index);
   end
   csb2bdma_req_pvld=write_register||read_register;
   csb2bdma_req_pd={random_state[6:0],random_state[7],write_register,register_value,12'(random_state[23:12]),selected_register};
+endtask
+
+// Legal port-only peer for additional full-width descriptor/data histories.
+bit stress_active=0;
+integer stress_debt=0,stress_write_left=0,stress_ack_debt=0;
+bit stress_ack_needed=0,stress_rsp_accepted=0;
+always @(posedge nvdla_core_clk) begin
+  if(stress_active) begin
+    stress_rsp_accepted=mcif2bdma_rd_rsp_valid && mcif2bdma_rd_rsp_ready;
+    if(!nvdla_core_rstn) begin
+      stress_debt=0;stress_write_left=0;stress_ack_debt=0;stress_ack_needed=0;stress_rsp_accepted=0;
+    end else begin
+      if(bdma2mcif_rd_req_valid && bdma2mcif_rd_req_ready)
+        stress_debt=stress_debt+(int'(bdma2mcif_rd_req_pd[76:64])/2)+1;
+      if(stress_rsp_accepted) stress_debt=stress_debt-1;
+      if(mcif2bdma_wr_rsp_complete && stress_ack_debt>0) stress_ack_debt--;
+      if(bdma2mcif_wr_req_valid && bdma2mcif_wr_req_ready) begin
+        if(!bdma2mcif_wr_req_pd[514]) begin
+          stress_write_left=(int'(bdma2mcif_wr_req_pd[76:64])/2)+1;
+          stress_ack_needed=bdma2mcif_wr_req_pd[77];
+        end else begin
+          stress_write_left--;
+          if(stress_write_left==0 && stress_ack_needed) stress_ack_debt++;
+        end
+      end
+    end
+  end
+end
+
+task prepare_stress(input integer index);
+  integer block,phase;
+  logic [513:0] retained_data;
+  bit retained_valid;
+  block=index/16384;phase=index%16384;
+  stress_active=1;hardening_active=0;performance_active=0;
+  retained_valid=mcif2bdma_rd_rsp_valid;retained_data=mcif2bdma_rd_rsp_pd;
+  random_state=next_random(random_state);
+  drive('0);
+  nvdla_core_rstn=phase>=2;
+  bdma2mcif_rd_req_ready=phase%31<24;
+  bdma2mcif_wr_req_ready=phase>=400 && phase%29<22;
+  pwrbus_ram_pd=random_state;
+  dla_clk_ovr_on_sync=random_state[0];global_clk_ovr_on_sync=random_state[1];tmc2slcg_disable_clock_gating=random_state[2];
+  if(phase>=2) begin
+    if(retained_valid && !stress_rsp_accepted) begin
+      mcif2bdma_rd_rsp_valid=1;mcif2bdma_rd_rsp_pd=retained_data;
+    end else if(stress_debt>0 && phase%17<14) begin
+      mcif2bdma_rd_rsp_valid=1;
+      for(integer word=0;word<16;word++) mcif2bdma_rd_rsp_pd[word*32+:32]=$urandom;
+      mcif2bdma_rd_rsp_pd[513:512]=random_state[3:2];
+    end
+    mcif2bdma_wr_rsp_complete=stress_ack_debt>0 && phase%11==0;
+  end
+  write_register=0;read_register=0;selected_register=0;register_value=0;
+  if(phase>=4 && phase<52 && (phase-4)%3==0) begin
+    selected_register=10'((phase-4)/3);write_register=1;
+    case(selected_register)
+      0,1,2,3: register_value=(block%2==0)?32'hffffffff:32'h5555aaaa;
+      4:case(block) 0:register_value=0;1:register_value=1;2:register_value=7;3:register_value=8191;4:register_value=8190;5:register_value=4095;6:register_value=4096;default:register_value=3;endcase
+      5:register_value=3;
+      6:register_value=(block==0)?24'hffffff:((block==7)?1:0);
+      9:register_value=(block==1)?24'hffffff:((block==7)?1:0);
+      7,8,10,11:register_value=(block%2==0)?32'hffffffe0:32'haaaa5540;
+      15:register_value=1;
+      default:register_value=0;
+    endcase
+  end else if(phase==60) begin
+    write_register=1;selected_register=12;register_value=1;
+  end else if(phase==66) begin
+    write_register=1;selected_register=10'(13+block%2);register_value=1;
+  end else if(phase>=200 && phase%13==0) begin
+    read_register=1;selected_register=10'((phase/13)%24);
+  end
+  csb2bdma_req_pvld=write_register||read_register;
+  csb2bdma_req_pd={7'b0,1'b1,write_register,register_value,12'b0,selected_register};
+endtask
+
+task prepare_queue_patterns(input integer index);
+ integer phase,block,slot,step;
+ prepare_stress(index);
+ phase=index%16384;block=index/16384;
+ // Queue legal descriptors before launch; preserve RAM across reset between patterns.
+ bdma2mcif_wr_req_ready=phase>=5000 && phase%29<22;
+ write_register=0;read_register=0;selected_register=0;register_value=0;
+ if(phase>=4 && phase<1204) begin
+  slot=(phase-4)/60;step=(phase-4)%60;
+  if(step<48 && step%3==0) begin
+   selected_register=10'(step/3);write_register=1;
+   case(selected_register)
+    0,1,2,3:register_value=block[0]?32'b0:32'hffffffff;
+    4:register_value=block[0]?13'd0:13'd8191;
+    5:register_value=3;
+    7,8,10,11:register_value=block[0]?32'b0:32'hffffffe0;
+    12:register_value=1;
+    15:register_value=1;
+    default:register_value=0;
+   endcase
+  end
+ end else if(phase==1300)begin
+  write_register=1;selected_register=10'(13+block%2);register_value=1;
+ end else if(phase>=2000 && phase%13==0)begin
+  read_register=1;selected_register=10'((phase/13)%24);
+ end
+ csb2bdma_req_pvld=write_register||read_register;
+ csb2bdma_req_pd={7'b0,1'b1,write_register,register_value,12'b0,selected_register};
+endtask
+
+// Fill distinct physical queue positions using native descriptors. A long final
+// descriptor is abandoned by a legal reset; RAM payload intentionally survives.
+task prepare_context_patterns(input integer index);
+ integer phase,block,slot,step,target;
+ bit ones,cv;
+ prepare_stress(index);
+ phase=index%4096;block=index/4096;target=1+(block/2)%20;
+ ones=!block[0];cv=block>=40;
+ nvdla_core_rstn=phase>=2;
+ bdma2mcif_rd_req_ready=1;
+ bdma2mcif_wr_req_ready=phase>=3000;
+ // Keep the store waiting while native load descriptors populate the context RAM.
+ // No response is withdrawn under backpressure: the first response is delayed.
+ if(phase<3000)mcif2bdma_rd_rsp_valid=0;
+ write_register=0;read_register=0;selected_register=0;register_value=0;
+ if(phase>=4 && phase<4+60*(target+1))begin
+  slot=(phase-4)/60;step=(phase-4)%60;
+  if(step<48 && step%3==0)begin
+   selected_register=10'(step/3);write_register=1;
+   case(selected_register)
+    0,1,2,3:register_value=ones?32'hffffffff:32'b0;
+    4:register_value=(slot==target && ones)?8191:0;
+    5:register_value=cv?32'(block%3):3;
+    6,9:register_value=(slot==target && ones)?24'hffffff:0;
+    7,8,10,11:register_value=ones?32'hffffffe0:0;
+    12,15:register_value=1;
+    default:register_value=0;
+   endcase
+  end
+ end else if(phase==1400)begin
+  selected_register=10'(13+block%2);write_register=1;register_value=1;
+ end else if(phase>=1600 && phase%13==0)begin
+  selected_register=10'((phase/13)%24);read_register=1;
+ end
+ csb2bdma_req_pvld=write_register||read_register;
+ csb2bdma_req_pd={7'b0,1'b1,write_register,register_value,12'b0,selected_register};
+endtask
+
+
+// Multiple independently launched groups, native external acknowledgements delayed.
+// The peer returns only accepted read debt and completes only accepted write packets.
+task prepare_ack_patterns(input integer index);
+ integer phase,slot,step;
+ prepare_stress(index);
+ phase=index%16384;
+ bdma2mcif_rd_req_ready=1;
+ bdma2mcif_wr_req_ready=phase>=5000;
+ mcif2bdma_wr_rsp_complete=stress_ack_debt>0 && phase>=10000 &&
+                            ((phase<10200 && phase%17==0) || phase>=10200);
+ write_register=0;read_register=0;selected_register=0;register_value=0;
+ if(phase>=4 && phase<52 && (phase-4)%3==0) begin
+  selected_register=10'((phase-4)/3);write_register=1;
+  case(selected_register)
+   0:register_value=32'h1000;
+   2:register_value=32'h8000;
+   5:register_value=3;
+   7,8,10,11:register_value=32;
+   15:register_value=1;
+   default:register_value=0;
+  endcase
+ end else if(phase>=64 && phase<2944) begin
+  slot=(phase-64)/90;step=(phase-64)%90;
+  if(step==0)begin write_register=1;selected_register=12;register_value=1;end
+  if(step==6)begin write_register=1;selected_register=10'(13+slot%2);register_value=1;end
+ end else if(phase>=3000 && phase<3015 && (phase-3000)%3==0)begin
+  // Publicly defined ignored writes to the five read-only status/counter words.
+  write_register=1;selected_register=10'(16+(phase-3000)/3);register_value=32'hffffffff;
+ end else if(phase>=3100 && phase%13==0)begin
+  read_register=1;selected_register=10'((phase/13)%24);
+ end
+ csb2bdma_req_pvld=write_register||read_register;
+ csb2bdma_req_pd={7'b0,1'b1,write_register,register_value,12'b0,selected_register};
 endtask
 
 endinterface

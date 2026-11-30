@@ -23,10 +23,7 @@ module fp32_mul_round_pack #(
     always_comb begin
         finite_result_comb = {sign_i, 8'd0, subnormal_rounded_i[22:0]};
         if (exponent_i >= -11'sd126) begin
-            if (normal_exponent_i > 12'sd127) begin
-                finite_result_comb = overflow_to_inf_i ?
-                    {sign_i, 8'hff, 23'd0} : {sign_i, 8'hfe, 23'h7fffff};
-            end else if (normal_rounded_i[24]) begin
+            if (normal_rounded_i[24]) begin
                 finite_result_comb = {sign_i,
                     8'($unsigned(normal_exponent_i + 12'sd127)), 23'd0};
             end else begin

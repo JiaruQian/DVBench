@@ -86,14 +86,20 @@ module phy_init_seq #(
   state_t      state_q;
   logic [3:0]  step_q;
   logic [1:0]  sub_q;
-  logic [31:0] wait_q;
+  // Negative parameter bit patterns retain the original unsigned 32-bit countdown.
+  localparam int WAIT_WIDTH = (WAIT_CYCLES < 0 || POLL_CYCLES < 0) ? 32 :
+      $clog2((WAIT_CYCLES > POLL_CYCLES ?
+        (WAIT_CYCLES > 1000 ? WAIT_CYCLES : 1000) :
+        (POLL_CYCLES > 1000 ? POLL_CYCLES : 1000)) + 64'd1);
+  logic [WAIT_WIDTH-1:0] wait_q;
   logic        go_q;
   logic        err_q;
   logic        strap11_q;
   logic [15:0] rd_q;
 
   kind_t       kind;
-  logic [15:0] st_reg, st_mask, st_set;
+  logic [7:0] st_reg;
+  logic [15:0] st_mask, st_set;
   logic        chk_id, cap_strap;
 
   always_comb begin

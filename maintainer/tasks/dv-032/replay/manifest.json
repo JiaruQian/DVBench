@@ -1,0 +1,218 @@
+{
+  "task_id": "dv-032",
+  "source_version": "d032-v1",
+  "source_index_sha256": "f10f3d38be5b8ca79c002cce279afa22acef6bbfb15f88ad00464b8965927130",
+  "task_files": {
+    "mutant-names.json": "a438f5798069f39c76a76cd10cb1f928b5248a469fe1fa82bce8472b5baada34",
+    "mutants/m1/backfill/adbg_jsp_pkg.sv": "7488386d55e482f36d75408acedbf787494c5a066bb76c1d5d7409675bb778bb",
+    "mutants/m1/verilog/ahb3/adbg_jsp_apb_biu.sv": "c521b37dac5b6d90c31a85f35da66c6c922956c2a69f8fba90087197c8ef513b",
+    "mutants/m1/verilog/ahb3/adbg_jsp_apb_module.sv": "0a6df681b60788f50b979428767cb49ef165a9b4902a0abd4fe29badcd2bd08c",
+    "mutants/m1/verilog/core/adbg_jsp_module_core.sv": "5ab6455b4d3f894fdf2760810f5d0c34de0c729326d8ab6d3b47423eac5c13d5",
+    "mutants/m1/verilog/core/bytefifo.v": "c52720ee44f00e0ae5299a1851fabf4ec824d97c0b5491970dc8b813ee8311ea",
+    "mutants/m1/verilog/core/syncflop.v": "c3090efbd6d1f2986bb6b10aa175e06434b49da4498f985277a4ccc5f3ca2496",
+    "mutants/m1/verilog/core/syncreg.v": "640c568cbabd4f44ce231f740c8d7a249ef12df86608cce9c0613c7ebcc1b444",
+    "mutants/m10/backfill/adbg_jsp_pkg.sv": "7488386d55e482f36d75408acedbf787494c5a066bb76c1d5d7409675bb778bb",
+    "mutants/m10/verilog/ahb3/adbg_jsp_apb_biu.sv": "9aef59794688e73c6452df5ac17e1ca9d8edc530185170af466c8e0cf6e20974",
+    "mutants/m10/verilog/ahb3/adbg_jsp_apb_module.sv": "0a6df681b60788f50b979428767cb49ef165a9b4902a0abd4fe29badcd2bd08c",
+    "mutants/m10/verilog/core/adbg_jsp_module_core.sv": "5ab6455b4d3f894fdf2760810f5d0c34de0c729326d8ab6d3b47423eac5c13d5",
+    "mutants/m10/verilog/core/bytefifo.v": "15214da7f6f87504deadedefa79a70bdc39e09e6425f0c64cbb8200575343e90",
+    "mutants/m10/verilog/core/syncflop.v": "c3090efbd6d1f2986bb6b10aa175e06434b49da4498f985277a4ccc5f3ca2496",
+    "mutants/m10/verilog/core/syncreg.v": "640c568cbabd4f44ce231f740c8d7a249ef12df86608cce9c0613c7ebcc1b444",
+    "mutants/m2/backfill/adbg_jsp_pkg.sv": "7488386d55e482f36d75408acedbf787494c5a066bb76c1d5d7409675bb778bb",
+    "mutants/m2/verilog/ahb3/adbg_jsp_apb_biu.sv": "f7be68756cc62c2099261e46ae7dac2b7c882e437f1ca112c7d945a924e3f0f2",
+    "mutants/m2/verilog/ahb3/adbg_jsp_apb_module.sv": "0a6df681b60788f50b979428767cb49ef165a9b4902a0abd4fe29badcd2bd08c",
+    "mutants/m2/verilog/core/adbg_jsp_module_core.sv": "5ab6455b4d3f894fdf2760810f5d0c34de0c729326d8ab6d3b47423eac5c13d5",
+    "mutants/m2/verilog/core/bytefifo.v": "c52720ee44f00e0ae5299a1851fabf4ec824d97c0b5491970dc8b813ee8311ea",
+    "mutants/m2/verilog/core/syncflop.v": "c3090efbd6d1f2986bb6b10aa175e06434b49da4498f985277a4ccc5f3ca2496",
+    "mutants/m2/verilog/core/syncreg.v": "640c568cbabd4f44ce231f740c8d7a249ef12df86608cce9c0613c7ebcc1b444",
+    "mutants/m3/backfill/adbg_jsp_pkg.sv": "7488386d55e482f36d75408acedbf787494c5a066bb76c1d5d7409675bb778bb",
+    "mutants/m3/verilog/ahb3/adbg_jsp_apb_biu.sv": "a55d47c929b72c5d839ff97583d3ef71978369aa9f5f2c39d485a9038d03ab85",
+    "mutants/m3/verilog/ahb3/adbg_jsp_apb_module.sv": "0a6df681b60788f50b979428767cb49ef165a9b4902a0abd4fe29badcd2bd08c",
+    "mutants/m3/verilog/core/adbg_jsp_module_core.sv": "5ab6455b4d3f894fdf2760810f5d0c34de0c729326d8ab6d3b47423eac5c13d5",
+    "mutants/m3/verilog/core/bytefifo.v": "c52720ee44f00e0ae5299a1851fabf4ec824d97c0b5491970dc8b813ee8311ea",
+    "mutants/m3/verilog/core/syncflop.v": "c3090efbd6d1f2986bb6b10aa175e06434b49da4498f985277a4ccc5f3ca2496",
+    "mutants/m3/verilog/core/syncreg.v": "640c568cbabd4f44ce231f740c8d7a249ef12df86608cce9c0613c7ebcc1b444",
+    "mutants/m4/backfill/adbg_jsp_pkg.sv": "7488386d55e482f36d75408acedbf787494c5a066bb76c1d5d7409675bb778bb",
+    "mutants/m4/verilog/ahb3/adbg_jsp_apb_biu.sv": "9aef59794688e73c6452df5ac17e1ca9d8edc530185170af466c8e0cf6e20974",
+    "mutants/m4/verilog/ahb3/adbg_jsp_apb_module.sv": "0a6df681b60788f50b979428767cb49ef165a9b4902a0abd4fe29badcd2bd08c",
+    "mutants/m4/verilog/core/adbg_jsp_module_core.sv": "5b66bcfffe1fa258928bc1c72d86be833ca958348e6fe4f775bf3d8e6b78c8de",
+    "mutants/m4/verilog/core/bytefifo.v": "c52720ee44f00e0ae5299a1851fabf4ec824d97c0b5491970dc8b813ee8311ea",
+    "mutants/m4/verilog/core/syncflop.v": "c3090efbd6d1f2986bb6b10aa175e06434b49da4498f985277a4ccc5f3ca2496",
+    "mutants/m4/verilog/core/syncreg.v": "640c568cbabd4f44ce231f740c8d7a249ef12df86608cce9c0613c7ebcc1b444",
+    "mutants/m5/backfill/adbg_jsp_pkg.sv": "7488386d55e482f36d75408acedbf787494c5a066bb76c1d5d7409675bb778bb",
+    "mutants/m5/verilog/ahb3/adbg_jsp_apb_biu.sv": "9aef59794688e73c6452df5ac17e1ca9d8edc530185170af466c8e0cf6e20974",
+    "mutants/m5/verilog/ahb3/adbg_jsp_apb_module.sv": "0a6df681b60788f50b979428767cb49ef165a9b4902a0abd4fe29badcd2bd08c",
+    "mutants/m5/verilog/core/adbg_jsp_module_core.sv": "5ab6455b4d3f894fdf2760810f5d0c34de0c729326d8ab6d3b47423eac5c13d5",
+    "mutants/m5/verilog/core/bytefifo.v": "bf1c390a742cc3a61937169d6d1290ec656c640bf9c5ebf163e146bdb2791707",
+    "mutants/m5/verilog/core/syncflop.v": "c3090efbd6d1f2986bb6b10aa175e06434b49da4498f985277a4ccc5f3ca2496",
+    "mutants/m5/verilog/core/syncreg.v": "640c568cbabd4f44ce231f740c8d7a249ef12df86608cce9c0613c7ebcc1b444",
+    "mutants/m6/backfill/adbg_jsp_pkg.sv": "7488386d55e482f36d75408acedbf787494c5a066bb76c1d5d7409675bb778bb",
+    "mutants/m6/verilog/ahb3/adbg_jsp_apb_biu.sv": "05e1edf072eae0ba01509d8f346cc574b36e2804ae341a344cb10c6af490e07f",
+    "mutants/m6/verilog/ahb3/adbg_jsp_apb_module.sv": "0a6df681b60788f50b979428767cb49ef165a9b4902a0abd4fe29badcd2bd08c",
+    "mutants/m6/verilog/core/adbg_jsp_module_core.sv": "5ab6455b4d3f894fdf2760810f5d0c34de0c729326d8ab6d3b47423eac5c13d5",
+    "mutants/m6/verilog/core/bytefifo.v": "c52720ee44f00e0ae5299a1851fabf4ec824d97c0b5491970dc8b813ee8311ea",
+    "mutants/m6/verilog/core/syncflop.v": "c3090efbd6d1f2986bb6b10aa175e06434b49da4498f985277a4ccc5f3ca2496",
+    "mutants/m6/verilog/core/syncreg.v": "640c568cbabd4f44ce231f740c8d7a249ef12df86608cce9c0613c7ebcc1b444",
+    "mutants/m7/backfill/adbg_jsp_pkg.sv": "7488386d55e482f36d75408acedbf787494c5a066bb76c1d5d7409675bb778bb",
+    "mutants/m7/verilog/ahb3/adbg_jsp_apb_biu.sv": "9aef59794688e73c6452df5ac17e1ca9d8edc530185170af466c8e0cf6e20974",
+    "mutants/m7/verilog/ahb3/adbg_jsp_apb_module.sv": "0a6df681b60788f50b979428767cb49ef165a9b4902a0abd4fe29badcd2bd08c",
+    "mutants/m7/verilog/core/adbg_jsp_module_core.sv": "3f8165f79f5359d2b6fc204ac9b984a923f29deaa0d3ec333f42ad5177d35e79",
+    "mutants/m7/verilog/core/bytefifo.v": "c52720ee44f00e0ae5299a1851fabf4ec824d97c0b5491970dc8b813ee8311ea",
+    "mutants/m7/verilog/core/syncflop.v": "c3090efbd6d1f2986bb6b10aa175e06434b49da4498f985277a4ccc5f3ca2496",
+    "mutants/m7/verilog/core/syncreg.v": "640c568cbabd4f44ce231f740c8d7a249ef12df86608cce9c0613c7ebcc1b444",
+    "mutants/m8/backfill/adbg_jsp_pkg.sv": "7488386d55e482f36d75408acedbf787494c5a066bb76c1d5d7409675bb778bb",
+    "mutants/m8/verilog/ahb3/adbg_jsp_apb_biu.sv": "88f7297c6e0c337b20e8df72e3686806446b228c469750a72ffe96dfffa52fcf",
+    "mutants/m8/verilog/ahb3/adbg_jsp_apb_module.sv": "0a6df681b60788f50b979428767cb49ef165a9b4902a0abd4fe29badcd2bd08c",
+    "mutants/m8/verilog/core/adbg_jsp_module_core.sv": "5ab6455b4d3f894fdf2760810f5d0c34de0c729326d8ab6d3b47423eac5c13d5",
+    "mutants/m8/verilog/core/bytefifo.v": "c52720ee44f00e0ae5299a1851fabf4ec824d97c0b5491970dc8b813ee8311ea",
+    "mutants/m8/verilog/core/syncflop.v": "c3090efbd6d1f2986bb6b10aa175e06434b49da4498f985277a4ccc5f3ca2496",
+    "mutants/m8/verilog/core/syncreg.v": "640c568cbabd4f44ce231f740c8d7a249ef12df86608cce9c0613c7ebcc1b444",
+    "mutants/m9/backfill/adbg_jsp_pkg.sv": "7488386d55e482f36d75408acedbf787494c5a066bb76c1d5d7409675bb778bb",
+    "mutants/m9/verilog/ahb3/adbg_jsp_apb_biu.sv": "9aef59794688e73c6452df5ac17e1ca9d8edc530185170af466c8e0cf6e20974",
+    "mutants/m9/verilog/ahb3/adbg_jsp_apb_module.sv": "0a6df681b60788f50b979428767cb49ef165a9b4902a0abd4fe29badcd2bd08c",
+    "mutants/m9/verilog/core/adbg_jsp_module_core.sv": "cb00e3b2c1acec4e2f7d3555a869cc6cc7ebbdff9ec41952a7182656e84ed356",
+    "mutants/m9/verilog/core/bytefifo.v": "c52720ee44f00e0ae5299a1851fabf4ec824d97c0b5491970dc8b813ee8311ea",
+    "mutants/m9/verilog/core/syncflop.v": "c3090efbd6d1f2986bb6b10aa175e06434b49da4498f985277a4ccc5f3ca2496",
+    "mutants/m9/verilog/core/syncreg.v": "640c568cbabd4f44ce231f740c8d7a249ef12df86608cce9c0613c7ebcc1b444",
+    "rtl/backfill/adbg_jsp_pkg.sv": "7488386d55e482f36d75408acedbf787494c5a066bb76c1d5d7409675bb778bb",
+    "rtl/verilog/ahb3/adbg_jsp_apb_biu.sv": "9aef59794688e73c6452df5ac17e1ca9d8edc530185170af466c8e0cf6e20974",
+    "rtl/verilog/ahb3/adbg_jsp_apb_module.sv": "0a6df681b60788f50b979428767cb49ef165a9b4902a0abd4fe29badcd2bd08c",
+    "rtl/verilog/core/adbg_jsp_module_core.sv": "5ab6455b4d3f894fdf2760810f5d0c34de0c729326d8ab6d3b47423eac5c13d5",
+    "rtl/verilog/core/bytefifo.v": "c52720ee44f00e0ae5299a1851fabf4ec824d97c0b5491970dc8b813ee8311ea",
+    "rtl/verilog/core/syncflop.v": "c3090efbd6d1f2986bb6b10aa175e06434b49da4498f985277a4ccc5f3ca2496",
+    "rtl/verilog/core/syncreg.v": "640c568cbabd4f44ce231f740c8d7a249ef12df86608cce9c0613c7ebcc1b444",
+    "runtime-evaluation.json": "b050e89d943ee773acde90d441a5713fb3717d217f08e1aabc2195213a04e1e7",
+    "solution/reference/flow/features.json": "4aa30b3b5b5c9f8fcf27b8c192d4e78f19536fc8b9ce9cb6e10ba919250ccce5",
+    "solution/reference/flow/features.md": "245c49d9529c734d5281816e55879e54795b4d94ca59a729eebb7fa63d9d1c46",
+    "solution/reference/flow/testplan.json": "a82b3bc8d46334fcccdd6a514feb616e25d71deda823504161e65ad4fb7c51aa",
+    "solution/reference/flow/testplan.md": "cd98778ff5148b80900bacf36362125f530824a810bd70c5978594f3a890032c",
+    "solution/reference/model/model.sv": "7f7a93a99fc9fbed66e6bae2abfe55e3c90cf7b33e14d75c11a8a4230d2e9f85",
+    "solution/reference/sources.f": "4d7b86f787c463a6f7c5472d7797b764d8de98ed6294eee32e576f2557c770d3",
+    "solution/reference/tb/dvbench_top.sv": "70ec8f91fd5025b91d5561bc8f6f5df3af29b8cedb26d1d022e753f7b0119eee",
+    "solution/reference/tb/jsp_apb_if.sv": "c9193ec5ed371c326db89bad1ebd8de99e347c34bd510ae60ab0783e1a6b62bc",
+    "solution/reference/tb/jsp_apb_pkg.sv": "f78b4ea07a5c516facfb2f11cea44459f0c546b2cc6819130df4eb4b1154fbdb",
+    "task.json": "7709015e771ceccb9ef471151d63f754b7cb29b7e4f346ee08c3036fe99ad1b2",
+    "tests/feature_rubric.json": "8da13767cacf8e39415161f66a0f00e5bb35952e8b5d7147fe93fd111163c103",
+    "tests/model_interface.json": "51373b46b45b0f83d237ec31168c073e31a984c6e1576af9139621a0960e91b9",
+    "tests/replay.sv": "1c6f2a40d19fae5b38431ec1b4ad241be5d51a974b5bb723f2e578be51ea4033",
+    "tests/requirements.json": "407a1373730c2ee4e5b5e65f1c0af57247697f28cdf33ec55da11b866cc58361",
+    "tests/testplan_rubric.json": "bafeb3563a8525a1b41d906c9d890d4641ea3b4abc0a579b451389a3e48bf3a1"
+  },
+  "scope": "Three exact native two-clock event histories, ordered same-time #0 records and postponed samples; independent precomputed public validity masks. No trusted oracle or DUT is mounted into candidate model worker.",
+  "rows": [
+    {
+      "name": "seed1",
+      "seed": 1,
+      "profile": null,
+      "runtime": {
+        "inputs.txt": {
+          "file": "seed1/runtime/inputs.txt.gz",
+          "gzip": true,
+          "sha256": "fd5ff617e7eef8c056f169bc2c367bdf36ade31e731dc74203429d27e8331f74",
+          "content_sha256": "32f2473e2c9876b273325aa4b498250a750942f472b1913b5e23c2ae5ff9c7ce"
+        },
+        "samples.txt": {
+          "file": "seed1/runtime/samples.txt.gz",
+          "gzip": true,
+          "sha256": "19491d6a19228c509c2e2a7e5a18d8a0d375fc781991509ab00bc3725aa36a80",
+          "content_sha256": "bb967cb54476772797f189d4276bf7bca6d82e5ffad27d21c540a323707f8780"
+        }
+      },
+      "trusted": {
+        "expected.json": {
+          "file": "seed1/trusted/expected.json.gz",
+          "gzip": true,
+          "sha256": "25ca5f8537be9dc9bf5b544d0864fc081903133c0f4190aeed43059f2eef4d78",
+          "content_sha256": "d6a3e1407b7a647e6b3e5b4fda11628a7f859c450c307786d95b849e181288a7"
+        }
+      },
+      "top": "replay_top",
+      "total_points": 22365,
+      "replay": {
+        "file": "seed1/replay.sv.gz",
+        "gzip": true,
+        "sha256": "9528e52d67077c211720955524a9103b41112b377104c0ed7857056a33b2f14d",
+        "content_sha256": "f97900c719c68bee9545b11ef2d91ed50c5f3abbf546b2cf388e95cb9ceb81d1"
+      }
+    },
+    {
+      "name": "seed7",
+      "seed": 7,
+      "profile": null,
+      "runtime": {
+        "inputs.txt": {
+          "file": "seed7/runtime/inputs.txt.gz",
+          "gzip": true,
+          "sha256": "d8dd4d560aae1a3de8c0b757e1f4c70f26e8e824fdb8c3d99ea7be7181abe3c4",
+          "content_sha256": "f10e7c362bc3c3ecee9da41dcbb52e91b1bff245ca4b730934d2b089ffa57d6c"
+        },
+        "samples.txt": {
+          "file": "seed7/runtime/samples.txt.gz",
+          "gzip": true,
+          "sha256": "0ee774ed5947cf048e72a2bd9603eb96a1c1045e28ec2519faa27bf8e5d31e6d",
+          "content_sha256": "722ae510513146265762044417d930a679f55fc793fb945c2c7bace56781b964"
+        }
+      },
+      "trusted": {
+        "expected.json": {
+          "file": "seed7/trusted/expected.json.gz",
+          "gzip": true,
+          "sha256": "b744c0aaa4070b4b10cd7837e7a9b171369b299931195effad960a227f9de472",
+          "content_sha256": "2670f0953fdde8c81bce06e637ba8bd49382469cc12fb0546b641148b90dac2f"
+        }
+      },
+      "top": "replay_top",
+      "total_points": 22595,
+      "replay": {
+        "file": "seed7/replay.sv.gz",
+        "gzip": true,
+        "sha256": "9528e52d67077c211720955524a9103b41112b377104c0ed7857056a33b2f14d",
+        "content_sha256": "f97900c719c68bee9545b11ef2d91ed50c5f3abbf546b2cf388e95cb9ceb81d1"
+      }
+    },
+    {
+      "name": "seed42",
+      "seed": 42,
+      "profile": null,
+      "runtime": {
+        "inputs.txt": {
+          "file": "seed42/runtime/inputs.txt.gz",
+          "gzip": true,
+          "sha256": "4c7b0003ec91a92fca096c7c49a8e2155b541a2ebd2aae94c75946ea5edd421e",
+          "content_sha256": "44ea04781363109e4f8a6d070a2d81a842c7043e108c96ba05cbd3bad9033ff3"
+        },
+        "samples.txt": {
+          "file": "seed42/runtime/samples.txt.gz",
+          "gzip": true,
+          "sha256": "faf6e9b8fe30cb08c28f2ceedc4609308d917299953817413728e27a78ced483",
+          "content_sha256": "734ec1df026fe0b78e4d866c780d361e30dbd852e40de82acec3a3c093d79461"
+        }
+      },
+      "trusted": {
+        "expected.json": {
+          "file": "seed42/trusted/expected.json.gz",
+          "gzip": true,
+          "sha256": "7043125f9de9d8078e5375aec29ae53566bb1dc2f76d1a07b65c3de654f578c0",
+          "content_sha256": "61ccbc24af5c8665df3188e39e90440f637a39fbd07b18b0f4ce5bc1eb90ab96"
+        }
+      },
+      "top": "replay_top",
+      "total_points": 23118,
+      "replay": {
+        "file": "seed42/replay.sv.gz",
+        "gzip": true,
+        "sha256": "9528e52d67077c211720955524a9103b41112b377104c0ed7857056a33b2f14d",
+        "content_sha256": "f97900c719c68bee9545b11ef2d91ed50c5f3abbf546b2cf388e95cb9ceb81d1"
+      }
+    }
+  ],
+  "comparators": {
+    "compare.py": {
+      "file": "comparators/compare.py",
+      "gzip": false,
+      "sha256": "da68d97c4e38a2c92ecc83aea9e297a3bc97d5a96c60e60c3ce6d05f5e2764bb",
+      "content_sha256": "da68d97c4e38a2c92ecc83aea9e297a3bc97d5a96c60e60c3ce6d05f5e2764bb"
+    }
+  },
+  "qualification": "MIGRATED_PENDING_FRESH_POSITIVE_AND_NEGATIVE_CONTROLS"
+}

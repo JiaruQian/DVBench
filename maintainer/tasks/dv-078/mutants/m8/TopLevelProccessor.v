@@ -202,7 +202,7 @@ module TopLevelProcessor #(
 
     // MEMORY + I/O, only one hands back data as memreaddata
     //will act when decoder says so 
-    datamemory dmem (
+    datamemory #(.FIXED_NO_MEMORY_ACCESS(0)) dmem (
         .clk(clk),
         .MemRead(DataMemReadEnable),
         .MemWrite(DataMemWriteEnable),

@@ -82,13 +82,13 @@ reg   [23:0]                w_count[1:0];   // save the write count for the read
                                             // side
 reg                         w_empty[1:0];
 reg                         w_reset;        //write side reset
-reg   [4:0]                 w_reset_timeout;
+reg   [2:0]                 w_reset_timeout;
 wire                        ready;
 
 //Read Side
 wire  [ADDRESS_WIDTH: 0]    addr_out;     //Actual address to the BRAM
 reg                         r_reset;
-reg   [4:0]                 r_reset_timeout;
+reg   [2:0]                 r_reset_timeout;
 
 reg   [ADDRESS_WIDTH - 1: 0]r_address;    //Address to access a bank
 reg                         r_rselect;     //Select a bank (Select a FIFO)

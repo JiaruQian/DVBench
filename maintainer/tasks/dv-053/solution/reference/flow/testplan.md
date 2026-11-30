@@ -143,3 +143,9 @@ checker: Drive inputs at falling clock edges and sample all native actual and in
 implementation_id: aluexe_if.prepare+aluexe_sequence+aluexe_scoreboard
 
 source: tb/aluexe_if.sv;tb/aluexe_pkg.sv;model/model.sv
+
+## T-maintenance-full-domain
+
+The first 4096 original cycles remain. A new synchronous reset and full 128-row sweep prepare zero tags. For 1024 patterns, a normal way1/slot3 metadata write places pattern bits into update PC[39:30]; lookup PC and every other metadata tag are zero. Four cycles per pattern allow the delayed write and lookup to settle. This drives the native XOR table's ten suffix columns independently with its 251-bit prefix zero, without internal access. Subsequent blocks exercise all 40 PC/target bits, both ways, all lanes, relative and extended target storage and misses. The unchanged independent model and four-state full-output scoreboard remain connected; dynamic verification is required.
+
+The existing independent predictor and scoreboard check all outputs in their public valid domain. Any mismatch fails.

@@ -227,7 +227,7 @@ package video_pkg;
   video_env env;
   function new(string n,uvm_component p); super.new(n,p); endfunction
   function void build_phase(uvm_phase phase); super.build_phase(phase); env=video_env::type_id::create("env",this); uvm_root::get().set_timeout(2s,1); endfunction
-  virtual function void configure(video_sequence s); endfunction
+  virtual function void configure(video_sequence s); s.refined=1; s.extended=1; endfunction
   task run_phase(uvm_phase phase);
    video_sequence s=video_sequence::type_id::create("sequence"); configure(s);
    phase.raise_objection(this); s.start(env.agent.sequencer); #2; phase.drop_objection(this);

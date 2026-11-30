@@ -59,3 +59,43 @@ module if_id_reg(clk,rst,Write,instruction_in,PCNow_in,PCNext4_in,instruction_ou
 	 
 
 endmodule
+
+module if_id_reg_fixed_live(clk,rst,Write,instruction_in,instruction_out);
+    input clk, rst, Write;
+	 input [31:0] instruction_in;
+	 output [31:0] instruction_out;
+	 reg [31:0] instruction_out;
+	 reg [31:0] instruction_outB;
+	
+	
+	always@(rst)
+	begin
+		if (rst == 1) begin
+			instruction_out <= 32'b0;
+
+
+		end else if (rst == 0) begin
+		instruction_out <= instruction_outB;
+
+
+		end
+	end
+
+	always@(posedge clk)
+	begin
+		if (Write) begin
+			instruction_out <= instruction_in;
+
+
+		end
+	end
+	 
+	always@(negedge clk) begin
+		instruction_outB <= instruction_in;
+
+
+	end
+	 
+	 
+
+endmodule
