@@ -1,4 +1,4 @@
 model/model.sv
-tb/timer_if.sv
-tb/timer_pkg.sv
-tb/dvbench_top.sv
+pins_if.sv
+pins_pkg.sv
+tb_top.sv

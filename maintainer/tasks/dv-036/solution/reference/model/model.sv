@@ -1,246 +1,69 @@
-`timescale 1ns/1ps
-module dvbench_model #(
-parameter AXI_ADDR_WIDTH=8,
-parameter INIT_PHY_ADDR=5'b10,
-parameter INIT_WAIT_CYCLES=2000000,
-parameter INIT_POLL_CYCLES=1430000
-) (
-output logic  init_done_o,
-output logic  init_fail_o,
-input logic  init_go_i,
-output logic  mdc_o,
-inout wire  mdio_io,
-output logic  phy_link_change_o,
-output logic  phy_link_o,
-input logic [7:0] s_axi_araddr,
-output logic  s_axi_arready,
-input logic  s_axi_arvalid,
-input logic [7:0] s_axi_awaddr,
-output logic  s_axi_awready,
-input logic  s_axi_awvalid,
-input logic  s_axi_bready,
-output logic [1:0] s_axi_bresp,
-output logic  s_axi_bvalid,
-input logic  s_axi_lite_clk,
-input logic  s_axi_lite_resetn,
-output logic [31:0] s_axi_rdata,
-input logic  s_axi_rready,
-output logic [1:0] s_axi_rresp,
-output logic  s_axi_rvalid,
-input logic [31:0] s_axi_wdata,
-output logic  s_axi_wready,
-input logic [3:0] s_axi_wstrb,
-input logic  s_axi_wvalid
-);
-
-logic [16:0] configuration;
-logic [15:0] data_register;
-logic [15:0] divider_register;
-logic [7:0] address_latch;
-logic [31:0] data_latch;
-logic [3:0] byte_latch;
-logic address_valid;
-logic data_valid;
-logic [7:0] read_address;
-logic read_address_valid;
-logic completed_sticky;
-logic error_sticky;
-logic pending;
-wire bus_commit=address_valid && data_valid && !s_axi_bvalid;
-wire requested=bus_commit && address_latch==8'h0c && byte_latch[0] && data_latch[0];
-logic serial_busy;
-logic serial_done;
-logic serial_error;
-logic serial_write;
-logic [63:0] serial_frame;
-logic [15:0] received;
-integer serial_position;
-integer serial_age;
-logic init_active;
-wire cpu_launch=(requested || pending) && !serial_busy && !init_active;
-logic init_done;
-logic init_failed;
-logic link_valid;
-logic [1:0] link_speed;
-logic link_full;
-integer init_stage;
-integer init_step;
-integer init_part;
-integer wait_remaining;
-logic go_previous;
-logic init_error;
-logic strap;
-logic [15:0] prior_read;
-// Request pulses are not queued behind a CPU frame (R005/R006).
-// Completion is attributed from input history, with no DUT-output readback.
-logic init_issue;
-logic init_write;
-logic [4:0] init_register;
-logic [15:0] init_data;
-integer access_kind;
-logic [15:0] extended_address;
-logic [15:0] clear_mask;
-logic [15:0] set_mask;
-assign s_axi_awready=s_axi_lite_resetn && !address_valid && !s_axi_bvalid;
-assign s_axi_wready=s_axi_lite_resetn && !data_valid && !s_axi_bvalid;
-assign s_axi_arready=s_axi_lite_resetn && !read_address_valid && !s_axi_rvalid;
-assign s_axi_bresp=0;
-assign s_axi_rresp=0;
-assign init_done_o=init_done;
-assign init_fail_o=init_failed;
-wire released=!serial_busy || (!serial_write && serial_position<=17);
-assign mdio_io=released ? 1'bz : serial_frame[serial_position];
+// Independent algorithmic AES round predictor, input history only.
+module dvbench_model(input [127:0] in,input [255:0] Key,input [5:0] counter,
+ input clk,output reg [127:0] out,input [5:0] maxRound);
+reg [127:0] history;
+reg [127:0] mixed, imixed, next_history;
+reg [7:0] sb[0:255], ib[0:255];
+reg ready=0;
+integer init_i;
+function automatic [7:0] mul(input [7:0] a0,b0);
+ reg [7:0] a,b,v; integer j;
+ begin a=a0;b=b0;v=0;for(j=0;j<8;j=j+1)begin
+ if(b[0])v=v^a;a={a[6:0],1'b0}^(a[7]?8'h1b:8'h00);b=b>>1;end mul=v;end
+endfunction
+function automatic [7:0] forward_sbox(input [7:0] x);
+ reg [7:0] v,p; integer j;
+ begin v=1;p=x;for(j=0;j<8;j=j+1)begin
+ if((254>>j)&1)v=mul(v,p);p=mul(p,p);end
+ forward_sbox=v^{v[6:0],v[7]}^{v[5:0],v[7:6]}^{v[4:0],v[7:5]}^{v[3:0],v[7:4]}^8'h63;end
+endfunction
+initial begin for(init_i=0;init_i<256;init_i=init_i+1)begin
+ sb[init_i]=forward_sbox(init_i);ib[forward_sbox(init_i)]=init_i;end ready=1;end
+function automatic [31:0] subword(input [31:0] w);
+ subword={sb[w[31:24]],sb[w[23:16]],sb[w[15:8]],sb[w[7:0]]};
+endfunction
+function automatic [127:0] roundkey(input [255:0] k,input [5:0] m,c);
+ reg [31:0] w[0:59],v;reg[7:0] rc; integer nk,nr,i,q,base;
+ begin
+ if(m==10)begin nk=4;nr=10;base=10;end
+ else if(m==12)begin nk=6;nr=12;base=12;end
+ else begin nk=8;nr=14;base=14;end
+ for(i=0;i<nk;i=i+1)w[i]=k[255-32*i-:32];
+ rc=1;
+ for(i=nk;i<4*(nr+1);i=i+1)begin
+ v=w[i-1];
+ if(i%nk==0)begin v=subword({v[23:0],v[31:24]})^{rc,24'b0};rc=mul(rc,2);end
+ else if(nk==8 && i%nk==4)v=subword(v);
+ w[i]=w[i-nk]^v;end
+ q=nr-(integer'(c)-base);
+ if(q>=0 && q<=nr)roundkey={w[4*q],w[4*q+1],w[4*q+2],w[4*q+3]};
+ else roundkey='x;
+ end
+endfunction
+function automatic [127:0] invmix(input [127:0] x);
+ reg[7:0] a[0:3];integer c,j;
+ begin for(c=0;c<4;c=c+1)begin
+ for(j=0;j<4;j=j+1)a[j]=x[127-8*(4*c+j)-:8];
+ invmix[127-32*c-:32]={
+ mul(a[0],14)^mul(a[1],11)^mul(a[2],13)^mul(a[3],9),
+ mul(a[0],9)^mul(a[1],14)^mul(a[2],11)^mul(a[3],13),
+ mul(a[0],13)^mul(a[1],9)^mul(a[2],14)^mul(a[3],11),
+ mul(a[0],11)^mul(a[1],13)^mul(a[2],9)^mul(a[3],14)};end end
+endfunction
+function automatic [127:0] invshift_sub(input [127:0] x);
+ integer c,r,src;reg[7:0] v;
+ begin for(c=0;c<4;c=c+1)for(r=0;r<4;r=r+1)begin
+ src=4*((c+4-r)%4)+r;v=x[127-8*src-:8];
+ invshift_sub[127-8*(4*c+r)-:8]=ib[v];end end
+endfunction
 always @* begin
-  init_active=(init_stage==1 || init_stage==2 || init_stage==3 || init_stage==4);
-  init_done=(init_stage==5 || ((init_stage==2 || init_stage==3) && init_step==13));
-  init_failed=(init_stage==6);
-  init_issue=(init_stage==2);
-  access_kind=0; extended_address=0; clear_mask=16'hffff; set_mask=0;
-  case(init_step)
-    0:extended_address=3;
-    1:begin access_kind=2;extended_address=16'h006e;end
-    2:extended_address=16'h0010;
-    3:begin access_kind=1;extended_address=16'h0010;clear_mask=16'hc400 | (strap?16'h0800:0);set_mask=16'h4000;end
-    4:begin access_kind=2;extended_address=16'h0031;end
-    5:begin access_kind=3;extended_address=16'h0031;clear_mask=16'h0080;end
-    6:begin access_kind=2;extended_address=16'h0032;end
-    7:begin access_kind=3;extended_address=16'h0032;clear_mask=16'h0001;set_mask=3;end
-    8:begin access_kind=3;extended_address=16'h0086;set_mask=16'h0067;end
-    13:extended_address=16'h0011;
-  endcase
-  init_write=1;init_register=0;init_data=0;
-  case(init_part)
-    0:begin init_register=13;init_data=16'h001f;end
-    1:begin init_register=14;init_data=extended_address;end
-    2:begin init_register=13;init_data=16'h401f;end
-    3:begin
-      init_register=access_kind>=2 ? 14 : extended_address[4:0];
-      init_write=(access_kind==1 || access_kind==3);
-      init_data=(prior_read & ~clear_mask) | set_mask;
-    end
-  endcase
+ mixed=((counter==maxRound)?in:history)^roundkey(Key,maxRound,counter);
+ imixed=invmix(mixed);
+ next_history=invshift_sub((counter==maxRound)?mixed:imixed);
+ if(!ready)begin out='x;next_history='x;end
+ else if(counter==maxRound)out=in;
+ else if(counter==6'(maxRound+maxRound-6'd1))out=imixed;
+ else out=mixed;
 end
-always @(posedge s_axi_lite_clk or negedge s_axi_lite_resetn) begin
-  if(!s_axi_lite_resetn) begin
-    configuration<=0;data_register<=0;divider_register<=35;
-    address_valid<=0;data_valid<=0;s_axi_bvalid<=0;
-    read_address_valid<=0;s_axi_rvalid<=0;s_axi_rdata<=0;
-    completed_sticky<=0;error_sticky<=0;pending<=0;
-  end else begin
-    if(cpu_launch) pending<=0;
-    else if(requested && (serial_busy || init_active)) pending<=init_active;
-    if(s_axi_awvalid && s_axi_awready) begin address_valid<=1;address_latch<=s_axi_awaddr;end
-    if(s_axi_wvalid && s_axi_wready) begin data_valid<=1;data_latch<=s_axi_wdata;byte_latch<=s_axi_wstrb;end
-    if(serial_done && !init_active) completed_sticky<=1;
-    if(serial_error && !init_active) error_sticky<=1;
-    if(bus_commit) begin
-      address_valid<=0;data_valid<=0;s_axi_bvalid<=1;
-      case(address_latch)
-        0:begin
-          if(byte_latch[0]) configuration[4:0]<=data_latch[4:0];
-          if(byte_latch[1]) configuration[12:8]<=data_latch[12:8];
-          if(byte_latch[2]) configuration[16]<=data_latch[16];
-        end
-        4:for(integer byte_index=0;byte_index<2;byte_index=byte_index+1)
-            if(byte_latch[byte_index]) data_register[byte_index*8+:8]<=data_latch[byte_index*8+:8];
-        16:begin
-          if(byte_latch[0] && data_latch[1]) completed_sticky<=0;
-          if(byte_latch[0] && data_latch[2]) error_sticky<=0;
-        end
-        20:for(integer byte_index=0;byte_index<2;byte_index=byte_index+1)
-            if(byte_latch[byte_index]) divider_register[byte_index*8+:8]<=data_latch[byte_index*8+:8];
-      endcase
-    end
-    if(s_axi_bvalid && s_axi_bready) s_axi_bvalid<=0;
-    if(s_axi_arready && s_axi_arvalid) begin read_address<=s_axi_araddr;read_address_valid<=1;end
-    if(read_address_valid && !s_axi_rvalid) begin
-      read_address_valid<=0;s_axi_rvalid<=1;
-      case(read_address)
-        0:s_axi_rdata<={15'd0,configuration[16],3'd0,configuration[12:8],3'd0,configuration[4:0]};
-        4:s_axi_rdata<={16'd0,data_register};
-        8:s_axi_rdata<={16'd0,received};
-        12:s_axi_rdata<=0;
-        16:s_axi_rdata<={22'd0,link_valid,link_full,link_speed,phy_link_o,init_failed,init_done,error_sticky,completed_sticky,serial_busy & init_active};
-        20:s_axi_rdata<={16'd0,divider_register};
-        default:s_axi_rdata<=0;
-      endcase
-    end
-    if(s_axi_rvalid && s_axi_rready) s_axi_rvalid<=0;
-  end
-end
-always @(posedge s_axi_lite_clk) begin
-  serial_done<=0;serial_error<=0;
-  if(!s_axi_lite_resetn) begin
-    serial_busy<=0;serial_age<=0;serial_position<=63;serial_write<=0;
-    received<=0;serial_frame<=64'hffffffff60000000;mdc_o<=0;
-  end else if(!serial_busy) begin
-    serial_age<=0;mdc_o<=0;
-    if(init_active ? init_issue : cpu_launch) begin
-      serial_busy<=1;serial_position<=63;received<=0;
-      serial_write<=init_active ? init_write : configuration[16];
-      serial_frame<={32'hffffffff,2'b01,
-        (init_active ? init_write : configuration[16]) ? 2'b01 : 2'b10,
-        init_active ? INIT_PHY_ADDR : configuration[4:0],
-        init_active ? init_register : configuration[12:8],
-        (init_active ? init_write : configuration[16]) ? 2'b10 : 2'b00,
-        (init_active ? init_write : configuration[16]) ? (init_active ? init_data : data_register) : 16'd0};
-    end
-  end else if(serial_age>=divider_register) begin
-    serial_age<=0;mdc_o<=!mdc_o;
-    if(!mdc_o) begin
-      if(!serial_write && serial_position==16 && mdio_io!=0) serial_error<=1;
-      if(!serial_write && serial_position<=15) received<={received[14:0],mdio_io};
-    end else if(serial_position==0) begin serial_busy<=0;serial_done<=1;end
-    else serial_position<=serial_position-1;
-  end else serial_age<=serial_age+1;
-end
-always @(posedge s_axi_lite_clk or negedge s_axi_lite_resetn) begin
-  if(!s_axi_lite_resetn) begin
-    init_stage<=0;init_step<=0;init_part<=0;wait_remaining<=0;go_previous<=0;
-    init_error<=0;strap<=0;prior_read<=0;phy_link_o<=0;link_valid<=0;
-    link_full<=0;link_speed<=0;phy_link_change_o<=0;
-  end else begin
-    go_previous<=init_go_i;phy_link_change_o<=0;
-    if(serial_error) init_error<=1;
-    case(init_stage)
-      0,6:begin
-        if(init_go_i && !go_previous) begin init_stage<=1;wait_remaining<=INIT_WAIT_CYCLES;init_step<=0;init_error<=0;end
-        if(link_valid || phy_link_o) begin link_valid<=0;phy_link_o<=0;if(phy_link_o)phy_link_change_o<=1;end
-      end
-      1:begin
-        if(!init_go_i) init_stage<=0;
-        else if(wait_remaining==0) begin init_stage<=2;init_part<=access_kind>=2 ? 0:3;end
-        else wait_remaining<=wait_remaining-1;
-      end
-      2:begin init_stage<=3;init_error<=0;end
-      3:if(serial_done) begin
-        if(init_step==13) begin
-          link_valid<=!(init_error || serial_error);
-          phy_link_o<=!(init_error || serial_error) && received[10];
-          if(!(init_error || serial_error)) begin link_speed<=received[15:14];link_full<=received[13];end
-          if((!(init_error || serial_error) && received[10])!=phy_link_o)phy_link_change_o<=1;
-          init_stage<=5;wait_remaining<=INIT_POLL_CYCLES;
-        end else if(init_error) init_stage<=6;
-        else if(init_part<3) begin init_part<=init_part+1;init_stage<=2;end
-        else begin
-          if(access_kind==0 || access_kind==2) prior_read<=received;
-          if(init_step==1) strap<=received[11];
-          if(init_step==0 && received[15:4]!=12'ha23) init_stage<=6;
-          else init_stage<=4;
-        end
-      end
-      4:begin
-        if(init_step==8) begin init_stage<=5;wait_remaining<=1000;end
-        else begin init_step<=init_step+1;init_stage<=1;wait_remaining<=0;end
-      end
-      5:begin
-        if(!init_go_i) init_stage<=0;
-        else if(wait_remaining==0) begin init_stage<=2;init_step<=13;init_part<=3;end
-        else wait_remaining<=wait_remaining-1;
-      end
-      default:init_stage<=0;
-    endcase
-  end
-end
-
+always @(posedge clk)if(counter<6'(maxRound+maxRound))history<=next_history;
 endmodule

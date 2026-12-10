@@ -1,4 +1,4 @@
 model/model.sv
-tb/jsp_apb_if.sv
-tb/jsp_apb_pkg.sv
-tb/dvbench_top.sv
+biom_if.sv
+biom_pkg.sv
+dvbench_top.sv

@@ -1,50 +1,188 @@
-// Independent mathematical oracle: full-block compression computed on acceptance;
-// one abstract retirement deadline. No DUT outputs, RTL round state or sliding W memory.
-module dvbench_sha_history(input logic clk,reset_n,init,next,mode,input logic[511:0] block,
- output wire ready,output logic[255:0] digest,output logic digest_valid);
-
-function automatic logic [31:0] rr(input logic[31:0] x,input int n);
- return (x>>n)|(x<<(32-n));
-endfunction
-function automatic logic [255:0] iv(input logic md);
- return md ? 256'h6a09e667bb67ae853c6ef372a54ff53a510e527f9b05688c1f83d9ab5be0cd19 :
-             256'hc1059ed8367cd5073070dd17f70e5939ffc00b316858151164f98fa7befa4fa4;
-endfunction
-function automatic logic [255:0] compress(input logic[255:0] start,input logic[511:0] message);
- logic [31:0] schedule[64],v[8],old[8],x,y;
- logic [31:0] k[64];
- k='{32'h428a2f98,32'h71374491,32'hb5c0fbcf,32'he9b5dba5,32'h3956c25b,32'h59f111f1,32'h923f82a4,32'hab1c5ed5,32'hd807aa98,32'h12835b01,32'h243185be,32'h550c7dc3,32'h72be5d74,32'h80deb1fe,32'h9bdc06a7,32'hc19bf174,32'he49b69c1,32'hefbe4786,32'h0fc19dc6,32'h240ca1cc,32'h2de92c6f,32'h4a7484aa,32'h5cb0a9dc,32'h76f988da,32'h983e5152,32'ha831c66d,32'hb00327c8,32'hbf597fc7,32'hc6e00bf3,32'hd5a79147,32'h06ca6351,32'h14292967,32'h27b70a85,32'h2e1b2138,32'h4d2c6dfc,32'h53380d13,32'h650a7354,32'h766a0abb,32'h81c2c92e,32'h92722c85,32'ha2bfe8a1,32'ha81a664b,32'hc24b8b70,32'hc76c51a3,32'hd192e819,32'hd6990624,32'hf40e3585,32'h106aa070,32'h19a4c116,32'h1e376c08,32'h2748774c,32'h34b0bcb5,32'h391c0cb3,32'h4ed8aa4a,32'h5b9cca4f,32'h682e6ff3,32'h748f82ee,32'h78a5636f,32'h84c87814,32'h8cc70208,32'h90befffa,32'ha4506ceb,32'hbef9a3f7,32'hc67178f2};
- for(int j=0;j<8;j++)begin v[j]=start[255-j*32-:32];old[j]=v[j];end
- for(int j=0;j<16;j++)schedule[j]=message[511-j*32-:32];
- for(int j=16;j<64;j++)
-  schedule[j]=schedule[j-16]+(rr(schedule[j-15],7)^rr(schedule[j-15],18)^(schedule[j-15]>>3))
-    +schedule[j-7]+(rr(schedule[j-2],17)^rr(schedule[j-2],19)^(schedule[j-2]>>10));
- for(int j=0;j<64;j++)begin
-  x=v[7]+(rr(v[4],6)^rr(v[4],11)^rr(v[4],25))+((v[4]&v[5])^((~v[4])&v[6]))+k[j]+schedule[j];
-  y=(rr(v[0],2)^rr(v[0],13)^rr(v[0],22))+((v[0]&v[1])^(v[0]&v[2])^(v[1]&v[2]));
-  v[7]=v[6];v[6]=v[5];v[5]=v[4];v[4]=v[3]+x;
-  v[3]=v[2];v[2]=v[1];v[1]=v[0];v[0]=x+y;
+`timescale 1ns/1ps
+module dvbench_model(
+ input rst_i,input tck_i,input tdi_i,output logic module_tdo_o,
+ input capture_dr_i,input shift_dr_i,input update_dr_i,
+ input [63:0] data_register_i,input module_select_i,output logic top_inhibit_o,
+ input PRESETn,input PCLK,input PSEL,input PENABLE,input PWRITE,
+ input [2:0] PADDR,input [7:0] PWDATA,
+ output logic [7:0] PRDATA,output logic PREADY,output logic PSLVERR,output logic int_o
+);
+ // Input-history event links, ring queues and scheduled operations.
+ // No DUT instance, implementation hierarchy, or actual output is observed.
+ typedef struct packed {logic [2:0] history;logic held;} event_link;
+ function automatic logic active(input event_link q);
+  return (q.history[1]^q.history[2])|q.held;
+ endfunction
+ function automatic event_link advance(input event_link q,input logic source,input logic consume);
+  event_link n;n=q;n.history={q.history[1:0],source};
+  if(consume)n.held=0;else if(q.history[1]^q.history[2])n.held=1;
+  return n;
+ endfunction
+ logic [7:0] inbound[0:7],outbound[0:7];
+ int unsigned in_head,in_tail,out_head,out_tail;
+ logic [3:0] in_count,out_count;
+ wire [7:0] inbound_head=in_count ? inbound[in_head]:8'hxx;
+ wire [7:0] outbound_head=out_count ? outbound[out_head]:8'hxx;
+ wire clear_in=PSEL&&PENABLE&&PWRITE&&PADDR==3'd2&&PWDATA[1];
+ wire clear_out=PSEL&&PENABLE&&PWRITE&&PADDR==3'd2&&PWDATA[2];
+ logic [7:0] lcr,scr;logic [3:0] ier;logic thr_armed,reg_ack;
+ wire apb_get=PSEL&&!PENABLE&&!PWRITE&&PADDR==0&&!lcr[7];
+ wire apb_put=PSEL&&!PENABLE&&PWRITE&&PADDR==0&&!lcr[7];
+ wire iir_read=PSEL&&PENABLE&&!PWRITE&&PADDR==2;
+ int unsigned outbound_op,inbound_op;
+ logic [7:0] held_outbound_head;
+ logic released_tck,write_toggle,read_toggle;logic [7:0] written_byte;
+ event_link release_event,write_event,read_event;
+ wire write_pending=active(write_event),read_pending=active(read_event);
+ wire link_ready=active(release_event);
+ wire consume_write=(inbound_op==1),consume_read=(outbound_op==2);
+ wire outbound_pop=(outbound_op==2&&out_count!=0);
+ wire outbound_push=(outbound_op==1),inbound_pop=(inbound_op==2),inbound_push=(inbound_op==1);
+ logic [3:0] count_source[0:1],count_sample[0:1];
+ logic count_request_toggle[0:1],count_ack_toggle[0:1];
+ event_link count_request_event[0:1],count_ack_event[0:1];
+ wire [3:0] current_free=4'd8-in_count,current_available=out_count;
+ always @(posedge PCLK or posedge rst_i) begin
+  if(rst_i)begin
+   release_event<='0;write_event<='0;read_event<='0;
+   for(int k=0;k<2;k++)begin count_source[k]<=0;count_request_toggle[k]<=0;count_ack_event[k]<='0;end
+  end else begin
+   release_event<=advance(release_event,released_tck,1'b0);
+   write_event<=advance(write_event,write_toggle,consume_write);
+   read_event<=advance(read_event,read_toggle,consume_read);
+   for(int k=0;k<2;k++)begin
+    if(active(count_ack_event[k])&&count_source[k]!=(k==0?current_free:current_available))begin
+     count_source[k]<=k==0?current_free:current_available;
+     count_request_toggle[k]<=~count_request_toggle[k];
+     count_ack_event[k]<=advance(count_ack_event[k],count_ack_toggle[k],1'b1);
+    end else count_ack_event[k]<=advance(count_ack_event[k],count_ack_toggle[k],1'b0);
+   end
+  end
  end
- for(int j=0;j<8;j++)compress[255-j*32-:32]=old[j]+v[j];
-endfunction
-
-integer remaining;
-logic[255:0] pending;
-assign ready=(remaining==0);
-always @(posedge clk or negedge reset_n) begin
- if(!reset_n)begin remaining<=0;digest<=0;digest_valid<=0;pending<=0;end
- else if(remaining!=0)begin
-  remaining<=remaining-1;
-  if(remaining==1)begin digest<=pending;digest_valid<=1;end
- end else if(init||next)begin
-  pending<=compress(init?iv(mode):digest,block);
-  if(init)digest<=iv(mode);
-  digest_valid<=0;remaining<=65;
+ always @(posedge tck_i or posedge rst_i) begin
+  if(rst_i)begin
+   for(int k=0;k<2;k++)begin count_sample[k]<=0;count_ack_toggle[k]<=1;count_request_event[k]<='0;end
+  end else begin
+   for(int k=0;k<2;k++)begin
+    count_request_event[k]<=advance(count_request_event[k],count_request_toggle[k],active(count_request_event[k]));
+    if(active(count_request_event[k]))begin count_sample[k]<=count_source[k];count_ack_toggle[k]<=~count_ack_toggle[k];end
+   end
+  end
  end
-end
-endmodule
-
-module dvbench_model(input logic clk,reset_n,init,next,mode,input logic[511:0] block,
- output wire ready,output wire[255:0] digest,output wire digest_valid);
-dvbench_sha_history prediction(.*);
+ always @(posedge PCLK or posedge rst_i or posedge clear_in)begin
+  if(rst_i||clear_in)begin in_count<=0;in_head<=0;in_tail<=0;for(int k=0;k<8;k++)inbound[k]<=0;end
+  else if(inbound_push&&in_count<8)begin inbound[in_tail]<=written_byte;in_tail<=(in_tail+1)%8;in_count<=in_count+1;end
+  else if(inbound_pop&&in_count!=0)begin in_head<=(in_head+1)%8;in_count<=in_count-1;end
+ end
+ always @(posedge PCLK or posedge rst_i or posedge clear_out)begin
+  if(rst_i||clear_out)begin out_count<=0;out_head<=0;out_tail<=0;for(int k=0;k<8;k++)outbound[k]<=0;end
+  else if(outbound_push&&out_count<8)begin outbound[out_tail]<=PWDATA;out_tail<=(out_tail+1)%8;out_count<=out_count+1;end
+  else if(outbound_pop)begin out_head<=(out_head+1)%8;out_count<=out_count-1;end
+ end
+ always @(posedge PCLK or negedge PRESETn)begin
+  if(!PRESETn)begin outbound_op<=0;inbound_op<=0;held_outbound_head<=0;end
+  else begin
+   case(outbound_op)
+    0:if(apb_put)outbound_op<=1;else if(read_pending&&out_count!=0)outbound_op<=2;
+    1:if(out_count==0)outbound_op<=3;else if(read_pending&&out_count!=0)outbound_op<=2;else outbound_op<=0;
+    2:if(apb_put)outbound_op<=1;else outbound_op<=3;
+    3:if(apb_put)outbound_op<=1;else if(read_pending&&out_count!=0)outbound_op<=2;else outbound_op<=0;
+    default:outbound_op<=0;
+   endcase
+   case(inbound_op)
+    0:if(apb_get)inbound_op<=2;else if(write_pending)inbound_op<=1;
+    1:if(apb_get)inbound_op<=2;else inbound_op<=0;
+    2:if(write_pending)inbound_op<=1;else inbound_op<=0;
+    default:inbound_op<=0;
+   endcase
+   if(outbound_op==3)held_outbound_head<=outbound_head;
+  end
+ end
+ always @(posedge PCLK)reg_ack<=PSEL&&!PENABLE&&(lcr[7]||PADDR!=0);
+ always @(posedge PCLK or negedge PRESETn)begin
+  if(!PRESETn)begin ier<=0;lcr<=0;scr<=0;thr_armed<=0;end
+  else begin
+   if(PSEL&&PENABLE&&PWRITE)case(PADDR)
+    1:if(!lcr[7])ier<=PWDATA[3:0];3:lcr<=PWDATA;7:scr<=PWDATA;default:;
+   endcase
+   if(apb_put||(outbound_pop&&out_count==1))thr_armed<=1;
+   else if(iir_read&&in_count==0)thr_armed<=0;
+  end
+ end
+ wire not_full=(out_count!=8)&&link_ready;
+ logic [7:0] interrupt_identification;
+ always_comb begin
+  if(in_count!=0)interrupt_identification=8'h04;
+  else if(thr_armed&&not_full)interrupt_identification=8'h02;
+  else interrupt_identification=8'h01;
+  case(PADDR)
+   0:PRDATA=inbound_head;1:PRDATA={4'h0,ier};2:PRDATA=interrupt_identification;
+   3:PRDATA=lcr;4:PRDATA=0;5:PRDATA={1'b0,not_full,not_full,4'h0,(in_count!=0)};
+   6:PRDATA=8'h0b;7:PRDATA=scr;default:PRDATA=0;
+  endcase
+  PREADY=(outbound_op==1)||(inbound_op==2)||reg_ack;
+  PSLVERR=0;top_inhibit_o=0;
+  int_o=(not_full&&thr_armed&&ier[1])||(in_count!=0&&ier[0]);
+ end
+ int unsigned write_phase,read_phase;
+ logic [3:0] write_position,read_position;
+ logic [3:0] input_remaining,user_remaining,output_remaining;
+ logic [7:0] serial_out;
+ wire write_byte_event=write_phase==2&&shift_dr_i&&write_position==7&&input_remaining!=0&&user_remaining!=0;
+ wire read_byte_event=read_phase==2&&shift_dr_i&&output_remaining!=0;
+ always @(posedge tck_i or posedge rst_i)begin
+  if(rst_i)begin
+   released_tck<=0;write_toggle<=0;read_toggle<=0;written_byte<=0;
+   write_phase<=0;read_phase<=0;write_position<=0;read_position<=0;
+   input_remaining<=0;user_remaining<=0;output_remaining<=0;serial_out<=0;
+  end else begin
+   released_tck<=1;
+   if(write_byte_event)begin write_toggle<=~write_toggle;written_byte<={tdi_i,data_register_i[63:57]};end
+   if(read_byte_event)read_toggle<=~read_toggle;
+   case(write_phase)
+    0:if(module_select_i&&capture_dr_i)begin write_phase<=1;write_position<=0;input_remaining<=count_sample[0];end
+    1:begin
+     if(update_dr_i)write_phase<=0;else if(write_position==7)write_phase<=2;
+     if(shift_dr_i)begin
+      write_position<=write_position+1'b1;
+      if(write_position==7)begin write_position<=0;user_remaining<={tdi_i,data_register_i[63:61]};end
+     end
+    end
+    2:begin
+     if(update_dr_i)write_phase<=0;
+     if(shift_dr_i)begin
+      write_position<=write_position+1'b1;
+      if(write_position==7)begin
+       write_position<=0;
+       if(write_byte_event)begin input_remaining<=input_remaining-1'b1;user_remaining<=user_remaining-1'b1;end
+      end
+     end
+    end
+    default:write_phase<=0;
+   endcase
+   case(read_phase)
+    0:if(module_select_i&&capture_dr_i)begin read_phase<=1;read_position<=0;output_remaining<=count_sample[1];serial_out<={count_sample[1],count_sample[0]};end
+    1:begin
+     if(update_dr_i)read_phase<=0;else if(read_position==7)read_phase<=2;
+     if(shift_dr_i)begin
+      read_position<=read_position+1'b1;serial_out<={1'b0,serial_out[7:1]};
+      if(read_position==7)begin read_position<=0;if(output_remaining!=0)serial_out<=held_outbound_head;end
+     end
+    end
+    2:begin
+     if(update_dr_i)read_phase<=0;else read_phase<=3;
+     if(shift_dr_i)begin read_position<=read_position+1'b1;serial_out<={1'b0,serial_out[7:1]};end
+    end
+    3:begin
+     if(update_dr_i)read_phase<=0;else if(read_position==7)read_phase<=2;
+     if(shift_dr_i)begin
+      read_position<=read_position+1'b1;serial_out<={1'b0,serial_out[7:1]};
+      if(read_position==7)begin read_position<=0;if(output_remaining!=0)begin serial_out<=held_outbound_head;output_remaining<=output_remaining-1'b1;end end
+     end
+    end
+    default:read_phase<=0;
+   endcase
+  end
+ end
+ always_comb module_tdo_o=serial_out[0];
 endmodule

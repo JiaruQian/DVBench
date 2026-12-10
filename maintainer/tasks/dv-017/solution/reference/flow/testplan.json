@@ -1,102 +1,102 @@
 {
   "tests": [
     {
-      "test_id": "T1",
+      "test_id": "T-1",
       "feature_ids": [
-        "F1"
+        "F-1"
       ],
       "requirement_ids": [
-        "R-dv-017-sram-arbiter-001"
+        "R-dv-019-source-v3-K001"
       ],
-      "stimulus": "The three configurations run in parallel. After clean_reset, drive low-/high-index single-port requests, two-port contention, and continuous writes from all ports for 3*N cycles, then run 1200 random cycles, replacing requests and payload every N cycles; sample #1 after driving at each negedge.",
-      "expected": "sram_req_o combinationally equals the OR of all bits of req_i. When there are no requests, gnt_o is all zeros; when there are requests, exactly one bit is set and its corresponding request is valid. After reset, the lowest index has priority. After each rising edge of clk_i with a request present, the next selection first considers requests at higher indices following the current winner; if there are none, it wraps around to the lowest index. Idle edges retain the next priority. The read/write type does not change arbitration priority. There is no SRAM ready or backpressure; one command is issued on every rising edge with a request present. Requests may change between acceptance edges, and remaining high allows commands to be formed repeatedly on subsequent edges.",
-      "checker": "sram_monitor.run_phase captures actual and the independent dvbench_model output #1 after driving at negedge; sram_scoreboard.write uses !== to compare grant/request/responsevalid field by field, compares addr/write/wdata/wmask for valid commands, and compares all data/error broadcasts on every cycle. The model uses only native inputs and their history. Mismatches produce UVM_ERROR, with at most 30 error messages but a complete server error count; check_phase requires samples>=1200, nonzero command and return counts, hits for a first-cycle read and full pop/push, and final draining.",
-      "implementation_id": "sram_sequence.body + sram_scoreboard.write + sram_scoreboard.check_phase",
-      "source": "tb/sram_uvm.sv"
+      "stimulus": "Drive the UART RX/TX and PS/2 inputs separately; run them independently and concurrently, confirming that the keyboard head feeds only ASCII and is not automatically forwarded to the UART. Reset and check the public outputs of the three functional roots.",
+      "expected": "The interface includes an independent UART, PS/2 keyboard reception, and ASCII conversion of the keyboard queue head. The two receivers share clk/rst_n; the keyboard queue head connects to the conversion input, while the UART transmit input remains externally driven, with no implicit automatic forwarding between them.",
+      "checker": "Build UART transaction counts, PS/2 filtering and frame history, three capacity-4 queues, and character mapping based only on reset, inputs, and their history; do not read DUT actual to generate expected. The clk period is 20ns; drive on falling edges and accept on the next rising edge; observe at 2ns and 8ns after the edge. The 16 acceptance edges after the last raw keyboard stop-bit falling edge constitute the filtering/write transition, after which every frame must be checked; an empty head has no data obligation, and a nonempty head must be checked. Compare all valid outputs using four-state comparison, with any mismatch producing UVM_ERROR; count comparison points and prohibit zero comparisons.",
+      "implementation_id": "V-1",
+      "source": "bench_if.sv:stimulate; bench_pkg.sv:scoreboard.write; bench_top.sv:predictor"
     },
     {
-      "test_id": "T2",
+      "test_id": "T-2",
       "feature_ids": [
-        "F2"
+        "F-2"
       ],
       "requirement_ids": [
-        "R-dv-017-sram-arbiter-002"
+        "R-dv-019-source-v3-K002"
       ],
-      "stimulus": "Sequentially drive port0 with addresses 0/fff, data 0/all ones, and masks 0/all ones, then use addresses 123/321, 55AA33CC/CC33AA55, and 00FF0FF0/FF00F00F; the read/write types and payloads differ for two-port contention. Execute in all three configurations.",
-      "expected": "During a valid command window in which sram_req_o is 1, sram_addr_o, sram_write_o, and sram_wdata_o equal the granted port's req_addr_i, req_write_i, and req_wdata_i, respectively. When EnMask=1, sram_wmask_o equals the granted port's req_wmask_i; when EnMask=0, sram_wmask_o for a valid command is all ones. When there is no request, the command payload does not belong to a valid command, and no functional requirements apply to these payload fields.",
-      "checker": "sram_monitor.run_phase captures actual and the independent dvbench_model output #1 after driving at negedge; sram_scoreboard.write uses !== to compare grant/request/responsevalid field by field, compares addr/write/wdata/wmask for valid commands, and compares all data/error broadcasts on every cycle. The model uses only native inputs and their history. Mismatches produce UVM_ERROR, with at most 30 error messages but a complete server error count; check_phase requires samples>=1200, nonzero command and return counts, hits for a first-cycle read and full pop/push, and final draining.",
-      "implementation_id": "sram_sequence.body + sram_scoreboard.write + sram_scoreboard.check_phase",
-      "source": "tb/sram_uvm.sv"
+      "stimulus": "Generate 11-bit PS/2 frames, holding each clock level for at least 12 clk cycles; data within frames is LSB first. Iterate through all 256 bytes and vary the start/parity/stop bits to confirm there is no error filtering; pause within a frame and then resume to confirm there is no timeout. Wait 16 clk rising edges after the last raw stop-bit falling edge, then check the valid queue head.",
+      "expected": "ps2c is filtered using an 8-bit history sampled by clk; only filtered falling edges advance the 11-bit frame. The 8 data bits are extracted by right shifting, without validating the start, parity, or stop bits; there is no timeout, and an incomplete frame can continue waiting.",
+      "checker": "Build UART transaction counts, PS/2 filtering and frame history, three capacity-4 queues, and character mapping based only on reset, inputs, and their history; do not read DUT actual to generate expected. The clk period is 20ns; drive on falling edges and accept on the next rising edge; observe at 2ns and 8ns after the edge. The 16 acceptance edges after the last raw keyboard stop-bit falling edge constitute the filtering/write transition, after which every frame must be checked; an empty head has no data obligation, and a nonempty head must be checked. Compare all valid outputs using four-state comparison, with any mismatch producing UVM_ERROR; count comparison points and prohibit zero comparisons.",
+      "implementation_id": "V-2",
+      "source": "bench_if.sv:stimulate; bench_pkg.sv:scoreboard.write; bench_top.sv:predictor"
     },
     {
-      "test_id": "T3",
+      "test_id": "T-3",
       "feature_ids": [
-        "F3"
+        "F-3"
       ],
       "requirement_ids": [
-        "R-dv-017-sram-arbiter-003"
+        "R-dv-019-source-v3-K003"
       ],
-      "stimulus": "After reset warm-up, issue reads from ports 0 and 1 in sequence, return distinct data consecutively, and then provide an additional return with an empty queue; also, after reading A on the first cycle after deassertion and B on the next cycle, provide returns and check that the first owner is B and valid is subsequently 0. The 1200 random cycles provide a new read and a return in the same cycle with an empty queue.",
-      "expected": "Only read commands retain the granted port as an outstanding read owner; write commands do not retain an owner. Except for the first edge after reset deassertion and windows in which capacity is full, read owners are added to an ordered queue on the rising edge of clk_i. When the queue is nonempty and sram_rvalid_i is 1, rsp_rvalid_o combinationally equals the one-hot vector of the oldest owner, and that owner is removed on that rising edge; when sram_rvalid_i is 0, rsp_rvalid_o is all zeros. An empty queue does not produce a port valid even if sram_rvalid_i is 1. Issuing a new read and receiving a return in the same cycle with an empty queue does not bypass the new owner; the new owner can become the queue head only after the acceptance edge.",
-      "checker": "sram_monitor.run_phase captures actual and the independent dvbench_model output #1 after driving at negedge; sram_scoreboard.write uses !== to compare grant/request/responsevalid field by field, compares addr/write/wdata/wmask for valid commands, and compares all data/error broadcasts on every cycle. The model uses only native inputs and their history. Mismatches produce UVM_ERROR, with at most 30 error messages but a complete server error count; check_phase requires samples>=1200, nonzero command and return counts, hits for a first-cycle read and full pop/push, and final draining.",
-      "implementation_id": "sram_sequence.body + sram_scoreboard.write + sram_scoreboard.check_phase",
-      "source": "tb/sram_uvm.sv"
+      "stimulus": "Send ordinary codes, 12, 59, f0 and its following byte, e0, and e1 in sequence; check 9bit enqueueing using the old shift state, and clearing after either shift is released; predict consecutive breaks, dual shifts, and ordinary codes after break using the input-history queue. Compare after each frame stabilizes; valid characters must not be skipped.",
+      "expected": "After f0, the next completed byte is swallowed; 12 or 59 sets a single shift state, and releasing either shift clears it. Other completed bytes form queue write requests of {old shift,scan code}; e0/e1 receive no special parsing.",
+      "checker": "Build UART transaction counts, PS/2 filtering and frame history, three capacity-4 queues, and character mapping based only on reset, inputs, and their history; do not read DUT actual to generate expected. The clk period is 20ns; drive on falling edges and accept on the next rising edge; observe at 2ns and 8ns after the edge. The 16 acceptance edges after the last raw keyboard stop-bit falling edge constitute the filtering/write transition, after which every frame must be checked; an empty head has no data obligation, and a nonempty head must be checked. Compare all valid outputs using four-state comparison, with any mismatch producing UVM_ERROR; count comparison points and prohibit zero comparisons.",
+      "implementation_id": "V-3",
+      "source": "bench_if.sv:stimulate; bench_pkg.sv:scoreboard.write; bench_top.sv:predictor"
     },
     {
-      "test_id": "T4",
+      "test_id": "T-4",
       "feature_ids": [
-        "F4"
+        "F-4"
       ],
       "requirement_ids": [
-        "R-dv-017-sram-arbiter-004"
+        "R-dv-019-source-v3-K004"
       ],
-      "stimulus": "Fill with four reads without returns, then issue an additional read, then set rv=1 simultaneously with a new read, followed by a non-full pop/push, and finally five returns; compare all returned valids cycle by cycle.",
-      "expected": "At most four outstanding read owners are retained. Read commands issued when four entries are already present still receive a grant and an SRAM request, but the new owner is discarded, with neither backpressure nor a dedicated error signal. Acceptance capacity is determined from the occupancy before the rising edge: if the queue was full and an old read returns in the same cycle as a new read is issued, the old owner is removed but the new owner is still discarded; if the queue was neither full nor empty, a simultaneous return and new read preserve occupancy, appending the new owner to the tail.",
-      "checker": "sram_monitor.run_phase captures actual and the independent dvbench_model output #1 after driving at negedge; sram_scoreboard.write uses !== to compare grant/request/responsevalid field by field, compares addr/write/wdata/wmask for valid commands, and compares all data/error broadcasts on every cycle. The model uses only native inputs and their history. Mismatches produce UVM_ERROR, with at most 30 error messages but a complete server error count; check_phase requires samples>=1200, nonzero command and return counts, hits for a first-cycle read and full pop/push, and final draining.",
-      "implementation_id": "sram_sequence.body + sram_scoreboard.write + sram_scoreboard.check_phase",
-      "source": "tb/sram_uvm.sv"
+      "stimulus": "For each of the three depth-4 queues, exercise empty, filling to one item, half full, full, and reading until empty; drive simultaneous reads and writes at empty/full/intermediate occupancy and check rejection or advancement of both. Keep keyboard operations away from the frame-completion transition; complete a frame with the queue full to check rejection; reset while the queue is nonempty to confirm occupancy clears. An empty head has no obligation; a nonempty head must be compared.",
+      "expected": "The keyboard queue has depth 4 and width 9; the two UART queues have depth 4 and width 8. A nonempty head is a combinational output. A read alone advances when nonempty, and a write alone advances when not full; simultaneous read and write advance only when neither empty nor full, with no empty bypass or full replacement. Reset clears only logical occupancy and does not erase storage.",
+      "checker": "Build UART transaction counts, PS/2 filtering and frame history, three capacity-4 queues, and character mapping based only on reset, inputs, and their history; do not read DUT actual to generate expected. The clk period is 20ns; drive on falling edges and accept on the next rising edge; observe at 2ns and 8ns after the edge. The 16 acceptance edges after the last raw keyboard stop-bit falling edge constitute the filtering/write transition, after which every frame must be checked; an empty head has no data obligation, and a nonempty head must be checked. Compare all valid outputs using four-state comparison, with any mismatch producing UVM_ERROR; count comparison points and prohibit zero comparisons.",
+      "implementation_id": "V-4",
+      "source": "bench_if.sv:stimulate; bench_pkg.sv:scoreboard.write; bench_top.sv:predictor"
     },
     {
-      "test_id": "T5",
+      "test_id": "T-5",
       "feature_ids": [
-        "F5"
+        "F-5"
       ],
       "requirement_ids": [
-        "R-dv-017-sram-arbiter-005"
+        "R-dv-019-source-v3-K005"
       ],
-      "stimulus": "Traverse all four error codes when rv=0, with rd equal to 13579BDF XORed with different patterns; also change data/error during normal returns, empty returns, and reset returns, comparing all N outputs.",
-      "expected": "rsp_rdata_o of every port always combinationally equals sram_rdata_i, and rsp_error_o of every port always combinationally equals sram_rerror_i; all four two-bit error codes propagate unchanged. This broadcast relationship holds regardless of which owner is valid, whether any reads are outstanding, whether the returned valid is high or low, or whether reset is asserted. This module does not implement SRAM storage contents or correct error codes.",
-      "checker": "sram_monitor.run_phase captures actual and the independent dvbench_model output #1 after driving at negedge; sram_scoreboard.write uses !== to compare grant/request/responsevalid field by field, compares addr/write/wdata/wmask for valid commands, and compares all data/error broadcasts on every cycle. The model uses only native inputs and their history. Mismatches produce UVM_ERROR, with at most 30 error messages but a complete server error count; check_phase requires samples>=1200, nonzero command and return counts, hits for a first-cycle read and full pop/push, and final draining.",
-      "implementation_id": "sram_sequence.body + sram_scoreboard.write + sram_scoreboard.check_phase",
-      "source": "tb/sram_uvm.sv"
+      "stimulus": "Release reset to establish the 4-cycle tick history, and send all 256 bytes using a low start for 8 ticks, 8 data bits of 16 ticks each, and a stop for 16 ticks; check receive FIFO values and occupancy. Vary the stop level, exercise consecutive frames, rejection when the FIFO is full, reset during reception, and simultaneous read/write boundaries; change inputs on falling edges and consume the preceding tick on a subsequent acceptance edge.",
+      "expected": "Parameters are fixed at DBIT=8, SB_TICK=16, DVSR=4, DVSR_WIDTH=2, FIFO_W=2. A low level triggers start detection; the data phase begins after 8 visible ticks, after which one data bit is sampled every 16 ticks, LSB first, and completion occurs after 16 ticks in the stop phase. There is no stop-high detection or error port.",
+      "checker": "Build UART transaction counts, PS/2 filtering and frame history, three capacity-4 queues, and character mapping based only on reset, inputs, and their history; do not read DUT actual to generate expected. The clk period is 20ns; drive on falling edges and accept on the next rising edge; observe at 2ns and 8ns after the edge. The 16 acceptance edges after the last raw keyboard stop-bit falling edge constitute the filtering/write transition, after which every frame must be checked; an empty head has no data obligation, and a nonempty head must be checked. Compare all valid outputs using four-state comparison, with any mismatch producing UVM_ERROR; count comparison points and prohibit zero comparisons.",
+      "implementation_id": "V-5",
+      "source": "bench_if.sv:stimulate; bench_pkg.sv:scoreboard.write; bench_top.sv:predictor"
     },
     {
-      "test_id": "T6",
+      "test_id": "T-6",
       "feature_ids": [
-        "F6"
+        "F-6"
       ],
       "requirement_ids": [
-        "R-dv-017-sram-arbiter-006"
+        "R-dv-019-source-v3-K006"
       ],
-      "stimulus": "After holding reset low for two cycles, drive read A on the first cycle after deassertion and a different owner B on the next cycle, then provide returns; additionally, create two outstanding reads, assert reset low at negedge while maintaining nonzero requests and returns, deassert with requests present, and resume returns.",
-      "expected": "A low rst_ni asserts asynchronous reset, clearing all read owners and restoring the next priority to the lowest index. Reset does not mask combinational requests or grant; a nonzero req_i during reset still produces sram_req_o and a one-hot gnt_o, but no read owner is retained. The first rising edge of clk_i after deassertion performs arbitration and advances priority, but does not accept a read owner; normal owner retention starts only at the second rising edge. Reset discards previously outstanding reads, and a return to an empty queue after reset does not produce a port valid.",
-      "checker": "sram_monitor.run_phase captures actual and the independent dvbench_model output #1 after driving at negedge; sram_scoreboard.write uses !== to compare grant/request/responsevalid field by field, compares addr/write/wdata/wmask for valid commands, and compares all data/error broadcasts on every cycle. The model uses only native inputs and their history. Mismatches produce UVM_ERROR, with at most 30 error messages but a complete server error count; check_phase requires samples>=1200, nonzero command and return counts, hits for a first-cycle read and full pop/push, and final draining.",
-      "implementation_id": "sram_sequence.body + sram_scoreboard.write + sram_scoreboard.check_phase",
-      "source": "tb/sram_uvm.sv"
+      "stimulus": "Write all 256 bytes to the TX FIFO in sequence, independently predicting the start/each LSB-first data bit/stop according to registered TX and dequeueing after completion; check reset TX=0, idle after release=1, back-to-back transmission, rejection when full, enqueueing during transmission without changing the current character, and reset during transmission.",
+      "expected": "A nonempty transmit FIFO triggers latching of the queue head; registered tx is 0 during reset and idle high after reset release. The start bit, 8 LSB-first data bits, and stop bit each advance according to 16 visible ticks, and the queue head is released only when transmission completes. There are no re-latching semantics during transmission.",
+      "checker": "Build UART transaction counts, PS/2 filtering and frame history, three capacity-4 queues, and character mapping based only on reset, inputs, and their history; do not read DUT actual to generate expected. The clk period is 20ns; drive on falling edges and accept on the next rising edge; observe at 2ns and 8ns after the edge. The 16 acceptance edges after the last raw keyboard stop-bit falling edge constitute the filtering/write transition, after which every frame must be checked; an empty head has no data obligation, and a nonempty head must be checked. Compare all valid outputs using four-state comparison, with any mismatch producing UVM_ERROR; count comparison points and prohibit zero comparisons.",
+      "implementation_id": "V-6",
+      "source": "bench_if.sv:stimulate; bench_pkg.sv:scoreboard.write; bench_top.sv:predictor"
     },
     {
-      "test_id": "T7",
+      "test_id": "T-7",
       "feature_ids": [
-        "F7"
+        "F-7"
       ],
       "requirement_ids": [
-        "R-dv-017-sram-arbiter-007"
+        "R-dv-019-source-v3-K007"
       ],
-      "stimulus": "Instantiate N4PPC0, N4PPC1, and N2BINTREE1 in parallel at the top level, with model parameters identical to those of the DUT. Each executes the full sequence and 1200 random cycles; the final eight cycles consist of four returns followed by four idle cycles.",
-      "expected": "This problem includes three configurations: N=4, SramAw=12, SramDw=32, ArbiterImpl set to PPC, EnMask=0 (default); the same widths with N=4, PPC, EnMask=1; and N=2, the same address and data widths, BINTREE, EnMask=1. Both arbitration implementations follow the same round-robin and response contract, with masks handled according to EnMask. Other parameter points are outside the domain of this problem. Inputs are known two-state values and are stable around the accepting rising edge; combinational relationships are observable after stable inputs have propagated. The return stream is consumed in retained-owner order, without identifying the source from the data.",
-      "checker": "sram_monitor.run_phase captures actual and the independent dvbench_model output #1 after driving at negedge; sram_scoreboard.write uses !== to compare grant/request/responsevalid field by field, compares addr/write/wdata/wmask for valid commands, and compares all data/error broadcasts on every cycle. The model uses only native inputs and their history. Mismatches produce UVM_ERROR, with at most 30 error messages but a complete server error count; check_phase requires samples>=1200, nonzero command and return counts, hits for a first-cycle read and full pop/push, and final draining.",
-      "implementation_id": "sram_sequence.body + sram_scoreboard.write + sram_scoreboard.check_phase",
-      "source": "tb/sram_uvm.sv"
+      "stimulus": "Through PS/2, construct unshifted and shifted letters, digits, symbols, special keys, and unmatched 9bit keys in sequence; independently compare ASCII using the specified mapping when the queue head is valid. Use consecutive different keys to check the absence of history; exhaustive testing of 512 keys in the independent character-conversion subtask serves as additional evidence. Check the X/Z default only when the independent conversion input can be driven directly; do not claim it is reachable from two-state PS/2.",
+      "expected": "rd_data[8:0] is the complete lookup key, and ascii[7:0] is the combinational result for the current key. There is no clock, reset, handshake, state, or fixed cycle latency; observe after the input is stable and combinational propagation has occurred. Consecutive inputs are independent of previous keys.\n\n\n\nThe low 8-bit scan codes 1c 32 21 23 24 2b 34 33 43 3b 42 4b 3a 31 44 4d 15 2d 1b 2c 3c 2a 1d 22 35 1a represent a through z, respectively, in that order; bit8=0 outputs ASCII 61 through 7a, and bit8=1 outputs 41 through 5a. All values are hexadecimal.\n\n\n\nWhen bit8=0, scan codes 45 16 1e 26 25 2e 36 3d 3e 46 output 30 through 39 in order; scan codes 0e 4e 55 54 5b 5d 4c 52 41 49 4a 29 5a 66 output 60 2d 3d 5b 5d 5c 3b 27 2c 2e 2f 20 0d 08 in order. bit8=1 defines no alternate characters for these special characters; the unmatched rule applies. All values are hexadecimal.\n\n\n\nAny input that does not exactly match one of the complete 9-bit keys above outputs 2a, including keys containing X or Z; it neither retains the previous output nor outputs zero as the default.",
+      "checker": "Build UART transaction counts, PS/2 filtering and frame history, three capacity-4 queues, and character mapping based only on reset, inputs, and their history; do not read DUT actual to generate expected. The clk period is 20ns; drive on falling edges and accept on the next rising edge; observe at 2ns and 8ns after the edge. The 16 acceptance edges after the last raw keyboard stop-bit falling edge constitute the filtering/write transition, after which every frame must be checked; an empty head has no data obligation, and a nonempty head must be checked. Compare all valid outputs using four-state comparison, with any mismatch producing UVM_ERROR; count comparison points and prohibit zero comparisons.",
+      "implementation_id": "V-7",
+      "source": "bench_if.sv:stimulate; bench_pkg.sv:scoreboard.write; bench_top.sv:predictor"
     }
   ]
 }

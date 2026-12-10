@@ -1,32 +1,20 @@
 {
   "ports": [
     {
-      "name": "SPI_CLK",
+      "name": "CTA2csr_valid_i",
       "direction": "In",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "SPI_MISO",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "SPI_MOSI",
+      "name": "clk",
       "direction": "In",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "SPI_SS_IO",
+      "name": "ctrl_csr_i",
       "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "buttons",
-      "direction": "Out",
       "width": 2,
       "dimensions": [
         {
@@ -37,20 +25,122 @@
       ]
     },
     {
-      "name": "clk_sd",
+      "name": "ctrl_custom_signal_0_i",
       "direction": "In",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "clk_sys",
+      "name": "ctrl_inst_i",
+      "direction": "In",
+      "width": 32,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 31,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "name": "ctrl_isvec_i",
       "direction": "In",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "conf_addr",
-      "direction": "Out",
+      "name": "ctrl_reg_idxw_i",
+      "direction": "In",
+      "width": 8,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 7,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "name": "ctrl_wid_i",
+      "direction": "In",
+      "width": 3,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 2,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "name": "ctrl_wxd_i",
+      "direction": "In",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "dispatch2cu_csr_knl_dispatch_i",
+      "direction": "In",
+      "width": 32,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 31,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "name": "dispatch2cu_lds_base_dispatch_i",
+      "direction": "In",
+      "width": 18,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 17,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "name": "dispatch2cu_pds_base_dispatch_i",
+      "direction": "In",
+      "width": 32,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 31,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "name": "dispatch2cu_sgpr_base_dispatch_i",
+      "direction": "In",
+      "width": 11,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 10,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "name": "dispatch2cu_vgpr_base_dispatch_i",
+      "direction": "In",
+      "width": 11,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 10,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "name": "dispatch2cu_wf_size_dispatch_i",
+      "direction": "In",
       "width": 10,
       "dimensions": [
         {
@@ -61,32 +151,8 @@
       ]
     },
     {
-      "name": "conf_chr",
+      "name": "dispatch2cu_wf_tag_dispatch_i",
       "direction": "In",
-      "width": 8,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 7,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "conf_str",
-      "direction": "In",
-      "width": 2,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": -1,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "core_mod",
-      "direction": "Out",
       "width": 7,
       "dimensions": [
         {
@@ -97,20 +163,8 @@
       ]
     },
     {
-      "name": "img_mounted",
-      "direction": "Out",
-      "width": 2,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 1,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "img_size",
-      "direction": "Out",
+      "name": "dispatch2cu_wg_id_i",
+      "direction": "In",
       "width": 32,
       "dimensions": [
         {
@@ -121,170 +175,8 @@
       ]
     },
     {
-      "name": "joystick_0",
-      "direction": "Out",
-      "width": 32,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 31,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "joystick_1",
-      "direction": "Out",
-      "width": 32,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 31,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "joystick_2",
-      "direction": "Out",
-      "width": 32,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 31,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "joystick_3",
-      "direction": "Out",
-      "width": 32,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 31,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "joystick_4",
-      "direction": "Out",
-      "width": 32,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 31,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "joystick_analog_0",
-      "direction": "Out",
-      "width": 16,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 15,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "joystick_analog_1",
-      "direction": "Out",
-      "width": 16,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 15,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "key_code",
-      "direction": "Out",
-      "width": 8,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 7,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "key_extended",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "key_pressed",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "key_strobe",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "mouse_flags",
-      "direction": "Out",
-      "width": 8,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 7,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "mouse_idx",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "mouse_strobe",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "mouse_x",
-      "direction": "Out",
-      "width": 9,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 8,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "mouse_y",
-      "direction": "Out",
-      "width": 9,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 8,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "mouse_z",
-      "direction": "Out",
+      "name": "dispatch2cu_wg_wf_count_i",
+      "direction": "In",
       "width": 4,
       "dimensions": [
         {
@@ -295,67 +187,139 @@
       ]
     },
     {
-      "name": "no_csync",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "ps2_kbd_clk",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "ps2_kbd_data",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "ps2_mouse_clk",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "ps2_mouse_data",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "rtc",
-      "direction": "Out",
-      "width": 64,
+      "name": "dispatch2cu_wgid_x_dispatch_i",
+      "direction": "In",
+      "width": 10,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 63,
+          "left": 9,
           "right": 0
         }
       ]
     },
     {
-      "name": "scandoubler_disable",
+      "name": "dispatch2cu_wgid_y_dispatch_i",
+      "direction": "In",
+      "width": 10,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 9,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "name": "dispatch2cu_wgid_z_dispatch_i",
+      "direction": "In",
+      "width": 10,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 9,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "name": "in1_i",
+      "direction": "In",
+      "width": 32,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 31,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "name": "in_ready_o",
       "direction": "Out",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "sd_ack",
+      "name": "in_valid_i",
+      "direction": "In",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "lsu_numw_o",
+      "direction": "Out",
+      "width": 32,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 31,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "name": "lsu_pds_o",
+      "direction": "Out",
+      "width": 32,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 31,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "name": "lsu_tid_o",
+      "direction": "Out",
+      "width": 32,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 31,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "name": "lsu_wid_i",
+      "direction": "In",
+      "width": 3,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 2,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "name": "out_ready_i",
+      "direction": "In",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "out_valid_o",
       "direction": "Out",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "sd_ack_conf",
+      "name": "reg_idxw_o",
       "direction": "Out",
-      "width": 1,
-      "dimensions": []
+      "width": 8,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 7,
+          "right": 0
+        }
+      ]
     },
     {
-      "name": "sd_buff_addr",
+      "name": "rm_o",
       "direction": "Out",
       "width": 9,
       "dimensions": [
@@ -367,109 +331,37 @@
       ]
     },
     {
-      "name": "sd_conf",
+      "name": "rm_wid_i",
       "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "sd_din",
-      "direction": "In",
-      "width": 8,
+      "width": 9,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 7,
+          "left": 8,
           "right": 0
         }
       ]
     },
     {
-      "name": "sd_din_strobe",
+      "name": "rst_n",
+      "direction": "In",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "sgpr_base_o",
       "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "sd_dout",
-      "direction": "Out",
-      "width": 8,
+      "width": 88,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 7,
+          "left": 87,
           "right": 0
         }
       ]
     },
     {
-      "name": "sd_dout_strobe",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "sd_lba",
-      "direction": "In",
-      "width": 32,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 31,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "sd_rd",
-      "direction": "In",
-      "width": 2,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 1,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "sd_sdhc",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "sd_wr",
-      "direction": "In",
-      "width": 2,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 1,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "serial_data",
-      "direction": "In",
-      "width": 8,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 7,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "serial_strobe",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "status",
+      "name": "simt_rpc_o",
       "direction": "Out",
       "width": 32,
       "dimensions": [
@@ -481,28 +373,72 @@
       ]
     },
     {
-      "name": "switches",
-      "direction": "Out",
-      "width": 2,
+      "name": "simt_wid_i",
+      "direction": "In",
+      "width": 3,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 1,
+          "left": 2,
           "right": 0
         }
       ]
     },
     {
-      "name": "ypbpr",
+      "name": "vgpr_base_o",
+      "direction": "Out",
+      "width": 88,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 87,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "name": "warp_id_o",
+      "direction": "Out",
+      "width": 3,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 2,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "name": "wb_wxd_rd_o",
+      "direction": "Out",
+      "width": 32,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 31,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "name": "wid_i",
+      "direction": "In",
+      "width": 3,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 2,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "name": "wxd_o",
       "direction": "Out",
       "width": 1,
       "dimensions": []
     }
   ],
-  "parameters": {
-    "STRLEN": "0",
-    "PS2DIV": "100",
-    "ROM_DIRECT_UPLOAD": "0"
-  },
-  "parser": "pyslang 9.1.0"
+  "parameters": {},
+  "parser": "Audited native csrexe declarations and supplied define.v widths"
 }

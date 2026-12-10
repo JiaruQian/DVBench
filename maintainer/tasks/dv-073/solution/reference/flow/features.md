@@ -1,69 +1,69 @@
-## F-111-001
+## F-106-001
 
-requirement_ids: R-N111-001
+requirement_ids: R-N106-001
 
-module: sha3_mmio
+module: DES_core
 
-definition: clk上升沿工作，rst高异步复位清空所有消息存储、保留填充区、结果和DONE，LANE_COUNT=1、LAST_BYTECNT=8。只定义LANE_COUNT在1..17且LAST_BYTECNT在1..8的完整单块事务；操作从START写入到DONE期间保持数据与配置不写，允许读和重复START。输入在下降沿后改变，上升沿后稳定采样。
+definition: Operates on the rising edge of clk; rst_n is asynchronous and active-low. Reset immediately sets desc_ready=1 and cancels unfinished operations. desc_result has no reset guarantee; interpret the result only after a complete operation finishes following the current reset and during the subsequent idle period; do not check the result between starting a new operation and completion. Inputs are definite 0/1 values, established before the edge; separate the reset response between edges from stable observations after the edge.
 
-interface: clk, rst, addr, wdata, we, rd, rdata
+interface: clk, rst_n, desc_ready, desc_result
 
-timing: 按该行为明确的沿间、采样沿和组合稳定窗口观察。
+timing: Observe within the inter-edge, sampling-edge, and combinational-stability windows specified by this behavior.
 
-boundary: 仅固定默认参数和该行为明确的合法输入历史；未定义输出不扩张为检查义务。
+boundary: Only the fixed default parameters and the legal input histories specified by this behavior apply; undefined outputs are not expanded into checking obligations.
 
-## F-111-002
+## F-106-002
 
-requirement_ids: R-N111-002
+requirement_ids: R-N106-002
 
-module: sha3_mmio
+module: DES_core
 
-definition: we=1在上升沿写入，仅addr低8位解码。00..87写17个64位lane，addr[7:3]选lane，bit2选高低32位，低2位忽略。88写LANE_COUNT低5位，8C写LAST_BYTECNT低4位；这些配置不可读。rd=0或未映射读返回0。rd=1时94返回DONE，A0/A4/…/BC分别返回digest低32位到高32位；精确读地址的低2位必须为0。无读副作用，读写可同时。
+definition: In the idle state with desc_ready=1, assert only one of des_encipher_en or des_decipher_en for one sampling edge, called cycle 1; afterward, both remain 0 until completion. Hold data and key from before the request until completion. On cycle 1 following the request, ready becomes 0; on cycle 18 for encryption or cycle 33 for decryption, ready returns to 1 and the final result is provided simultaneously. In idle, ready remains 1. Simultaneous requests, requests while busy, or holding a request for multiple cycles are prohibited and are outside the legal domain.
 
-interface: clk, addr, wdata, we, rd, rdata
+interface: clk, rst_n, des_encipher_en, des_decipher_en, des_data, des_key_in, desc_ready
 
-timing: 按该行为明确的沿间、采样沿和组合稳定窗口观察。
+timing: Observe within the inter-edge, sampling-edge, and combinational-stability windows specified by this behavior.
 
-boundary: 仅固定默认参数和该行为明确的合法输入历史；未定义输出不扩张为检查义务。
+boundary: Only the fixed default parameters and the legal input histories specified by this behavior apply; undefined outputs are not expanded into checking obligations.
 
-## F-111-003
+## F-106-003
 
-requirement_ids: R-N111-003
+requirement_ids: R-N106-003
 
-module: sha3_mmio
+module: DES_core
 
-definition: 90写wdata.bit0=1生成一拍延迟的START；FSM在下一上升沿仅空闲或已完成时接受，清DONE而保留旧digest；忙时START被忽略，不排队。接受沿为t0，无中途复位时DONE及新digest恰在t0+LANE_COUNT+30个上升沿后更新；DONE保持至下一次接受或复位。连续写START若跨过完成沿则按当时状态接受。
+definition: des_data and des_key_in are both 64 bits, with the most significant bit corresponding to standard DES bit 1. Encryption uses standard DES (FIPS 46-3), with a 64-bit initial permutation, 16 Feistel rounds, and inverse permutation; key PC1 removes the parity bit of each byte, and circular left shifts by 1,1,2,2,2,2,2,2,1,2,2,2,2,2,2,1 generate 16 PC2 subkeys. The input to the final inverse permutation is R16 concatenated with L16. The standard vector 0123456789ABCDEF with key 133457799BBCDFF1 produces 85E813540F0AB405.
 
-interface: clk, rst, addr, wdata, we, rd, rdata
+interface: des_data, des_key_in, des_encipher_en, desc_result, desc_ready
 
-timing: 按该行为明确的沿间、采样沿和组合稳定窗口观察。
+timing: Observe within the inter-edge, sampling-edge, and combinational-stability windows specified by this behavior.
 
-boundary: 仅固定默认参数和该行为明确的合法输入历史；未定义输出不扩张为检查义务。
+boundary: Only the fixed default parameters and the legal input histories specified by this behavior apply; undefined outputs are not expanded into checking obligations.
 
-## F-111-004
+## F-106-004
 
-requirement_ids: R-N111-004
+requirement_ids: R-N106-004
 
-module: sha3_mmio
+module: DES_core
 
-definition: 每lane输入字节按63:56、55:48直到7:0依次作为消息字节；映射Keccak lane低字节起。最后lane仅取LAST_BYTECNT个高位字节，少于8时紧随有效字节放06并清其余高字节；等于8时本实现不额外放06。lane16的最高bit总置1；若最后lane不是16则lane16直接为8000000000000000。未被本次消息覆盖的lane0..15保留上次填充内容；复位清除。该历史行为也适用于较短后继消息，不能默认每次清空。
+definition: Decryption uses the same DES data transformation but uses the 16 subkeys in reverse order; the standard ciphertext 85E813540F0AB405 decrypts to 0123456789ABCDEF using 133457799BBCDFF1. The least significant bit of each byte is a key parity bit and does not contribute to the result; changing these bits does not change the result for the same direction; no parity checking or error reporting is performed.
 
-interface: clk, rst, addr, wdata, we, rd, rdata
+interface: des_data, des_key_in, des_decipher_en, desc_result, desc_ready
 
-timing: 按该行为明确的沿间、采样沿和组合稳定窗口观察。
+timing: Observe within the inter-edge, sampling-edge, and combinational-stability windows specified by this behavior.
 
-boundary: 仅固定默认参数和该行为明确的合法输入历史；未定义输出不扩张为检查义务。
+boundary: Only the fixed default parameters and the legal input histories specified by this behavior apply; undefined outputs are not expanded into checking obligations.
 
-## F-111-005
+## F-106-005
 
-requirement_ids: R-N111-005
+requirement_ids: R-N106-005
 
-module: sha3_mmio
+module: DES_core
 
-definition: 以17个填充lane置Keccak-f1600的低1088位，其余512位为0，lane(x,y)线性编号x+5*y。执行标准24轮theta/rho/pi/chi/iota，不吸收前次状态；输出前四个lane各自字节反转，按lane0至lane3排列为256位digest从高到低。Keccak采用标准FIPS202旋转偏移及轮常数。注意上述满lane填充与保留区是本实现合同，不能对所有历史直接套标准SHA3消息API。
+definition: After completion, if no new operation is started and no reset occurs, desc_result retains the final value; changing input data or the key while idle does not update this result. Each new legal request uses the data and key for that request; the direction, data, and key of previous transactions do not contaminate subsequent results.
 
-interface: clk, rst, addr, wdata, we, rd, rdata
+interface: des_data, des_key_in, des_encipher_en, des_decipher_en, desc_ready, desc_result
 
-timing: 按该行为明确的沿间、采样沿和组合稳定窗口观察。
+timing: Observe within the inter-edge, sampling-edge, and combinational-stability windows specified by this behavior.
 
-boundary: 仅固定默认参数和该行为明确的合法输入历史；未定义输出不扩张为检查义务。
+boundary: Only the fixed default parameters and the legal input histories specified by this behavior apply; undefined outputs are not expanded into checking obligations.

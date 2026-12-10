@@ -1,5 +1,4 @@
 model/model.sv
-port_types.sv
-port_if.sv
-reference_pkg.sv
-dvbench_top.sv
+tb/fft_if.sv
+tb/dvbench_test_pkg.sv
+tb/dvbench_top.sv

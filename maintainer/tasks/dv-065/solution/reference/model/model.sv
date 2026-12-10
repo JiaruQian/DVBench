@@ -1,144 +1,276 @@
 `timescale 1ns/1ps
 module dvbench_model(
-input logic nvdla_core_clk,
-input logic nvdla_core_rstn,
-input logic dc2cvt_dat_wr_en,
-input logic [16:0] dc2cvt_dat_wr_addr,
-input logic [63:0] dc2cvt_dat_wr_data,
-input logic [11:0] dc2cvt_dat_wr_info_pd,
-input logic img2cvt_dat_wr_en,
-input logic [16:0] img2cvt_dat_wr_addr,
-input logic [63:0] img2cvt_dat_wr_data,
-input logic [127:0] img2cvt_mn_wr_data,
-input logic [7:0] img2cvt_dat_wr_pad_mask,
-input logic [11:0] img2cvt_dat_wr_info_pd,
-input logic nvdla_hls_clk,
-input logic nvdla_core_ng_clk,
-input logic reg2dp_op_en,
-input logic [1:0] reg2dp_in_precision,
-input logic [1:0] reg2dp_proc_precision,
-input logic reg2dp_cvt_en,
-input logic [5:0] reg2dp_cvt_truncate,
-input logic [15:0] reg2dp_cvt_offset,
-input logic [15:0] reg2dp_cvt_scale,
-input logic reg2dp_nan_to_zero,
-input logic [15:0] reg2dp_pad_value,
-input logic dp2reg_done,
-output logic cdma2buf_dat_wr_en,
-output logic [16:0] cdma2buf_dat_wr_addr,
-output logic [63:0] cdma2buf_dat_wr_data,
-output logic slcg_hls_en,
-output logic [31:0] dp2reg_nan_data_num,
-output logic [31:0] dp2reg_inf_data_num,
-output logic dp2reg_dat_flush_done
+input logic clock,
+input logic reset,
+output logic io_enq_ready,
+input logic io_enq_valid,
+input logic [39:0] io_enq_bits_pc,
+input logic io_enq_bits_cfi_idx_valid,
+input logic [2:0] io_enq_bits_cfi_idx_bits,
+input logic [2:0] io_enq_bits_cfi_type,
+input logic io_enq_bits_cfi_is_call,
+input logic io_enq_bits_cfi_is_ret,
+input logic [39:0] io_enq_bits_ras_top,
+input logic [7:0] io_enq_bits_mask,
+input logic [7:0] io_enq_bits_br_mask,
+input logic [63:0] io_enq_bits_ghist_old_history,
+input logic io_enq_bits_ghist_current_saw_branch_not_taken,
+input logic io_enq_bits_ghist_new_saw_branch_not_taken,
+input logic io_enq_bits_ghist_new_saw_branch_taken,
+input logic [4:0] io_enq_bits_ghist_ras_idx,
+input logic [119:0] io_enq_bits_bpd_meta_0,
+input logic [119:0] io_enq_bits_bpd_meta_1,
+output logic [5:0] io_enq_idx,
+input logic io_deq_valid,
+input logic [5:0] io_deq_bits,
+input logic [5:0] io_get_ftq_pc_0_ftq_idx,
+output logic io_get_ftq_pc_0_entry_cfi_idx_valid,
+output logic [2:0] io_get_ftq_pc_0_entry_cfi_idx_bits,
+output logic [4:0] io_get_ftq_pc_0_entry_ras_idx,
+output logic io_get_ftq_pc_0_entry_start_bank,
+output logic [39:0] io_get_ftq_pc_0_pc,
+output logic [39:0] io_get_ftq_pc_0_com_pc,
+output logic io_get_ftq_pc_0_next_val,
+output logic [39:0] io_get_ftq_pc_0_next_pc,
+input logic [5:0] io_get_ftq_pc_1_ftq_idx,
+output logic [2:0] io_get_ftq_pc_1_entry_cfi_idx_bits,
+output logic [7:0] io_get_ftq_pc_1_entry_br_mask,
+output logic io_get_ftq_pc_1_entry_cfi_is_call,
+output logic io_get_ftq_pc_1_entry_cfi_is_ret,
+output logic io_get_ftq_pc_1_entry_start_bank,
+output logic [63:0] io_get_ftq_pc_1_ghist_old_history,
+output logic io_get_ftq_pc_1_ghist_current_saw_branch_not_taken,
+output logic io_get_ftq_pc_1_ghist_new_saw_branch_not_taken,
+output logic io_get_ftq_pc_1_ghist_new_saw_branch_taken,
+output logic [4:0] io_get_ftq_pc_1_ghist_ras_idx,
+output logic [39:0] io_get_ftq_pc_1_pc,
+input logic io_redirect_valid,
+input logic [5:0] io_redirect_bits,
+input logic [5:0] io_brupdate_b2_uop_ftq_idx,
+input logic [5:0] io_brupdate_b2_uop_pc_lob,
+input logic io_brupdate_b2_mispredict,
+input logic io_brupdate_b2_taken,
+output logic io_bpdupdate_valid,
+output logic io_bpdupdate_bits_is_mispredict_update,
+output logic io_bpdupdate_bits_is_repair_update,
+output logic [39:0] io_bpdupdate_bits_pc,
+output logic [7:0] io_bpdupdate_bits_br_mask,
+output logic io_bpdupdate_bits_cfi_idx_valid,
+output logic [2:0] io_bpdupdate_bits_cfi_idx_bits,
+output logic io_bpdupdate_bits_cfi_taken,
+output logic io_bpdupdate_bits_cfi_mispredicted,
+output logic io_bpdupdate_bits_cfi_is_br,
+output logic io_bpdupdate_bits_cfi_is_jal,
+output logic [63:0] io_bpdupdate_bits_ghist_old_history,
+output logic io_bpdupdate_bits_ghist_new_saw_branch_not_taken,
+output logic io_bpdupdate_bits_ghist_new_saw_branch_taken,
+output logic [39:0] io_bpdupdate_bits_target,
+output logic [119:0] io_bpdupdate_bits_meta_0,
+output logic [119:0] io_bpdupdate_bits_meta_1,
+output logic io_ras_update,
+output logic [4:0] io_ras_update_idx,
+output logic [39:0] io_ras_update_pc
 );
-logic active,conversion;
-logic [1:0] precision;
-logic [15:0] offset_value,scale_value,pad_value;
-logic [5:0] shift_value;
-logic [2:0] gate_history;
-logic [4:0] valid_history,image_history;
-logic [16:0] address_history[0:4];
-logic [3:0] nonzero_history[0:4];
-logic [7:0] pad_history[0:4];
-logic [63:0] raw_input;
-logic [127:0] mean_input;
-logic use_mean,use_unsigned,input_pending,operand_valid;
-logic input_cell_enable;
-logic signed [16:0] operand_data[0:7];
-logic signed [15:0] operand_subtrahend[0:7];
-logic subtract_valid,multiply_valid;
-logic signed [17:0] difference[0:7];
-logic signed [33:0] product[0:7];
-logic [15:0] converted[0:7];
-logic [13:0] clear_index;
-logic incoming;
-logic [11:0] incoming_info;
-logic [63:0] incoming_data;
-logic [16:0] incoming_address;
-logic [2:0] depth;
-logic [63:0] final_data;
-function automatic [15:0] finish_value(input logic signed [33:0] value,input logic [5:0] amount,input logic [1:0] mode);
-longint signed quotient,remainder,divisor,rounded,limited;
-begin
-if(amount>=34)rounded=0;
-else if(amount==0)rounded=value;
-else begin
-divisor=64'sd1<<amount;quotient=$signed(value)>>>amount;
-remainder=$signed(value)-quotient*divisor;
-rounded=quotient+((remainder*2>divisor)||(remainder*2==divisor&&value>=0));
-end
-if(rounded>65535)limited=65535;else if(rounded< -65536)limited=-65536;else limited=rounded;
-if(mode==1)begin if(limited>32767)limited=32767;else if(limited< -32768)limited=-32768;end
-else begin if(limited>127)limited=127;else if(limited< -128)limited=-128;end
-finish_value=limited;
-end
+typedef struct packed {
+  logic cfi_valid;
+  logic [2:0] cfi_index;
+  logic taken,mispredicted;
+  logic [2:0] cfi_type;
+  logic [7:0] branches;
+  logic call_value,return_value;
+  logic [39:0] ras_top;
+  logic [4:0] ras_index;
+  logic start_bank;
+} entry_t;
+typedef struct packed {
+  logic [4:0] ras_index;
+  logic new_taken,new_not_taken,current_not_taken;
+  logic [63:0] old_history;
+} history_t;
+logic [64:0] entries[0:39];
+logic [39:0] pcs[0:39];
+logic [71:0] histories[0:39];
+logic [239:0] metadata[0:39];
+logic [5:0] enqueue_position,dequeue_position,training_position;
+logic [5:0] repair_position,repair_end,selected_position,next_query_position;
+logic [5:0] history_read_position,query_history_position;
+logic [39:0] repair_stop_pc,training_pc,training_target,previous_pc;
+entry_t previous_entry,captured_redirect,new_redirect,new_enqueue;
+entry_t training_entry,selected_entry,redirect_entry,query0_entry,query1_entry;
+history_t previous_history,new_history,training_history,query_history;
+logic previous_redirect,previous_branch_mispredict,previous_mispredict_mode;
+logic [5:0] captured_mispredict_position,captured_end,captured_redirect_position;
+logic mispredict_mode,repair_mode,first_empty,issued_update,previous_repair;
+logic [63:0] history_base;
+logic [7:0] preceding_branches;
+logic first_not_taken,first_taken,ignore_second_bank;
+logic commit_update,enqueue_fire;
+logic [2:0] corrected_index;
+function automatic logic [5:0] advance(input logic [5:0] position);
+  advance=position==39?6'd0:position+6'd1;
 endfunction
-always @* begin
-incoming=dc2cvt_dat_wr_en||img2cvt_dat_wr_en;
-incoming_info=(dc2cvt_dat_wr_en?dc2cvt_dat_wr_info_pd:0)|(img2cvt_dat_wr_en?img2cvt_dat_wr_info_pd:0);
-incoming_data=(dc2cvt_dat_wr_en?dc2cvt_dat_wr_data:0)|(img2cvt_dat_wr_en?img2cvt_dat_wr_data:0);
-incoming_address=(dc2cvt_dat_wr_en?dc2cvt_dat_wr_addr:0)|(img2cvt_dat_wr_en?img2cvt_dat_wr_addr:0);
-depth=conversion?4:0;
-for(integer lane=0;lane<8;lane++)begin
-final_data[lane*8+:8]=conversion?converted[lane][7:0]:raw_input[lane*8+:8];
-if(image_history[depth]&&pad_history[depth][lane])final_data[lane*8+:8]=pad_value[7:0];
+function automatic integer storage_index(input logic [5:0] position);
+  if(position<40)storage_index=position;else storage_index=0;
+endfunction
+function automatic logic [7:0] prefix(input logic [2:0] slot);
+  prefix=8'hff>>(7-slot);
+endfunction
+function automatic logic selected_branch(input logic [7:0] branches,input logic [2:0] slot);
+  selected_branch=branches[slot];
+endfunction
+always_comb begin
+  enqueue_fire=io_enq_ready && io_enq_valid;
+  commit_update=!mispredict_mode && !repair_mode && training_position!=dequeue_position && enqueue_position!=advance(training_position) && !io_brupdate_b2_mispredict && !io_redirect_valid && !previous_redirect;
+  selected_position=io_redirect_valid?io_redirect_bits:(mispredict_mode||repair_mode)?repair_position:training_position;
+  selected_entry=entries[storage_index(selected_position)];
+  redirect_entry=entries[storage_index(io_redirect_bits)];
+  query0_entry=entries[storage_index(io_get_ftq_pc_0_ftq_idx)];
+  query1_entry=entries[storage_index(io_get_ftq_pc_1_ftq_idx)];
+  training_history=histories[history_read_position];
+  query_history=histories[query_history_position];
+  next_query_position=advance(io_get_ftq_pc_0_ftq_idx);
+  new_enqueue.cfi_valid=io_enq_bits_cfi_idx_valid;
+  new_enqueue.cfi_index=io_enq_bits_cfi_idx_bits;
+  new_enqueue.taken=io_enq_bits_cfi_idx_valid;
+  new_enqueue.mispredicted=0;
+  new_enqueue.cfi_type=io_enq_bits_cfi_type;
+  new_enqueue.branches=io_enq_bits_br_mask & io_enq_bits_mask;
+  new_enqueue.call_value=io_enq_bits_cfi_is_call;
+  new_enqueue.return_value=io_enq_bits_cfi_is_ret;
+  new_enqueue.ras_top=io_enq_bits_ras_top;
+  new_enqueue.ras_index=io_enq_bits_ghist_ras_idx;
+  new_enqueue.start_bank=io_enq_bits_pc[3];
+  corrected_index=io_brupdate_b2_uop_pc_lob[3:1]^{redirect_entry.start_bank,2'b0};
+  new_redirect=redirect_entry;
+  if(io_redirect_valid && io_brupdate_b2_mispredict)begin
+    new_redirect.cfi_valid=1;
+    new_redirect.cfi_index=corrected_index;
+    new_redirect.taken=io_brupdate_b2_taken;
+    new_redirect.mispredicted=1;
+    new_redirect.call_value=(redirect_entry.cfi_index==corrected_index) && redirect_entry.call_value;
+    new_redirect.return_value=(redirect_entry.cfi_index==corrected_index) && redirect_entry.return_value;
+  end
+  history_base=previous_history.new_taken?{previous_history.old_history[62:0],1'b1}:previous_history.new_not_taken?{previous_history.old_history[62:0],1'b0}:previous_history.old_history;
+  preceding_branches=previous_entry.cfi_valid?prefix(previous_entry.cfi_index):8'hff;
+  if(previous_entry.cfi_valid && selected_branch(previous_entry.branches,previous_entry.cfi_index) && previous_entry.taken)preceding_branches=preceding_branches & ~(8'b1<<previous_entry.cfi_index);
+  first_not_taken=(|(previous_entry.branches[3:0]&preceding_branches[3:0])) || previous_history.current_not_taken;
+  first_taken=selected_branch(previous_entry.branches,previous_entry.cfi_index) && previous_entry.cfi_valid && previous_entry.taken && !previous_entry.cfi_index[2];
+  ignore_second_bank=(previous_entry.cfi_valid && previous_entry.taken && !previous_entry.cfi_index[2]) || previous_pc[5:3]==7;
+  new_history.current_not_taken=io_enq_bits_ghist_current_saw_branch_not_taken;
+  if(io_enq_bits_ghist_current_saw_branch_not_taken)begin
+    new_history.old_history=io_enq_bits_ghist_old_history;
+    new_history.new_not_taken=io_enq_bits_ghist_new_saw_branch_not_taken;
+    new_history.new_taken=io_enq_bits_ghist_new_saw_branch_taken;
+    new_history.ras_index=io_enq_bits_ghist_ras_idx;
+  end
+  else begin
+    if(ignore_second_bank)begin
+      new_history.old_history=history_base;
+      new_history.new_not_taken=first_not_taken;
+      new_history.new_taken=first_taken;
+    end
+    else begin
+      new_history.old_history=first_taken?{history_base[62:0],1'b1}:first_not_taken?{history_base[62:0],1'b0}:history_base;
+      new_history.new_not_taken=|(previous_entry.branches[7:4]&preceding_branches[7:4]);
+      new_history.new_taken=previous_entry.cfi_valid && previous_entry.taken && selected_branch(previous_entry.branches,previous_entry.cfi_index) && previous_entry.cfi_index[2];
+    end
+    new_history.ras_index=previous_entry.cfi_valid && previous_entry.call_value?previous_history.ras_index+5'd1:previous_entry.cfi_valid && previous_entry.return_value?previous_history.ras_index-5'd1:previous_history.ras_index;
+  end
 end
-if(!nonzero_history[depth][0])final_data=0;
-slcg_hls_en=gate_history[2];
-dp2reg_nan_data_num=0;dp2reg_inf_data_num=0;
-dp2reg_dat_flush_done=clear_index[13];
+always @(posedge clock)begin
+  if(reset)begin
+    enqueue_position<=1;dequeue_position<=0;training_position<=0;
+    previous_history<='0;previous_entry<='0;previous_pc<=0;
+    first_empty<=1;mispredict_mode<=0;repair_mode<=0;
+  end
+  else begin
+    if(commit_update)training_position<=advance(training_position);
+    if(io_deq_valid)dequeue_position<=io_deq_bits;
+    if(io_redirect_valid)enqueue_position<=advance(io_redirect_bits);
+    else if(enqueue_fire)enqueue_position<=advance(enqueue_position);
+    if(previous_redirect && !io_redirect_valid)begin
+      previous_history<=training_history;
+      previous_entry<=captured_redirect;
+      previous_pc<=training_pc;
+    end
+    else if(enqueue_fire)begin
+      previous_history<=new_history;
+      previous_entry<=new_enqueue;
+      previous_pc<=io_enq_bits_pc;
+    end
+    first_empty<=first_empty && !issued_update;
+    mispredict_mode<=!io_redirect_valid && previous_branch_mispredict;
+    repair_mode<=!io_redirect_valid && (previous_branch_mispredict?repair_mode:(mispredict_mode || (repair_mode && (previous_mispredict_mode || !(advance(repair_position)==repair_end || training_pc==repair_stop_pc)))));
+  end
+  for(integer row=0;row<40;row=row+1)begin
+    if(previous_redirect && !io_redirect_valid && captured_redirect_position==row)entries[row]<=captured_redirect;
+    else if(enqueue_fire && enqueue_position==row)entries[row]<=new_enqueue;
+    if(enqueue_fire && enqueue_position==row)begin
+      pcs[row]<=io_enq_bits_pc;
+      histories[row]<=new_history;
+      metadata[row]<={io_enq_bits_bpd_meta_1,io_enq_bits_bpd_meta_0};
+    end
+  end
+  io_ras_update<=io_redirect_valid;
+  io_ras_update_pc<=io_redirect_valid?redirect_entry.ras_top:40'b0;
+  io_ras_update_idx<=io_redirect_valid?redirect_entry.ras_index:5'b0;
+  if(!io_redirect_valid)begin
+    if(previous_branch_mispredict)begin repair_position<=captured_mispredict_position;repair_end<=captured_end;end
+    else if(mispredict_mode || repair_mode)repair_position<=advance(repair_position);
+    if(!previous_branch_mispredict && !mispredict_mode && repair_mode && previous_mispredict_mode)repair_stop_pc<=training_pc;
+  end
+  training_entry<=selected_entry;
+  training_pc<=pcs[storage_index(selected_position)];
+  training_target<=pcs[storage_index(advance(selected_position))];
+  history_read_position<=selected_position;
+  query_history_position<=io_get_ftq_pc_1_ftq_idx;
+  previous_branch_mispredict<=io_brupdate_b2_mispredict;
+  captured_mispredict_position<=io_brupdate_b2_uop_ftq_idx;
+  captured_end<=enqueue_position;
+  previous_mispredict_mode<=mispredict_mode;
+  issued_update<=commit_update || repair_mode || mispredict_mode;
+  previous_repair<=repair_mode;
+  io_bpdupdate_bits_is_mispredict_update<=mispredict_mode;
+  io_bpdupdate_bits_is_repair_update<=repair_mode;
+  io_enq_ready<=!((advance(enqueue_position)==training_position)||(advance(advance(enqueue_position))==training_position)) || commit_update;
+  previous_redirect<=io_redirect_valid;
+  captured_redirect_position<=io_redirect_bits;
+  captured_redirect<=new_redirect;
+  io_get_ftq_pc_0_entry_cfi_idx_valid<=query0_entry.cfi_valid;
+  io_get_ftq_pc_0_entry_cfi_idx_bits<=query0_entry.cfi_index;
+  io_get_ftq_pc_0_entry_ras_idx<=query0_entry.ras_index;
+  io_get_ftq_pc_0_entry_start_bank<=query0_entry.start_bank;
+  io_get_ftq_pc_0_pc<=pcs[storage_index(io_get_ftq_pc_0_ftq_idx)];
+  io_get_ftq_pc_0_com_pc<=pcs[storage_index(io_deq_valid?io_deq_bits:dequeue_position)];
+  io_get_ftq_pc_0_next_pc<=(next_query_position==enqueue_position && enqueue_fire)?io_enq_bits_pc:pcs[storage_index(next_query_position)];
+  io_get_ftq_pc_0_next_val<=next_query_position!=enqueue_position || enqueue_fire;
+  io_get_ftq_pc_1_entry_cfi_idx_bits<=query1_entry.cfi_index;
+  io_get_ftq_pc_1_entry_br_mask<=query1_entry.branches;
+  io_get_ftq_pc_1_entry_cfi_is_call<=query1_entry.call_value;
+  io_get_ftq_pc_1_entry_cfi_is_ret<=query1_entry.return_value;
+  io_get_ftq_pc_1_entry_start_bank<=query1_entry.start_bank;
+  io_get_ftq_pc_1_pc<=pcs[storage_index(io_get_ftq_pc_1_ftq_idx)];
 end
-always @(posedge nvdla_core_clk or negedge nvdla_core_rstn)begin
-if(!nvdla_core_rstn)begin
-active<=0;conversion<=0;precision<=0;offset_value<=0;scale_value<=0;pad_value<=0;shift_value<=0;gate_history<=0;
-valid_history<=0;image_history<=0;use_mean<=0;use_unsigned<=0;input_pending<=0;input_cell_enable<=0;operand_valid<=0;
-cdma2buf_dat_wr_data<=0;
-for(integer stage=0;stage<5;stage++)begin address_history[stage]<=0;nonzero_history[stage]<=0;pad_history[stage]<=0;end
-end else begin
-active<=reg2dp_op_en&&!dp2reg_done;
-if(reg2dp_op_en&&!dp2reg_done&&!active)begin conversion<=reg2dp_cvt_en;precision<=reg2dp_proc_precision;offset_value<=reg2dp_cvt_offset;scale_value<=reg2dp_cvt_scale;pad_value<=reg2dp_pad_value;shift_value<=reg2dp_cvt_truncate;end
-gate_history<={gate_history[1:0],reg2dp_op_en&&reg2dp_cvt_en};
-valid_history<={valid_history[3:0],incoming};image_history<={image_history[3:0],img2cvt_dat_wr_en};
-if(incoming)begin address_history[0]<=incoming_address;nonzero_history[0]<=incoming_info[3:0];use_mean<=incoming_info[7];use_unsigned<=incoming_info[8];end
-if(img2cvt_dat_wr_en)pad_history[0]<=img2cvt_dat_wr_pad_mask;
-for(integer stage=1;stage<5;stage++)begin
-if(valid_history[stage-1])begin address_history[stage]<=address_history[stage-1];nonzero_history[stage]<=nonzero_history[stage-1];end
-if(image_history[stage-1])pad_history[stage]<=pad_history[stage-1];
-end
-input_pending<=incoming;
-if(incoming||input_pending)input_cell_enable<=incoming&&conversion&&incoming_info[0];
-if(input_pending||operand_valid)operand_valid<=input_cell_enable;
-else operand_valid<=operand_valid;
-cdma2buf_dat_wr_data<=final_data;
-end
-end
-always @(posedge nvdla_core_clk)begin
-if(incoming)raw_input<=incoming_data;
-if(incoming&&incoming_info[7])mean_input<=img2cvt_mn_wr_data;
-for(integer lane=0;lane<8;lane++)if(input_cell_enable)begin
-operand_data[lane]<=use_unsigned?$signed({9'b0,raw_input[lane*8+:8]}):$signed(raw_input[lane*8+:8]);
-operand_subtrahend[lane]<=use_mean?mean_input[lane*16+:16]:offset_value;
-end
-end
-always @(posedge nvdla_hls_clk or negedge nvdla_core_rstn)begin
-if(!nvdla_core_rstn)begin subtract_valid<=0;multiply_valid<=0;end
-else begin subtract_valid<=operand_valid;multiply_valid<=subtract_valid;end
-end
-always @(posedge nvdla_hls_clk)begin
-for(integer lane=0;lane<8;lane++)begin
-if(operand_valid)difference[lane]<=$signed(operand_data[lane])-$signed(operand_subtrahend[lane]);
-if(subtract_valid)product[lane]<=$signed(difference[lane])*$signed(scale_value);
-if(multiply_valid)converted[lane]<=finish_value(product[lane],shift_value,precision);
-end
-end
-always @(posedge nvdla_core_ng_clk or negedge nvdla_core_rstn)begin
-if(!nvdla_core_rstn)begin clear_index<=0;cdma2buf_dat_wr_en<=0;cdma2buf_dat_wr_addr<=0;end
-else begin
-if(!clear_index[13])clear_index<=clear_index+1;
-cdma2buf_dat_wr_en<=valid_history[depth]||!clear_index[13];
-if(!clear_index[13])cdma2buf_dat_wr_addr<=clear_index;
-else if(valid_history[depth])cdma2buf_dat_wr_addr<=address_history[depth];
-end
-end
+assign io_enq_idx=enqueue_position;
+assign io_get_ftq_pc_1_ghist_old_history=query_history.old_history;
+assign io_get_ftq_pc_1_ghist_current_saw_branch_not_taken=query_history.current_not_taken;
+assign io_get_ftq_pc_1_ghist_new_saw_branch_not_taken=query_history.new_not_taken;
+assign io_get_ftq_pc_1_ghist_new_saw_branch_taken=query_history.new_taken;
+assign io_get_ftq_pc_1_ghist_ras_idx=query_history.ras_index;
+assign io_bpdupdate_valid=issued_update && !first_empty && (training_entry.cfi_valid || (|training_entry.branches)) && !(previous_repair && training_pc==repair_stop_pc);
+assign io_bpdupdate_bits_pc=training_pc;
+assign io_bpdupdate_bits_br_mask=training_entry.branches & (training_entry.cfi_valid?prefix(training_entry.cfi_index):8'hff);
+assign io_bpdupdate_bits_cfi_idx_valid=training_entry.cfi_valid;
+assign io_bpdupdate_bits_cfi_idx_bits=training_entry.cfi_index;
+assign io_bpdupdate_bits_cfi_taken=training_entry.taken;
+assign io_bpdupdate_bits_cfi_mispredicted=training_entry.mispredicted;
+assign io_bpdupdate_bits_cfi_is_br=selected_branch(training_entry.branches,training_entry.cfi_index);
+assign io_bpdupdate_bits_cfi_is_jal=training_entry.cfi_type==2 || training_entry.cfi_type==3;
+assign io_bpdupdate_bits_ghist_old_history=training_history.old_history;
+assign io_bpdupdate_bits_ghist_new_saw_branch_not_taken=training_history.new_not_taken;
+assign io_bpdupdate_bits_ghist_new_saw_branch_taken=training_history.new_taken;
+assign io_bpdupdate_bits_target=training_target;
+assign io_bpdupdate_bits_meta_0=metadata[history_read_position][119:0];
+assign io_bpdupdate_bits_meta_1=metadata[history_read_position][239:120];
+
 endmodule

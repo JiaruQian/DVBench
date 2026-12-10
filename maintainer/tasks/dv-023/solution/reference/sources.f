@@ -1,4 +1,4 @@
 model/model.sv
-fifo_if.sv
-fifo_pkg.sv
-dvbench_top.sv
+tb/aluexe_if.sv
+tb/aluexe_pkg.sv
+tb/dvbench_top.sv

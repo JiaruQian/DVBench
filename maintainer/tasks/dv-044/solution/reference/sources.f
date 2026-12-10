@@ -1,2 +1,5 @@
 model/model.sv
-uvm_tb.sv
+ap_if.sv
+sensor_slave.sv
+ap_pkg.sv
+dvbench_top.sv

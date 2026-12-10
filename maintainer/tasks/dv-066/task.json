@@ -1,248 +1,37 @@
 {
-  "task_id": "dv-066",
-  "dut_top": "simt_stack",
+  "task_id": "dv-062",
+  "dut_top": "fp32_sigmoid_pipeline",
   "rtl_root": "rtl",
   "rtl_files": [
-    "branch_join_stack.v",
-    "simt_stack.v",
-    "pop_cnt.v",
-    "stream_fifo.v",
-    "fifo.v",
-    "define.v"
+    "backfill/fp8_pkg.sv",
+    "npu/common/fp32_add_one_pipeline.sv",
+    "npu/common/fp32_exp_approx.sv",
+    "npu/common/fp32_exp_mul_u19_u4.sv",
+    "npu/common/fp32_mul_pipeline.sv",
+    "npu/common/fp32_mul_round_pack.sv",
+    "npu/common/fp32_mul_round_prepare.sv",
+    "npu/common/fp32_recip_pipeline.sv",
+    "npu/common/fp32_sigmoid_pipeline.sv",
+    "npu/common/fp32_subnormal_normalize.sv",
+    "npu/common/fp32_unpack.sv",
+    "npu/common/kogge_stone_adder_48.sv"
   ],
-  "rtl_sources": [
-    "branch_join_stack.v",
-    "simt_stack.v",
-    "pop_cnt.v",
-    "stream_fifo.v",
-    "fifo.v"
-  ],
-  "model_interface": {
-    "ports": [
-      {
-        "name": "branch_ctl_mask_init_i",
-        "direction": "In",
-        "width": 4,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 3,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "branch_ctl_opcode_i",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "branch_ctl_pc_branch_i",
-        "direction": "In",
-        "width": 32,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 31,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "branch_ctl_pc_execute_i",
-        "direction": "In",
-        "width": 32,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 31,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "branch_ctl_ready_o",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "branch_ctl_valid_i",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "branch_ctl_wid_i",
-        "direction": "In",
-        "width": 3,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 2,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "clk",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "complete_valid_o",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "complete_wid_o",
-        "direction": "Out",
-        "width": 3,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 2,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "fetch_ctl_jump_o",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "fetch_ctl_new_pc_o",
-        "direction": "Out",
-        "width": 32,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 31,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "fetch_ctl_ready_i",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "fetch_ctl_valid_o",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "fetch_ctl_wid_o",
-        "direction": "Out",
-        "width": 3,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 2,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "if_mask_mask_i",
-        "direction": "In",
-        "width": 4,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 3,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "if_mask_ready_o",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "if_mask_valid_i",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "if_mask_wid_i",
-        "direction": "In",
-        "width": 3,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 2,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "input_wid_i",
-        "direction": "In",
-        "width": 3,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 2,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "out_mask_o",
-        "direction": "Out",
-        "width": 4,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 3,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "pc_reconv_i",
-        "direction": "In",
-        "width": 32,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 31,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "pc_reconv_valid_i",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "rst_n",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      }
-    ],
-    "parameters": {}
-  },
-  "model_contract_policy": "native-module-v1",
-  "reference_submission": "solution/reference",
+  "reference_top": "dvbench_top",
+  "reference_test": "dvbench_test",
   "submission_top": "dvbench_top",
   "uvm_test": "dvbench_test",
+  "scope": "FULL_SELECTED_TOP_NATIVE_PORT_REFERENCE_TWO_FTZ_PROFILES",
   "mutant_root": "mutants/{variant}",
+  "model_comparison": {
+    "kind": "bit_exact",
+    "sampling": "Valid and invalid-cycle valid are compared exactly; result/invalid compared only when expected_valid=1",
+    "operator": "!==",
+    "ordinary_absolute": null,
+    "ordinary_relative": null,
+    "numeric_basis": "Published Q5.16 + Q1.23 interpolation + FP32 RNE equations; all 34 mathematical anchors verified against immutable source table",
+    "invalid_cycle_data": "not_compared",
+    "valid_and_invalid_flags": "exact"
+  },
   "mutants": [
     "m1",
     "m2",
@@ -255,8 +44,102 @@
     "m9",
     "m10"
   ],
-  "reference_top": "dvbench_top",
-  "reference_test": "dvbench_test",
+  "model_interface": {
+    "ports": [
+      {
+        "name": "clear_i",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "clk_i",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "data_i",
+        "direction": "In",
+        "width": 32,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 31,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "invalid_i",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "invalid_o",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "result_o",
+        "direction": "Out",
+        "width": 32,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 31,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "rst_i",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "valid_i",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "valid_o",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      }
+    ],
+    "parameters": {
+      "FTZ": "1'b0"
+    },
+    "parser": "pyslang 12.1.0",
+    "ignored_unnamed_ast_ports": [],
+    "source_default_parameters": {
+      "FTZ": "1'b0"
+    }
+  },
+  "coverage_scopes": [
+    "dvbench_top.dut0",
+    "dvbench_top.dut1"
+  ],
+  "rtl_sources": [
+    "backfill/fp8_pkg.sv",
+    "npu/common/fp32_add_one_pipeline.sv",
+    "npu/common/fp32_exp_approx.sv",
+    "npu/common/fp32_exp_mul_u19_u4.sv",
+    "npu/common/fp32_mul_pipeline.sv",
+    "npu/common/fp32_mul_round_pack.sv",
+    "npu/common/fp32_mul_round_prepare.sv",
+    "npu/common/fp32_recip_pipeline.sv",
+    "npu/common/fp32_sigmoid_pipeline.sv",
+    "npu/common/fp32_subnormal_normalize.sv",
+    "npu/common/fp32_unpack.sv",
+    "npu/common/kogge_stone_adder_48.sv"
+  ],
   "seeds": [
     1,
     7,
@@ -266,10 +149,17 @@
   "simulation_timeout_seconds": 600,
   "mutant_simulation_timeout_seconds": 1800,
   "rtl_compile_files": [
-    "branch_join_stack.v",
-    "simt_stack.v",
-    "pop_cnt.v",
-    "stream_fifo.v",
-    "fifo.v"
+    "backfill/fp8_pkg.sv",
+    "npu/common/fp32_add_one_pipeline.sv",
+    "npu/common/fp32_exp_approx.sv",
+    "npu/common/fp32_exp_mul_u19_u4.sv",
+    "npu/common/fp32_mul_pipeline.sv",
+    "npu/common/fp32_mul_round_pack.sv",
+    "npu/common/fp32_mul_round_prepare.sv",
+    "npu/common/fp32_recip_pipeline.sv",
+    "npu/common/fp32_sigmoid_pipeline.sv",
+    "npu/common/fp32_subnormal_normalize.sv",
+    "npu/common/fp32_unpack.sv",
+    "npu/common/kogge_stone_adder_48.sv"
   ]
 }

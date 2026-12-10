@@ -1,55 +1,99 @@
-## F-001
-requirement_ids: R-dv-030-001
-module: Digital_lock_top
-definition: Low KEY_0 asynchronously locks and restores password 1122, with lock=0, lock_c=0, and HEX0 all ones; LCD_ON and LCD_BLON are always 1, and LCD_RW is always 0. LCD reset outputs are RS=0, EN=0, DATA=0x38. After KEY_0 is released, the original divider phase is retained.
-interface: CLOCK_50Mhz, KEY_0, lock, lock_c, HEX0, LCD_ON, LCD_BLON, LCD_RW, LCD_RS, LCD_EN, LCD_DATA
-timing: Timing conditions, delays, and valid windows are as stated in this item's definition.
-boundary: Use the public legal inputs and fixed parameters; see definition for all boundaries.
+# Reference features
 
-## F-002
-requirement_ids: R-dv-030-002
-module: Digital_lock_top
-definition: After reset is released, when key_valid=1 and not in blocked, HEX0 combinationally displays the current keypad_input: 0 through 9 use standard active-low seven-segment patterns, and 10 displays C (1000110); other values and key_valid=0 display all ones; during blocked, it is all ones. There is no need to wait for an FSM cycle.
-interface: KEY_0, keypad_input, key_valid, HEX0
-timing: Timing conditions, delays, and valid windows are as stated in this item's definition.
-boundary: Use the public legal inputs and fixed parameters; see definition for all boundaries.
+## F-01
 
-## F-003
-requirement_ids: R-dv-030-003
-module: Digital_lock_top
-definition: One valid digit is accepted on each FSM rising edge, even when key_valid remains continuously high; 1122 enters unlock after the fourth digit, and lock is not set to 1 until the next FSM edge. An incorrect password enters wrong, and lock=0 on the next edge; both the first three digits and the fourth digit must match.
-interface: keypad_input, key_valid, lock, lock_c, CLOCK_50Mhz, KEY_0
-timing: Timing conditions, delays, and valid windows are as stated in this item's definition.
-boundary: Use the public legal inputs and fixed parameters; see definition for all boundaries.
+requirement_ids: R-p8-cdp-cq-001
 
-## F-004
-requirement_ids: R-dv-030-004
-module: Digital_lock_top
-definition: While digit entry is incomplete, four consecutive FSM cycles without a valid digit bring the idle count to 4, and one more cycle without a valid digit returns to idle; a valid digit takes priority over timeout. The error state returns to idle after remaining for five FSM cycles; three accumulated errors enter blocked, and blocked returns to idle after 101 FSM cycles and clears the error count. A successful password clears the error count.
-interface: keypad_input, key_valid, lock, HEX0, LCD_DATA, LCD_RS, LCD_EN
-timing: Timing conditions, delays, and valid windows are as stated in this item's definition.
-boundary: Use the public legal inputs and fixed parameters; see definition for all boundaries.
+module: NV_NVDLA_CDP_RDMA_cq
 
-## F-005
-requirement_ids: R-dv-030-005
-module: Digital_lock_top
-definition: Without a C command, the unlock state returns to idle and locks after running for 11 FSM edges. C is valid only in unlock and enters the password-change wait; lock remains unlocked until the corresponding password-change completion, failure, or timeout path.
-interface: keypad_input, key_valid, lock, CLOCK_50Mhz
-timing: Timing conditions, delays, and valid windows are as stated in this item's definition.
-boundary: Use the public legal inputs and fixed parameters; see definition for all boundaries.
+definition: nvdla_core_rstn is an asynchronous active-low reset. Assertion immediately discards all queued transactions, clears cq_rd_pvld and makes cq_wr_prdy high, without waiting for a clock edge. Inputs presented while reset is low do not create transactions. Release reset away from the rising edge; the next rising edge resumes normal operation. The data output is not reset and has no defined value while invalid.
 
-## F-006
-requirement_ids: R-dv-030-006
-module: Digital_lock_top
-definition: After unlock accepts C, enter the four digits of the old password, then use one additional FSM cycle to check it; if correct, lock_c is set to 1 and new-password collection begins. After four new digits are received, the password is replaced atomically and lock and lock_c are cleared to 0. If the old password is incorrect, the error count is incremented and wrong is entered; a timeout in any digit-entry stage of password change locks and clears lock_c to 0. Reset restores 1122.
-interface: keypad_input, key_valid, lock, lock_c, KEY_0
-timing: Timing conditions, delays, and valid windows are as stated in this item's definition.
-boundary: Use the public legal inputs and fixed parameters; see definition for all boundaries.
+interface: nvdla_core_clk, nvdla_core_rstn, cq_wr_prdy, cq_rd_pvld
 
-## F-007
-requirement_ids: R-dv-030-007
-module: Digital_lock_top
-definition: The LCD source divider first produces an internal rising edge on source cycle 1, then on cycle 25002, and then every 50001 cycles. After reset, alternating between high-EN action and low-EN hold, it sends eight initialization commands 38/38/38/38/08/01/06/0C, followed by HOME=80, 16 first-line characters, LINE2=C0, and 16 second-line characters, and repeats. RS is 0 for commands and 1 for characters. Each line is padded with spaces to 16 ASCII bytes: idle has ENTER PASSWORD on the first line and a blank second line; unlock has DOOR UNLOCKED on the first line and AUTO Lock Soon.. on the second line; wrong has WRONG PASSWORD! on the first line and Try Again on the second line; timeout has TIMEOUT ERROR on the first line and Start Again on the second line; all password-change stages have CHANGE PASSWORD on the first line and Enter New Code on the second line; blocked has four spaces followed by BLOCKED on the first line and a blank second line. idle displays timeout when the idle count reaches 4, as do incomplete ordinary password-entry stages. Each character uses the state at the time it is sent; whole-frame atomicity is not guaranteed.
-interface: CLOCK_50Mhz, KEY_0, LCD_RS, LCD_RW, LCD_EN, LCD_DATA, LCD_ON, LCD_BLON
-timing: Timing conditions, delays, and valid windows are as stated in this item's definition.
-boundary: Use the public legal inputs and fixed parameters; see definition for all boundaries.
+timing: Pre-edge handshakes; registered outputs sampled after updates; asynchronous reset checked before the next edge.
+
+boundary: Full waiting capacity 256 plus one output; reset interruption; output data is undefined when invalid.
+
+## F-02
+
+requirement_ids: R-p8-cdp-cq-002
+
+module: NV_NVDLA_CDP_RDMA_cq
+
+definition: Transfers use pre-edge values at each rising nvdla_core_clk edge. A write is accepted exactly when cq_wr_pvld and cq_wr_prdy are both high. A read consumes the currently presented word exactly when cq_rd_pvld and cq_rd_prdy are both high. Every accepted seven-bit word is returned once, in acceptance order, unless reset discards it. A write request while ready is low is ignored; it cannot overwrite an accepted word. Changing data while write-valid is low has no queue effect.
+
+interface: nvdla_core_clk, cq_wr_prdy, cq_wr_pvld, cq_wr_pd, cq_rd_prdy, cq_rd_pvld, cq_rd_pd
+
+timing: Pre-edge handshakes; registered outputs sampled after updates; asynchronous reset checked before the next edge.
+
+boundary: Full waiting capacity 256 plus one output; reset interruption; output data is undefined when invalid.
+
+## F-03
+
+requirement_ids: R-p8-cdp-cq-003
+
+module: NV_NVDLA_CDP_RDMA_cq
+
+definition: A newly accepted write first enters the waiting queue and cannot be presented in the output on that same rising edge. If the queue and output were empty before the accepting edge, cq_rd_pvld remains zero immediately after that edge; the word is presented with valid high after the following rising edge. Output presentation does not require cq_rd_prdy to be high. There is no combinational input-to-output bypass.
+
+interface: nvdla_core_clk, cq_wr_pvld, cq_wr_prdy, cq_rd_pvld, cq_rd_pd
+
+timing: Pre-edge handshakes; registered outputs sampled after updates; asynchronous reset checked before the next edge.
+
+boundary: Full waiting capacity 256 plus one output; reset interruption; output data is undefined when invalid.
+
+## F-04
+
+requirement_ids: R-p8-cdp-cq-004
+
+module: NV_NVDLA_CDP_RDMA_cq
+
+definition: When the output is valid and cq_rd_prdy is low, cq_rd_pvld and cq_rd_pd retain their values across rising edges. When a valid output is consumed, the oldest waiting word replaces it after that edge if one existed before the edge. Otherwise valid becomes zero. Data is checked only when valid is high; no new data value is prescribed in an invalid interval.
+
+interface: nvdla_core_clk, cq_rd_prdy, cq_rd_pvld, cq_rd_pd
+
+timing: Pre-edge handshakes; registered outputs sampled after updates; asynchronous reset checked before the next edge.
+
+boundary: Full waiting capacity 256 plus one output; reset interruption; output data is undefined when invalid.
+
+## F-05
+
+requirement_ids: R-p8-cdp-cq-005
+
+module: NV_NVDLA_CDP_RDMA_cq
+
+definition: The queue holds 256 waiting words plus one separately presented output word, for a maximum of 257 accepted and unconsumed words. Write-ready is registered. Its precise update uses the number of waiting words before the edge and whether a write is accepted at that edge: ready becomes low when their sum is exactly 256, except that moving a waiting word into the output on the preceding rising edge forces ready high. That preceding-edge move is a returned-credit event; reset clears its history. A move performed on the current edge does not supply that exception until the next edge. These timing rules apply at full, during simultaneous activity, and during recovery from full.
+
+interface: nvdla_core_clk, cq_wr_pvld, cq_wr_prdy, cq_rd_prdy, cq_rd_pvld
+
+timing: Pre-edge handshakes; registered outputs sampled after updates; asynchronous reset checked before the next edge.
+
+boundary: Full waiting capacity 256 plus one output; reset interruption; output data is undefined when invalid.
+
+## F-06
+
+requirement_ids: R-p8-cdp-cq-006
+
+module: NV_NVDLA_CDP_RDMA_cq
+
+definition: Writes and output consumption may occur on the same rising edge. Decisions use pre-edge state; the newly accepted word is appended after already waiting words. Once data is available, continuous reads with a nonempty waiting queue replace the output every cycle. Continuous simultaneous writes and reads sustain one word per clock after pipeline startup. Repeated traversal does not alter ordering, capacity, or timing.
+
+interface: nvdla_core_clk, cq_wr_pvld, cq_wr_prdy, cq_wr_pd, cq_rd_prdy, cq_rd_pvld, cq_rd_pd
+
+timing: Pre-edge handshakes; registered outputs sampled after updates; asynchronous reset checked before the next edge.
+
+boundary: Full waiting capacity 256 plus one output; reset interruption; output data is undefined when invalid.
+
+## F-07
+
+requirement_ids: R-p8-cdp-cq-007
+
+module: NV_NVDLA_CDP_RDMA_cq
+
+definition: pwrbus_ram_pd is a 32-bit input with no functional effect on the externally visible queue behavior in this configuration. All seven-bit data values and all 32-bit power-input patterns are legal. Drive known binary controls and data, stable around rising clock edges; behavior for X/Z controls or setup/hold violations is outside the contract. There are no configurable parameters.
+
+interface: pwrbus_ram_pd, nvdla_core_clk, nvdla_core_rstn, cq_wr_pvld, cq_wr_pd, cq_rd_prdy, cq_wr_prdy, cq_rd_pvld, cq_rd_pd
+
+timing: Pre-edge handshakes; registered outputs sampled after updates; asynchronous reset checked before the next edge.
+
+boundary: Full waiting capacity 256 plus one output; reset interruption; output data is undefined when invalid.

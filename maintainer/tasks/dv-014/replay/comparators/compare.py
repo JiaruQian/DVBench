@@ -8,5 +8,5 @@ execution = Path(request['execution'])
 trusted = Path(request['trusted'])
 with gzip.open(execution / 'simulation-console.log.gz', 'rb') as compressed, (execution / 'simulation-console.log').open('wb') as plain:
     shutil.copyfileobj(compressed, plain)
-result = assess(execution, trusted / 'oracle.txt', request['raw'], request['history']['first_display_valid_ps'])
+result = assess(execution, trusted / 'oracle.txt', request['raw'])
 print(json.dumps(result))

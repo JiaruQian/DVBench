@@ -1,4 +1,4 @@
 model/model.sv
-ss_if.sv
-ss_pkg.sv
-dvbench_top.sv
+sigmoid_if.sv
+sigmoid_pkg.sv
+tb_top.sv

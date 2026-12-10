@@ -1,12 +1,19 @@
 `timescale 1ns/1ps
 package native_types;
 typedef struct packed {
-    logic [31:0] instr_i;
+    logic reset;
+    logic start;
+    logic is_subnormal;
+    logic in_exp0;
+    logic [7:0] exp_half;
+    logic [23:0] in_sig;
+    logic [2:0] rounding_mode;
 } stimulus_t;
 typedef struct packed {
-    logic [31:0] instr_o;
-    logic is_compressed_o;
-    logic illegal_instr_o;
+    logic sqrt_done;
+    logic [26:0] sqrt_proNorm_sig;
+    logic [7:0] sqrt_proNorm_exp;
+    logic uf;
 } observation_t;
 endpackage
 interface native_bus;
@@ -39,13 +46,25 @@ package reference_pkg;
     task body();
       stimulus_t pins;
 
-      pins='0;
-      for(integer encoding=0;encoding<65536;encoding++) begin
-        pins.instr_i={$urandom_range(0,65535),16'(encoding)};
-        step(pins);
+      integer random_seed;
+      random_seed=1; void'($value$plusargs("ntb_random_seed=%d",random_seed)); random_seed=$urandom(random_seed);
+      pins='0; step(pins,3); pins.reset=1; step(pins,3);
+      for(integer scenario=0;scenario<36;scenario++) begin
+        pins.start=1; pins.is_subnormal=(scenario%3==0); pins.in_exp0=scenario%2;
+        pins.exp_half=(scenario*19); pins.rounding_mode=scenario%8;
+        case(scenario%9)
+          0:pins.in_sig=0; 1:pins.in_sig=1; 2:pins.in_sig=24'h800000;
+          3:pins.in_sig=24'hffffff; 4:pins.in_sig=24'h400000;
+          default:pins.in_sig=$urandom;
+        endcase
+        step(pins); pins.start=0; step(pins,49);
+        pins.exp_half=pins.exp_half+1; pins.rounding_mode=(scenario+1)%8; step(pins,2);
       end
-      for(integer scenario=0;scenario<1000;scenario++) begin pins.instr_i=$urandom; step(pins); end
-    
+      pins.start=1; step(pins); pins.start=0; step(pins,20);
+      pins.reset=0; step(pins,2); pins.reset=1; step(pins,4);
+      pins.start=1; pins.in_sig=24'hc00000; pins.is_subnormal=0; pins.in_exp0=0;
+      step(pins,102); pins.start=0; step(pins,100);
+
     endtask
   endclass
   class native_driver extends uvm_driver #(native_transaction);
@@ -85,7 +104,7 @@ package reference_pkg;
         observation_t mask;
         @(bus.observe);
         snapshot=native_snapshot::type_id::create("snapshot"); mask='1;
-        if(bus.actual.illegal_instr_o) mask.instr_o=0;
+        if(!bus.actual.sqrt_done) begin mask.sqrt_proNorm_sig=0; mask.sqrt_proNorm_exp=0; mask.uf=0; end
         snapshot.pins=bus.pins; snapshot.actual=bus.actual; snapshot.predicted=bus.predicted; snapshot.mask=mask;
         observed.write(snapshot);
       end
@@ -151,8 +170,8 @@ endpackage
 module dvbench_top;
   import uvm_pkg::*; import reference_pkg::*;
   native_bus bus();
-  cv32e40p_compressed_decoder dut(.instr_i(bus.pins.instr_i),.instr_o(bus.actual.instr_o),.is_compressed_o(bus.actual.is_compressed_o),.illegal_instr_o(bus.actual.illegal_instr_o));
-  dvbench_model predictor(.instr_i(bus.pins.instr_i),.instr_o(bus.predicted.instr_o),.is_compressed_o(bus.predicted.is_compressed_o),.illegal_instr_o(bus.predicted.illegal_instr_o));
+  fpu_sqrt dut(.clk(bus.clock),.reset(bus.pins.reset),.start(bus.pins.start),.is_subnormal(bus.pins.is_subnormal),.in_exp0(bus.pins.in_exp0),.exp_half(bus.pins.exp_half),.in_sig(bus.pins.in_sig),.rounding_mode(bus.pins.rounding_mode),.sqrt_done(bus.actual.sqrt_done),.sqrt_proNorm_sig(bus.actual.sqrt_proNorm_sig),.sqrt_proNorm_exp(bus.actual.sqrt_proNorm_exp),.uf(bus.actual.uf));
+  dvbench_model predictor(.clk(bus.clock),.reset(bus.pins.reset),.start(bus.pins.start),.is_subnormal(bus.pins.is_subnormal),.in_exp0(bus.pins.in_exp0),.exp_half(bus.pins.exp_half),.in_sig(bus.pins.in_sig),.rounding_mode(bus.pins.rounding_mode),.sqrt_done(bus.predicted.sqrt_done),.sqrt_proNorm_sig(bus.predicted.sqrt_proNorm_sig),.sqrt_proNorm_exp(bus.predicted.sqrt_proNorm_exp),.uf(bus.predicted.uf));
   initial begin uvm_config_db#(virtual native_bus)::set(null,"*","bus",bus); run_test("dvbench_test"); end
   initial begin #5000000; `uvm_fatal("WATCHDOG","reference history did not terminate") end
 endmodule

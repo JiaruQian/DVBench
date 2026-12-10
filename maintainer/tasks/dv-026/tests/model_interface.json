@@ -1,175 +1,13 @@
 {
   "ports": [
     {
-      "name": "auto_in_a_bits_address",
-      "direction": "In",
-      "width": 26,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 25,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "auto_in_a_bits_corrupt",
+      "name": "alarm_button",
       "direction": "In",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "auto_in_a_bits_data",
-      "direction": "In",
-      "width": 64,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 63,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "auto_in_a_bits_mask",
-      "direction": "In",
-      "width": 8,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 7,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "auto_in_a_bits_opcode",
-      "direction": "In",
-      "width": 3,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 2,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "auto_in_a_bits_param",
-      "direction": "In",
-      "width": 3,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 2,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "auto_in_a_bits_size",
-      "direction": "In",
-      "width": 2,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 1,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "auto_in_a_bits_source",
-      "direction": "In",
-      "width": 10,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 9,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "auto_in_a_ready",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "auto_in_a_valid",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "auto_in_d_bits_data",
-      "direction": "Out",
-      "width": 64,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 63,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "auto_in_d_bits_opcode",
-      "direction": "Out",
-      "width": 3,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 2,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "auto_in_d_bits_size",
-      "direction": "Out",
-      "width": 2,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 1,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "auto_in_d_bits_source",
-      "direction": "Out",
-      "width": 10,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 9,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "auto_in_d_ready",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "auto_in_d_valid",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "auto_int_out_0",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "auto_int_out_1",
+      "name": "alarm_sound",
       "direction": "Out",
       "width": 1,
       "dimensions": []
@@ -181,17 +19,84 @@
       "dimensions": []
     },
     {
-      "name": "io_rtcTick",
+      "name": "fastwatch",
       "direction": "In",
       "width": 1,
       "dimensions": []
+    },
+    {
+      "name": "key",
+      "direction": "In",
+      "width": 4,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 3,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "name": "ls_hour",
+      "direction": "Out",
+      "width": 8,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 7,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "name": "ls_minute",
+      "direction": "Out",
+      "width": 8,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 7,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "name": "ms_hour",
+      "direction": "Out",
+      "width": 8,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 7,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "name": "ms_minute",
+      "direction": "Out",
+      "width": 8,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 7,
+          "right": 0
+        }
+      ]
     },
     {
       "name": "reset",
       "direction": "In",
       "width": 1,
       "dimensions": []
+    },
+    {
+      "name": "time_button",
+      "direction": "In",
+      "width": 1,
+      "dimensions": []
     }
   ],
-  "parameters": {}
+  "parameters": {},
+  "parser": "pyslang 12.1.0"
 }

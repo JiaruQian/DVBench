@@ -1,47 +1,34 @@
-import gzip, json, re, sys
+import json, gzip, re, shutil, sys
 from pathlib import Path
-def compare_inout(config,history,predictions):
-    ports=[port for port in config['model_interface']['ports'] if port['direction'] in ('Out','InOut')]
-    width=sum(port['width'] for port in ports)
-    bad=[]
-    bits=0
-    for stamp,actual in history['outputs']:
-        expected=predictions.get(stamp)
-        actual_by_port={}
-        offset=0
-        for port in ports:
-            actual_by_port[port['name']]=actual[offset:offset+port['width']]
-            offset+=port['width']
-        mask=''
-        for port in ports:
-            name=port['name']
-            valid=True
-            if name in config.get('output_validity',{}):
-                policy=config['output_validity'][name]
-                assert set(policy)=={'valid_port','equals'} and policy['valid_port'] in actual_by_port
-                assert policy['equals'] in ('0','1') and len(actual_by_port[policy['valid_port']])==1
-                valid=actual_by_port[policy['valid_port']]==policy['equals']
-            elif config['dut_top']=='fifo' and name=='rdata': valid=actual_by_port['empty']=='0'
-            elif config['dut_top']=='gnn_0_control_s_axi' and name=='RDATA': valid=actual_by_port['RVALID']=='1'
-            elif config['dut_top']=='HLS_cdp_ocvt' and name=='chn_data_out_rsc_z': valid=actual_by_port['chn_data_out_rsc_lz']=='1'
-            elif config['dut_top']=='decoder_top' and name in ('R_out','G_out','B_out'): valid=actual_by_port['dec_done']=='1'
-            if config['dut_top']=='lm32_dcache' and name in ('load_data','refill_address'):
-                mask+=''.join('1' if value in '01' else '0' for value in actual_by_port[name])
-            else:
-                mask+=('1' if valid else '0')*port['width']
-        bits+=mask.count('1')
-        if expected is None or len(expected)!=width or any(mask_bit=='1' and left!=right for left,right,mask_bit in zip(actual,expected or '',mask)):
-            bad.append({'time_ps':stamp,'actual':actual,'predicted':expected})
-    return {'different_points':len(bad),'total_points':len(history['outputs']),'compared_bits':bits,'first_mismatch':bad[0] if bad else None,'invalid_output_policy':'Native public validity; exact four-state comparison includes resolved inout hdata with the explicit host peer driver.'}
+def load(path):
+    return json.loads(Path(path).read_text())
+class GoldenError(ValueError):
+    pass
+def parse(root):
+    text=(root/'simulation-console.log').read_text()
+    if 'DVBench_COMPLETED' not in text or '$finish' not in text or re.search(r'UVM_(?:ERROR|FATAL)\s*:\s*[1-9]',text):raise ValueError('Native driver did not finish normally')
+    return re.findall(r'^D_INPUT (.*)$',text,re.M),[r.split() for r in re.findall(r'^D_OUTPUT (.*)$',text,re.M)]
+
+def compare(expected,inputs,outputs):
+    if inputs!=expected['inputs']:raise ValueError('Ordered native input histories differ')
+    golden=expected['outputs']
+    if not golden or [r[:2] for r in outputs]!=[r[:2] for r in golden]:raise ValueError('Native sample windows differ')
+    if {r[0] for r in golden}!={'0','1'}:raise ValueError('Both FTZ profiles required')
+    different=0;points=0;first=None;profiles={p:dict(different_points=0,total_points=0,samples=0) for p in ['0','1']}
+    for actual,predicted in zip(golden,outputs):
+        if len(actual)!=5 or len(predicted)!=5:raise ValueError('Three native output fields required')
+        if actual[2] not in ['0','1']:raise ValueError('Golden valid undefined')
+        fields=[2]+([3,4] if actual[2]=='1' else [])
+        if any(re.search('[xzXZ]',actual[k]) for k in fields):raise ValueError('Golden unknown in defined output window')
+        if any(not re.fullmatch('[01xzXZ]',predicted[k]) for k in [2,4]) or not re.fullmatch('[0-9a-fA-FxzXZ]{8}',predicted[3]):raise ValueError('Native prediction width/format mismatch')
+        count=sum(actual[k].lower()!=predicted[k].lower() for k in fields);different+=count;points+=len(fields)
+        p=profiles[actual[0]];p['different_points']+=count;p['total_points']+=len(fields);p['samples']+=1
+        if count and first is None:first=dict(actual=actual,prediction=predicted)
+    return dict(status='EVALUATED',different_points=different,total_points=points,total_samples=len(outputs),first_mismatch=first,profiles=profiles,validity_mask_source='GOLDEN',point_unit='one native output field at one qualified sample; FTZ0 and FTZ1 retained separately')
 request = json.loads(Path(sys.argv[1]).read_text())
+execution = Path(request['execution'])
 trusted = Path(request['trusted'])
-history = json.loads((trusted / 'history.json').read_text())
-with gzip.open(Path(request['execution']) / 'simulation-console.log.gz', 'rt') as stream:
-    text = stream.read()
-if 'D_REPLAY_COMPLETE' not in text or '$finish' not in text:
-    raise ValueError('Replay did not finish')
-rows = [(int(stamp), bits.lower()) for stamp, bits in re.findall(r'^D_OUT (\d+) ([01xXzZ]+)$', text, re.M)]
-if [stamp for stamp, bits in rows] != [stamp for stamp, bits in history['outputs']]:
-    raise ValueError('Missing, extra, duplicated or reordered model observations')
-result = dict(status='EVALUATED', **compare_inout(request['task_config'], history, dict(rows)))
+with gzip.open(execution / 'simulation-console.log.gz', 'rb') as compressed, (execution / 'simulation-console.log').open('wb') as plain:
+    shutil.copyfileobj(compressed, plain)
+result = compare(load(trusted / 'expected.json'), *parse(execution))
 print(json.dumps(result))

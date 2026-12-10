@@ -13,7 +13,7 @@ import secrets
 import threading
 import time
 
-from common import REPOSITORY, identifier, inventory, load, relative, save
+from common import REPOSITORY, CATALOG_VERSION, catalog_entry, task_for_state, identifier, inventory, load, relative, save
 from engine import isolated_views
 from native import compile_inputs, snapshot
 from sanitizer import LogSanitizer
@@ -58,8 +58,7 @@ def decode_snapshot(files, destination):
 
 def register(config, run, task_id, token_file):
     identifier(run)
-    if task_id not in {row['task_id'] for row in load(REPOSITORY / 'catalog.json')}:
-        raise ValueError('Unknown task')
+    entry = catalog_entry(task_id)
     root = Path(config['state_root'])
     root.mkdir(parents=True, exist_ok=True, mode=0o700)
     root.chmod(0o700)
@@ -72,9 +71,9 @@ def register(config, run, task_id, token_file):
     descriptor = os.open(token_file, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     with os.fdopen(descriptor, 'w') as stream:
         stream.write(token + '\n')
-    save(directory / 'run.json', dict(run=run, task_id=task_id, state='OPEN', calls=0, token_sha256=digest, created_unix=time.time()))
+    save(directory / 'run.json', dict(run=run, task_id=task_id, runtime_id=entry['runtime_id'], catalog_version=CATALOG_VERSION, state='OPEN', calls=0, token_sha256=digest, created_unix=time.time()))
     save(tokens / (digest + '.json'), dict(run=run))
-    return dict(run=run, task_id=task_id, token_file=str(token_file), state='OPEN')
+    return dict(run=run, task_id=task_id, runtime_id=entry['runtime_id'], catalog_version=CATALOG_VERSION, token_file=str(token_file), state='OPEN')
 
 
 def authenticate(config, token):
@@ -128,7 +127,7 @@ def simulate(config, directory, files):
         output = directory / 'feedback' / str(state['calls'])
         output.mkdir(parents=True)
         frozen = decode_snapshot(files, output / 'snapshot')
-        task = REPOSITORY / 'maintainer/tasks' / state['task_id']
+        task = task_for_state(state)
         try:
             selections = isolated_views(task, output / 'snapshot', output)
             name, child, submission, effective, native, flags = selections[(state['calls'] - 1) % len(selections)]

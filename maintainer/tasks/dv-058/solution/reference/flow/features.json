@@ -1,279 +1,292 @@
 {
   "features": [
     {
-      "feature_id": "F01",
+      "feature_id": "F1",
       "requirement_ids": [
-        "R-dv-058-001"
+        "R-dv-053-001"
       ],
-      "module": "video_filter_top",
-      "definition": "For this task, the complete video_filter_top and all dependencies have fixed DATA_WIDTH=24, IMAGE_WIDTH=384, IMAGE_HEIGHT=64, BLINK_RATE=6, DEBOUNCE_LIMIT=2500000. RGB is R[23:16],G[15:8],B[7:0]. All inputs are stable before the rising edge of clk; there is no ready/backpressure. btn[3:2] has no effect. IMAGE_HEIGHT does not limit the text y counter; the top-level DEBOUNCE_LIMIT does not change the fixed 2500000 sampling limit in each submodule.",
+      "module": "BTBBranchPredictorBank",
+      "definition": "The complete BTBBranchPredictorBank with both original 128-row target/tag memory types and the supplied reduced ebtb_128x40 dependency is in scope. There are four slots, two ways, no top parameters and no backpressure. All native input bit patterns are legal. State updates at rising clock edges; reset is synchronous active high. Unknown initial storage/pipeline state stays unspecified until initialized. Reset sets only a sweep flag and index; request/update/output pipeline captures continue through reset.",
       "interface": [
-        "clk",
-        "n_rst",
-        "sw",
-        "btn",
-        "i_vid_data",
-        "i_vid_hsync",
-        "i_vid_vsync",
-        "i_vid_VDE",
-        "led",
-        "o_vid_data",
-        "o_vid_hsync",
-        "o_vid_vsync",
-        "o_vid_VDE"
+        "clock",
+        "io_f0_pc",
+        "io_f0_valid",
+        "io_update_valid",
+        "reset"
       ],
-      "timing": "All sequential state updates only on the rising edge of clk, and outputs settle after the edge. sw/btn may change on every edge; there is no frame latching.",
-      "boundary": "Only the fixed profile above; all inputs are known two-state values and satisfy setup and hold times; unsupported parameter configurations are not required.",
-      "parent_id": null
+      "timing": "Drive at falling edges, update at rising edges and sample after propagation settles.",
+      "boundary": "Initialize all native inputs, generate a10ns clock, drive on falling edges and sample after settling. Maintain independent two-way table, folded extended-memory and pipeline state solely from input history; retain unknowns before initialization. Assert/deassert and repeat synchronous reset while requests and updates continue; distinguish unspecified startup, reset sweep and payload captures."
     },
     {
-      "feature_id": "F02",
+      "feature_id": "F2",
       "requirement_ids": [
-        "R-dv-058-002"
+        "R-dv-053-002"
       ],
-      "module": "video_filter_top",
-      "definition": "n_rst low clears the top-level data/control/LEDs, filter outputs, window registers and pointers, text coordinates, and blink count and enable only on a rising edge; the threshold returns to 128, Gaussian mode to 1, Sobel mode to 0, and button counts/prev are cleared to 0. RAM contents are retained.",
+      "module": "BTBBranchPredictorBank",
+      "definition": "Each way contains 128 rows of four 14-bit target entries and four 30-bit metadata entries. The lookup edge captures f0_valid, row pc[10:4] and full pc. Memory read output is current contents of that captured row when captured valid is one, and unknown otherwise. Each slot compares the29 low bits of its metadata with captured pc[39:11], with no separate valid bit. Either matching way is a hit; way0 has priority if both match. Therefore zeroed tags can hit tag zero. Target bits13:1 hold a signed13-bit offset and bit0 selects extended target; metadata bit29 classifies branch, zero classifies jump.",
       "interface": [
-        "clk",
-        "n_rst",
-        "led",
-        "o_vid_data",
-        "o_vid_hsync",
-        "o_vid_vsync",
-        "o_vid_VDE"
+        "clock",
+        "io_f0_pc",
+        "io_f0_valid",
+        "io_resp_f2_0_is_br",
+        "io_resp_f2_0_is_jal",
+        "io_resp_f2_0_predicted_pc_valid",
+        "io_resp_f2_1_is_br",
+        "io_resp_f2_1_is_jal",
+        "io_resp_f2_1_predicted_pc_valid",
+        "io_resp_f2_2_is_br",
+        "io_resp_f2_2_is_jal",
+        "io_resp_f2_2_predicted_pc_valid",
+        "io_resp_f2_3_is_br",
+        "io_resp_f2_3_is_jal",
+        "io_resp_f2_3_predicted_pc_valid"
       ],
-      "timing": "Pulling n_rst low between edges does not immediately change outputs; after the reset rising edge, all outputs are 0; after release, the native pipeline resumes.",
-      "boundary": "RAM is not initialized by reset; data from the first read of an unwritten slot is unspecified and must not be assumed to be 0.",
-      "parent_id": null
+      "timing": "Drive at falling edges, update at rising edges and sample after propagation settles.",
+      "boundary": "Initialize all native inputs, generate a10ns clock, drive on falling edges and sample after settling. Maintain independent two-way table, folded extended-memory and pipeline state solely from input history; retain unknowns before initialization. Train both ways with distinct tags and offsets, request matching/nonmatching tags, create simultaneous dual hits, and use tag zero after reset; cross all four slots and read-enable bubbles."
     },
     {
-      "feature_id": "F03",
+      "feature_id": "F3",
       "requirement_ids": [
-        "R-dv-058-003"
+        "R-dv-053-003"
       ],
-      "module": "video_filter_top",
-      "definition": "sw[2:0] selects, in order, 0 original, 1 grayscale, 2 negative, 3 threshold, 4 Gaussian, 5 sharpen, 6 Sobel, 7 emboss. The seven filters run in parallel, and unselected paths still retain and update their states. Changes to sw do not wait for a frame boundary.",
+      "module": "BTBBranchPredictorBank",
+      "definition": "A lookup result target for slot j is captured PC plus the sign-extended13-bit offset plus2*j, modulo40 bits, unless the selected target entry's extended bit is one, in which case it is the extended-memory read value. The supplied extended memory has16 rows with folded row h(R)=R[3:0] XOR zero-extended R[6:4]. It captures the current read enable and folded lookup row each edge, returns unknown when that enable is zero, and shares one40-bit target across all slots and both ways for that row. Its writes use the previous edge's captured folded update row, while data and write enable are current delayed-update controls. It has no reset clearing.",
       "interface": [
-        "clk",
-        "n_rst",
-        "sw",
-        "btn",
-        "i_vid_data",
-        "i_vid_hsync",
-        "i_vid_vsync",
-        "i_vid_VDE",
-        "o_vid_data",
-        "o_vid_hsync",
-        "o_vid_vsync",
-        "o_vid_VDE"
+        "clock",
+        "io_f0_pc",
+        "io_f0_valid",
+        "io_resp_f2_0_predicted_pc_bits",
+        "io_resp_f2_1_predicted_pc_bits",
+        "io_resp_f2_2_predicted_pc_bits",
+        "io_resp_f2_3_predicted_pc_bits",
+        "io_resp_f3_0_predicted_pc_bits",
+        "io_resp_f3_1_predicted_pc_bits",
+        "io_resp_f3_2_predicted_pc_bits",
+        "io_resp_f3_3_predicted_pc_bits",
+        "io_update_bits_pc",
+        "io_update_bits_target"
       ],
-      "timing": "Data and control are selected combinationally; the top level and text have different latencies, and values are taken according to their respective histories when switching.",
-      "boundary": "The 8 paths must not be misinterpreted as paths with a uniform latency; history of unselected paths must not be cleared.",
-      "parent_id": null
+      "timing": "Drive at falling edges, update at rising edges and sample after propagation settles.",
+      "boundary": "Initialize all native inputs, generate a10ns clock, drive on falling edges and sample after settling. Maintain independent two-way table, folded extended-memory and pipeline state solely from input history; retain unknowns before initialization. Exercise signed offsets-4096,-2049,-1,0,2048,4095,4096,4097 and modular wrap, all slot additions, extended aliases and alternating update addresses to expose the previous write row."
     },
     {
-      "feature_id": "F04",
+      "feature_id": "F4",
       "requirement_ids": [
-        "R-dv-058-004"
+        "R-dv-053-004"
       ],
-      "module": "video_filter_top",
-      "definition": "Y=floor((77R+150G+29B)/256). Grayscale outputs (Y,Y,Y); negative is 255-input for each channel; threshold outputs white when Y>=the pre-edge threshold, otherwise black. Data and input control are registered on every non-reset edge; computation also occurs when VDE is low.",
+      "module": "BTBBranchPredictorBank",
+      "definition": "Every slot registers lookup hit as an override flag regardless of reset/sweep and registers predicted PC bits unconditionally. Its registered prediction-valid is pre-edge not-sweeping AND captured request-valid AND hit. Its branch/jump flags add the selected classification bit or its inverse. At f2, predicted PC valid/bits and is_br/is_jal select that registered prediction on override-hit, otherwise the current same-phase upstream input. f2 taken is upstream f2 taken OR registered-hit AND registered-valid-jump; upstream taken is preserved even on a branch hit. All f1 outputs always copy upstream f1 fields continuously.",
       "interface": [
-        "clk",
-        "n_rst",
-        "sw",
-        "i_vid_data",
-        "i_vid_hsync",
-        "i_vid_vsync",
-        "i_vid_VDE",
-        "o_vid_data",
-        "o_vid_hsync",
-        "o_vid_vsync",
-        "o_vid_VDE"
+        "clock",
+        "io_resp_f1_0_is_br",
+        "io_resp_f1_0_is_jal",
+        "io_resp_f1_0_predicted_pc_bits",
+        "io_resp_f1_0_predicted_pc_valid",
+        "io_resp_f1_0_taken",
+        "io_resp_f1_1_is_br",
+        "io_resp_f1_1_is_jal",
+        "io_resp_f1_1_predicted_pc_bits",
+        "io_resp_f1_1_predicted_pc_valid",
+        "io_resp_f1_1_taken",
+        "io_resp_f1_2_is_br",
+        "io_resp_f1_2_is_jal",
+        "io_resp_f1_2_predicted_pc_bits",
+        "io_resp_f1_2_predicted_pc_valid",
+        "io_resp_f1_2_taken",
+        "io_resp_f1_3_is_br",
+        "io_resp_f1_3_is_jal",
+        "io_resp_f1_3_predicted_pc_bits",
+        "io_resp_f1_3_predicted_pc_valid",
+        "io_resp_f1_3_taken",
+        "io_resp_f2_0_is_br",
+        "io_resp_f2_0_is_jal",
+        "io_resp_f2_0_predicted_pc_bits",
+        "io_resp_f2_0_predicted_pc_valid",
+        "io_resp_f2_0_taken",
+        "io_resp_f2_1_is_br",
+        "io_resp_f2_1_is_jal",
+        "io_resp_f2_1_predicted_pc_bits",
+        "io_resp_f2_1_predicted_pc_valid",
+        "io_resp_f2_1_taken",
+        "io_resp_f2_2_is_br",
+        "io_resp_f2_2_is_jal",
+        "io_resp_f2_2_predicted_pc_bits",
+        "io_resp_f2_2_predicted_pc_valid",
+        "io_resp_f2_2_taken",
+        "io_resp_f2_3_is_br",
+        "io_resp_f2_3_is_jal",
+        "io_resp_f2_3_predicted_pc_bits",
+        "io_resp_f2_3_predicted_pc_valid",
+        "io_resp_f2_3_taken",
+        "io_resp_in_0_f1_0_is_br",
+        "io_resp_in_0_f1_0_is_jal",
+        "io_resp_in_0_f1_0_predicted_pc_bits",
+        "io_resp_in_0_f1_0_predicted_pc_valid",
+        "io_resp_in_0_f1_0_taken",
+        "io_resp_in_0_f1_1_is_br",
+        "io_resp_in_0_f1_1_is_jal",
+        "io_resp_in_0_f1_1_predicted_pc_bits",
+        "io_resp_in_0_f1_1_predicted_pc_valid",
+        "io_resp_in_0_f1_1_taken",
+        "io_resp_in_0_f1_2_is_br",
+        "io_resp_in_0_f1_2_is_jal",
+        "io_resp_in_0_f1_2_predicted_pc_bits",
+        "io_resp_in_0_f1_2_predicted_pc_valid",
+        "io_resp_in_0_f1_2_taken",
+        "io_resp_in_0_f1_3_is_br",
+        "io_resp_in_0_f1_3_is_jal",
+        "io_resp_in_0_f1_3_predicted_pc_bits",
+        "io_resp_in_0_f1_3_predicted_pc_valid",
+        "io_resp_in_0_f1_3_taken",
+        "io_resp_in_0_f2_0_is_br",
+        "io_resp_in_0_f2_0_is_jal",
+        "io_resp_in_0_f2_0_predicted_pc_bits",
+        "io_resp_in_0_f2_0_predicted_pc_valid",
+        "io_resp_in_0_f2_0_taken",
+        "io_resp_in_0_f2_1_is_br",
+        "io_resp_in_0_f2_1_is_jal",
+        "io_resp_in_0_f2_1_predicted_pc_bits",
+        "io_resp_in_0_f2_1_predicted_pc_valid",
+        "io_resp_in_0_f2_1_taken",
+        "io_resp_in_0_f2_2_is_br",
+        "io_resp_in_0_f2_2_is_jal",
+        "io_resp_in_0_f2_2_predicted_pc_bits",
+        "io_resp_in_0_f2_2_predicted_pc_valid",
+        "io_resp_in_0_f2_2_taken",
+        "io_resp_in_0_f2_3_is_br",
+        "io_resp_in_0_f2_3_is_jal",
+        "io_resp_in_0_f2_3_predicted_pc_bits",
+        "io_resp_in_0_f2_3_predicted_pc_valid",
+        "io_resp_in_0_f2_3_taken"
       ],
-      "timing": "These filter registers update first, then the text and final registers form the output; the old threshold is still used on the edge when the threshold changes.",
-      "boundary": "RGB 0/255, Y equal to threshold is white; blanking data also participates in computation.",
-      "parent_id": null
+      "timing": "Drive at falling edges, update at rising edges and sample after propagation settles.",
+      "boundary": "Initialize all native inputs, generate a10ns clock, drive on falling edges and sample after settling. Maintain independent two-way table, folded extended-memory and pipeline state solely from input history; retain unknowns before initialization. Set upstream taken/valid/branch/jump independently under hits/misses, invalid f0 and sweep; verify f1 copies, f2 override priority and OR taken truth table."
     },
     {
-      "feature_id": "F05",
+      "feature_id": "F5",
       "requirement_ids": [
-        "R-dv-058-005"
+        "R-dv-053-005"
       ],
-      "module": "video_filter_top",
-      "definition": "The threshold/Gaussian/Sobel free-running 22-bit counters increment from 0 on every edge, clear to 0 when the pre-edge value is 2500000, and sample the routed buttons, thus once every 2500001 non-reset edges. Only a sampled low-to-high transition triggers; a long press does not repeat; threshold btn0 adds 5 and btn1 subtracts 5, clamped to 0..255; simultaneous new rising transitions give increment priority, and both prev values are updated. Only sw3 routes to threshold, sw4/6 route to their respective btn0, and other routing is 0.",
+      "module": "BTBBranchPredictorBank",
+      "definition": "At every edge the f3 override flag captures the f2 override flag, and f3 prediction fields capture the pre-edge merged f2 PC/valid/branch/jump fields. f3 chooses those captured fields on its delayed override, otherwise current upstream f3 fields. f3 taken ORs current upstream f3 taken with the correspondingly delayed hit AND valid-jump injection. Reset does not directly clear these registers. Replacement metadata is also two captures: on any slot hit choose way0 if any slot hits way0, otherwise way1; on no hits choose XOR parity of captured pc[39:11] and all29-bit tags for every slot in both lookup ways. io_f3_meta bit0 exposes that choice after two captures and bits119:1 are always zero, independently of request valid and reset.",
       "interface": [
-        "clk",
-        "n_rst",
-        "sw",
-        "btn",
-        "i_vid_data",
-        "o_vid_data"
+        "clock",
+        "io_f0_pc",
+        "io_f3_meta",
+        "io_resp_f3_0_is_br",
+        "io_resp_f3_0_is_jal",
+        "io_resp_f3_0_predicted_pc_bits",
+        "io_resp_f3_0_predicted_pc_valid",
+        "io_resp_f3_0_taken",
+        "io_resp_f3_1_is_br",
+        "io_resp_f3_1_is_jal",
+        "io_resp_f3_1_predicted_pc_bits",
+        "io_resp_f3_1_predicted_pc_valid",
+        "io_resp_f3_1_taken",
+        "io_resp_f3_2_is_br",
+        "io_resp_f3_2_is_jal",
+        "io_resp_f3_2_predicted_pc_bits",
+        "io_resp_f3_2_predicted_pc_valid",
+        "io_resp_f3_2_taken",
+        "io_resp_f3_3_is_br",
+        "io_resp_f3_3_is_jal",
+        "io_resp_f3_3_predicted_pc_bits",
+        "io_resp_f3_3_predicted_pc_valid",
+        "io_resp_f3_3_taken",
+        "io_resp_in_0_f3_0_is_br",
+        "io_resp_in_0_f3_0_is_jal",
+        "io_resp_in_0_f3_0_predicted_pc_bits",
+        "io_resp_in_0_f3_0_predicted_pc_valid",
+        "io_resp_in_0_f3_0_taken",
+        "io_resp_in_0_f3_1_is_br",
+        "io_resp_in_0_f3_1_is_jal",
+        "io_resp_in_0_f3_1_predicted_pc_bits",
+        "io_resp_in_0_f3_1_predicted_pc_valid",
+        "io_resp_in_0_f3_1_taken",
+        "io_resp_in_0_f3_2_is_br",
+        "io_resp_in_0_f3_2_is_jal",
+        "io_resp_in_0_f3_2_predicted_pc_bits",
+        "io_resp_in_0_f3_2_predicted_pc_valid",
+        "io_resp_in_0_f3_2_taken",
+        "io_resp_in_0_f3_3_is_br",
+        "io_resp_in_0_f3_3_is_jal",
+        "io_resp_in_0_f3_3_predicted_pc_bits",
+        "io_resp_in_0_f3_3_predicted_pc_valid",
+        "io_resp_in_0_f3_3_taken"
       ],
-      "timing": "The count does not restart based on the button level; an unsampled release does not form a new visible low state. Data on the update edge uses the old threshold.",
-      "boundary": "Narrow pulses may be missed by sampling; top-level parameters cannot accelerate sampling; btn2/3 and btn1 for Gaussian/Sobel have no effect.",
-      "parent_id": null
+      "timing": "Drive at falling edges, update at rising edges and sample after propagation settles.",
+      "boundary": "Initialize all native inputs, generate a10ns clock, drive on falling edges and sample after settling. Maintain independent two-way table, folded extended-memory and pipeline state solely from input history; retain unknowns before initialization. Change upstream f2 and f3 on adjacent cycles to check exact f3 capture versus current bypass; check replacement on way0 hit, way1-only hit and no-hit parity, and all119 high zero metadata bits."
     },
     {
-      "feature_id": "F06",
+      "feature_id": "F6",
       "requirement_ids": [
-        "R-dv-058-006"
+        "R-dv-053-006"
       ],
-      "module": "video_filter_top",
-      "definition": "For each RGB channel, compute the weighted sum of the four corners with kc, the four edges with ke, and the center with km from the old 3x3 window, then perform integer division by D. Mode 0=(1,1,2,10), 1=(1,2,4,16), 2=(1,3,9,25). Reset to mode 1; sampled btn0 rising edges cycle through 1→2→0→1.",
+      "module": "BTBBranchPredictorBank",
+      "definition": "All native update fields are sampled every edge; delayed controls apply on the next edge. A normal update requires delayed valid and no is_mispredict_update, no is_repair_update and no btb_mispredicts bits. Target write selects only cfi_idx_bits when normal AND cfi_idx_valid AND cfi_taken. Delayed meta bit0 selects the written way; row is update PC[10:4]. Compute40-bit modular difference target-(update PC+2*cfi_idx_bits), interpret that difference signed40: offsets from-4096 through4095 inclusive are relative, all others are extended. A selected target entry stores low13 difference bits and the extended flag. Every selected extended update also writes the full target to the shared extended store using its previous captured write row, even during sweeping.",
       "interface": [
-        "clk",
-        "n_rst",
-        "sw",
-        "btn",
-        "i_vid_data",
-        "i_vid_VDE",
-        "o_vid_data"
+        "clock",
+        "io_update_bits_br_mask",
+        "io_update_bits_btb_mispredicts",
+        "io_update_bits_cfi_idx_bits",
+        "io_update_bits_cfi_idx_valid",
+        "io_update_bits_cfi_taken",
+        "io_update_bits_is_mispredict_update",
+        "io_update_bits_is_repair_update",
+        "io_update_bits_meta",
+        "io_update_bits_pc",
+        "io_update_bits_target",
+        "io_update_valid",
+        "reset"
       ],
-      "timing": "Use the pre-edge window and mode to compute the filter register value for this edge, then pass it through the text and top-level registers.",
-      "boundary": "Uninitialized window data is unspecified; VDE only gates the window, and the output registers compute on every edge.",
-      "parent_id": null
+      "timing": "Drive at falling edges, update at rising edges and sample after propagation settles.",
+      "boundary": "Initialize all native inputs, generate a10ns clock, drive on falling edges and sample after settling. Maintain independent two-way table, folded extended-memory and pipeline state solely from input history; retain unknowns before initialization. Cross every update enable/suppressor, selected-index valid/taken, both ways and all slots; target offset boundaries, single-bit masks and update bubbles must preserve unwritten entries."
     },
     {
-      "feature_id": "F07",
+      "feature_id": "F7",
       "requirement_ids": [
-        "R-dv-058-007"
+        "R-dv-053-007"
       ],
-      "module": "video_filter_top",
-      "definition": "For each channel, compute 5*p11-p01-p10-p12-p21 from the old window; clamp results below 0 to 0 and above 255 to 255, and otherwise take 8 bits.",
+      "module": "BTBBranchPredictorBank",
+      "definition": "Outside sweep, metadata slot j writes in the delayed selected way when (target-write-selected[j] OR br_mask[j]) AND (normal-update OR delayed-valid AND btb_mispredicts[j]). The new classification bit is br_mask[j]. Its29-bit tag is zero when btb_mispredicts[j] is one and delayed update PC[39:11] otherwise. Thus selective bad-slot invalidation can write zero tags even while ordinary repair/mispredict suppresses target training; the exact mask conditions still apply. Unwritten entries retain all bits. Meta bits119:1 and all other native update fields absent from these rules do not alter state.",
       "interface": [
-        "clk",
-        "n_rst",
-        "sw",
-        "i_vid_data",
-        "i_vid_VDE",
-        "o_vid_data"
+        "clock",
+        "io_update_bits_br_mask",
+        "io_update_bits_btb_mispredicts",
+        "io_update_bits_cfi_idx_bits",
+        "io_update_bits_cfi_idx_valid",
+        "io_update_bits_cfi_taken",
+        "io_update_bits_is_mispredict_update",
+        "io_update_bits_is_repair_update",
+        "io_update_bits_meta",
+        "io_update_bits_pc",
+        "io_update_valid",
+        "reset"
       ],
-      "timing": "Compute from the old window and register the result on the rising edge; the text and top level continue to retain their respective register delays.",
-      "boundary": "The signed 12-bit range is sufficient to cover legal pixels; do not treat this as unsigned underflow.",
-      "parent_id": null
+      "timing": "Drive at falling edges, update at rising edges and sample after propagation settles.",
+      "boundary": "Initialize all native inputs, generate a10ns clock, drive on falling edges and sample after settling. Maintain independent two-way table, folded extended-memory and pipeline state solely from input history; retain unknowns before initialization. Cross branch masks with each bad-slot bit under normal, repair and mispredict controls; verify selective zero tags, classification and unchanged target entries independently."
     },
     {
-      "feature_id": "F08",
+      "feature_id": "F8",
       "requirement_ids": [
-        "R-dv-058-008"
+        "R-dv-053-008"
       ],
-      "module": "video_filter_top",
-      "definition": "First compute Y. For the old grayscale window, Gx=-p00+p02-2p10+2p12-p20+p22, Gy=-p00-2p01-p02+p20+2p21+p22. Mode 0 takes abs(Gx)+abs(Gy), 1 takes abs(Gx), and 2 takes abs(Gy); all are clamped to 0..255 and replicated across RGB. Reset to mode 0; newly sampled btn0 rising edges cycle through 0→1→2→0.",
+      "module": "BTBBranchPredictorBank",
+      "definition": "A reset edge sets sweep active and index zero. Each nonreset edge seeing sweep active writes all four target entries and all four metadata entries to zero in both ways at the current sweep index, then increments the7-bit index; the edge with pre-index127 ends the sweep. While sweep is active the standard target/tag write address, enables, masks and data use this reset operation, overriding delayed training for those memories; the pre-edge sweep controls also apply on reset edges. Extended writes remain independent. Lookup and output pipelines keep advancing. Compare all native outputs, including invalid-cycle PC bits, upstream fields and replacement metadata; full-width PCs, per-slot masks and both ways remain independent.",
       "interface": [
-        "clk",
-        "n_rst",
-        "sw",
-        "btn",
-        "i_vid_data",
-        "i_vid_VDE",
-        "o_vid_data"
+        "clock",
+        "io_f0_pc",
+        "io_f0_valid",
+        "io_f3_meta",
+        "io_resp_f2_0_predicted_pc_valid",
+        "io_resp_f2_1_predicted_pc_valid",
+        "io_resp_f2_2_predicted_pc_valid",
+        "io_resp_f2_3_predicted_pc_valid",
+        "io_update_valid",
+        "reset"
       ],
-      "timing": "The window advances only when VDE is high; the filter output is computed from the old window/old mode on every edge.",
-      "boundary": "The directional signs, absolute values, and total magnitude are independent; cap the maximum at 255.",
-      "parent_id": null
-    },
-    {
-      "feature_id": "F09",
-      "requirement_ids": [
-        "R-dv-058-009"
-      ],
-      "module": "video_filter_top",
-      "definition": "Compute -2*p00-p01-p10+p11+p12+p21+2*p22+128 from the old grayscale window, clamp to 0..255, and replicate across RGB. The coefficient sum is 1; a constant window q yields min(q+128,255).",
-      "interface": [
-        "clk",
-        "n_rst",
-        "sw",
-        "i_vid_data",
-        "i_vid_VDE",
-        "o_vid_data"
-      ],
-      "timing": "On every non-reset edge, register the result from the old window before entering the common text/output path.",
-      "boundary": "Do not replace the actual formula with the source-code comment stating that flat regions are approximately 128.",
-      "parent_id": null
-    },
-    {
-      "feature_id": "F10",
-      "requirement_ids": [
-        "R-dv-058-010"
-      ],
-      "module": "video_filter_top",
-      "definition": "The two RAMs of W=384 in each window read the old mem[ptr] and write the new input to the same address on edges where VDE is high; ptr returns to 0 at W-1. lb2 writes the old lb1 output; on the same edge, p22 takes the input, p12 takes the old lb1 output, and p02 takes the old lb2 output, with each row shifting horizontally. Valid pixels u[k] correspond to p22=u[k],p21=u[k-1],p20=u[k-2],p12=u[k-W-1],p11=u[k-W-2],p10=u[k-W-3],p02=u[k-2W-2],p01=u[k-2W-3],p00=u[k-2W-4], valid only after the respective slots have been written.",
-      "interface": [
-        "clk",
-        "n_rst",
-        "i_vid_data",
-        "i_vid_hsync",
-        "i_vid_vsync",
-        "i_vid_VDE",
-        "sw",
-        "o_vid_data"
-      ],
-      "timing": "When VDE is low, the RAMs, pointers, windows, and line buffer outputs hold; hsync/vsync do not flush them. Filter outputs are computed from the old window on every edge.",
-      "boundary": "Reset clears only the pointers, lb outputs, and windows; RAM is retained. Values in initially unwritten slots are unspecified. There is no padding, clearing of horizontal shifts at line ends, or frame flush.",
-      "parent_id": null
-    },
-    {
-      "feature_id": "F11",
-      "requirement_ids": [
-        "R-dv-058-011"
-      ],
-      "module": "video_filter_top",
-      "definition": "Text x increments by 1 on edges where raw VDE is high, returns to 0 at 383, and clears to 0 when VDE is low. y clears to 0 on a raw vsync falling edge, taking priority over incrementing by 1 on a VDE falling edge, and wraps naturally at 11 bits. The box is x∈[16,383],y<48; the nine-character area contains, in order, NORMAL, GREYSCALE, NEGATIVE, THRESHOLD, GAUSSIAN, SHARPEN, SOBEL, EMBOSS, padded with spaces as needed. SCALE=5,PAD=4, tx=x-20, ty=y-4, computed with 11-bit coordinates; in_text additionally requires x/y>=4 within the box, tx<360, and ty<40; the character index is tx/40, the column within the character is (tx%40)/5, and the row is ty/5, selecting row bitmap[7-col]. Strokes are white, the remainder inside the box is black, and outside the box the selected pixel is used. The 8 rows of each character, from top to bottom, are hex bitmaps: A:3C/66/66/7E/66/66/66/00; B:7C/66/66/7C/66/66/7C/00; C:3C/66/60/60/60/66/3C/00; D:78/6C/66/66/66/6C/78/00; E:7E/60/60/7C/60/60/7E/00; G:3C/66/60/6E/66/66/3C/00; H:66/66/66/7E/66/66/66/00; I:3C/18/18/18/18/18/3C/00; L:60/60/60/60/60/60/7E/00; M:42/66/7E/5A/42/42/42/00; N:66/76/7E/6E/66/66/66/00; O:3C/66/66/66/66/66/3C/00; P:7C/66/66/7C/60/60/60/00; R:7C/66/66/7C/6C/66/66/00; S:3C/66/60/3C/06/66/3C/00; T:7E/18/18/18/18/18/18/00; U:66/66/66/66/66/66/3C/00; V:66/66/66/66/66/3C/18/00; Y:66/66/66/3C/18/18/18/00; all other characters are all 0.",
-      "interface": [
-        "clk",
-        "n_rst",
-        "sw",
-        "i_vid_data",
-        "i_vid_hsync",
-        "i_vid_vsync",
-        "i_vid_VDE",
-        "o_vid_data"
-      ],
-      "timing": "Text is registered on every edge, without VDE gating the data; coordinates and the selected pixel use pre-edge values. Synchronization controls do not pass through the text layer.",
-      "boundary": "hsync does not participate in the coordinates, and IMAGE_HEIGHT64 does not limit y either; the text is actually in the upper-right corner; low VDE does not prohibit black background box output.",
-      "parent_id": null
-    },
-    {
-      "feature_id": "F12",
-      "requirement_ids": [
-        "R-dv-058-012"
-      ],
-      "module": "video_filter_top",
-      "definition": "The independent top-level x updates according to raw VDE. When sw3=1, pre-edge x∈[191,193] has priority and outputs a white divider; otherwise, x>=192 outputs old text data, and the left side outputs the current input; when sw3=0, all output uses old text data. Controls always register the pre-edge selected controls. Outside the box in a stable mode, after edge n the raw path has data=P[n-1] while control=H[n]; single-pixel filtering has data=F(P[n-2]) while control=H[n-1].",
-      "interface": [
-        "clk",
-        "n_rst",
-        "sw",
-        "i_vid_data",
-        "i_vid_hsync",
-        "i_vid_vsync",
-        "i_vid_VDE",
-        "o_vid_data",
-        "o_vid_hsync",
-        "o_vid_vsync",
-        "o_vid_VDE"
-      ],
-      "timing": "Top-level split-screen x, overlay coordinates, and data use their respective pre-edge states; no additional output alignment is guaranteed.",
-      "boundary": "Do not assume that the left/right sides correspond to the same pixel cycle or that VDE and RGB are aligned; calculate window paths separately according to their recurrences.",
-      "parent_id": null
-    },
-    {
-      "feature_id": "F13",
-      "requirement_ids": [
-        "R-dv-058-013"
-      ],
-      "module": "video_filter_top",
-      "definition": "When the pre-edge 26-bit blink count is >=6, clear it to 0 and toggle enable; otherwise increment it by 1. The LED uses the old enable on the same edge, and reflects the toggle only on the next edge; when on, sw[1:0]=0/1/2/3 corresponds to 0001/0010/0100/1000; when off, it is 0000, the same for both filter categories.",
-      "interface": [
-        "clk",
-        "n_rst",
-        "sw",
-        "led"
-      ],
-      "timing": "The toggle interval is 7 non-reset edges, and a complete on/off cycle is 14 edges; reset clears the count, enable, and LED.",
-      "boundary": "A mode change alters the one-hot selection in real time, but must not use the new enable early.",
-      "parent_id": null
+      "timing": "Drive at falling edges, update at rising edges and sample after propagation settles.",
+      "boundary": "Initialize all native inputs, generate a10ns clock, drive on falling edges and sample after settling. Maintain independent two-way table, folded extended-memory and pipeline state solely from input history; retain unknowns before initialization. Check sweep indices0,126,127 and completion under active lookups/updates, repeat reset and preserve extended data; randomize every full-width upstream field and PC bit while comparing all valid and invalid outputs."
     }
   ]
 }

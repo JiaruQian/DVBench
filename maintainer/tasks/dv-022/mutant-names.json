@@ -1,57 +1,57 @@
 {
   "schema": "dvbench-mutant-names-v1",
-  "task_id": "dv-022",
+  "task_id": "dv-026",
   "policy": "Preserve existing m1..m10 IDs; assign remaining mutants in prior manifest order to vacant numeric IDs. RTL bytes are unchanged.",
   "variants": [
     {
       "id": "m1",
       "previous_id": "n1",
-      "tree_sha256": "ceb13f4ff310b99e2395818bbc74c9e5acde44e15d5a7fa88db9a52196b803f9"
+      "tree_sha256": "2dcb114a694f84f2d767679ea7908c2a0f1c6e3f97e3a595336c59c81b283109"
     },
     {
       "id": "m2",
       "previous_id": "m2",
-      "tree_sha256": "350b7d9529e31fe50888debb4f427d5eae7d00714a66fbc36aab37119d514ba4"
+      "tree_sha256": "d5a88c21473226b88127fe7269b6dfa1c5426293199bc54e234c5e3b661c0a1a"
     },
     {
       "id": "m3",
       "previous_id": "m3",
-      "tree_sha256": "ec9e100d8b3f70213769034c9c0a135b8bebb336b9c7b5724b16f6280523a2a7"
+      "tree_sha256": "acd21a64dc0c04e3ec8214a9271e876291d2d7bf1dcb83daf018dfd53ccff745"
     },
     {
       "id": "m4",
       "previous_id": "m4",
-      "tree_sha256": "438739399b2a0e9133dc9020ce145421ad2ab78f6db2ccf6eb7a774787405b79"
+      "tree_sha256": "501fad4cf2263827fcaa745631ab4087d4e16db464a96b23400f464000108e16"
     },
     {
       "id": "m5",
       "previous_id": "m5",
-      "tree_sha256": "9da367d959c11ace1c5bbc38d8988f38fdb854cf960856daa841bbdff1316218"
+      "tree_sha256": "de9409a6a10f7aa7c2fdcfad55b80892899dfc18dd9731839e8f97833c1c81e1"
     },
     {
       "id": "m6",
       "previous_id": "m6",
-      "tree_sha256": "f9be09596033beb0da08e9c14a1e490d20c3338d1f264f9f8452fae85714f637"
+      "tree_sha256": "edb535867a23604057f10d4d5a8e9cf5f5d0f675a2bf5a040b8b9db3c017b042"
     },
     {
       "id": "m7",
       "previous_id": "m7",
-      "tree_sha256": "e00d59990c92594ec0838314f6d4663bfbc2091b899d94bba964dee8401d32a3"
+      "tree_sha256": "d29da727ac50cac231ab7b28eb6eccbe29d8c7924af8f74cb4e3cf14cc059098"
     },
     {
       "id": "m8",
       "previous_id": "m8",
-      "tree_sha256": "fced69225f39a30b6c9148c47f2a577a9173ab8e30755d3b50cd39d406cbcc58"
+      "tree_sha256": "3be4e36ef236ea9981a8d32ffa1915b3c41bfcd6306bc6a3cd1e12c1c3630e0a"
     },
     {
       "id": "m9",
       "previous_id": "m9",
-      "tree_sha256": "e8c873d0155661e0c343e65162fde970ee7350ad59f453046f1e5683b842a59f"
+      "tree_sha256": "0df1c23d19da3c30ffcdb18984a729630ba8fa4b47073a1b03be1ccf8c7eb9fe"
     },
     {
       "id": "m10",
       "previous_id": "m10",
-      "tree_sha256": "93bc1382b402de19bf1f7ed9ce02ab8b40255b264cf8f934637c2cd7f5ae44e4"
+      "tree_sha256": "9677096bbeeb2b76af9a3a7df9a600f3a3e066f82758512db787c73d7a3319ce"
     }
   ]
 }

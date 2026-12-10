@@ -1,105 +1,74 @@
 `timescale 1ns/1ps
-module dvbench_model  (
-output logic scl,
-output logic [15:0] o_data,
-output logic s_busy,
-output logic s_done,
-output logic sda_en,
-inout wire sda,
-input logic clk,
-input logic rst_n,
-input logic [6:0] addr,
-input logic [7:0] cmd,
-input logic [7:0] data,
-input logic rd_wr,
-input logic init,
-input logic wr
+// v1 abstract rotating priority and accepted-read owner history.
+// No dependency on actual DUT outputs or implementation modules.
+module dvbench_model #(
+ parameter int unsigned N=4,SramDw=32,SramAw=12,
+ parameter ArbiterImpl="PPC", parameter bit EnMask=0
+)(
+ input clk_i,rst_ni,
+ input [N-1:0] req_i,
+ input [SramAw-1:0] req_addr_i[N],
+ input [N-1:0] req_write_i,
+ input [SramDw-1:0] req_wdata_i[N],req_wmask_i[N],
+ output logic [N-1:0] gnt_o,rsp_rvalid_o,
+ output logic [SramDw-1:0] rsp_rdata_o[N],
+ output logic [1:0] rsp_error_o[N],
+ output logic sram_req_o,
+ output logic [SramAw-1:0] sram_addr_o,
+ output logic sram_write_o,
+ output logic [SramDw-1:0] sram_wdata_o,sram_wmask_o,
+ input sram_rvalid_i,
+ input [SramDw-1:0] sram_rdata_i,
+ input [1:0] sram_rerror_i
 );
-integer segment, quarter_tick, byte_slot, bit_slot;
-logic active, acknowledge_seen;
-logic [7:0] transmitted, received;
-logic [15:0] result;
-logic serial_value, clock_value, ack_drive;
-logic [7:0] live_byte;
-wire receiving = rd_wr && byte_slot>0;
-wire more_bytes = rd_wr ? (byte_slot==0 || (byte_slot==1 && (cmd[1:0]==0 || cmd[1:0]==3))) : (byte_slot<1 || (byte_slot==1 && wr));
-wire read_response = active && rd_wr && byte_slot>0 &&
-  ((segment==2 && quarter_tick>0) || (segment==1 && byte_slot==2 && quarter_tick==0 && bit_slot==7) || (segment==3 && quarter_tick==0));
-always @(*) begin
-  live_byte=0;
-  if(active && !receiving) begin
-    if(segment==0 || (segment==1 && (byte_slot==0 || quarter_tick>0 || bit_slot!=7)) || (segment==2 && quarter_tick==0)) begin
-      case(byte_slot)
-        0: live_byte={addr,rd_wr};
-        1: live_byte=cmd;
-        2: live_byte=data;
-        default: live_byte=0;
-      endcase
-    end
+ int unsigned next_priority,pending;
+ logic warmup;
+ logic [N-1:0] owners[4];
+ int winner,payload_index,candidate;
+ logic push_owner,pop_owner;
+ always_comb begin
+  winner=-1; candidate=0;
+  for(int k=0;k<N;k++) begin
+   candidate=(next_priority+k)%N;
+   if(winner<0 && req_i[candidate]) winner=candidate;
   end
-end
-always @(posedge clk) begin
-  if(!rst_n) begin
-    active<=0; segment<=0; quarter_tick<=0; byte_slot<=0; bit_slot<=7;
-    acknowledge_seen<=0; transmitted<=0; received<=0; result<=0;
+  gnt_o='0; sram_req_o=|req_i;
+  if(winner>=0) gnt_o[winner]=1;
+  payload_index=winner;
+  if(winner<0) begin
+   if(N==1) payload_index=0;
+   else if(ArbiterImpl=="BINTREE" && (N&(N-1))==0) payload_index=N-1;
+  end
+  sram_addr_o='0;sram_write_o=0;sram_wdata_o='0;
+  sram_wmask_o=EnMask?'0:'1;
+  if(payload_index>=0) begin
+   sram_addr_o=req_addr_i[payload_index];
+   sram_write_o=req_write_i[payload_index];
+   sram_wdata_o=req_wdata_i[payload_index];
+   sram_wmask_o=EnMask?req_wmask_i[payload_index]:'1;
+  end
+  rsp_rvalid_o='0;
+  if(pending!=0 && sram_rvalid_i) rsp_rvalid_o=owners[0];
+  for(int p=0;p<N;p++) begin
+   rsp_rdata_o[p]=sram_rdata_i;rsp_error_o[p]=sram_rerror_i;
+  end
+  push_owner=winner>=0 && !sram_write_o && pending<4 && !warmup;
+  pop_owner=pending!=0 && sram_rvalid_i && !warmup;
+ end
+ always @(posedge clk_i or negedge rst_ni) begin
+  if(!rst_ni) begin
+   next_priority<=0;pending<=0;warmup<=1;
+   for(int j=0;j<4;j++) owners[j]<='0;
   end else begin
-    transmitted<=live_byte;
-    if(!active) begin
-      quarter_tick<=0;
-      if(init) begin active<=1; segment<=0; byte_slot<=0; bit_slot<=7; end
-    end else begin
-      quarter_tick<=(quarter_tick+1)%16;
-      case(segment)
-        0: if(quarter_tick==15) begin segment<=1; bit_slot<=7; end
-        1: begin
-          if(receiving) received[bit_slot]<=sda;
-          if(quarter_tick==15) begin
-            if(bit_slot==0) begin segment<=2; bit_slot<=7; acknowledge_seen<=0; end
-            else bit_slot<=bit_slot-1;
-          end
-        end
-        2: begin
-          if(receiving && quarter_tick==0) begin
-            if(byte_slot==1) result[15:8]<=received;
-            else result[7:0]<=received;
-          end
-          if(!receiving && quarter_tick>=8 && quarter_tick<12 && !sda) acknowledge_seen<=1;
-          if(quarter_tick==15 && (receiving || acknowledge_seen)) begin
-            acknowledge_seen<=0;
-            if(more_bytes) begin segment<=1; byte_slot<=byte_slot+1; end
-            else segment<=3;
-          end
-        end
-        3: if(quarter_tick==15) begin active<=0; segment<=0; end
-      endcase
-    end
+   warmup<=0;
+   if(winner>=0) next_priority<=(winner+1)%N;
+   if(pop_owner) for(int j=0;j<3;j++) owners[j]<=owners[j+1];
+   if(push_owner) owners[pending-(pop_owner?1:0)]<=gnt_o;
+   case({push_owner,pop_owner})
+    2'b10:pending<=pending+1;
+    2'b01:pending<=pending-1;
+    default:pending<=pending;
+   endcase
   end
-end
-always @(*) begin
-  clock_value=1; serial_value=1;
-  s_busy=0; s_done=0; sda_en=read_response;
-  ack_drive=(byte_slot==1 && (cmd[1:0]==0 || cmd[1:0]==3)) || (segment==1 && byte_slot==2 && quarter_tick==0);
-  if(active) begin
-    case(segment)
-      0: begin clock_value=quarter_tick<8; serial_value=quarter_tick<=4; s_busy=1; end
-      1: begin
-        clock_value=quarter_tick>=4 && quarter_tick<12;
-        s_busy=1;
-        if(!receiving) serial_value=transmitted[bit_slot];
-      end
-      2: begin
-        clock_value=quarter_tick>=4 && quarter_tick<12;
-        if(receiving) serial_value=quarter_tick==0 ? 1'bz : !ack_drive;
-      end
-      3: begin
-        s_done=quarter_tick<=5;
-        clock_value=quarter_tick>=6;
-        serial_value=quarter_tick>=9;
-      end
-    endcase
-  end
-end
-assign sda = sda_en ? !ack_drive : (serial_value ? 1'bz : serial_value);
-assign scl = clock_value ? 1'bz : 1'b0;
-assign o_data=result;
+ end
 endmodule

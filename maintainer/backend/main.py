@@ -6,7 +6,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from common import REPOSITORY, configuration, identifier, load, save
+from common import REPOSITORY, configuration, identifier, load, save, task_for_state, bind_public_result
 from engine import evaluate
 from feedback import Server, freeze, register
 from worker import Worker
@@ -87,7 +87,11 @@ def main():
         state = load(root / 'run.json')
         if state['state'] != 'FROZEN':
             raise ValueError('Freeze the run after stopping the answering agent')
-        result = execute_node(config, REPOSITORY / 'maintainer/tasks' / state['task_id'], root / 'frozen', root / 'evaluation' / arguments.node, arguments.node)
+        result = execute_node(config, task_for_state(state), root / 'frozen', root / 'evaluation' / arguments.node, arguments.node)
+    if arguments.command == 'evaluate-control':
+        result = bind_public_result(task, arguments.output.resolve(), result)
+    elif arguments.command == 'evaluate':
+        result = bind_public_result(task_for_state(state), root / 'evaluation' / arguments.node, result)
     print(json.dumps(result, ensure_ascii=False))
 
 

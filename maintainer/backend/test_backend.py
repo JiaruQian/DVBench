@@ -174,7 +174,7 @@ class BackendRegressionControls(unittest.TestCase):
     def test_judge_view_excludes_rtl_replay_and_other_rubrics(self):
         from judge import prepare_task
         with tempfile.TemporaryDirectory() as temporary:
-            view = prepare_task(ROOT / 'maintainer/tasks/dv-031', Path(temporary), 'B')
+            view = prepare_task(ROOT / 'maintainer/tasks/dv-025', Path(temporary), 'B')
             files = {path.relative_to(view).as_posix() for path in view.rglob('*') if path.is_file()}
             self.assertEqual(files, {'public/spec.md', 'tests/feature_rubric.json'})
 

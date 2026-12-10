@@ -1,4 +1,4 @@
 model/model.sv
-interface.sv
-reference_pkg.sv
+dpc_if.sv
+dpc_pkg.sv
 top.sv

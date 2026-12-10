@@ -1,274 +1,18 @@
 {
-  "task_id": "dv-022",
-  "dut_top": "reorder_queue",
+  "task_id": "dv-026",
+  "dut_top": "CLINT",
   "rtl_root": "rtl",
   "rtl_files": [
-    "common_functions.v",
-    "ram_1clk_1w_1r.v",
-    "reorder_queue.v",
-    "reorder_queue_input.v",
-    "reorder_queue_output.v"
+    "CLINT.sv",
+    "TLMonitor_35.sv",
+    "plusarg_reader.v"
+  ],
+  "rtl_sources": [
+    "CLINT.sv",
+    "TLMonitor_35.sv",
+    "plusarg_reader.v"
   ],
   "mutant_root": "mutants/{variant}",
-  "submission_top": "dvbench_top",
-  "uvm_test": "dvbench_test",
-  "reference_top": "dvbench_top",
-  "reference_test": "dvbench_test",
-  "model_contract_policy": "native-module-v1",
-  "model_interface": {
-    "ports": [
-      {
-        "name": "CLK",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "DATA",
-        "direction": "In",
-        "width": 128,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 127,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "DATA_EN",
-        "direction": "In",
-        "width": 4,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 3,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "DATA_EN_COUNT",
-        "direction": "In",
-        "width": 3,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 2,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "DONE",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "ENG_DATA",
-        "direction": "Out",
-        "width": 128,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 127,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "ERR",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "EXT_TAG",
-        "direction": "Out",
-        "width": 5,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 4,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "EXT_TAG_VALID",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "INT_TAG",
-        "direction": "In",
-        "width": 6,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 5,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "INT_TAG_VALID",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "MAIN_DATA_EN",
-        "direction": "Out",
-        "width": 36,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 35,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "MAIN_DONE",
-        "direction": "Out",
-        "width": 12,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 11,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "MAIN_ERR",
-        "direction": "Out",
-        "width": 12,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 11,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "RST",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "SG_RX_DATA_EN",
-        "direction": "Out",
-        "width": 36,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 35,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "SG_RX_DONE",
-        "direction": "Out",
-        "width": 12,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 11,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "SG_RX_ERR",
-        "direction": "Out",
-        "width": 12,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 11,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "SG_TX_DATA_EN",
-        "direction": "Out",
-        "width": 36,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 35,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "SG_TX_DONE",
-        "direction": "Out",
-        "width": 12,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 11,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "SG_TX_ERR",
-        "direction": "Out",
-        "width": 12,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 11,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "TAG",
-        "direction": "In",
-        "width": 5,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 4,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "VALID",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      }
-    ],
-    "parameters": {
-      "C_PCI_DATA_WIDTH": "9'd128",
-      "C_NUM_CHNL": "4'b1100",
-      "C_MAX_READ_REQ_BYTES": "512",
-      "C_TAG_WIDTH": "5",
-      "C_PCI_DATA_WORD": "32'd4",
-      "C_PCI_DATA_COUNT_WIDTH": "3",
-      "C_NUM_TAGS": "32",
-      "C_DW_PER_TAG": "128",
-      "C_TAG_DW_COUNT_WIDTH": "8",
-      "C_DATA_ADDR_STRIDE_WIDTH": "5",
-      "C_DATA_ADDR_WIDTH": "10"
-    },
-    "parser": "pyslang 12.1.0"
-  },
-  "coverage_scope": "dvbench_top.dut",
-  "reference_submission": "solution/reference",
   "mutants": [
     "m1",
     "m2",
@@ -281,13 +25,208 @@
     "m9",
     "m10"
   ],
-  "rtl_sources": [
-    "common_functions.v",
-    "ram_1clk_1w_1r.v",
-    "reorder_queue.v",
-    "reorder_queue_input.v",
-    "reorder_queue_output.v"
-  ],
+  "submission_top": "dvbench_top",
+  "uvm_test": "dvbench_test",
+  "model_contract_policy": "native-module-v1",
+  "parameters": {},
+  "model_interface": {
+    "ports": [
+      {
+        "name": "auto_in_a_bits_address",
+        "direction": "In",
+        "width": 26,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 25,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "auto_in_a_bits_corrupt",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "auto_in_a_bits_data",
+        "direction": "In",
+        "width": 64,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 63,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "auto_in_a_bits_mask",
+        "direction": "In",
+        "width": 8,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 7,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "auto_in_a_bits_opcode",
+        "direction": "In",
+        "width": 3,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 2,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "auto_in_a_bits_param",
+        "direction": "In",
+        "width": 3,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 2,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "auto_in_a_bits_size",
+        "direction": "In",
+        "width": 2,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 1,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "auto_in_a_bits_source",
+        "direction": "In",
+        "width": 10,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 9,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "auto_in_a_ready",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "auto_in_a_valid",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "auto_in_d_bits_data",
+        "direction": "Out",
+        "width": 64,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 63,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "auto_in_d_bits_opcode",
+        "direction": "Out",
+        "width": 3,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 2,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "auto_in_d_bits_size",
+        "direction": "Out",
+        "width": 2,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 1,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "auto_in_d_bits_source",
+        "direction": "Out",
+        "width": 10,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 9,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "auto_in_d_ready",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "auto_in_d_valid",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "auto_int_out_0",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "auto_int_out_1",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "clock",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "io_rtcTick",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "reset",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      }
+    ],
+    "parameters": {}
+  },
+  "reference_submission": "solution/reference",
   "seeds": [
     1,
     7,
@@ -297,11 +236,8 @@
   "simulation_timeout_seconds": 600,
   "mutant_simulation_timeout_seconds": 1800,
   "rtl_compile_files": [
-    "common_functions.v",
-    "ram_1clk_1w_1r.v",
-    "reorder_queue.v",
-    "reorder_queue_input.v",
-    "reorder_queue_output.v"
-  ],
-  "d_comparison_policy": "reorder_queue_native_valid_dw_v2"
+    "CLINT.sv",
+    "TLMonitor_35.sv",
+    "plusarg_reader.v"
+  ]
 }

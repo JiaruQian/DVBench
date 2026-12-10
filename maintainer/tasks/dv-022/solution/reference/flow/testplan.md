@@ -1,95 +1,145 @@
-### T01
+# testplan
 
-feature_ids: ["F01"]
+## T1
 
-requirement_ids: ["dv-022/R01"]
+test_id: T1
 
-stimulus: Apply synchronous reset and wait for pre-edge EXT_TAG_VALID; allocate 32 slots consecutively, check the full condition and that no further allocation occurs, then complete all packets and wait for slots to become available; repeat for two rounds to map all 64 routes.
+feature_ids: ["F1"]
 
-expected: When INT_TAG_VALID and pre-edge EXT_TAG_VALID are both 1 at a CLK rising edge, allocate the external slot indicated by pre-edge EXT_TAG, mapping all 6 bits of INT_TAG; external slots cycle through 0..31. The first non-reset edge after synchronous reset restores the empty-slot availability indication, and occupied slots must not be allocated again. At most 32 simultaneous in-flight allocations are allowed; subsequent reuse must wait for that slot to be cleared and for its availability indication.
+requirement_ids: ["R-dv-026-001"]
 
-checker: Independently compute the allocation/packet sequence or segmented arithmetic from input history, without reading actual DUT outputs to generate expected; sample inputs at CLK rising edges and compare after a #1 delay/NBA settling; valid payload is qualified by route/count from independent input history, not by guards determined from DUT outputs; separately cover reset synchrony between edges. Compare every valid port using four-state !==, and report UVM_ERROR for X/Z or mismatches; drain after legal stimulus ends, and report an error if the comparison count is 0.
+stimulus: Initialize all inputs to known values, generate10ns clock and drive at falling edges. At first reset rising edge write all comparison bytes to allones; keep legal native protocol inputs, aligned sizes0..3, param/corrupt0 and sources0..767. Hold valid/payload while stalled. Exercise reset sampling and legal sizes, byte lanes, sources and read/write opcodes; initialize every comparison byte before numerical comparison checks.
 
-implementation_id: CHK01
+expected: This native CLINT has one clock and synchronous active-high reset. State updates only on rising clock edges. Observe combinational outputs after propagation settles. Legal active requests outside reset use opcode 0 (PutFull), 1 (PutPartial), or 4 (Get), param zero, corrupt zero, source 0..767, address[25:16]=0x200, naturally aligned size 0..3 corresponding to 1,2,4,8 bytes, and a byte mask contained within the addressed size/lanes; Get and PutFull use every addressed byte lane. A stalled A request retains valid and payload until accepted. Protocol monitor assertions remain enabled. X/Z numerical behavior is unspecified, except the comparison-register initialization rule below.
 
-source: tb/package.sv:dvbench_scoreboard.write
+checker: Sample full actual and independent native-port model outputs2ns after each falling-edge drive; model samples state at rising edges. Use four-state !== across all outputs and require4096 comparisons; flag every mismatch. Exclude numerical unwritten comparison bytes before initialization.
 
-### T02
+implementation_id: aluexe_if.prepare+aluexe_sequence+aluexe_scoreboard
 
-feature_ids: ["F02"]
+source: tb/aluexe_if.sv;tb/aluexe_pkg.sv;model/model.sv
 
-requirement_ids: ["dv-022/R02"]
+## T2
 
-stimulus: First allocate legally; input consecutive same-tag beats and interleaved different-tag beats using low-lane count1..4, lengths 1..16 and 128 DW, with known, distinct random values for each DW; cover DONE-only, ERR-only, and simultaneous termination by both, with all idle inputs disabled.
+test_id: T2
 
-expected: Input packets only for allocated TAGs. When VALID=1, DATA_EN must specify 1..4 contiguous low-order lanes, and DATA_EN_COUNT must be the same number of DWs, with 32 bits per lane; beats with the same tag are appended in order, and interleaving different tags is allowed. Each packet has a total length of 1..128 DW and terminates exactly once on its final valid beat with DONE or ERR or both set to 1; when VALID=0 or RST=1, DATA_EN, COUNT, and DONE/ERR must all be set to 0. Do not perform duplicate allocation and send a new slot's payload on the same edge, and do not reuse a slot before completion.
+feature_ids: ["F2"]
 
-checker: Independently compute the allocation/packet sequence or segmented arithmetic from input history, without reading actual DUT outputs to generate expected; sample inputs at CLK rising edges and compare after a #1 delay/NBA settling; valid payload is qualified by route/count from independent input history, not by guards determined from DUT outputs; separately cover reset synchrony between edges. Compare every valid port using four-state !==, and report UVM_ERROR for X/Z or mismatches; drain after legal stimulus ends, and report an error if the comparison count is 0.
+requirement_ids: ["R-dv-026-002"]
 
-implementation_id: CHK02
+stimulus: Initialize all inputs to known values, generate10ns clock and drive at falling edges. At first reset rising edge write all comparison bytes to allones; keep legal native protocol inputs, aligned sizes0..3, param/corrupt0 and sources0..767. Hold valid/payload while stalled. Cross A valid and D ready including stalls, and vary opcode/source/size while invalid; compare immediate coupling and metadata.
 
-source: tb/package.sv:dvbench_scoreboard.write
+expected: auto_in_a_ready always equals auto_in_d_ready; auto_in_d_valid always equals auto_in_a_valid. No response buffer or extra cycle exists. Response source and size always copy current A source and size, including when valid is low. Response opcode is 1 precisely when current A opcode is 4 and otherwise 0. Reset does not gate these outputs. A transfer occurs when A valid and D ready are both one.
 
-### T03
+checker: Sample full actual and independent native-port model outputs2ns after each falling-edge drive; model samples state at rising edges. Use four-state !== across all outputs and require4096 comparisons; flag every mismatch. Exclude numerical unwritten comparison bytes before initialization.
 
-feature_ids: ["F03"]
+implementation_id: aluexe_if.prepare+aluexe_sequence+aluexe_scoreboard
 
-requirement_ids: ["dv-022/R03"]
+source: tb/aluexe_if.sv;tb/aluexe_pkg.sv;model/model.sv
 
-stimulus: After consecutively allocating 32 tags, complete them in reverse order 31..0, initially leaving head incomplete to confirm that no out-of-order output occurs; map 0..63 over two rounds, cover packet lengths 1..16 and 128 DW, record every final input edge and packet order, and wait at least 2000 edges to drain.
+## T3
 
-expected: Output completed packets in allocation order starting from external tag0; a later tag that completes first is still blocked by an incomplete head packet. The output has no backpressure, with low-order DWs output first, at most 4 DW per beat, and the remaining 1..4 DW on the final beat. The low 4 bits of the mapped route are the channel, and groups 0/1/2 correspond to MAIN/SG_RX/SG_TX respectively; only route0..11, 16..27, and 32..43 map to exposed count vectors; other 6-bit routes are legal but have no exposed routing activity. ENG_DATA is defined only in the low 32*count bits for the corresponding count. If the head packet's final input edge is n, an idle output engine outputs no earlier than edge n+10; the first beat of a subsequent completed packet is no earlier than its own n+10, and no earlier than 2 edges after the previous packet's final beat (if the previous packet is no more than 4 DW) or 1 edge after it (if the previous packet exceeds 4 DW); output is continuous on every edge within a packet.
+test_id: T3
 
-checker: Independently compute the allocation/packet sequence or segmented arithmetic from input history, without reading actual DUT outputs to generate expected; sample inputs at CLK rising edges and compare after a #1 delay/NBA settling; valid payload is qualified by route/count from independent input history, not by guards determined from DUT outputs; separately cover reset synchrony between edges. Compare every valid port using four-state !==, and report UVM_ERROR for X/Z or mismatches; drain after legal stimulus ends, and report an error if the comparison count is 0.
+feature_ids: ["F3"]
 
-implementation_id: CHK03
+requirement_ids: ["R-dv-026-003"]
 
-source: tb/package.sv:dvbench_scoreboard.write
+stimulus: Initialize all inputs to known values, generate10ns clock and drive at falling edges. At first reset rising edge write all comparison bytes to allones; keep legal native protocol inputs, aligned sizes0..3, param/corrupt0 and sources0..767. Hold valid/payload while stalled. Read each register and neighboring unmapped locations including0xc000; vary size and low address bits legally and compare full unshifted data.
 
-### T04
+expected: Decode using only address[15:0] rounded down to an eight-byte boundary. Offsets 0x0000..0x0007 read the software interrupt as a zero-extended bit; 0x4000..0x4007 read the 64-bit comparison register; 0xbff8..0xbfff read the 64-bit timer. All other offsets read zero, including the entire 0xc000..0xffff region. D data reflects this decode unconditionally, even on writes, invalid cycles and reset. It is not shifted or masked according to size or address low bits.
 
-feature_ids: ["F04"]
+checker: Sample full actual and independent native-port model outputs2ns after each falling-edge drive; model samples state at rising edges. Use four-state !== across all outputs and require4096 comparisons; flag every mismatch. Exclude numerical unwritten comparison bytes before initialization.
 
-requirement_ids: ["dv-022/R04"]
+implementation_id: aluexe_if.prepare+aluexe_sequence+aluexe_scoreboard
 
-stimulus: Allocate, fill, and terminate 32 slots, and check each packet's final beat using a mix of visible/invisible routes and the three termination combinations; after output and clearing make slots available, allocate all 32 slots again to confirm wraparound and isolation from old data.
+source: tb/aluexe_if.sv;tb/aluexe_pkg.sv;model/model.sv
 
-expected: On the final beat, DONE for the corresponding route equals the final input DONE OR ERR, and ERR equals the final ERR; controls are 0 on non-final beats and inactive beats, subject to the initial routing exception in R06. Packets are cleared after ordered output, and cleared slots may be reallocated when EXT_TAG_VALID permits; all 32 slots may wrap around for multiple rounds. Invisible routes likewise consume and clear their packets and must not block subsequent visible routes.
+## T4
 
-checker: Independently compute the allocation/packet sequence or segmented arithmetic from input history, without reading actual DUT outputs to generate expected; sample inputs at CLK rising edges and compare after a #1 delay/NBA settling; valid payload is qualified by route/count from independent input history, not by guards determined from DUT outputs; separately cover reset synchrony between edges. Compare every valid port using four-state !==, and report UVM_ERROR for X/Z or mismatches; drain after legal stimulus ends, and report an error if the comparison count is 0.
+test_id: T4
 
-implementation_id: CHK04
+feature_ids: ["F4"]
 
-source: tb/package.sv:dvbench_scoreboard.write
+requirement_ids: ["R-dv-026-004"]
 
-### T05
+stimulus: Initialize all inputs to known values, generate10ns clock and drive at falling edges. At first reset rising edge write all comparison bytes to allones; keep legal native protocol inputs, aligned sizes0..3, param/corrupt0 and sources0..767. Hold valid/payload while stalled. Write software interrupt values0/1, exercise mask0 selected/unselected and reset/write overlap; observe both interrupt and readback.
 
-feature_ids: ["F05"]
+expected: Reset sets the software interrupt state to zero, overriding writes. Otherwise an accepted non-Get transfer to offsets0x0000..0x0007 updates it from A data bit0 only when A mask bit0 is one. All other input data bits and mask bits have no effect on this state. auto_int_out_0 always equals this state.
 
-requirement_ids: ["dv-022/R05"]
+checker: Sample full actual and independent native-port model outputs2ns after each falling-edge drive; model samples state at rising edges. Use four-state !== across all outputs and require4096 comparisons; flag every mismatch. Exclude numerical unwritten comparison bytes before initialization.
 
-stimulus: First establish in-flight allocations/partial payload/completed packets, keep all inputs disabled, then assert RST across a CLK edge and reallocate new packets; also apply an RST pulse that does not span an edge to check synchrony.
+implementation_id: aluexe_if.prepare+aluexe_sequence+aluexe_scoreboard
 
-expected: RST is active-high and synchronous; only when asserted across a CLK rising edge does it clear the allocator, occupancy, and finished state, set EXT_TAG and EXT_TAG_VALID to 0, and set output route count/DONE/ERR to 0; RAM data is not cleared. An RST pulse between edges that does not span a rising edge does not immediately clear state. Reset discards previous packets; new payload must be written after reallocation, without relying on old RAM values.
+source: tb/aluexe_if.sv;tb/aluexe_pkg.sv;model/model.sv
 
-checker: Independently compute the allocation/packet sequence or segmented arithmetic from input history, without reading actual DUT outputs to generate expected; sample inputs at CLK rising edges and compare after a #1 delay/NBA settling; valid payload is qualified by route/count from independent input history, not by guards determined from DUT outputs; separately cover reset synchrony between edges. Compare every valid port using four-state !==, and report UVM_ERROR for X/Z or mismatches; drain after legal stimulus ends, and report an error if the comparison count is 0.
+## T5
 
-implementation_id: CHK05
+test_id: T5
 
-source: tb/package.sv:dvbench_scoreboard.write
+feature_ids: ["F5"]
 
-### T06
+requirement_ids: ["R-dv-026-005"]
 
-feature_ids: ["F06"]
+stimulus: Initialize all inputs to known values, generate10ns clock and drive at falling edges. At first reset rising edge write all comparison bytes to allones; keep legal native protocol inputs, aligned sizes0..3, param/corrupt0 and sources0..767. Hold valid/payload while stalled. Cross every byte mask with rtcTick, timer write/nonwrite and reset; test low/high bytes, zero mask, carry,64-bit wrap and tick suppression.
 
-requirement_ids: ["dv-022/R06"]
+expected: Reset sets the 64-bit timer to zero and overrides writes and io_rtcTick. Otherwise an accepted non-Get transfer to offsets0xbff8..0xbfff with any asserted mask byte updates each selected byte from the same byte lane of A data, preserving unselected bytes; any such write overrides ticking for the entire timer. If no timer byte is written and io_rtcTick is one, increment by exactly one modulo 2^64. A zero-mask write does not suppress the tick. Other writes and reads do not suppress ticking.
 
-stimulus: After synchronous reset, observe the undefined idle fields before the first activity; complete a legal visible-route packet, then observe activity and at least eight idle edges, checking valid fields and subsequent idle controls.
+checker: Sample full actual and independent native-port model outputs2ns after each falling-edge drive; model samples state at rising edges. Use four-state !== across all outputs and require4096 comparisons; flag every mismatch. Exclude numerical unwritten comparison bytes before initialization.
 
-expected: Post-edge controls are 0 after reset, but non-reset idle route count, DONE, ERR and ENG_DATA before the first output-ready packet may be uninitialized and must not be required to be 0. After the first packet establishes the route, count/DONE/ERR return to 0 on every inactive output edge; on active edges, exposed route/count, DONE/ERR, and valid DWs must be checked, and X/Z must not be masked during the active window.
+implementation_id: aluexe_if.prepare+aluexe_sequence+aluexe_scoreboard
 
-checker: Independently compute the allocation/packet sequence or segmented arithmetic from input history, without reading actual DUT outputs to generate expected; sample inputs at CLK rising edges and compare after a #1 delay/NBA settling; valid payload is qualified by route/count from independent input history, not by guards determined from DUT outputs; separately cover reset synchrony between edges. Compare every valid port using four-state !==, and report UVM_ERROR for X/Z or mismatches; drain after legal stimulus ends, and report an error if the comparison count is 0.
+source: tb/aluexe_if.sv;tb/aluexe_pkg.sv;model/model.sv
 
-implementation_id: CHK06
+## T6
 
-source: tb/package.sv:dvbench_scoreboard.write
+test_id: T6
+
+feature_ids: ["F6"]
+
+requirement_ids: ["R-dv-026-006"]
+
+stimulus: Initialize all inputs to known values, generate10ns clock and drive at falling edges. At first reset rising edge write all comparison bytes to allones; keep legal native protocol inputs, aligned sizes0..3, param/corrupt0 and sources0..767. Hold valid/payload while stalled. Initialize comparison in reset, alter single byte lanes, then reset again without writing and verify preservation; initialize all bytes before judging values.
+
+expected: The 64-bit comparison register has no reset initialization. An accepted non-Get transfer to offsets0x4000..0x4007 writes selected byte lanes from A data and preserves other lanes, even while reset is high. A reset without such a write leaves its previous contents unchanged. Before initialization its unwritten bytes are unspecified; initialize every byte through legal writes before checking numerical comparison-register read data or timer interrupt. There is no other update source.
+
+checker: Sample full actual and independent native-port model outputs2ns after each falling-edge drive; model samples state at rising edges. Use four-state !== across all outputs and require4096 comparisons; flag every mismatch. Exclude numerical unwritten comparison bytes before initialization.
+
+implementation_id: aluexe_if.prepare+aluexe_sequence+aluexe_scoreboard
+
+source: tb/aluexe_if.sv;tb/aluexe_pkg.sv;model/model.sv
+
+## T7
+
+test_id: T7
+
+feature_ids: ["F7"]
+
+requirement_ids: ["R-dv-026-007"]
+
+stimulus: Initialize all inputs to known values, generate10ns clock and drive at falling edges. At first reset rising edge write all comparison bytes to allones; keep legal native protocol inputs, aligned sizes0..3, param/corrupt0 and sources0..767. Hold valid/payload while stalled. Set timer below/equal/above threshold, maximum and zero, then tick across equality and wrap; compare timer interrupt without bus gating.
+
+expected: auto_int_out_1 is the unsigned comparison timer>=comparison_register with equality included. It is combinational, independent of bus valid/ready, and not explicitly gated by reset. After initializing the comparison register, compare it against timer state including byte writes, tick transitions, equality, maximum values and wraparound.
+
+checker: Sample full actual and independent native-port model outputs2ns after each falling-edge drive; model samples state at rising edges. Use four-state !== across all outputs and require4096 comparisons; flag every mismatch. Exclude numerical unwritten comparison bytes before initialization.
+
+implementation_id: aluexe_if.prepare+aluexe_sequence+aluexe_scoreboard
+
+source: tb/aluexe_if.sv;tb/aluexe_pkg.sv;model/model.sv
+
+## T8
+
+test_id: T8
+
+feature_ids: ["F8"]
+
+requirement_ids: ["R-dv-026-008"]
+
+stimulus: Initialize all inputs to known values, generate10ns clock and drive at falling edges. At first reset rising edge write all comparison bytes to allones; keep legal native protocol inputs, aligned sizes0..3, param/corrupt0 and sources0..767. Hold valid/payload while stalled. Hold a legal write under backpressure, tick while stalled, accept later, and exercise invalid and unmapped write cycles without state changes.
+
+expected: When A valid=0 or D ready=0, no bus write occurs, even though D valid and data remain combinationally visible. io_rtcTick may still increment the timer. All write decisions use current acceptance and opcode!=4; legal PutFull and PutPartial have the same masked state-update rules. The timer, comparison and software interrupt retain independent state; writes to unmapped addresses change none of them, while ticking remains active.
+
+checker: Sample full actual and independent native-port model outputs2ns after each falling-edge drive; model samples state at rising edges. Use four-state !== across all outputs and require4096 comparisons; flag every mismatch. Exclude numerical unwritten comparison bytes before initialization.
+
+implementation_id: aluexe_if.prepare+aluexe_sequence+aluexe_scoreboard
+
+source: tb/aluexe_if.sv;tb/aluexe_pkg.sv;model/model.sv

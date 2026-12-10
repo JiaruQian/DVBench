@@ -1,37 +1,49 @@
 {
   "ports": [
     {
-      "name": "CLK",
+      "name": "auto_in_a_bits_address",
+      "direction": "In",
+      "width": 26,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 25,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "name": "auto_in_a_bits_corrupt",
       "direction": "In",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "DATA",
+      "name": "auto_in_a_bits_data",
       "direction": "In",
-      "width": 128,
+      "width": 64,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 127,
+          "left": 63,
           "right": 0
         }
       ]
     },
     {
-      "name": "DATA_EN",
+      "name": "auto_in_a_bits_mask",
       "direction": "In",
-      "width": 4,
+      "width": 8,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 3,
+          "left": 7,
           "right": 0
         }
       ]
     },
     {
-      "name": "DATA_EN_COUNT",
+      "name": "auto_in_a_bits_opcode",
       "direction": "In",
       "width": 3,
       "dimensions": [
@@ -43,210 +55,143 @@
       ]
     },
     {
-      "name": "DONE",
+      "name": "auto_in_a_bits_param",
+      "direction": "In",
+      "width": 3,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 2,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "name": "auto_in_a_bits_size",
+      "direction": "In",
+      "width": 2,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 1,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "name": "auto_in_a_bits_source",
+      "direction": "In",
+      "width": 10,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 9,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "name": "auto_in_a_ready",
+      "direction": "Out",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "auto_in_a_valid",
       "direction": "In",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "ENG_DATA",
+      "name": "auto_in_d_bits_data",
       "direction": "Out",
-      "width": 128,
+      "width": 64,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 127,
+          "left": 63,
           "right": 0
         }
       ]
     },
     {
-      "name": "ERR",
+      "name": "auto_in_d_bits_opcode",
+      "direction": "Out",
+      "width": 3,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 2,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "name": "auto_in_d_bits_size",
+      "direction": "Out",
+      "width": 2,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 1,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "name": "auto_in_d_bits_source",
+      "direction": "Out",
+      "width": 10,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 9,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "name": "auto_in_d_ready",
       "direction": "In",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "EXT_TAG",
-      "direction": "Out",
-      "width": 5,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 4,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "EXT_TAG_VALID",
+      "name": "auto_in_d_valid",
       "direction": "Out",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "INT_TAG",
-      "direction": "In",
-      "width": 6,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 5,
-          "right": 0
-        }
-      ]
+      "name": "auto_int_out_0",
+      "direction": "Out",
+      "width": 1,
+      "dimensions": []
     },
     {
-      "name": "INT_TAG_VALID",
+      "name": "auto_int_out_1",
+      "direction": "Out",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "clock",
       "direction": "In",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "MAIN_DATA_EN",
-      "direction": "Out",
-      "width": 36,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 35,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "MAIN_DONE",
-      "direction": "Out",
-      "width": 12,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 11,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "MAIN_ERR",
-      "direction": "Out",
-      "width": 12,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 11,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "RST",
+      "name": "io_rtcTick",
       "direction": "In",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "SG_RX_DATA_EN",
-      "direction": "Out",
-      "width": 36,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 35,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "SG_RX_DONE",
-      "direction": "Out",
-      "width": 12,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 11,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "SG_RX_ERR",
-      "direction": "Out",
-      "width": 12,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 11,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "SG_TX_DATA_EN",
-      "direction": "Out",
-      "width": 36,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 35,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "SG_TX_DONE",
-      "direction": "Out",
-      "width": 12,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 11,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "SG_TX_ERR",
-      "direction": "Out",
-      "width": 12,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 11,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "TAG",
-      "direction": "In",
-      "width": 5,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 4,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "VALID",
+      "name": "reset",
       "direction": "In",
       "width": 1,
       "dimensions": []
     }
   ],
-  "parameters": {
-    "C_PCI_DATA_WIDTH": "9'd128",
-    "C_NUM_CHNL": "4'b1100",
-    "C_MAX_READ_REQ_BYTES": "512",
-    "C_TAG_WIDTH": "5",
-    "C_PCI_DATA_WORD": "32'd4",
-    "C_PCI_DATA_COUNT_WIDTH": "3",
-    "C_NUM_TAGS": "32",
-    "C_DW_PER_TAG": "128",
-    "C_TAG_DW_COUNT_WIDTH": "8",
-    "C_DATA_ADDR_STRIDE_WIDTH": "5",
-    "C_DATA_ADDR_WIDTH": "10"
-  },
-  "parser": "pyslang 12.1.0"
+  "parameters": {}
 }

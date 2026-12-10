@@ -1,116 +1,116 @@
 {
   "tests": [
     {
-      "test_id": "T1",
+      "test_id": "T-001",
       "feature_ids": [
-        "F1"
+        "F-001"
       ],
       "requirement_ids": [
-        "R-bb12edf1-001"
+        "R-dv-020-001"
       ],
-      "stimulus": "For the four op values and mod=0/1, use pairwise combinations of these 18 classes of numbers: positive and negative zero, positive and negative one, two, minimum normal/subnormal, maximum subnormal, maximum positive and negative finite values, positive and negative infinity, qNaN/sNaN, 1+ulp, positive and negative half-ulp, and min-normal+ulp; additionally, use 100 sets of random 32-bit operands per combination. Includes ADD ignoring A and MUL ignoring C.",
-      "expected": "Compute exact multiply-add on an arbitrary-precision signed integer lattice, then round once, predicting according to the input opcode and mod.",
-      "checker": "Input history drives an independent exact mathematical model; in the combinational settling windows 1ns after driving on the falling edge and 1ns after the rising edge, perform four-state comparisons of control, extension, and data/sidebands for which valid is asserted, reporting UVM_ERROR on mismatches. Target event counts are nonzero, and the fixed history is completed; actual outputs are not used to backfill predictions.",
-      "implementation_id": "V1",
-      "source": "stimulus.svh:history; pins_pkg.sv:pin_monitor.run_phase/pin_scoreboard.write; model/model.sv:mathematical_fma"
+      "stimulus": "First complete initialization and enqueue requests.; Separately apply reset between edges, hold it across edges, and apply reset with outstanding read/write items; resend after deassertion.",
+      "expected": "Cancel only in-flight transactions internal to the controller; asynchronous ports reset immediately, followed by full initialization.",
+      "checker": "Generate expectations using an independent transaction queue/event calendar; perform four-state comparisons of valid outputs, comparing both write drive and undriven Z; report UVM_ERROR on a mismatch and require transactions to drain. Actual sampling window for this test: assertion between edges takes effect immediately; full initialization is performed again after deassertion.",
+      "implementation_id": "V-001",
+      "source": "reference_pkg.sv:reference_sequence.body;reference_scoreboard.write;reference_checker.write"
     },
     {
-      "test_id": "T2",
+      "test_id": "T-002",
       "feature_ids": [
-        "F2"
+        "F-002"
       ],
       "requirement_ids": [
-        "R-bb12edf1-002"
+        "R-dv-020-002"
       ],
-      "stimulus": "Cross all six rm values with four op values and mod; use 1+ulp, positive and negative 2^-24 added to one, positive and negative zero and opposite-sign cancellation, maximum finite values, and random values, covering midpoints, below and above midpoints, even and odd last bits, signs, and carries.",
-      "expected": "The guard/sticky bits and lowest retained bit of the independent exact lattice determine the six rounding modes; opposite-sign exact zero is negative only for rm=2, and same-sign zeros retain their sign.",
-      "checker": "Input history drives an independent exact mathematical model; in the combinational settling windows 1ns after driving on the falling edge and 1ns after the rising edge, perform four-state comparisons of control, extension, and data/sidebands for which valid is asserted, reporting UVM_ERROR on mismatches. Target event counts are nonzero, and the fixed history is completed; actual outputs are not used to backfill predictions.",
-      "implementation_id": "V2",
-      "source": "stimulus.svh:history; pins_pkg.sv:pin_monitor.run_phase/pin_scoreboard.write; model/model.sv:mathematical_fma"
+      "stimulus": "Reset deasserted, operations inactive.; During initialization, enqueue continuously until both entries are full, hold the third item until fullness clears, and cover dequeue on the same edge while full; separately toggle az_cs and exercise both operations.",
+      "expected": "An independent two-entry queue processes items in first-in, first-out order, with write priority and no loss or duplication of accepted items.",
+      "checker": "Generate expectations using an independent transaction queue/event calendar; perform four-state comparisons of valid outputs, comparing both write drive and undriven Z; report UVM_ERROR on a mismatch and require transactions to drain. Actual sampling window for this test: acceptance is determined by the full flag before the edge; enqueueing does not mean SDRAM completion, and there is no empty-queue combinational bypass.",
+      "implementation_id": "V-002",
+      "source": "reference_pkg.sv:reference_sequence.body;reference_scoreboard.write;reference_checker.write"
     },
     {
-      "test_id": "T3",
+      "test_id": "T-003",
       "feature_ids": [
-        "F3"
+        "F-003"
       ],
       "requirement_ids": [
-        "R-bb12edf1-003"
+        "R-dv-020-003"
       ],
-      "stimulus": "Drive normal, subnormal, positive and negative zero, positive and negative inf, qNaN, and sNaN individually; random boxed values cover 0..7, including unboxed finite/inf/sNaN bit patterns; also set A for ADD and C for MUL to exceptional values and unboxed states.",
-      "expected": "Classify independently according to the used operands and boxed states; unboxed operands are treated as qNaN, and ignored operands do not produce exceptions.",
-      "checker": "Input history drives an independent exact mathematical model; in the combinational settling windows 1ns after driving on the falling edge and 1ns after the rising edge, perform four-state comparisons of control, extension, and data/sidebands for which valid is asserted, reporting UVM_ERROR on mismatches. Target event counts are nonzero, and the fixed history is completed; actual outputs are not used to backfill predictions.",
-      "implementation_id": "V3",
-      "source": "stimulus.svh:history; pins_pkg.sv:pin_monitor.run_phase/pin_scoreboard.write; model/model.sv:mathematical_fma"
+      "stimulus": "Complete natural initialization, with space available in the queue.; Enqueue reads and writes one by one across bank/row/column boundaries, and apply all four write masks.",
+      "expected": "Independently split the address arithmetically; commands correspond to the row, column, bank, and mask, without making determinations based on DUT internal signals.",
+      "checker": "Generate expectations using an independent transaction queue/event calendar; perform four-state comparisons of valid outputs, comparing both write drive and undriven Z; report UVM_ERROR on a mismatch and require transactions to drain. Actual sampling window for this test: command/address/mask take effect as registered values after the source rising edge; sample at least 1ns later.",
+      "implementation_id": "V-003",
+      "source": "reference_pkg.sv:reference_sequence.body;reference_scoreboard.write;reference_checker.write"
     },
     {
-      "test_id": "T4",
+      "test_id": "T-004",
       "feature_ids": [
-        "F4"
+        "F-004"
       ],
       "requirement_ids": [
-        "R-bb12edf1-004"
+        "R-dv-020-004"
       ],
-      "stimulus": "Cross six rm values, four op values, and mod with inf, zero, qNaN, and sNaN boundaries; includes inf*0+qNaN, 0*inf+sNaN, and addition of infinities with opposite and same effective signs.",
-      "expected": "After independent classification, check inf*zero first, then NaN, then infinity; NaN is 0x7fc00000, NV follows the priority, and the other flags are 0.",
-      "checker": "Input history drives an independent exact mathematical model; in the combinational settling windows 1ns after driving on the falling edge and 1ns after the rising edge, perform four-state comparisons of control, extension, and data/sidebands for which valid is asserted, reporting UVM_ERROR on mismatches. Target event counts are nonzero, and the fixed history is completed; actual outputs are not used to backfill predictions.",
-      "implementation_id": "V4",
-      "source": "stimulus.svh:history; pins_pkg.sv:pin_monitor.run_phase/pin_scoreboard.write; model/model.sv:mathematical_fma"
+      "stimulus": "Asynchronous reset, with operations inactive or at most both entries enqueued to full.; After deassertion, run for at least 5020 edges in full, recording PRE, two REFs, MRS, and the earliest main scheduling time.",
+      "expected": "An independent edge-count calendar predicts all initialization commands and the MRS address.",
+      "checker": "Generate expectations using an independent transaction queue/event calendar; perform four-state comparisons of valid outputs, comparing both write drive and undriven Z; report UVM_ERROR on a mismatch and require transactions to drain. Actual sampling window for this test: count edge 1 as the first rising edge after reset_n is deasserted; commands are the values after the corresponding edge. During initialization, the address changes to fff on the first edge; MRS030 lasts only one command cycle, followed by fff.",
+      "implementation_id": "V-004",
+      "source": "reference_pkg.sv:reference_sequence.body;reference_scoreboard.write;reference_checker.write"
     },
     {
-      "test_id": "T5",
+      "test_id": "T-005",
       "feature_ids": [
-        "F5"
+        "F-005"
       ],
       "requirement_ids": [
-        "R-bb12edf1-005"
+        "R-dv-020-005"
       ],
-      "stimulus": "Cross maximum positive and negative finite values multiplied by two, minimum normal, minimum/maximum subnormal, and min-normal+ulp with six rm values; includes exact subnormal, inexact tiny, and boundaries for rounding to the minimum normal, such as max-subnormal*(-2^-24)+min-normal.",
-      "expected": "Independently predict the value and OF/NX using an exact lattice, and tiny using rounding with unbounded exponent precision; do not determine UF solely from the final exponent.",
-      "checker": "Input history drives an independent exact mathematical model; in the combinational settling windows 1ns after driving on the falling edge and 1ns after the rising edge, perform four-state comparisons of control, extension, and data/sidebands for which valid is asserted, reporting UVM_ERROR on mismatches. Target event counts are nonzero, and the fixed history is completed; actual outputs are not used to backfill predictions.",
-      "implementation_id": "V5",
-      "source": "stimulus.svh:history; pins_pkg.sv:pin_monitor.run_phase/pin_scoreboard.write; model/model.sv:mathematical_fma"
+      "stimulus": "Complete initialization, holding legal requests until accepted.; Perform consecutive column writes/reads in the same row and direction, insert gaps, and drain the queue tail; use distinct write data to distinguish active/the next item.",
+      "expected": "An independent queue and command schedule predict ACT→NOP→column, per-item data and addresses, and no duplicated tail item.",
+      "checker": "Generate expectations using an independent transaction queue/event calendar; perform four-state comparisons of valid outputs, comparing both write drive and undriven Z; report UVM_ERROR on a mismatch and require transactions to drain. Actual sampling window for this test: the interval from enqueue to fetch is affected by initialization, the queue, refresh, and the preceding item, with no fixed total latency; use the main fetch edge or an observable ACT as the timing anchor.",
+      "implementation_id": "V-005",
+      "source": "reference_pkg.sv:reference_sequence.body;reference_scoreboard.write;reference_checker.write"
     },
     {
-      "test_id": "T6",
+      "test_id": "T-006",
       "feature_ids": [
-        "F6"
+        "F-006"
       ],
       "requirement_ids": [
-        "R-bb12edf1-006"
+        "R-dv-020-006"
       ],
-      "stimulus": "Toggle in_valid/out_ready through 00/01/10/11, drive on the falling edge and hold across the rising edge; check 1ns after driving and 1ns after the rising edge, including valid data with valid=1 ready=0 and control with valid=0.",
-      "expected": "Predict ready=out_ready, valid=busy=in_valid, and extension=1 directly from the inputs; for valid=1, compare independently computed numerical values and sidebands; for valid=0, compare only control and extension.",
-      "checker": "Input history drives an independent exact mathematical model; in the combinational settling windows 1ns after driving on the falling edge and 1ns after the rising edge, perform four-state comparisons of control, extension, and data/sidebands for which valid is asserted, reporting UVM_ERROR on mismatches. Target event counts are nonzero, and the fixed history is completed; actual outputs are not used to backfill predictions.",
-      "implementation_id": "V6",
-      "source": "stimulus.svh:history; pins_pkg.sv:pin_monitor.run_phase/pin_scoreboard.write; model/model.sv:mathematical_fma"
+      "stimulus": "Establish an open row with the first transaction and wait for draining.; Hit the same row after idle, then change direction/bank/row, comparing the full command sequence and column transactions.",
+      "expected": "Matching continuation omits ACT; a mismatch requires PRE before ACT, without losing queued items.",
+      "checker": "Generate expectations using an independent transaction queue/event calendar; perform four-state comparisons of valid outputs, comparing both write drive and undriven Z; report UVM_ERROR on a mismatch and require transactions to drain. Actual sampling window for this test: an empty queue does not precharge on its own; a new matching request accesses the column on the next edge after being fetched.",
+      "implementation_id": "V-006",
+      "source": "reference_pkg.sv:reference_sequence.body;reference_scoreboard.write;reference_checker.write"
     },
     {
-      "test_id": "T7",
+      "test_id": "T-007",
       "feature_ids": [
-        "F7"
+        "F-007"
       ],
       "requirement_ids": [
-        "R-bb12edf1-007"
+        "R-dv-020-007"
       ],
-      "stimulus": "First hold reset low for two cycles and then release it; cross one-bit tag/mask/aux, valid, flush, reg_ena, and ready; additionally, hold reset low with valid requests and generate reset transitions between edges to check the stateless combinational relationships.",
-      "expected": "With valid=1, sidebands pass through unchanged, including mask=0; control and extension still satisfy the zero-stage pipeline relationships under any rst/flush/reg_ena.",
-      "checker": "Input history drives an independent exact mathematical model; in the combinational settling windows 1ns after driving on the falling edge and 1ns after the rising edge, perform four-state comparisons of control, extension, and data/sidebands for which valid is asserted, reporting UVM_ERROR on mismatches. Target event counts are nonzero, and the fixed history is completed; actual outputs are not used to backfill predictions.",
-      "implementation_id": "V7",
-      "source": "stimulus.svh:history; pins_pkg.sv:pin_monitor.run_phase/pin_scoreboard.write; model/model.sv:mathematical_fma"
+      "stimulus": "Complete initialization; the external port fixture provides independent known read data.; Drive distinct read-return data, cover consecutive and intermittent READs, and apply asynchronous reset within the pipeline.",
+      "expected": "An independent READ event queue delays by 4 edges, without using DUT za_valid/data as the expectation.",
+      "checker": "Generate expectations using an independent transaction queue/event calendar; perform four-state comparisons of valid outputs, comparing both write drive and undriven Z; report UVM_ERROR on a mismatch and require transactions to drain. Actual sampling window for this test: the external read value on DQ must be stable before the sampling edge and must not conflict with the controller's write drive; compare the response 1ns after the edge.",
+      "implementation_id": "V-007",
+      "source": "reference_pkg.sv:reference_sequence.body;reference_scoreboard.write;reference_checker.write"
     },
     {
-      "test_id": "T8",
+      "test_id": "T-008",
       "feature_ids": [
-        "F8"
+        "F-008"
       ],
       "requirement_ids": [
-        "R-bb12edf1-008"
+        "R-dv-020-008"
       ],
-      "stimulus": "Initialize both configurations with reset; drive combinations of 18 boundary classes and random operands across four op values, mod, and six rm values, using 4-bit tag and 2-bit aux to exercise nonzero upper bits; feed both stages every cycle, inserting 8 cycles of backpressure, bubbles, flush with valid transactions in flight, asynchronous reset between edges, and recovery; cover 0/1 separately for each of the two external reg_ena bits. Explicitly drive FMA near the minimum normal and change external rm while a transaction is in flight to distinguish the saved rm from the live boundary behavior of UF.",
-      "expected": "An independent two-stage elastic queue based on input history predicts valid/ready/busy and metadata; arithmetic uses the same exact model; reset/flush invalidate stored valid bits; detect the live-rm UF boundary exposed by the source RTL. When the encoding is the minimum normal and NX=1, for a distance strictly between 1/4 and 1/2 subnormal steps, UF is determined by whether the live external rm is RNE/RMM; when the distance is >=1/2, UF=1, and when it is <=1/4, UF=0; other results follow the saved rm.",
-      "checker": "Predict the elastic two-stage registers and exact arithmetic from input history, perform four-state comparisons of valid data and control, and report UVM_ERROR on mismatches; event counts for backpressure, flush, reset, wide sidebands, and the UF boundary must be nonzero.",
-      "implementation_id": "V8",
-      "source": "profiles/original_pipe2/stimulus.svh:history; profiles/original_pipe2/pins_pkg.sv:pin_monitor.run_phase/pin_scoreboard.write; model/model.sv"
+      "stimulus": "Run naturally beyond 5783 edges, and keep the queue continuously supplied with requests in the same direction and row near expiry.; Naturally cross refresh while idle, in a read stream, in a write stream, and while retaining a row, separately; hold source requests, then drain.",
+      "expected": "Use an independent periodic calendar and pending service requests to check PRE/REF and wait lengths, with all accepted items resuming in order.",
+      "checker": "Generate expectations using an independent transaction queue/event calendar; perform four-state comparisons of valid outputs, comparing both write drive and undriven Z; report UVM_ERROR on a mismatch and require transactions to drain. Actual sampling window for this test: request is registered on the expiry edge and seen by control on the next edge; servicing reads the old ack, and request/ack must not be cleared on the same edge.",
+      "implementation_id": "V-008",
+      "source": "reference_pkg.sv:reference_sequence.body;reference_scoreboard.write;reference_checker.write"
     }
   ]
 }

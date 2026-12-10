@@ -1,43 +1,21 @@
 {
+  "top": "dvbench_model",
+  "file": "model/model.sv",
   "ports": [
     {
-      "name": "clear_i",
+      "name": "clk",
       "direction": "In",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "clk_i",
+      "name": "en",
       "direction": "In",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "data_i",
-      "direction": "In",
-      "width": 32,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 31,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "invalid_i",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "invalid_o",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "result_o",
+      "name": "float_out0",
       "direction": "Out",
       "width": 32,
       "dimensions": [
@@ -49,30 +27,48 @@
       ]
     },
     {
-      "name": "rst_i",
+      "name": "float_out1",
+      "direction": "Out",
+      "width": 32,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 31,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "name": "mem",
+      "direction": "In",
+      "width": 2400,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 0,
+          "right": 2399
+        }
+      ]
+    },
+    {
+      "name": "rst_b",
       "direction": "In",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "valid_i",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "valid_o",
+      "name": "valid",
       "direction": "Out",
       "width": 1,
       "dimensions": []
     }
   ],
-  "parameters": {
-    "FTZ": "1'b0"
-  },
+  "parameters": {},
   "parser": "pyslang 12.1.0",
-  "ignored_unnamed_ast_ports": [],
-  "source_default_parameters": {
-    "FTZ": "1'b0"
-  }
+  "sampling": {
+    "clock": "clk",
+    "edge": "posedge",
+    "offset_ns": 1
+  },
+  "independence": "Input history only; same single file in D and scoreboard"
 }

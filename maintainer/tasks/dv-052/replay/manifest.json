@@ -1,234 +1,228 @@
 {
-  "task_id": "dv-052",
-  "source_version": "d5255-v1",
-  "source_index_sha256": "36ba34498e49d3622bacb44d7b86aa4365d9ff46978499c24f73d764d6846aa9",
+  "task_id": "dv-036",
+  "source_version": "d036-v1",
+  "source_index_sha256": "c0d2ab5a2afa6303087e6f75172797ebd42994d459da0f83c92c05e344b37be8",
   "task_files": {
-    "mutants/m1/AddRoundKey.v": "f951cb60fd032cac7337bb730e75301730f92ea1b34b3e3f4c3a21d76bf8a732",
-    "mutants/m1/InvKeyScheduler.v": "f8ba805f2d38ab494a1d1ee7869e86bef4cd41f2ce6a1400462b8e627b606f5c",
-    "mutants/m1/InvMixColumns.v": "217a905cca4bf845290d0503366a246b71257d069c138270298aa6c7670262fc",
-    "mutants/m1/InvSBOX_Pipe.v": "a32e67b8492e3100cb6626d1a68f2f6fb1d54aebde765c93b56b5757d7fd4f76",
-    "mutants/m1/InvShiftRows.v": "83b82e108a3f816f0f2cf0a962448413be6ceb9c162740e77c2c82bbb6541fc1",
-    "mutants/m1/InvSubBytes_revision.v": "e15297212dd41fdd6ea35cf72a1f36b0b431d88f91bfb9ac3253026fffda210c",
-    "mutants/m1/KeySaving.v": "feffe2399ebec5374882c2f626d3afdd2489f719a247dd64ce749e7f01f2ad82",
-    "mutants/m1/Round1to10_revision.v": "23547102b55a67833fb5a422f36095a489118f87073a4759848f7e9ae4d693a8",
-    "mutants/m1/SBOX.v": "dd5783eb81ec06e6c9f72ac5b4d1bb601f8667d7abe30791b318460cf7561e77",
-    "mutants/m1/TOPpipelined_revision.v": "2eb13c7e8567e2f1ef86ad2e5f4d324c0e7e3352ddc339d1d12b1e7c97b71e22",
-    "mutants/m10/AddRoundKey.v": "f951cb60fd032cac7337bb730e75301730f92ea1b34b3e3f4c3a21d76bf8a732",
-    "mutants/m10/InvKeyScheduler.v": "f8ba805f2d38ab494a1d1ee7869e86bef4cd41f2ce6a1400462b8e627b606f5c",
-    "mutants/m10/InvMixColumns.v": "217a905cca4bf845290d0503366a246b71257d069c138270298aa6c7670262fc",
-    "mutants/m10/InvSBOX_Pipe.v": "a32e67b8492e3100cb6626d1a68f2f6fb1d54aebde765c93b56b5757d7fd4f76",
-    "mutants/m10/InvShiftRows.v": "83b82e108a3f816f0f2cf0a962448413be6ceb9c162740e77c2c82bbb6541fc1",
-    "mutants/m10/InvSubBytes_revision.v": "e15297212dd41fdd6ea35cf72a1f36b0b431d88f91bfb9ac3253026fffda210c",
-    "mutants/m10/KeySaving.v": "7272d066c3ba14135ec0db56200b5319b5f3c0b69d977b28a5e6161aaa79371c",
-    "mutants/m10/Round1to10_revision.v": "23547102b55a67833fb5a422f36095a489118f87073a4759848f7e9ae4d693a8",
-    "mutants/m10/SBOX.v": "dd5783eb81ec06e6c9f72ac5b4d1bb601f8667d7abe30791b318460cf7561e77",
-    "mutants/m10/TOPpipelined_revision.v": "2eb13c7e8567e2f1ef86ad2e5f4d324c0e7e3352ddc339d1d12b1e7c97b71e22",
-    "mutants/m2/AddRoundKey.v": "f951cb60fd032cac7337bb730e75301730f92ea1b34b3e3f4c3a21d76bf8a732",
-    "mutants/m2/InvKeyScheduler.v": "f8ba805f2d38ab494a1d1ee7869e86bef4cd41f2ce6a1400462b8e627b606f5c",
-    "mutants/m2/InvMixColumns.v": "217a905cca4bf845290d0503366a246b71257d069c138270298aa6c7670262fc",
-    "mutants/m2/InvSBOX_Pipe.v": "a32e67b8492e3100cb6626d1a68f2f6fb1d54aebde765c93b56b5757d7fd4f76",
-    "mutants/m2/InvShiftRows.v": "83b82e108a3f816f0f2cf0a962448413be6ceb9c162740e77c2c82bbb6541fc1",
-    "mutants/m2/InvSubBytes_revision.v": "e15297212dd41fdd6ea35cf72a1f36b0b431d88f91bfb9ac3253026fffda210c",
-    "mutants/m2/KeySaving.v": "9f4aac06dc5a1d7b65b33ed71a88162bd0fb467b420b94c237b1d870c28eafde",
-    "mutants/m2/Round1to10_revision.v": "23547102b55a67833fb5a422f36095a489118f87073a4759848f7e9ae4d693a8",
-    "mutants/m2/SBOX.v": "dd5783eb81ec06e6c9f72ac5b4d1bb601f8667d7abe30791b318460cf7561e77",
-    "mutants/m2/TOPpipelined_revision.v": "2eb13c7e8567e2f1ef86ad2e5f4d324c0e7e3352ddc339d1d12b1e7c97b71e22",
-    "mutants/m3/AddRoundKey.v": "f951cb60fd032cac7337bb730e75301730f92ea1b34b3e3f4c3a21d76bf8a732",
-    "mutants/m3/InvKeyScheduler.v": "f8ba805f2d38ab494a1d1ee7869e86bef4cd41f2ce6a1400462b8e627b606f5c",
-    "mutants/m3/InvMixColumns.v": "217a905cca4bf845290d0503366a246b71257d069c138270298aa6c7670262fc",
-    "mutants/m3/InvSBOX_Pipe.v": "a32e67b8492e3100cb6626d1a68f2f6fb1d54aebde765c93b56b5757d7fd4f76",
-    "mutants/m3/InvShiftRows.v": "83b82e108a3f816f0f2cf0a962448413be6ceb9c162740e77c2c82bbb6541fc1",
-    "mutants/m3/InvSubBytes_revision.v": "e15297212dd41fdd6ea35cf72a1f36b0b431d88f91bfb9ac3253026fffda210c",
-    "mutants/m3/KeySaving.v": "304854152ece641f5e4ccbb7b9dcd9f34666126a4cbe2e2618389745e16c7223",
-    "mutants/m3/Round1to10_revision.v": "23547102b55a67833fb5a422f36095a489118f87073a4759848f7e9ae4d693a8",
-    "mutants/m3/SBOX.v": "dd5783eb81ec06e6c9f72ac5b4d1bb601f8667d7abe30791b318460cf7561e77",
-    "mutants/m3/TOPpipelined_revision.v": "a5ba373a57d00e26f751081860e3ebf9093e497f34b083da56ecf520947f2b53",
-    "mutants/m4/AddRoundKey.v": "f951cb60fd032cac7337bb730e75301730f92ea1b34b3e3f4c3a21d76bf8a732",
-    "mutants/m4/InvKeyScheduler.v": "f8ba805f2d38ab494a1d1ee7869e86bef4cd41f2ce6a1400462b8e627b606f5c",
-    "mutants/m4/InvMixColumns.v": "217a905cca4bf845290d0503366a246b71257d069c138270298aa6c7670262fc",
-    "mutants/m4/InvSBOX_Pipe.v": "a32e67b8492e3100cb6626d1a68f2f6fb1d54aebde765c93b56b5757d7fd4f76",
-    "mutants/m4/InvShiftRows.v": "83b82e108a3f816f0f2cf0a962448413be6ceb9c162740e77c2c82bbb6541fc1",
-    "mutants/m4/InvSubBytes_revision.v": "e15297212dd41fdd6ea35cf72a1f36b0b431d88f91bfb9ac3253026fffda210c",
-    "mutants/m4/KeySaving.v": "3e16e4cca01e092424eb6a1ab0c030c7111cc7585b5c103080e13e0d78944996",
-    "mutants/m4/Round1to10_revision.v": "23547102b55a67833fb5a422f36095a489118f87073a4759848f7e9ae4d693a8",
-    "mutants/m4/SBOX.v": "dd5783eb81ec06e6c9f72ac5b4d1bb601f8667d7abe30791b318460cf7561e77",
-    "mutants/m4/TOPpipelined_revision.v": "2eb13c7e8567e2f1ef86ad2e5f4d324c0e7e3352ddc339d1d12b1e7c97b71e22",
-    "mutants/m5/AddRoundKey.v": "f951cb60fd032cac7337bb730e75301730f92ea1b34b3e3f4c3a21d76bf8a732",
-    "mutants/m5/InvKeyScheduler.v": "f8ba805f2d38ab494a1d1ee7869e86bef4cd41f2ce6a1400462b8e627b606f5c",
-    "mutants/m5/InvMixColumns.v": "217a905cca4bf845290d0503366a246b71257d069c138270298aa6c7670262fc",
-    "mutants/m5/InvSBOX_Pipe.v": "a32e67b8492e3100cb6626d1a68f2f6fb1d54aebde765c93b56b5757d7fd4f76",
-    "mutants/m5/InvShiftRows.v": "83b82e108a3f816f0f2cf0a962448413be6ceb9c162740e77c2c82bbb6541fc1",
-    "mutants/m5/InvSubBytes_revision.v": "e15297212dd41fdd6ea35cf72a1f36b0b431d88f91bfb9ac3253026fffda210c",
-    "mutants/m5/KeySaving.v": "304854152ece641f5e4ccbb7b9dcd9f34666126a4cbe2e2618389745e16c7223",
-    "mutants/m5/Round1to10_revision.v": "23547102b55a67833fb5a422f36095a489118f87073a4759848f7e9ae4d693a8",
-    "mutants/m5/SBOX.v": "4c895e06d51d2ba45bad319b69a975c8ca823c3bec66f77f9ca246b5c579d6f4",
-    "mutants/m5/TOPpipelined_revision.v": "2eb13c7e8567e2f1ef86ad2e5f4d324c0e7e3352ddc339d1d12b1e7c97b71e22",
-    "mutants/m6/AddRoundKey.v": "f951cb60fd032cac7337bb730e75301730f92ea1b34b3e3f4c3a21d76bf8a732",
-    "mutants/m6/InvKeyScheduler.v": "f8ba805f2d38ab494a1d1ee7869e86bef4cd41f2ce6a1400462b8e627b606f5c",
-    "mutants/m6/InvMixColumns.v": "217a905cca4bf845290d0503366a246b71257d069c138270298aa6c7670262fc",
-    "mutants/m6/InvSBOX_Pipe.v": "a32e67b8492e3100cb6626d1a68f2f6fb1d54aebde765c93b56b5757d7fd4f76",
-    "mutants/m6/InvShiftRows.v": "83b82e108a3f816f0f2cf0a962448413be6ceb9c162740e77c2c82bbb6541fc1",
-    "mutants/m6/InvSubBytes_revision.v": "e15297212dd41fdd6ea35cf72a1f36b0b431d88f91bfb9ac3253026fffda210c",
-    "mutants/m6/KeySaving.v": "304854152ece641f5e4ccbb7b9dcd9f34666126a4cbe2e2618389745e16c7223",
-    "mutants/m6/Round1to10_revision.v": "23547102b55a67833fb5a422f36095a489118f87073a4759848f7e9ae4d693a8",
-    "mutants/m6/SBOX.v": "dd5783eb81ec06e6c9f72ac5b4d1bb601f8667d7abe30791b318460cf7561e77",
-    "mutants/m6/TOPpipelined_revision.v": "09cfd4a66498be667437afa198dfa831f4d251c0f569db550d6301d0934604b0",
-    "mutants/m7/AddRoundKey.v": "f951cb60fd032cac7337bb730e75301730f92ea1b34b3e3f4c3a21d76bf8a732",
-    "mutants/m7/InvKeyScheduler.v": "f8ba805f2d38ab494a1d1ee7869e86bef4cd41f2ce6a1400462b8e627b606f5c",
-    "mutants/m7/InvMixColumns.v": "217a905cca4bf845290d0503366a246b71257d069c138270298aa6c7670262fc",
-    "mutants/m7/InvSBOX_Pipe.v": "a32e67b8492e3100cb6626d1a68f2f6fb1d54aebde765c93b56b5757d7fd4f76",
-    "mutants/m7/InvShiftRows.v": "83b82e108a3f816f0f2cf0a962448413be6ceb9c162740e77c2c82bbb6541fc1",
-    "mutants/m7/InvSubBytes_revision.v": "e15297212dd41fdd6ea35cf72a1f36b0b431d88f91bfb9ac3253026fffda210c",
-    "mutants/m7/KeySaving.v": "304854152ece641f5e4ccbb7b9dcd9f34666126a4cbe2e2618389745e16c7223",
-    "mutants/m7/Round1to10_revision.v": "23547102b55a67833fb5a422f36095a489118f87073a4759848f7e9ae4d693a8",
-    "mutants/m7/SBOX.v": "dd5783eb81ec06e6c9f72ac5b4d1bb601f8667d7abe30791b318460cf7561e77",
-    "mutants/m7/TOPpipelined_revision.v": "17e728b6f3b90435c226f030e08239936acd5aa56d9d5a144c8cf73bbe027341",
-    "mutants/m8/AddRoundKey.v": "f951cb60fd032cac7337bb730e75301730f92ea1b34b3e3f4c3a21d76bf8a732",
-    "mutants/m8/InvKeyScheduler.v": "f8ba805f2d38ab494a1d1ee7869e86bef4cd41f2ce6a1400462b8e627b606f5c",
-    "mutants/m8/InvMixColumns.v": "217a905cca4bf845290d0503366a246b71257d069c138270298aa6c7670262fc",
-    "mutants/m8/InvSBOX_Pipe.v": "a32e67b8492e3100cb6626d1a68f2f6fb1d54aebde765c93b56b5757d7fd4f76",
-    "mutants/m8/InvShiftRows.v": "83b82e108a3f816f0f2cf0a962448413be6ceb9c162740e77c2c82bbb6541fc1",
-    "mutants/m8/InvSubBytes_revision.v": "e15297212dd41fdd6ea35cf72a1f36b0b431d88f91bfb9ac3253026fffda210c",
-    "mutants/m8/KeySaving.v": "304854152ece641f5e4ccbb7b9dcd9f34666126a4cbe2e2618389745e16c7223",
-    "mutants/m8/Round1to10_revision.v": "241f88640e6f4b6610e0f6c2a0d8be43818efbcb30780b7be256d779683a4031",
-    "mutants/m8/SBOX.v": "dd5783eb81ec06e6c9f72ac5b4d1bb601f8667d7abe30791b318460cf7561e77",
-    "mutants/m8/TOPpipelined_revision.v": "2eb13c7e8567e2f1ef86ad2e5f4d324c0e7e3352ddc339d1d12b1e7c97b71e22",
-    "mutants/m9/AddRoundKey.v": "f951cb60fd032cac7337bb730e75301730f92ea1b34b3e3f4c3a21d76bf8a732",
-    "mutants/m9/InvKeyScheduler.v": "f8ba805f2d38ab494a1d1ee7869e86bef4cd41f2ce6a1400462b8e627b606f5c",
-    "mutants/m9/InvMixColumns.v": "217a905cca4bf845290d0503366a246b71257d069c138270298aa6c7670262fc",
-    "mutants/m9/InvSBOX_Pipe.v": "a32e67b8492e3100cb6626d1a68f2f6fb1d54aebde765c93b56b5757d7fd4f76",
-    "mutants/m9/InvShiftRows.v": "83b82e108a3f816f0f2cf0a962448413be6ceb9c162740e77c2c82bbb6541fc1",
-    "mutants/m9/InvSubBytes_revision.v": "e15297212dd41fdd6ea35cf72a1f36b0b431d88f91bfb9ac3253026fffda210c",
-    "mutants/m9/KeySaving.v": "304854152ece641f5e4ccbb7b9dcd9f34666126a4cbe2e2618389745e16c7223",
-    "mutants/m9/Round1to10_revision.v": "23547102b55a67833fb5a422f36095a489118f87073a4759848f7e9ae4d693a8",
-    "mutants/m9/SBOX.v": "dd5783eb81ec06e6c9f72ac5b4d1bb601f8667d7abe30791b318460cf7561e77",
-    "mutants/m9/TOPpipelined_revision.v": "917bc50d59f42b0889f34bcc98efcfbd7091f43eaaf1ae9a3e0ce7f54d5dc10b",
-    "rtl/AddRoundKey.v": "f951cb60fd032cac7337bb730e75301730f92ea1b34b3e3f4c3a21d76bf8a732",
-    "rtl/InvKeyScheduler.v": "f8ba805f2d38ab494a1d1ee7869e86bef4cd41f2ce6a1400462b8e627b606f5c",
-    "rtl/InvMixColumns.v": "217a905cca4bf845290d0503366a246b71257d069c138270298aa6c7670262fc",
-    "rtl/InvSBOX_Pipe.v": "a32e67b8492e3100cb6626d1a68f2f6fb1d54aebde765c93b56b5757d7fd4f76",
-    "rtl/InvShiftRows.v": "83b82e108a3f816f0f2cf0a962448413be6ceb9c162740e77c2c82bbb6541fc1",
-    "rtl/InvSubBytes_revision.v": "e15297212dd41fdd6ea35cf72a1f36b0b431d88f91bfb9ac3253026fffda210c",
-    "rtl/KeySaving.v": "304854152ece641f5e4ccbb7b9dcd9f34666126a4cbe2e2618389745e16c7223",
-    "rtl/Round1to10_revision.v": "23547102b55a67833fb5a422f36095a489118f87073a4759848f7e9ae4d693a8",
-    "rtl/SBOX.v": "dd5783eb81ec06e6c9f72ac5b4d1bb601f8667d7abe30791b318460cf7561e77",
-    "rtl/TOPpipelined_revision.v": "2eb13c7e8567e2f1ef86ad2e5f4d324c0e7e3352ddc339d1d12b1e7c97b71e22",
+    "mutant-names.json": "fc0299b9a748241e7e08097b167cfff9d4935f5210bf3ee6debfde7b45b91379",
+    "mutants/m1/mdio/mdio_controller_sim_model.sv": "1c3181555c3e9ebfb9a13b4a6c5f429cd88e3ab41b6dd44b47ffee99a2d5b3ba",
+    "mutants/m1/mdio/open_eth_mdio_master.sv": "fb34a264ebc23575350ef6aa985adcd8f3467a80ff1ec323f0a6dff5685af2ea",
+    "mutants/m1/mdio/phy_init_seq.sv": "963656691870a70996f4ee9341e6c54cb7f9dd630a34c87895c9ef990574d77f",
+    "mutants/m10/mdio/mdio_controller_sim_model.sv": "32216c9d6e3b93ed2aac125541fae287adc9a245e58dd97b78da210c71d9c060",
+    "mutants/m10/mdio/open_eth_mdio_master.sv": "fb34a264ebc23575350ef6aa985adcd8f3467a80ff1ec323f0a6dff5685af2ea",
+    "mutants/m10/mdio/phy_init_seq.sv": "9c9cd29cd34c85974b619de5fb7cd90a6e94b27945f6f07455ac45405361597b",
+    "mutants/m2/mdio/mdio_controller_sim_model.sv": "32216c9d6e3b93ed2aac125541fae287adc9a245e58dd97b78da210c71d9c060",
+    "mutants/m2/mdio/open_eth_mdio_master.sv": "2bf5f6dc3252ff14e9cf17d89d178e55db584cf398d9587a277bf6f037ba0152",
+    "mutants/m2/mdio/phy_init_seq.sv": "963656691870a70996f4ee9341e6c54cb7f9dd630a34c87895c9ef990574d77f",
+    "mutants/m3/mdio/mdio_controller_sim_model.sv": "29956e0293f4e5d59efefe5daccc2effa518555c3f4375848556becfa70e6771",
+    "mutants/m3/mdio/open_eth_mdio_master.sv": "fb34a264ebc23575350ef6aa985adcd8f3467a80ff1ec323f0a6dff5685af2ea",
+    "mutants/m3/mdio/phy_init_seq.sv": "963656691870a70996f4ee9341e6c54cb7f9dd630a34c87895c9ef990574d77f",
+    "mutants/m4/mdio/mdio_controller_sim_model.sv": "32216c9d6e3b93ed2aac125541fae287adc9a245e58dd97b78da210c71d9c060",
+    "mutants/m4/mdio/open_eth_mdio_master.sv": "c76ca7784b493b4aa867c117218423b21d5414efc4bc4ad2b0e3300d131dff93",
+    "mutants/m4/mdio/phy_init_seq.sv": "963656691870a70996f4ee9341e6c54cb7f9dd630a34c87895c9ef990574d77f",
+    "mutants/m5/mdio/mdio_controller_sim_model.sv": "7355d6b07b943f72f5466b01d79402b970ac708013f3919260a7d615121c3f2f",
+    "mutants/m5/mdio/open_eth_mdio_master.sv": "fb34a264ebc23575350ef6aa985adcd8f3467a80ff1ec323f0a6dff5685af2ea",
+    "mutants/m5/mdio/phy_init_seq.sv": "963656691870a70996f4ee9341e6c54cb7f9dd630a34c87895c9ef990574d77f",
+    "mutants/m6/mdio/mdio_controller_sim_model.sv": "ba3e25360da4ed418e72f605df6a3133064d107236def3b77c3d57f0ccf34e38",
+    "mutants/m6/mdio/open_eth_mdio_master.sv": "fb34a264ebc23575350ef6aa985adcd8f3467a80ff1ec323f0a6dff5685af2ea",
+    "mutants/m6/mdio/phy_init_seq.sv": "963656691870a70996f4ee9341e6c54cb7f9dd630a34c87895c9ef990574d77f",
+    "mutants/m7/mdio/mdio_controller_sim_model.sv": "32216c9d6e3b93ed2aac125541fae287adc9a245e58dd97b78da210c71d9c060",
+    "mutants/m7/mdio/open_eth_mdio_master.sv": "f4d6d28622dddda2d082947f537a84facb57d80a8d8ee7407c4c651a403ac464",
+    "mutants/m7/mdio/phy_init_seq.sv": "963656691870a70996f4ee9341e6c54cb7f9dd630a34c87895c9ef990574d77f",
+    "mutants/m8/mdio/mdio_controller_sim_model.sv": "618b410276e02795b0ccc8e249530c03d00320bd0d14e2fcf2b7cc565ed61c33",
+    "mutants/m8/mdio/open_eth_mdio_master.sv": "fb34a264ebc23575350ef6aa985adcd8f3467a80ff1ec323f0a6dff5685af2ea",
+    "mutants/m8/mdio/phy_init_seq.sv": "963656691870a70996f4ee9341e6c54cb7f9dd630a34c87895c9ef990574d77f",
+    "mutants/m9/mdio/mdio_controller_sim_model.sv": "32216c9d6e3b93ed2aac125541fae287adc9a245e58dd97b78da210c71d9c060",
+    "mutants/m9/mdio/open_eth_mdio_master.sv": "fb34a264ebc23575350ef6aa985adcd8f3467a80ff1ec323f0a6dff5685af2ea",
+    "mutants/m9/mdio/phy_init_seq.sv": "dec3098c50ac444aef6e240628d609e97367f7cd3749763262d193f9bedf4b38",
+    "rtl/mdio/mdio_controller_sim_model.sv": "32216c9d6e3b93ed2aac125541fae287adc9a245e58dd97b78da210c71d9c060",
+    "rtl/mdio/open_eth_mdio_master.sv": "fb34a264ebc23575350ef6aa985adcd8f3467a80ff1ec323f0a6dff5685af2ea",
+    "rtl/mdio/phy_init_seq.sv": "963656691870a70996f4ee9341e6c54cb7f9dd630a34c87895c9ef990574d77f",
     "runtime-evaluation.json": "b050e89d943ee773acde90d441a5713fb3717d217f08e1aabc2195213a04e1e7",
-    "solution/reference/flow/features.json": "35bf18111724ec8e3a1dbae6eb74b749d3fc23fcf513ad20ce51ff403002999b",
-    "solution/reference/flow/features.md": "1700fd34d048737f3c9e016d0e9e56469c9daafff87aa6835b64d6c5308ecf82",
-    "solution/reference/flow/testplan.json": "208d1140c32b01fc31f1cfe556d591045f8afcea2ea8dfc880f05b9034cb6abd",
-    "solution/reference/flow/testplan.md": "ec16bd25fd219291269500df009119730c5ade43c3afb9344789cc70c3e17ca0",
-    "solution/reference/model/model.sv": "5569527c1def84ee91a70443d7da7b883e11d3bf481d651e04711315773792dd",
-    "solution/reference/sources.f": "b4c6da8d16481caef07a6d839cbc0ff93c3551fe4a85a7bf3db76eefe82f3feb",
-    "solution/reference/tb/env.sv": "14c1ce0a9af942bf34be34a911b3883272f367171cc10bb41ebcbf18baf4c158",
-    "solution/reference/tb/interface.sv": "784599559e426348a98e16292ea0ac17eb82a8228b899360842119e70d3ba72c",
-    "solution/reference/tb/top.sv": "e67a6fe5aed6df78bd99000cc470c0b1a4d5ea1496272e102fd2d336e526e905",
-    "task.json": "f22c3b9045eac3c13924b523a10a61c95f89cf583c8cfd3550d8bc0faadc9420",
-    "tests/feature_rubric.json": "0269de0e6753385a5f48988dbc46533ae2dfe0ef18c1af41014116842e31fa6e",
-    "tests/model_interface.json": "b7636b5e861689d838cf50b4ca4396170310f0172c9a37979048fd3bfed75f28",
-    "tests/requirements.json": "4dae0e200570ff077ed786d70e5672cf4c6fe82dcda458b113dd2ea942aaa209",
-    "tests/testplan_rubric.json": "5d1d74155d6175d5e04a804e7a452fe65cd7b92ba3e9915c37f65e8405cd699f"
+    "solution/reference/concurrent_witnesses.svh": "a06b35169dbcdee785f994d13e06b038f2aae63b67b63b86e4853174b4135386",
+    "solution/reference/flow/features.json": "2c2832cc96f216d6c594a804a7adc64cdcfcb33d8763da4a53958daf7c472ae4",
+    "solution/reference/flow/features.md": "364c85d604e2c681329fb0a8f096b376c42cbb6d044d0f560e6e501f30e68443",
+    "solution/reference/flow/testplan.json": "c3bb97f7e721b1be08d1f15a2f823ca81e18f8613fe19c0c67890ef4ea12aadf",
+    "solution/reference/flow/testplan.md": "6c4a8361e7ae823932c6fb001a5a91a5bb7a8101c4cca2f0fcf06671d3360248",
+    "solution/reference/maintenance_phy.sv": "cb1fc1bb702db8b069735b1b2915c6d9dcbd4c1030afc8354ed45b199716ea15",
+    "solution/reference/model/model.sv": "d7545bd5ef8d6703c30b5862e715c112f1ad20066a7620d78dcbae0c865afca6",
+    "solution/reference/native_if.sv": "170f53ca63b6ee5a5627f7f3e6eef58d3a3cf86ff0f134bcdc76cf3690823c3c",
+    "solution/reference/native_pkg.sv": "e0bad74f1a0699958104664c1e56e3010805f42b8de48945b5b63903e0bf8ce2",
+    "solution/reference/sources.f": "e7b57d3db353310eb97829a05eac6e380758274f48960287e325d13d8cfa1378",
+    "solution/reference/stimulus.svh": "318997e7681e10f5eeb5fe81561eb6eb15cd06bd07443258fd87353e96d404ef",
+    "solution/reference/top.sv": "a425f39223fb3dac76066b305e9182ecb25dba2a0d9740bbcae467566102b105",
+    "task.json": "9e5cda7fab2da6e7659463844a536f175412a461c6c8fbd34f7b943ae37de745",
+    "tests/feature_rubric.json": "04fe732ed17da200890d701519c4da5e6dea5417ecaa2e30f8b6fa4f2a290ecf",
+    "tests/grading_policy.json": "eaf8a3b2f11fef4c93e66624aefdf813f8b0c09bf75151038e1e93d806664b6a",
+    "tests/model_interface.json": "e860e49a6289d48688853a4d613aa02ac46c967343749381bf56cf98c5090132",
+    "tests/requirements.json": "727ae952d16dbc8fd53a15750ba49da2461aa674e61b6583819cc2d874d6026d",
+    "tests/testplan_rubric.json": "90f0ea5f8670489882a4ec34eac7cc6ec5892bf7fc14bf88428a04c0db4e2ca9"
   },
-  "scope": "Existing exact-current native input histories and qualified reference model. Model compilation receives only replay inputs/observation times plus submitted model; golden outputs stay outside worker. Validity independently rederived from public input protocol for dv055.",
+  "scope": "Full133866927 half-cycle groups; MDIO input contains only external peer drive (0/1/Z), never resolved DUT MDIO. All output groups counted using trusted reset/response-valid masks. Native default three seeds.",
   "rows": [
     {
       "name": "seed1",
       "seed": 1,
       "profile": null,
-      "runtime": {},
-      "trusted": {
-        "history.json": {
-          "file": "seed1/trusted/history.json.gz",
+      "runtime": {
+        "history.txt": {
+          "file": "seed1/runtime/history.txt.gz",
           "gzip": true,
-          "sha256": "9e99d8d8ecc63af1b9c91d8212b27e15cc031e32ee94d00ff019523c0d53a25c",
-          "content_sha256": "e6c9dff40ae8f8191ddb8a5f3209e3846658a8a064a2dcabffea64bd3934287c"
-        },
-        "trusted-predictions.log": {
-          "file": "seed1/trusted/trusted-predictions.log.gz",
-          "gzip": true,
-          "sha256": "3e6d3a5264ae8cbc1004b0fb991f975b30d80ab9814538c84199c40319fb3bbb",
-          "content_sha256": "954078bf972bc7ce3eba935051c83c5e6152f183f06e6a17331f94530a568a04"
+          "sha256": "1117597af50832bbe2edde8453693f563cd01c51da4ec258ed1216cd88acb268",
+          "content_sha256": "6e25b0ee7cc8ac90bb7a5a5938788cd0740564f9c44009b870116107504ef697"
         }
       },
-      "top": "replay",
-      "total_points": 6174,
+      "trusted": {
+        "build/outputs.txt": {
+          "file": "seed1/trusted/build/outputs.txt.gz",
+          "gzip": true,
+          "sha256": "851d99e7db098344b9d8c118974a5e26a59749ad83e5fd0b5ecbc5273b6db661",
+          "content_sha256": "1226588132f403477f8ab008fbb68690e19646396b5d8747519a50b6bd939aeb"
+        },
+        "build/history.txt": {
+          "file": "seed1/trusted/build/history.txt.gz",
+          "gzip": true,
+          "sha256": "1117597af50832bbe2edde8453693f563cd01c51da4ec258ed1216cd88acb268",
+          "content_sha256": "6e25b0ee7cc8ac90bb7a5a5938788cd0740564f9c44009b870116107504ef697"
+        },
+        "build/observed-inputs.txt": {
+          "file": "seed1/trusted/build/observed-inputs.txt.gz",
+          "gzip": true,
+          "sha256": "1117597af50832bbe2edde8453693f563cd01c51da4ec258ed1216cd88acb268",
+          "content_sha256": "6e25b0ee7cc8ac90bb7a5a5938788cd0740564f9c44009b870116107504ef697"
+        },
+        "simulation-console.log": {
+          "file": "seed1/trusted/simulation-console.log.gz",
+          "gzip": true,
+          "sha256": "785fda1aea633c0efeefb7d4e8dd2df612035227562ad5be08dfe6ac725ac8ef",
+          "content_sha256": "9bbdaa432ccd0280cf541ac49408929a419fe522803e5f8bbb95863171723e7c"
+        }
+      },
+      "top": "dvbench_top",
+      "total_points": 44622309,
       "replay": {
         "file": "seed1/replay.sv.gz",
         "gzip": true,
-        "sha256": "50088a6c0e3e449a1ecf75e9c72a2e1abb374eff6af90dc36cbe9a4eb3b9f0e2",
-        "content_sha256": "1aad34abc02aab37c19b650770937ae90831f6e1ad10b657c6c7be0cbd56b72a"
+        "sha256": "e411c58b1ba9163ddd4cb36ef8c689ac72c1bd6643243bb2e3e6aac948200aef",
+        "content_sha256": "859e07102735ec6d5c9631d9a8bf87c57371ff0953034fe75cf415d6a75d037e"
       }
     },
     {
       "name": "seed7",
       "seed": 7,
       "profile": null,
-      "runtime": {},
-      "trusted": {
-        "history.json": {
-          "file": "seed7/trusted/history.json.gz",
+      "runtime": {
+        "history.txt": {
+          "file": "seed7/runtime/history.txt.gz",
           "gzip": true,
-          "sha256": "1c4bf0f3c6948e0e66ad02ec6efece1215e3649c92dba74b6fe6863120cf6778",
-          "content_sha256": "a27963cd9410b7e7bb12b2b62f3cd68aae7689b6bef4aa6df2b571a8698fa8b2"
-        },
-        "trusted-predictions.log": {
-          "file": "seed7/trusted/trusted-predictions.log.gz",
-          "gzip": true,
-          "sha256": "c8315c89da2e574214895342f3138ac99af064f07d1fa043acb6cbe5de58d3ee",
-          "content_sha256": "158b851d61f90eaa0a94423280c6759059379a074cb5ce726d938503659911dc"
+          "sha256": "1260f3163ec45da1e0f32bc93b92d6918a928ded0ac8297389281db564a07677",
+          "content_sha256": "b8f42d2d41a9a03b5ea09f6856eda2c2500d9d10315584587c27840fedacb7fd"
         }
       },
-      "top": "replay",
-      "total_points": 6174,
+      "trusted": {
+        "build/outputs.txt": {
+          "file": "seed7/trusted/build/outputs.txt.gz",
+          "gzip": true,
+          "sha256": "e795773b7f380f2251a02e661338e9be4888999245ea8ea44922662e09b567ec",
+          "content_sha256": "b9d03df6d00177cbea110332b1e17e6f78b39271171c01a9693a9f9ea306984c"
+        },
+        "build/history.txt": {
+          "file": "seed7/trusted/build/history.txt.gz",
+          "gzip": true,
+          "sha256": "1260f3163ec45da1e0f32bc93b92d6918a928ded0ac8297389281db564a07677",
+          "content_sha256": "b8f42d2d41a9a03b5ea09f6856eda2c2500d9d10315584587c27840fedacb7fd"
+        },
+        "build/observed-inputs.txt": {
+          "file": "seed7/trusted/build/observed-inputs.txt.gz",
+          "gzip": true,
+          "sha256": "1260f3163ec45da1e0f32bc93b92d6918a928ded0ac8297389281db564a07677",
+          "content_sha256": "b8f42d2d41a9a03b5ea09f6856eda2c2500d9d10315584587c27840fedacb7fd"
+        },
+        "simulation-console.log": {
+          "file": "seed7/trusted/simulation-console.log.gz",
+          "gzip": true,
+          "sha256": "071146e28f9b2935275a4408e592455f4bb59b61f127b75d5243f04c1e799626",
+          "content_sha256": "fe916b577eec02b127e257b4a60a479434d2a5577f1efdd057c7c3bfbe8b749c"
+        }
+      },
+      "top": "dvbench_top",
+      "total_points": 44622309,
       "replay": {
         "file": "seed7/replay.sv.gz",
         "gzip": true,
-        "sha256": "d901e3842bc14d21927a033827f6bce4dcb823a0ff53e7c86f545d778b8a312b",
-        "content_sha256": "de7ca4b2b0761ff32497d6575b4de118188213720d446dde594da08a9a73da35"
+        "sha256": "e411c58b1ba9163ddd4cb36ef8c689ac72c1bd6643243bb2e3e6aac948200aef",
+        "content_sha256": "859e07102735ec6d5c9631d9a8bf87c57371ff0953034fe75cf415d6a75d037e"
       }
     },
     {
       "name": "seed42",
       "seed": 42,
       "profile": null,
-      "runtime": {},
-      "trusted": {
-        "history.json": {
-          "file": "seed42/trusted/history.json.gz",
+      "runtime": {
+        "history.txt": {
+          "file": "seed42/runtime/history.txt.gz",
           "gzip": true,
-          "sha256": "cef157af7f59d232a90ad3354b6bda6b6f61067a0d309d18d2b69841ba51401c",
-          "content_sha256": "8feae87bb354f2a1e26061cc0063214401ebb76ac8db2b56986c52ed9e7a0c6b"
-        },
-        "trusted-predictions.log": {
-          "file": "seed42/trusted/trusted-predictions.log.gz",
-          "gzip": true,
-          "sha256": "b79d94ae725630bef1835937e4d18584f606da10e605896ea73778ee961447f1",
-          "content_sha256": "6ec05e962bcd09b354a07b40694ea526d5c4aa235259c423ed41517ad12356ae"
+          "sha256": "b8d48ee7718c95d7f1d5b8aece46948477e384a8d0e564febe79901343e53b73",
+          "content_sha256": "bc49237ffe06a721d424885384fbc1b5852091169c22b3503f2dafe8864afafc"
         }
       },
-      "top": "replay",
-      "total_points": 6174,
+      "trusted": {
+        "build/outputs.txt": {
+          "file": "seed42/trusted/build/outputs.txt.gz",
+          "gzip": true,
+          "sha256": "015ef024a465fe982b7256c62c434fcf1b5856820c034a9bf39ddcae28fca894",
+          "content_sha256": "56e86c128d99bce106c4075c27c6fc4fcb6549b5aeaba4feb47477f3c0ea48db"
+        },
+        "build/history.txt": {
+          "file": "seed42/trusted/build/history.txt.gz",
+          "gzip": true,
+          "sha256": "b8d48ee7718c95d7f1d5b8aece46948477e384a8d0e564febe79901343e53b73",
+          "content_sha256": "bc49237ffe06a721d424885384fbc1b5852091169c22b3503f2dafe8864afafc"
+        },
+        "build/observed-inputs.txt": {
+          "file": "seed42/trusted/build/observed-inputs.txt.gz",
+          "gzip": true,
+          "sha256": "b8d48ee7718c95d7f1d5b8aece46948477e384a8d0e564febe79901343e53b73",
+          "content_sha256": "bc49237ffe06a721d424885384fbc1b5852091169c22b3503f2dafe8864afafc"
+        },
+        "simulation-console.log": {
+          "file": "seed42/trusted/simulation-console.log.gz",
+          "gzip": true,
+          "sha256": "53ab7f037a2d8ab3af058415e9d06a2322e485becd3281b61ff6b69e135ed282",
+          "content_sha256": "ebfcc6ae99daff5afaf07734e55d3ab8120e60fedf946c70d897ddb7eec3fb5c"
+        }
+      },
+      "top": "dvbench_top",
+      "total_points": 44622309,
       "replay": {
         "file": "seed42/replay.sv.gz",
         "gzip": true,
-        "sha256": "d70f9e1e6c59d92345d1b7f9fdc4f6dc8f99e04649de2f4395ffb3d25329f255",
-        "content_sha256": "931a69b27df4a205491276e2ace9891943d6cf4827434a1ba7db10db80731539"
+        "sha256": "e411c58b1ba9163ddd4cb36ef8c689ac72c1bd6643243bb2e3e6aac948200aef",
+        "content_sha256": "859e07102735ec6d5c9631d9a8bf87c57371ff0953034fe75cf415d6a75d037e"
       }
     }
   ],
   "comparators": {
-    "trusted_compare.py": {
-      "file": "comparators/trusted_compare.py",
+    "native_compare.py": {
+      "file": "comparators/native_compare.py",
       "gzip": false,
-      "sha256": "979771ff8e3d5efcba41f3613cac1ba4e93d014e2e33dae3cdea229c7d8a50f9",
-      "content_sha256": "979771ff8e3d5efcba41f3613cac1ba4e93d014e2e33dae3cdea229c7d8a50f9"
+      "sha256": "36968212b8f622531beceaa1eb05f1e1c3bd1558b63efc1070003b84d1b78143",
+      "content_sha256": "36968212b8f622531beceaa1eb05f1e1c3bd1558b63efc1070003b84d1b78143"
     },
     "compare.py": {
       "file": "comparators/compare.py",
       "gzip": false,
-      "sha256": "a77636fb657102703a84dfcd830c8df4197257500ee97632b8909bc6d3838e32",
-      "content_sha256": "a77636fb657102703a84dfcd830c8df4197257500ee97632b8909bc6d3838e32"
+      "sha256": "86c00c086ba9085440064950835862b95fcb8d56d45ad1e725c2354f4c398388",
+      "content_sha256": "86c00c086ba9085440064950835862b95fcb8d56d45ad1e725c2354f4c398388"
     }
   },
-  "qualification": "MIGRATED_PENDING_FRESH_POSITIVE_AND_NEGATIVE_CONTROLS"
+  "qualification": "MIGRATED_PENDING_FRESH_POSITIVE_AND_NEGATIVE_CONTROLS",
+  "binding_migrations": [
+    {
+      "revision": "claim-impact-policy-20261210",
+      "file": "tests/testplan_rubric.json",
+      "previous_sha256": "42e02c6df6f485c565a7ce3f1e366f5c68d58992fb10de7ed2435b6c4d7576d8",
+      "sha256": "90f0ea5f8670489882a4ec34eac7cc6ec5892bf7fc14bf88428a04c0db4e2ca9",
+      "reason": "Repair issue-to-component claim impact mapping; stimulus remains criterion-derived. Replay histories, RTL and candidate answers unchanged."
+    }
+  ]
 }

@@ -1,129 +1,85 @@
-# features
+# Feature List
 
-## F1
+## F-001
 
-feature_id: F1
+requirement_ids: R-A2A30C5F36FE-001
 
-requirement_ids: ["R-dv-053-001"]
+module: s38584
 
-module: BTBBranchPredictorBank
+interface: GND, VDD, CK, g35, g36, g6744, g6745, g6746, g6747, g6748, g6749, g6750, g6751, g6752, g6753, g84, g120, g5, g113, g126, g99, g53, g116, g92, g56, g91, g44, g57, g100, g54, g124, g125, g114, g134, g72, g115, g135, g90, g127, g64, g73, g7243, g7245, g7257
 
-definition: The complete BTBBranchPredictorBank with both original 128-row target/tag memory types and the supplied reduced ebtb_128x40 dependency is in scope. There are four slots, two ways, no top parameters and no backpressure. All native input bit patterns are legal. State updates at rising clock edges; reset is synchronous active high. Unknown initial storage/pipeline state stays unspecified until initialized. Reset sets only a sweep flag and index; request/update/output pipeline captures continue through reset.
+definition: 完整304输出设计的1426位抽象状态，按public/function-contract.md的函数表解释；GND=0、VDD=1，CK上升沿同步更新全部q，新状态只用同一份旧状态和当前输入。
 
-interface: ["clock", "io_f0_pc", "io_f0_valid", "io_update_valid", "reset"]
+timing: 组合输出依当前输入和当前状态；下降沿和停钟不更新q。
 
-timing: Drive at falling edges, update at rising edges and sample after propagation settles.
+boundary: 无复位、使能或事务握手；禁止将其缩为一个dff。初始状态未指定，尚不能由输入历史确定的输出不参与二态判定。
 
-boundary: Initialize all native inputs, generate a10ns clock, drive on falling edges and sample after settling. Maintain independent two-way table, folded extended-memory and pipeline state solely from input history; retain unknowns before initialization. Assert/deassert and repeat synchronous reset while requests and updates continue; distinguish unspecified startup, reset sweep and payload captures.
+## F-002
 
-## F2
+requirement_ids: R-A2A30C5F36FE-002
 
-feature_id: F2
+module: s38584
 
-requirement_ids: ["R-dv-053-002"]
+interface: GND, VDD, CK, g35, g36, g6744, g6745, g6746, g6747, g6748, g6749, g6750, g6751, g6752, g6753, g84, g120, g5, g113, g126, g99, g53, g116, g92, g56, g91, g44, g57, g100, g54, g124, g125, g114, g134, g72, g115, g135, g90, g127, g64, g73, g7243, g7245, g7257, g7260, g7540, g7916, g7946, g8132, g8178, g8215, g8235, g8277, g8279, g8283, g8291, g8342, g8344, g8353, g8358, g8398, g8403, g8416, g8475, g8719, g8783, g8784, g8785, g8786, g8787, g8788, g8789, g8839, g8870, g8915, g8916, g8917, g8918, g8919, g8920, g9019, g9048, g9251, g9497, g9553, g9555, g9615, g9617, g9680, g9682, g9741, g9743, g9817, g10122, g10306, g10500, g10527, g11349, g11388, g11418, g11447, g11678, g11770, g12184, g12238, g12300, g12350, g12368, g12422, g12470, g12832, g12919, g12923, g13039, g13049, g13068, g13085
 
-module: BTBBranchPredictorBank
+definition: 本组端口 g7243, g7245, g7257, g7260, g7540, g7916, g7946, g8132, g8178, g8215, g8235, g8277, g8279, g8283, g8291, g8342, g8344, g8353, g8358, g8398, g8403, g8416, g8475, g8719, g8783, g8784, g8785, g8786, g8787, g8788, g8789, g8839, g8870, g8915, g8916, g8917, g8918, g8919, g8920, g9019, g9048, g9251, g9497, g9553, g9555, g9615, g9617, g9680, g9682, g9741, g9743, g9817, g10122, g10306, g10500, g10527, g11349, g11388, g11418, g11447, g11678, g11770, g12184, g12238, g12300, g12350, g12368, g12422, g12470, g12832, g12919, g12923, g13039, g13049, g13068, g13085 分别等于public/function-contract.md中同名输出根函数；F真值整数按自变量列表的低位先地址取位，不通过DUT实际输出求期望。
 
-definition: Each way contains 128 rows of four 14-bit target entries and four 30-bit metadata entries. The lookup edge captures f0_valid, row pc[10:4] and full pc. Memory read output is current contents of that captured row when captured valid is one, and unknown otherwise. Each slot compares the29 low bits of its metadata with captured pc[39:11], with no separate valid bit. Either matching way is a hit; way0 has priority if both match. Therefore zeroed tags can hit tag zero. Target bits13:1 hold a signed13-bit offset and bit0 selects extended target; metadata bit29 classifies branch, zero classifies jump.
+timing: 输入稳定后和CK上升沿状态更新稳定后都有效，不额外寄存输出。
 
-interface: ["clock", "io_f0_pc", "io_f0_valid", "io_resp_f2_0_is_br", "io_resp_f2_0_is_jal", "io_resp_f2_0_predicted_pc_valid", "io_resp_f2_1_is_br", "io_resp_f2_1_is_jal", "io_resp_f2_1_predicted_pc_valid", "io_resp_f2_2_is_br", "io_resp_f2_2_is_jal", "io_resp_f2_2_predicted_pc_valid", "io_resp_f2_3_is_br", "io_resp_f2_3_is_jal", "io_resp_f2_3_predicted_pc_valid"]
+boundary: 按同一输入历史推导状态；合理分组不改变302个可定义输出的完整覆盖义务。
 
-timing: Drive at falling edges, update at rising edges and sample after propagation settles.
+## F-003
 
-boundary: Initialize all native inputs, generate a10ns clock, drive on falling edges and sample after settling. Maintain independent two-way table, folded extended-memory and pipeline state solely from input history; retain unknowns before initialization. Train both ways with distinct tags and offsets, request matching/nonmatching tags, create simultaneous dual hits, and use tag zero after reset; cross all four slots and read-enable bubbles.
+requirement_ids: R-A2A30C5F36FE-003
 
-## F3
+module: s38584
 
-feature_id: F3
+interface: GND, VDD, CK, g35, g36, g6744, g6745, g6746, g6747, g6748, g6749, g6750, g6751, g6752, g6753, g84, g120, g5, g113, g126, g99, g53, g116, g92, g56, g91, g44, g57, g100, g54, g124, g125, g114, g134, g72, g115, g135, g90, g127, g64, g73, g13099, g13259, g13272, g13865, g13881, g13895, g13906, g13926, g13966, g14096, g14125, g14147, g14167, g14189, g14201, g14217, g14421, g14451, g14518, g14597, g14635, g14662, g14673, g14694, g14705, g14738, g14749, g14779, g14828, g16603, g16624, g16627, g16656, g16659, g16686, g16693, g16718, g16722, g16744, g16748, g16775, g16874, g16924, g16955, g17291, g17316, g17320, g17400, g17404, g17423, g17519, g17577, g17580, g17604, g17607, g17639, g17646, g17649, g17674, g17678, g17685, g17688, g17711, g17715, g17722, g17739, g17743, g17760, g17764, g17778, g17787, g17813, g17819, g17845, g17871, g18092
 
-requirement_ids: ["R-dv-053-003"]
+definition: 本组端口 g13099, g13259, g13272, g13865, g13881, g13895, g13906, g13926, g13966, g14096, g14125, g14147, g14167, g14189, g14201, g14217, g14421, g14451, g14518, g14597, g14635, g14662, g14673, g14694, g14705, g14738, g14749, g14779, g14828, g16603, g16624, g16627, g16656, g16659, g16686, g16693, g16718, g16722, g16744, g16748, g16775, g16874, g16924, g16955, g17291, g17316, g17320, g17400, g17404, g17423, g17519, g17577, g17580, g17604, g17607, g17639, g17646, g17649, g17674, g17678, g17685, g17688, g17711, g17715, g17722, g17739, g17743, g17760, g17764, g17778, g17787, g17813, g17819, g17845, g17871, g18092 分别等于public/function-contract.md中同名输出根函数；F真值整数按自变量列表的低位先地址取位，不通过DUT实际输出求期望。
 
-module: BTBBranchPredictorBank
+timing: 输入稳定后和CK上升沿状态更新稳定后都有效，不额外寄存输出。
 
-definition: A lookup result target for slot j is captured PC plus the sign-extended13-bit offset plus2*j, modulo40 bits, unless the selected target entry's extended bit is one, in which case it is the extended-memory read value. The supplied extended memory has16 rows with folded row h(R)=R[3:0] XOR zero-extended R[6:4]. It captures the current read enable and folded lookup row each edge, returns unknown when that enable is zero, and shares one40-bit target across all slots and both ways for that row. Its writes use the previous edge's captured folded update row, while data and write enable are current delayed-update controls. It has no reset clearing.
+boundary: 按同一输入历史推导状态；合理分组不改变302个可定义输出的完整覆盖义务。
 
-interface: ["clock", "io_f0_pc", "io_f0_valid", "io_resp_f2_0_predicted_pc_bits", "io_resp_f2_1_predicted_pc_bits", "io_resp_f2_2_predicted_pc_bits", "io_resp_f2_3_predicted_pc_bits", "io_resp_f3_0_predicted_pc_bits", "io_resp_f3_1_predicted_pc_bits", "io_resp_f3_2_predicted_pc_bits", "io_resp_f3_3_predicted_pc_bits", "io_update_bits_pc", "io_update_bits_target"]
+## F-004
 
-timing: Drive at falling edges, update at rising edges and sample after propagation settles.
+requirement_ids: R-A2A30C5F36FE-004
 
-boundary: Initialize all native inputs, generate a10ns clock, drive on falling edges and sample after settling. Maintain independent two-way table, folded extended-memory and pipeline state solely from input history; retain unknowns before initialization. Exercise signed offsets-4096,-2049,-1,0,2048,4095,4096,4097 and modular wrap, all slot additions, extended aliases and alternating update addresses to expose the previous write row.
+module: s38584
 
-## F4
+interface: GND, VDD, CK, g35, g36, g6744, g6745, g6746, g6747, g6748, g6749, g6750, g6751, g6752, g6753, g84, g120, g5, g113, g126, g99, g53, g116, g92, g56, g91, g44, g57, g100, g54, g124, g125, g114, g134, g72, g115, g135, g90, g127, g64, g73, g18094, g18095, g18096, g18097, g18098, g18099, g18100, g18101, g18881, g19334, g19357, g20049, g20557, g20652, g20654, g20763, g20899, g20901, g21176, g21245, g21270, g21292, g21698, g21727, g23002, g23612, g23652, g23683, g23759, g25114, g25167, g25219, g25259, g25582, g25583, g25584, g25585, g25586, g25587, g25588, g25589, g25590, g26801, g26875, g26876, g26877, g27831, g28030, g28041, g28042, g28753, g29210, g29211, g29212, g29213, g29214, g29215, g29216, g29217, g29218, g29219, g29220, g29221, g30327, g30329, g30330, g30331, g30332, g31521, g31656, g31665, g31793, g31860, g31861, g31862, g31863
 
-feature_id: F4
+definition: 本组端口 g18094, g18095, g18096, g18097, g18098, g18099, g18100, g18101, g18881, g19334, g19357, g20049, g20557, g20652, g20654, g20763, g20899, g20901, g21176, g21245, g21270, g21292, g21698, g21727, g23002, g23612, g23652, g23683, g23759, g25114, g25167, g25219, g25259, g25582, g25583, g25584, g25585, g25586, g25587, g25588, g25589, g25590, g26801, g26875, g26876, g26877, g27831, g28030, g28041, g28042, g28753, g29210, g29211, g29212, g29213, g29214, g29215, g29216, g29217, g29218, g29219, g29220, g29221, g30327, g30329, g30330, g30331, g30332, g31521, g31656, g31665, g31793, g31860, g31861, g31862, g31863 分别等于public/function-contract.md中同名输出根函数；F真值整数按自变量列表的低位先地址取位，不通过DUT实际输出求期望。
 
-requirement_ids: ["R-dv-053-004"]
+timing: 输入稳定后和CK上升沿状态更新稳定后都有效，不额外寄存输出。
 
-module: BTBBranchPredictorBank
+boundary: 按同一输入历史推导状态；合理分组不改变302个可定义输出的完整覆盖义务。
 
-definition: Every slot registers lookup hit as an override flag regardless of reset/sweep and registers predicted PC bits unconditionally. Its registered prediction-valid is pre-edge not-sweeping AND captured request-valid AND hit. Its branch/jump flags add the selected classification bit or its inverse. At f2, predicted PC valid/bits and is_br/is_jal select that registered prediction on override-hit, otherwise the current same-phase upstream input. f2 taken is upstream f2 taken OR registered-hit AND registered-valid-jump; upstream taken is preserved even on a branch hit. All f1 outputs always copy upstream f1 fields continuously.
+## F-005
 
-interface: ["clock", "io_resp_f1_0_is_br", "io_resp_f1_0_is_jal", "io_resp_f1_0_predicted_pc_bits", "io_resp_f1_0_predicted_pc_valid", "io_resp_f1_0_taken", "io_resp_f1_1_is_br", "io_resp_f1_1_is_jal", "io_resp_f1_1_predicted_pc_bits", "io_resp_f1_1_predicted_pc_valid", "io_resp_f1_1_taken", "io_resp_f1_2_is_br", "io_resp_f1_2_is_jal", "io_resp_f1_2_predicted_pc_bits", "io_resp_f1_2_predicted_pc_valid", "io_resp_f1_2_taken", "io_resp_f1_3_is_br", "io_resp_f1_3_is_jal", "io_resp_f1_3_predicted_pc_bits", "io_resp_f1_3_predicted_pc_valid", "io_resp_f1_3_taken", "io_resp_f2_0_is_br", "io_resp_f2_0_is_jal", "io_resp_f2_0_predicted_pc_bits", "io_resp_f2_0_predicted_pc_valid", "io_resp_f2_0_taken", "io_resp_f2_1_is_br", "io_resp_f2_1_is_jal", "io_resp_f2_1_predicted_pc_bits", "io_resp_f2_1_predicted_pc_valid", "io_resp_f2_1_taken", "io_resp_f2_2_is_br", "io_resp_f2_2_is_jal", "io_resp_f2_2_predicted_pc_bits", "io_resp_f2_2_predicted_pc_valid", "io_resp_f2_2_taken", "io_resp_f2_3_is_br", "io_resp_f2_3_is_jal", "io_resp_f2_3_predicted_pc_bits", "io_resp_f2_3_predicted_pc_valid", "io_resp_f2_3_taken", "io_resp_in_0_f1_0_is_br", "io_resp_in_0_f1_0_is_jal", "io_resp_in_0_f1_0_predicted_pc_bits", "io_resp_in_0_f1_0_predicted_pc_valid", "io_resp_in_0_f1_0_taken", "io_resp_in_0_f1_1_is_br", "io_resp_in_0_f1_1_is_jal", "io_resp_in_0_f1_1_predicted_pc_bits", "io_resp_in_0_f1_1_predicted_pc_valid", "io_resp_in_0_f1_1_taken", "io_resp_in_0_f1_2_is_br", "io_resp_in_0_f1_2_is_jal", "io_resp_in_0_f1_2_predicted_pc_bits", "io_resp_in_0_f1_2_predicted_pc_valid", "io_resp_in_0_f1_2_taken", "io_resp_in_0_f1_3_is_br", "io_resp_in_0_f1_3_is_jal", "io_resp_in_0_f1_3_predicted_pc_bits", "io_resp_in_0_f1_3_predicted_pc_valid", "io_resp_in_0_f1_3_taken", "io_resp_in_0_f2_0_is_br", "io_resp_in_0_f2_0_is_jal", "io_resp_in_0_f2_0_predicted_pc_bits", "io_resp_in_0_f2_0_predicted_pc_valid", "io_resp_in_0_f2_0_taken", "io_resp_in_0_f2_1_is_br", "io_resp_in_0_f2_1_is_jal", "io_resp_in_0_f2_1_predicted_pc_bits", "io_resp_in_0_f2_1_predicted_pc_valid", "io_resp_in_0_f2_1_taken", "io_resp_in_0_f2_2_is_br", "io_resp_in_0_f2_2_is_jal", "io_resp_in_0_f2_2_predicted_pc_bits", "io_resp_in_0_f2_2_predicted_pc_valid", "io_resp_in_0_f2_2_taken", "io_resp_in_0_f2_3_is_br", "io_resp_in_0_f2_3_is_jal", "io_resp_in_0_f2_3_predicted_pc_bits", "io_resp_in_0_f2_3_predicted_pc_valid", "io_resp_in_0_f2_3_taken"]
+requirement_ids: R-A2A30C5F36FE-005
 
-timing: Drive at falling edges, update at rising edges and sample after propagation settles.
+module: s38584
 
-boundary: Initialize all native inputs, generate a10ns clock, drive on falling edges and sample after settling. Maintain independent two-way table, folded extended-memory and pipeline state solely from input history; retain unknowns before initialization. Set upstream taken/valid/branch/jump independently under hits/misses, invalid f0 and sweep; verify f1 copies, f2 override priority and OR taken truth table.
+interface: GND, VDD, CK, g35, g36, g6744, g6745, g6746, g6747, g6748, g6749, g6750, g6751, g6752, g6753, g84, g120, g5, g113, g126, g99, g53, g116, g92, g56, g91, g44, g57, g100, g54, g124, g125, g114, g134, g72, g115, g135, g90, g127, g64, g73, g32185, g32429, g32454, g32975, g33079, g33435, g33533, g33636, g33659, g33874, g33894, g33935, g33945, g33946, g33947, g33948, g33949, g33950, g33959, g34201, g34221, g34232, g34233, g34234, g34235, g34236, g34237, g34238, g34239, g34240, g34383, g34425, g34435, g34436, g34437, g34597, g34788, g34839, g34913, g34915, g34917, g34919, g34921, g34923, g34925, g34927, g34956, g34972, g24168, g24178, g12833, g24174, g24181, g24172, g24161, g24177, g24171, g24163, g24170, g24185, g24164, g24173, g24162, g24179, g24180, g24175, g24183, g24166, g24176, g24184, g24169, g24182, g24165, g24167
 
-## F5
+definition: 本组端口 g32185, g32429, g32454, g32975, g33079, g33435, g33533, g33636, g33659, g33874, g33894, g33935, g33945, g33946, g33947, g33948, g33949, g33950, g33959, g34201, g34221, g34232, g34233, g34234, g34235, g34236, g34237, g34238, g34239, g34240, g34383, g34425, g34435, g34436, g34437, g34597, g34788, g34839, g34913, g34915, g34917, g34919, g34921, g34923, g34925, g34927, g34956, g34972, g24168, g24178, g12833, g24174, g24181, g24172, g24161, g24177, g24171, g24163, g24170, g24185, g24164, g24173, g24162, g24179, g24180, g24175, g24183, g24166, g24176, g24184, g24169, g24182, g24165, g24167 分别等于public/function-contract.md中同名输出根函数；F真值整数按自变量列表的低位先地址取位，不通过DUT实际输出求期望。
 
-feature_id: F5
+timing: 输入稳定后和CK上升沿状态更新稳定后都有效，不额外寄存输出。
 
-requirement_ids: ["R-dv-053-005"]
+boundary: 按同一输入历史推导状态；合理分组不改变302个可定义输出的完整覆盖义务。
 
-module: BTBBranchPredictorBank
+## F-006
 
-definition: At every edge the f3 override flag captures the f2 override flag, and f3 prediction fields capture the pre-edge merged f2 PC/valid/branch/jump fields. f3 chooses those captured fields on its delayed override, otherwise current upstream f3 fields. f3 taken ORs current upstream f3 taken with the correspondingly delayed hit AND valid-jump injection. Reset does not directly clear these registers. Replacement metadata is also two captures: on any slot hit choose way0 if any slot hits way0, otherwise way1; on no hits choose XOR parity of captured pc[39:11] and all29-bit tags for every slot in both lookup ways. io_f3_meta bit0 exposes that choice after two captures and bits119:1 are always zero, independently of request valid and reset.
+requirement_ids: R-A2A30C5F36FE-006
 
-interface: ["clock", "io_f0_pc", "io_f3_meta", "io_resp_f3_0_is_br", "io_resp_f3_0_is_jal", "io_resp_f3_0_predicted_pc_bits", "io_resp_f3_0_predicted_pc_valid", "io_resp_f3_0_taken", "io_resp_f3_1_is_br", "io_resp_f3_1_is_jal", "io_resp_f3_1_predicted_pc_bits", "io_resp_f3_1_predicted_pc_valid", "io_resp_f3_1_taken", "io_resp_f3_2_is_br", "io_resp_f3_2_is_jal", "io_resp_f3_2_predicted_pc_bits", "io_resp_f3_2_predicted_pc_valid", "io_resp_f3_2_taken", "io_resp_f3_3_is_br", "io_resp_f3_3_is_jal", "io_resp_f3_3_predicted_pc_bits", "io_resp_f3_3_predicted_pc_valid", "io_resp_f3_3_taken", "io_resp_in_0_f3_0_is_br", "io_resp_in_0_f3_0_is_jal", "io_resp_in_0_f3_0_predicted_pc_bits", "io_resp_in_0_f3_0_predicted_pc_valid", "io_resp_in_0_f3_0_taken", "io_resp_in_0_f3_1_is_br", "io_resp_in_0_f3_1_is_jal", "io_resp_in_0_f3_1_predicted_pc_bits", "io_resp_in_0_f3_1_predicted_pc_valid", "io_resp_in_0_f3_1_taken", "io_resp_in_0_f3_2_is_br", "io_resp_in_0_f3_2_is_jal", "io_resp_in_0_f3_2_predicted_pc_bits", "io_resp_in_0_f3_2_predicted_pc_valid", "io_resp_in_0_f3_2_taken", "io_resp_in_0_f3_3_is_br", "io_resp_in_0_f3_3_is_jal", "io_resp_in_0_f3_3_predicted_pc_bits", "io_resp_in_0_f3_3_predicted_pc_valid", "io_resp_in_0_f3_3_taken"]
+module: s38584
 
-timing: Drive at falling edges, update at rising edges and sample after propagation settles.
+interface: GND, VDD, CK, g35, g36, g6744, g6745, g6746, g6747, g6748, g6749, g6750, g6751, g6752, g6753, g84, g120, g5, g113, g126, g99, g53, g116, g92, g56, g91, g44, g57, g100, g54, g124, g125, g114, g134, g72, g115, g135, g90, g127, g64, g73, g7243, g7245, g7257
 
-boundary: Initialize all native inputs, generate a10ns clock, drive on falling edges and sample after settling. Maintain independent two-way table, folded extended-memory and pipeline state solely from input history; retain unknowns before initialization. Change upstream f2 and f3 on adjacent cycles to check exact f3 capture versus current bypass; check replacement on way0 hit, way1-only hit and no-hit parity, and all119 high zero metadata bits.
+definition: 没有复位，g23190和g24151受无法由本题输入初始化的状态影响，其值不规定，不计入二态评分；其它302输出在输入历史足以确定时按数学函数评分。
 
-## F6
+timing: 初始化过程仍须推进模型，不得凭空将1426位状态全清0；有效期内不允许用X掩盖应确定的输出。
 
-feature_id: F6
-
-requirement_ids: ["R-dv-053-006"]
-
-module: BTBBranchPredictorBank
-
-definition: All native update fields are sampled every edge; delayed controls apply on the next edge. A normal update requires delayed valid and no is_mispredict_update, no is_repair_update and no btb_mispredicts bits. Target write selects only cfi_idx_bits when normal AND cfi_idx_valid AND cfi_taken. Delayed meta bit0 selects the written way; row is update PC[10:4]. Compute40-bit modular difference target-(update PC+2*cfi_idx_bits), interpret that difference signed40: offsets from-4096 through4095 inclusive are relative, all others are extended. A selected target entry stores low13 difference bits and the extended flag. Every selected extended update also writes the full target to the shared extended store using its previous captured write row, even during sweeping.
-
-interface: ["clock", "io_update_bits_br_mask", "io_update_bits_btb_mispredicts", "io_update_bits_cfi_idx_bits", "io_update_bits_cfi_idx_valid", "io_update_bits_cfi_taken", "io_update_bits_is_mispredict_update", "io_update_bits_is_repair_update", "io_update_bits_meta", "io_update_bits_pc", "io_update_bits_target", "io_update_valid", "reset"]
-
-timing: Drive at falling edges, update at rising edges and sample after propagation settles.
-
-boundary: Initialize all native inputs, generate a10ns clock, drive on falling edges and sample after settling. Maintain independent two-way table, folded extended-memory and pipeline state solely from input history; retain unknowns before initialization. Cross every update enable/suppressor, selected-index valid/taken, both ways and all slots; target offset boundaries, single-bit masks and update bubbles must preserve unwritten entries.
-
-## F7
-
-feature_id: F7
-
-requirement_ids: ["R-dv-053-007"]
-
-module: BTBBranchPredictorBank
-
-definition: Outside sweep, metadata slot j writes in the delayed selected way when (target-write-selected[j] OR br_mask[j]) AND (normal-update OR delayed-valid AND btb_mispredicts[j]). The new classification bit is br_mask[j]. Its29-bit tag is zero when btb_mispredicts[j] is one and delayed update PC[39:11] otherwise. Thus selective bad-slot invalidation can write zero tags even while ordinary repair/mispredict suppresses target training; the exact mask conditions still apply. Unwritten entries retain all bits. Meta bits119:1 and all other native update fields absent from these rules do not alter state.
-
-interface: ["clock", "io_update_bits_br_mask", "io_update_bits_btb_mispredicts", "io_update_bits_cfi_idx_bits", "io_update_bits_cfi_idx_valid", "io_update_bits_cfi_taken", "io_update_bits_is_mispredict_update", "io_update_bits_is_repair_update", "io_update_bits_meta", "io_update_bits_pc", "io_update_valid", "reset"]
-
-timing: Drive at falling edges, update at rising edges and sample after propagation settles.
-
-boundary: Initialize all native inputs, generate a10ns clock, drive on falling edges and sample after settling. Maintain independent two-way table, folded extended-memory and pipeline state solely from input history; retain unknowns before initialization. Cross branch masks with each bad-slot bit under normal, repair and mispredict controls; verify selective zero tags, classification and unchanged target entries independently.
-
-## F8
-
-feature_id: F8
-
-requirement_ids: ["R-dv-053-008"]
-
-module: BTBBranchPredictorBank
-
-definition: A reset edge sets sweep active and index zero. Each nonreset edge seeing sweep active writes all four target entries and all four metadata entries to zero in both ways at the current sweep index, then increments the7-bit index; the edge with pre-index127 ends the sweep. While sweep is active the standard target/tag write address, enables, masks and data use this reset operation, overriding delayed training for those memories; the pre-edge sweep controls also apply on reset edges. Extended writes remain independent. Lookup and output pipelines keep advancing. Compare all native outputs, including invalid-cycle PC bits, upstream fields and replacement metadata; full-width PCs, per-slot masks and both ways remain independent.
-
-interface: ["clock", "io_f0_pc", "io_f0_valid", "io_f3_meta", "io_resp_f2_0_predicted_pc_valid", "io_resp_f2_1_predicted_pc_valid", "io_resp_f2_2_predicted_pc_valid", "io_resp_f2_3_predicted_pc_valid", "io_update_valid", "reset"]
-
-timing: Drive at falling edges, update at rising edges and sample after propagation settles.
-
-boundary: Initialize all native inputs, generate a10ns clock, drive on falling edges and sample after settling. Maintain independent two-way table, folded extended-memory and pipeline state solely from input history; retain unknowns before initialization. Check sweep indices0,126,127 and completion under active lookups/updates, repeat reset and preserve extended data; randomize every full-width upstream field and PC bit while comparing all valid and invalid outputs.
+boundary: GND/VDD固定二态，不允许force状态或用另一个DUT实例作参考；初始未知不代表所有输出永远豁免。

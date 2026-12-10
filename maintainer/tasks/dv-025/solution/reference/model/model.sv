@@ -1,46 +1,39 @@
 `timescale 1ns/1ps
-module dvbench_model(
-input logic clock,
-input logic reset,
-output logic auto_in_a_ready,
-input logic auto_in_a_valid,
-input logic [2:0] auto_in_a_bits_opcode,
-input logic [2:0] auto_in_a_bits_param,
-input logic [1:0] auto_in_a_bits_size,
-input logic [9:0] auto_in_a_bits_source,
-input logic [27:0] auto_in_a_bits_address,
-input logic [7:0] auto_in_a_bits_mask,
-input logic [63:0] auto_in_a_bits_data,
-input logic auto_in_a_bits_corrupt,
-input logic auto_in_d_ready,
-output logic auto_in_d_valid,
-output logic [2:0] auto_in_d_bits_opcode,
-output logic [1:0] auto_in_d_bits_size,
-output logic [9:0] auto_in_d_bits_source,
-output logic [63:0] auto_in_d_bits_data
-);
-logic occupied;
-logic response_read;
-logic [9:0] response_source;
-logic [1:0] response_size;
-assign auto_in_a_ready=!occupied;
-assign auto_in_d_valid=occupied;
-assign auto_in_d_bits_opcode={2'b00,response_read};
-assign auto_in_d_bits_source=response_source;
-assign auto_in_d_bits_size=response_size;
-assign auto_in_d_bits_data=64'b0;
-always @(posedge clock) begin
-  if(occupied===1'b0 && auto_in_a_valid) begin
-    response_read<=auto_in_a_bits_opcode==4;
-    response_source<=auto_in_a_bits_source;
-    response_size<=auto_in_a_bits_size;
-  end
-  if(reset) occupied<=0;
-  else case(occupied)
-    1'b0:if(auto_in_a_valid) occupied<=1;
-    1'b1:if(auto_in_d_ready) occupied<=0;
-    default:occupied<=occupied;
-  endcase
+module dvbench_model(input logic clka,
+input logic rsta,
+input logic [0:0] wea,
+input logic [7:0] addra,
+input logic [23:0] dina,
+output logic [23:0] douta,
+input logic clkb,
+input logic rstb,
+input logic [0:0] web,
+input logic [7:0] addrb,
+input logic [23:0] dinb,
+output logic [23:0] doutb,
+output logic rsta_busy,
+output logic rstb_busy);
+logic [23:0] storage [0:255];
+integer edges_a=0, edges_b=0;
+logic previous_a=0, older_a=0, previous_b=0, older_b=0;
+initial begin
+  for(integer address=0;address<256;address++) storage[address]=0;
+  douta=0; doutb=0; rsta_busy=0; rstb_busy=0;
 end
-
+always @(posedge clka) begin
+  rsta_busy <= rsta | (edges_a>=2 && edges_a<6) | previous_a | older_a;
+  older_a <= previous_a; previous_a <= rsta | (edges_a>=2 && edges_a<6);
+  if(wea) storage[addra] <= dina;
+  if(rsta || (edges_a>=2 && edges_a<6)) douta<=0;
+  else if(wea) douta<=dina; else douta<=storage[addra];
+  edges_a <= edges_a+1;
+end
+always @(posedge clkb) begin
+  rstb_busy <= rstb | (edges_b>=2 && edges_b<6) | previous_b | older_b;
+  older_b <= previous_b; previous_b <= rstb | (edges_b>=2 && edges_b<6);
+  if(web) storage[addrb] <= dinb;
+  if(rstb || (edges_b>=2 && edges_b<6)) doutb<=0;
+  else if(web) doutb<=dinb; else doutb<=storage[addrb];
+  edges_b <= edges_b+1;
+end
 endmodule

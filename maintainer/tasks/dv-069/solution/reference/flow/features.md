@@ -1,281 +1,91 @@
-# Reference features
+# Feature analysis
 
-{
-  "feature_id": "F1",
-  "module": "vmul_top",
-  "requirement_ids": [
-    "R-p8-vmul-001"
-  ],
-  "definition": "Use fixed top parameters SOFT_THREAD=4,HARD_THREAD=4,MAX_ITER=1 and the supplied fixed32-bit arithmetic configuration. Other parameter values are outside this task. Lane j uses packed bits32*j+:32, with lane0 lowest. Let A be in2 and B be in1 when current reverse1, otherwise A=in1,B=in2. Let C=in3. For current6-bit function26 or27, multiplier left=C,right=B,addend=A; for every other function left=A,right=B,addend=C. This selection is applied independently to all4 lanes. Mask never gates arithmetic or lane evaluation; all4 result words are computed. Scalar results use lane0 only. Every known binary6-bit function and both write flags, including00/11, are admitted; no instruction-name assumption imposes a narrower domain.",
-  "interface": [
-    "clk",
-    "ctrl_alu_fn_i",
-    "ctrl_reg_idxw_i",
-    "ctrl_reverse_i",
-    "ctrl_wid_i",
-    "ctrl_wvd_i",
-    "ctrl_wxd_i",
-    "in1_i",
-    "in2_i",
-    "in3_i",
-    "in_ready_o",
-    "in_valid_i",
-    "mask_i",
-    "outv_ready_i",
-    "outv_reg_idxw_o",
-    "outv_valid_o",
-    "outv_warp_id_o",
-    "outv_wb_wxd_rd_o",
-    "outv_wvd_mask_o",
-    "outv_wvd_o",
-    "outx_ready_i",
-    "outx_reg_idwx_o",
-    "outx_valid_o",
-    "outx_warp_id_o",
-    "outx_wb_wxd_rd_o",
-    "outx_wxd_o",
-    "rst_n"
-  ],
-  "timing": "Asynchronous reset on rst_n falling edge; all other state samples pre-edge values at clk rising edges. Compare settled native outputs before/after edges.",
-  "boundary": "Fixed4 lanes and all binary6-bit functions,reverse,flags,valid/ready histories; arithmetic modulo stated widths."
-}
+## F-01
 
-{
-  "feature_id": "F2",
-  "module": "vmul_top",
-  "requirement_ids": [
-    "R-p8-vmul-002"
-  ],
-  "definition": "There is an unconditional one-clock magnitude register per lane. At every rising edge with reset inactive, form unsigned32-bit magnitudes of the CURRENT selected multiplier operands: left is interpreted signed only for current function21 or23, right only for current function21. For a negative signed operand its magnitude is its32-bit two-complement negation; otherwise it is unchanged. Register the unsigned64-bit magnitude product every clock, even when input valid0, not accepted, or the elastic pipeline stalls. Reset clears this register0. The combinational corrected product P uses that registered magnitude with the CURRENT live operand-sign parity, not saved sign bits: negate it modulo2^64 when current signed-left-negative XOR signed-right-negative is1. Stage1 saves function/addend on accepted input. When stage1 advances into stage2, use its saved function f and saved32-bit addend c, but P from the currently visible magnitude/sign history: if f[4:2]=binary110 (both24..27 and56..59), result is low32(P+c) for exact f24/26, otherwise low32(c-P). For exact f21/22/23 return P[63:32]. All other f return P[31:0]. Arithmetic wraps at its stated width. The free-running magnitude and live sign correction remain observable under changing invalid/stalled inputs; do not replace this behavior with an ideal transaction-only multiplier.",
-  "interface": [
-    "clk",
-    "ctrl_alu_fn_i",
-    "ctrl_reg_idxw_i",
-    "ctrl_reverse_i",
-    "ctrl_wid_i",
-    "ctrl_wvd_i",
-    "ctrl_wxd_i",
-    "in1_i",
-    "in2_i",
-    "in3_i",
-    "in_ready_o",
-    "in_valid_i",
-    "mask_i",
-    "outv_ready_i",
-    "outv_reg_idxw_o",
-    "outv_valid_o",
-    "outv_warp_id_o",
-    "outv_wb_wxd_rd_o",
-    "outv_wvd_mask_o",
-    "outv_wvd_o",
-    "outx_ready_i",
-    "outx_reg_idwx_o",
-    "outx_valid_o",
-    "outx_warp_id_o",
-    "outx_wb_wxd_rd_o",
-    "outx_wxd_o",
-    "rst_n"
-  ],
-  "timing": "Asynchronous reset on rst_n falling edge; all other state samples pre-edge values at clk rising edges. Compare settled native outputs before/after edges.",
-  "boundary": "Fixed4 lanes and all binary6-bit functions,reverse,flags,valid/ready histories; arithmetic modulo stated widths."
-}
+The complete native module has eight byte lanes and no parameters. nvdla_core_clk,nvdla_hls_clk and nvdla_core_ng_clk are tied to the same free-running clock in this benchmark. Active-low nvdla_core_rstn asynchronously clears configuration,operation history,metadata pipelines,clock-enable history,flush counter and registered native outputs. Reset during traffic restarts the entire8192-address flush. Raw operand and arithmetic storage need not reset; their contents cannot establish a valid converted result before its input history. Release reset away from rising edges. All native outputs,including invalid address/data,are checked with exact four-state semantics.
 
-{
-  "feature_id": "F3",
-  "module": "vmul_top",
-  "requirement_ids": [
-    "R-p8-vmul-003"
-  ],
-  "definition": "Maintain stage1 valid v1 and stage2 valid v2, reset0. Let Xready=!scalar_FIFO_full OR outx_ready; Vready=!vector_FIFO_full OR outv_ready. Sink readiness R is Xready when saved stage2 scalar-write flag1, otherwise Vready, regardless of stage2 valid or vector flag. Native in_ready is NOT(v1 AND v2 AND NOT R), with no reset gating. Each rising edge outside reset: if in_ready, v1 becomes current in_valid; otherwise hold v1. If NOT v2 OR R, v2 becomes old v1; otherwise hold v2. Accept/save input payload exactly when in_valid AND in_ready. Advance/save stage2 result and metadata exactly when old v1 AND (NOT old v2 OR R). Each saved payload holds when its own enable is false, even when its valid clears. With both FIFOs available, an input accepted at E reaches stage2 after E+1 and its result FIFO after E+2; there is no combinational FIFO fall-through.",
-  "interface": [
-    "clk",
-    "ctrl_alu_fn_i",
-    "ctrl_reg_idxw_i",
-    "ctrl_reverse_i",
-    "ctrl_wid_i",
-    "ctrl_wvd_i",
-    "ctrl_wxd_i",
-    "in1_i",
-    "in2_i",
-    "in3_i",
-    "in_ready_o",
-    "in_valid_i",
-    "mask_i",
-    "outv_ready_i",
-    "outv_reg_idxw_o",
-    "outv_valid_o",
-    "outv_warp_id_o",
-    "outv_wb_wxd_rd_o",
-    "outv_wvd_mask_o",
-    "outv_wvd_o",
-    "outx_ready_i",
-    "outx_reg_idwx_o",
-    "outx_valid_o",
-    "outx_warp_id_o",
-    "outx_wb_wxd_rd_o",
-    "outx_wxd_o",
-    "rst_n"
-  ],
-  "timing": "Asynchronous reset on rst_n falling edge; all other state samples pre-edge values at clk rising edges. Compare settled native outputs before/after edges.",
-  "boundary": "Fixed4 lanes and all binary6-bit functions,reverse,flags,valid/ready histories; arithmetic modulo stated widths."
-}
+Interfaces: nvdla_core_clk, nvdla_core_rstn, dc2cvt_dat_wr_en, dc2cvt_dat_wr_addr, dc2cvt_dat_wr_data, dc2cvt_dat_wr_info_pd, img2cvt_dat_wr_en, img2cvt_dat_wr_addr, img2cvt_dat_wr_data, img2cvt_mn_wr_data, img2cvt_dat_wr_pad_mask, img2cvt_dat_wr_info_pd, nvdla_hls_clk, nvdla_core_ng_clk, reg2dp_op_en, reg2dp_in_precision, reg2dp_proc_precision, reg2dp_cvt_en, reg2dp_cvt_truncate, reg2dp_cvt_offset, reg2dp_cvt_scale, reg2dp_nan_to_zero, reg2dp_pad_value, dp2reg_done, cdma2buf_dat_wr_en, cdma2buf_dat_wr_addr, cdma2buf_dat_wr_data, slcg_hls_en, dp2reg_nan_data_num, dp2reg_inf_data_num, dp2reg_dat_flush_done
 
-{
-  "feature_id": "F4",
-  "module": "vmul_top",
-  "requirement_ids": [
-    "R-p8-vmul-004"
-  ],
-  "definition": "On accepted input save function,selected per-lane addend,4-bit mask,3-bit warp,8-bit destination,vector-write and scalar-write flags into stage1. On stage2 advance transfer that metadata and the4 newly computed result words together. Neither mask0 nor an individual masked-off lane changes the arithmetic; vector output always carries all128 result bits with the saved mask separately. Scalar FIFO payload is saved warp,destination,scalar-write and lane0 result. Vector FIFO payload is saved warp,destination,vector-write,all4 mask bits and all4 results in native lane order. Current inputs do not replace held stage metadata when blocked.",
-  "interface": [
-    "clk",
-    "ctrl_alu_fn_i",
-    "ctrl_reg_idxw_i",
-    "ctrl_reverse_i",
-    "ctrl_wid_i",
-    "ctrl_wvd_i",
-    "ctrl_wxd_i",
-    "in1_i",
-    "in2_i",
-    "in3_i",
-    "in_ready_o",
-    "in_valid_i",
-    "mask_i",
-    "outv_ready_i",
-    "outv_reg_idxw_o",
-    "outv_valid_o",
-    "outv_warp_id_o",
-    "outv_wb_wxd_rd_o",
-    "outv_wvd_mask_o",
-    "outv_wvd_o",
-    "outx_ready_i",
-    "outx_reg_idwx_o",
-    "outx_valid_o",
-    "outx_warp_id_o",
-    "outx_wb_wxd_rd_o",
-    "outx_wxd_o",
-    "rst_n"
-  ],
-  "timing": "Asynchronous reset on rst_n falling edge; all other state samples pre-edge values at clk rising edges. Compare settled native outputs before/after edges.",
-  "boundary": "Fixed4 lanes and all binary6-bit functions,reverse,flags,valid/ready histories; arithmetic modulo stated widths."
-}
+Timing: Three clocks tied in phase; asynchronous active-low reset; nonblocking updates use pre-edge history.
 
-{
-  "feature_id": "F5",
-  "module": "vmul_top",
-  "requirement_ids": [
-    "R-p8-vmul-005"
-  ],
-  "definition": "There are separate depth1 scalar and vector FIFOs, each with registered full/valid and stored payload, reset0. For each FIFO define capacity=!full OR its external ready. Its pop is full AND ready; scalar push is old stage2 valid AND stage2 scalar-write AND scalar capacity, vector push is old stage2 valid AND stage2 vector-write AND vector capacity. On an outside-reset edge a push replaces its stored payload; otherwise storage holds, including after a pop or while invalid. Full next is (old full AND NOT pop) OR push. A full FIFO permits simultaneous pop/push replacement. An empty FIFO receiving a push becomes valid only after the edge even if ready1. Native output valid equals that FIFO full and all payload outputs equal its stored fields continuously, including valid0. Reset clears payload0 as well as full. External scalar/vector readies are independent.",
-  "interface": [
-    "clk",
-    "ctrl_alu_fn_i",
-    "ctrl_reg_idxw_i",
-    "ctrl_reverse_i",
-    "ctrl_wid_i",
-    "ctrl_wvd_i",
-    "ctrl_wxd_i",
-    "in1_i",
-    "in2_i",
-    "in3_i",
-    "in_ready_o",
-    "in_valid_i",
-    "mask_i",
-    "outv_ready_i",
-    "outv_reg_idxw_o",
-    "outv_valid_o",
-    "outv_warp_id_o",
-    "outv_wb_wxd_rd_o",
-    "outv_wvd_mask_o",
-    "outv_wvd_o",
-    "outx_ready_i",
-    "outx_reg_idwx_o",
-    "outx_valid_o",
-    "outx_warp_id_o",
-    "outx_wb_wxd_rd_o",
-    "outx_wxd_o",
-    "rst_n"
-  ],
-  "timing": "Asynchronous reset on rst_n falling edge; all other state samples pre-edge values at clk rising edges. Compare settled native outputs before/after edges.",
-  "boundary": "Fixed4 lanes and all binary6-bit functions,reverse,flags,valid/ready histories; arithmetic modulo stated widths."
-}
+Domain: Eight byte lanes,no parameters,full native widths,exclusive sources and low transaction mask0001; fixed-clock benchmark domain.
 
-{
-  "feature_id": "F6",
-  "module": "vmul_top",
-  "requirement_ids": [
-    "R-p8-vmul-006"
-  ],
-  "definition": "The two FIFO push predicates are independent while pipeline readiness R selects scalar whenever stage2 scalar-write1 and vector otherwise. These exact rules also define flags00 and11. Flags00 enqueue neither FIFO but still occupy/advance the elastic stages using vector readiness. With flags11, scalar capacity controls stage advancement while both FIFOs independently attempt enqueue; a stalled full vector FIFO can miss a scalar-advancing result, and an available vector FIFO can repeatedly enqueue the held stage2 result while scalar capacity blocks advancement. Conversely a stage2 vector-only result uses vector capacity and does not enqueue scalar. Do not impose exclusivity or invent atomic acceptance between the FIFOs. Preserve their exact independent state and payload histories.",
-  "interface": [
-    "clk",
-    "ctrl_alu_fn_i",
-    "ctrl_reg_idxw_i",
-    "ctrl_reverse_i",
-    "ctrl_wid_i",
-    "ctrl_wvd_i",
-    "ctrl_wxd_i",
-    "in1_i",
-    "in2_i",
-    "in3_i",
-    "in_ready_o",
-    "in_valid_i",
-    "mask_i",
-    "outv_ready_i",
-    "outv_reg_idxw_o",
-    "outv_valid_o",
-    "outv_warp_id_o",
-    "outv_wb_wxd_rd_o",
-    "outv_wvd_mask_o",
-    "outv_wvd_o",
-    "outx_ready_i",
-    "outx_reg_idwx_o",
-    "outx_valid_o",
-    "outx_warp_id_o",
-    "outx_wb_wxd_rd_o",
-    "outx_wxd_o",
-    "rst_n"
-  ],
-  "timing": "Asynchronous reset on rst_n falling edge; all other state samples pre-edge values at clk rising edges. Compare settled native outputs before/after edges.",
-  "boundary": "Fixed4 lanes and all binary6-bit functions,reverse,flags,valid/ready histories; arithmetic modulo stated widths."
-}
+## F-02
 
-{
-  "feature_id": "F7",
-  "module": "vmul_top",
-  "requirement_ids": [
-    "R-p8-vmul-007"
-  ],
-  "definition": "rst_n is asynchronous active low. Its falling edge immediately clears both valid stages,all saved metadata/addends/functions,all4 magnitude registers,stage2 results and both FIFO payload/full states to0, without waiting for a clock. Holding reset low keeps state cleared at every rising edge. A short low pulse wholly between rising edges still flushes everything; pending results are abandoned. Output payload/valid clear through their reset state; in_ready remains its combinational expression and becomes1 after reset state settles. On deassertion no transaction is accepted until a subsequent rising edge. All binary input combinations and changes during invalid or blocked cycles are legal; only accepted-input metadata and stated magnitude/sign histories determine outputs. There are no internal assertions requiring an external protocol restriction, and no alternate folded datapath is selected in this fixed build.",
-  "interface": [
-    "clk",
-    "ctrl_alu_fn_i",
-    "ctrl_reg_idxw_i",
-    "ctrl_reverse_i",
-    "ctrl_wid_i",
-    "ctrl_wvd_i",
-    "ctrl_wxd_i",
-    "in1_i",
-    "in2_i",
-    "in3_i",
-    "in_ready_o",
-    "in_valid_i",
-    "mask_i",
-    "outv_ready_i",
-    "outv_reg_idxw_o",
-    "outv_valid_o",
-    "outv_warp_id_o",
-    "outv_wb_wxd_rd_o",
-    "outv_wvd_mask_o",
-    "outv_wvd_o",
-    "outx_ready_i",
-    "outx_reg_idwx_o",
-    "outx_valid_o",
-    "outx_warp_id_o",
-    "outx_wb_wxd_rd_o",
-    "outx_wxd_o",
-    "rst_n"
-  ],
-  "timing": "Asynchronous reset on rst_n falling edge; all other state samples pre-edge values at clk rising edges. Compare settled native outputs before/after edges.",
-  "boundary": "Fixed4 lanes and all binary6-bit functions,reverse,flags,valid/ready histories; arithmetic modulo stated widths."
-}
+Define active_next=reg2dp_op_en AND NOT dp2reg_done. At each rising edge active stores active_next. Only active_next1 with old active0 captures cvt_en,proc_precision,truncate,offset,scale and pad_value. Continuing active cycles retain configuration. done1 clears active even when op_en remains1,so a later done0 edge with op_en1 captures a new operation. Input precision and nan_to_zero have no functional data effect in this fixed integer-byte implementation. Keep configuration stable while that operation input/arithmetic pipeline is in flight,and drain at least12clocks before reconfiguration.
+
+Interfaces: nvdla_core_clk, nvdla_core_rstn, dc2cvt_dat_wr_en, dc2cvt_dat_wr_addr, dc2cvt_dat_wr_data, dc2cvt_dat_wr_info_pd, img2cvt_dat_wr_en, img2cvt_dat_wr_addr, img2cvt_dat_wr_data, img2cvt_mn_wr_data, img2cvt_dat_wr_pad_mask, img2cvt_dat_wr_info_pd, nvdla_hls_clk, nvdla_core_ng_clk, reg2dp_op_en, reg2dp_in_precision, reg2dp_proc_precision, reg2dp_cvt_en, reg2dp_cvt_truncate, reg2dp_cvt_offset, reg2dp_cvt_scale, reg2dp_nan_to_zero, reg2dp_pad_value, dp2reg_done, cdma2buf_dat_wr_en, cdma2buf_dat_wr_addr, cdma2buf_dat_wr_data, slcg_hls_en, dp2reg_nan_data_num, dp2reg_inf_data_num, dp2reg_dat_flush_done
+
+Timing: Three clocks tied in phase; asynchronous active-low reset; nonblocking updates use pre-edge history.
+
+Domain: Eight byte lanes,no parameters,full native widths,exclusive sources and low transaction mask0001; fixed-clock benchmark domain.
+
+## F-03
+
+slcg_hls_en is reg2dp_op_en AND reg2dp_cvt_en delayed through three rising-edge registers. This uses current register pins rather than captured configuration and is independent of dp2reg_done. dp2reg_nan_data_num and dp2reg_inf_data_num are constantly32-bit zero for all binary inputs and throughout reset. The three clocks remain tied and running regardless of slcg_hls_en.
+
+Interfaces: nvdla_core_clk, nvdla_core_rstn, dc2cvt_dat_wr_en, dc2cvt_dat_wr_addr, dc2cvt_dat_wr_data, dc2cvt_dat_wr_info_pd, img2cvt_dat_wr_en, img2cvt_dat_wr_addr, img2cvt_dat_wr_data, img2cvt_mn_wr_data, img2cvt_dat_wr_pad_mask, img2cvt_dat_wr_info_pd, nvdla_hls_clk, nvdla_core_ng_clk, reg2dp_op_en, reg2dp_in_precision, reg2dp_proc_precision, reg2dp_cvt_en, reg2dp_cvt_truncate, reg2dp_cvt_offset, reg2dp_cvt_scale, reg2dp_nan_to_zero, reg2dp_pad_value, dp2reg_done, cdma2buf_dat_wr_en, cdma2buf_dat_wr_addr, cdma2buf_dat_wr_data, slcg_hls_en, dp2reg_nan_data_num, dp2reg_inf_data_num, dp2reg_dat_flush_done
+
+Timing: Three clocks tied in phase; asynchronous active-low reset; nonblocking updates use pre-edge history.
+
+Domain: Eight byte lanes,no parameters,full native widths,exclusive sources and low transaction mask0001; fixed-clock benchmark domain.
+
+## F-04
+
+There is no ready input: every dc2cvt_dat_wr_en or img2cvt_dat_wr_en assertion accepts that64-bit payload and17-bit address. Legal functional transactions assert at most one source enable and set info[3:0]=4'b0001. info[7] chooses per-lane mean subtraction and info[8] chooses unsigned byte input; bits11:9 and6:4 are neutral. Consecutive input transactions,source alternation and idle gaps are legal. Image padding uses its eight-bit mask; direct-source transactions have no padding. The bypass path produces registered output data and normal transaction enable/address one clock after acceptance; conversion produces them five clocks after acceptance. During startup flush the normal address/enable is overridden by the flush obligation.
+
+Interfaces: nvdla_core_clk, nvdla_core_rstn, dc2cvt_dat_wr_en, dc2cvt_dat_wr_addr, dc2cvt_dat_wr_data, dc2cvt_dat_wr_info_pd, img2cvt_dat_wr_en, img2cvt_dat_wr_addr, img2cvt_dat_wr_data, img2cvt_mn_wr_data, img2cvt_dat_wr_pad_mask, img2cvt_dat_wr_info_pd, nvdla_hls_clk, nvdla_core_ng_clk, reg2dp_op_en, reg2dp_in_precision, reg2dp_proc_precision, reg2dp_cvt_en, reg2dp_cvt_truncate, reg2dp_cvt_offset, reg2dp_cvt_scale, reg2dp_nan_to_zero, reg2dp_pad_value, dp2reg_done, cdma2buf_dat_wr_en, cdma2buf_dat_wr_addr, cdma2buf_dat_wr_data, slcg_hls_en, dp2reg_nan_data_num, dp2reg_inf_data_num, dp2reg_dat_flush_done
+
+Timing: Three clocks tied in phase; asynchronous active-low reset; nonblocking updates use pre-edge history.
+
+Domain: Eight byte lanes,no parameters,full native widths,exclusive sources and low transaction mask0001; fixed-clock benchmark domain.
+
+## F-05
+
+For each accepted converted byte lane,interpret the byte as signed8-bit when info[8]=0 and as unsigned0..255 when info[8]=1. Subtract signed16-bit captured offset when info[7]=0,or that lane signed16-bit img2cvt_mn_wr_data slice when info[7]=1. Form the exact signed18-bit difference and multiply by signed16-bit captured scale to a signed34-bit product. All eight lanes are independent and enabled by legal low mask bit0=1. Mean data is captured for mean transactions from the native image-mean input even for a direct-source transaction.
+
+Interfaces: nvdla_core_clk, nvdla_core_rstn, dc2cvt_dat_wr_en, dc2cvt_dat_wr_addr, dc2cvt_dat_wr_data, dc2cvt_dat_wr_info_pd, img2cvt_dat_wr_en, img2cvt_dat_wr_addr, img2cvt_dat_wr_data, img2cvt_mn_wr_data, img2cvt_dat_wr_pad_mask, img2cvt_dat_wr_info_pd, nvdla_hls_clk, nvdla_core_ng_clk, reg2dp_op_en, reg2dp_in_precision, reg2dp_proc_precision, reg2dp_cvt_en, reg2dp_cvt_truncate, reg2dp_cvt_offset, reg2dp_cvt_scale, reg2dp_nan_to_zero, reg2dp_pad_value, dp2reg_done, cdma2buf_dat_wr_en, cdma2buf_dat_wr_addr, cdma2buf_dat_wr_data, slcg_hls_en, dp2reg_nan_data_num, dp2reg_inf_data_num, dp2reg_dat_flush_done
+
+Timing: Three clocks tied in phase; asynchronous active-low reset; nonblocking updates use pre-edge history.
+
+Domain: Eight byte lanes,no parameters,full native widths,exclusive sources and low transaction mask0001; fixed-clock benchmark domain.
+
+## F-06
+
+Apply captured six-bit truncate to each signed34-bit product: shift0 preserves it; shifts1..33 divide by2^shift with rounding to nearest integer and exact half ties away from zero; shifts34..63 yield zero. Saturate this result to signed17-bit range[-65536,65535]. Then captured proc_precision1 saturates to signed16-bit range[-32768,32767]; every other two-bit code saturates to signed8-bit range[-128,127]. The top-level packed byte is the low8bits of that final signed value,including precision1 results. Arithmetic is evaluated before image padding.
+
+Interfaces: nvdla_core_clk, nvdla_core_rstn, dc2cvt_dat_wr_en, dc2cvt_dat_wr_addr, dc2cvt_dat_wr_data, dc2cvt_dat_wr_info_pd, img2cvt_dat_wr_en, img2cvt_dat_wr_addr, img2cvt_dat_wr_data, img2cvt_mn_wr_data, img2cvt_dat_wr_pad_mask, img2cvt_dat_wr_info_pd, nvdla_hls_clk, nvdla_core_ng_clk, reg2dp_op_en, reg2dp_in_precision, reg2dp_proc_precision, reg2dp_cvt_en, reg2dp_cvt_truncate, reg2dp_cvt_offset, reg2dp_cvt_scale, reg2dp_nan_to_zero, reg2dp_pad_value, dp2reg_done, cdma2buf_dat_wr_en, cdma2buf_dat_wr_addr, cdma2buf_dat_wr_data, slcg_hls_en, dp2reg_nan_data_num, dp2reg_inf_data_num, dp2reg_dat_flush_done
+
+Timing: Three clocks tied in phase; asynchronous active-low reset; nonblocking updates use pre-edge history.
+
+Domain: Eight byte lanes,no parameters,full native widths,exclusive sources and low transaction mask0001; fixed-clock benchmark domain.
+
+## F-07
+
+For an image transaction,each pad-mask bit replaces its corresponding output byte with captured pad_value[7:0],after either bypass or conversion. Other lanes use their own arithmetic/raw byte. Direct transactions ignore image pad-mask. The native data output is registered every clock,including when write enable is0: bypass uses retained last accepted raw bytes and retained matching mask/metadata; conversion uses retained arithmetic result and the selected five-stage metadata. Address retains its last normal transaction after flush when no matching delayed-valid is present. An input pipeline bubble does not make these payloads unspecified.
+
+Interfaces: nvdla_core_clk, nvdla_core_rstn, dc2cvt_dat_wr_en, dc2cvt_dat_wr_addr, dc2cvt_dat_wr_data, dc2cvt_dat_wr_info_pd, img2cvt_dat_wr_en, img2cvt_dat_wr_addr, img2cvt_dat_wr_data, img2cvt_mn_wr_data, img2cvt_dat_wr_pad_mask, img2cvt_dat_wr_info_pd, nvdla_hls_clk, nvdla_core_ng_clk, reg2dp_op_en, reg2dp_in_precision, reg2dp_proc_precision, reg2dp_cvt_en, reg2dp_cvt_truncate, reg2dp_cvt_offset, reg2dp_cvt_scale, reg2dp_nan_to_zero, reg2dp_pad_value, dp2reg_done, cdma2buf_dat_wr_en, cdma2buf_dat_wr_addr, cdma2buf_dat_wr_data, slcg_hls_en, dp2reg_nan_data_num, dp2reg_inf_data_num, dp2reg_dat_flush_done
+
+Timing: Three clocks tied in phase; asynchronous active-low reset; nonblocking updates use pre-edge history.
+
+Domain: Eight byte lanes,no parameters,full native widths,exclusive sources and low transaction mask0001; fixed-clock benchmark domain.
+
+## F-08
+
+A14-bit flush counter starts0 on reset and increments each released edge until bit13 becomes1 at8192,then holds. While its pre-edge bit13=0,the registered write enable is1 and address is that pre-edge counter value0..8191. The edge writing address8191 also makes dp2reg_dat_flush_done1. On later edges normal delayed transaction-valid controls enable and updates address only when valid; otherwise address holds. Flush has unconditional address/enable priority over input traffic. Flush does not force data to zero: data continues the documented retained bypass/conversion/padding path. The done output stays1 until reset.
+
+Interfaces: nvdla_core_clk, nvdla_core_rstn, dc2cvt_dat_wr_en, dc2cvt_dat_wr_addr, dc2cvt_dat_wr_data, dc2cvt_dat_wr_info_pd, img2cvt_dat_wr_en, img2cvt_dat_wr_addr, img2cvt_dat_wr_data, img2cvt_mn_wr_data, img2cvt_dat_wr_pad_mask, img2cvt_dat_wr_info_pd, nvdla_hls_clk, nvdla_core_ng_clk, reg2dp_op_en, reg2dp_in_precision, reg2dp_proc_precision, reg2dp_cvt_en, reg2dp_cvt_truncate, reg2dp_cvt_offset, reg2dp_cvt_scale, reg2dp_nan_to_zero, reg2dp_pad_value, dp2reg_done, cdma2buf_dat_wr_en, cdma2buf_dat_wr_addr, cdma2buf_dat_wr_data, slcg_hls_en, dp2reg_nan_data_num, dp2reg_inf_data_num, dp2reg_dat_flush_done
+
+Timing: Three clocks tied in phase; asynchronous active-low reset; nonblocking updates use pre-edge history.
+
+Domain: Eight byte lanes,no parameters,full native widths,exclusive sources and low transaction mask0001; fixed-clock benchmark domain.
+
+## F-09
+
+The full native interface remains exercised at original widths. No legal source transaction is truncated or rerouted: all17address bits,all64data bits,all128mean bits,eight pad bits and six shift bits participate in their defined domains. Input precision,nan_to_zero,info[11:9] and info[6:4] do not alter fixed integer-byte behavior. Current configuration pins only affect new operation capture and the separate clock-enable history. Statistics remain zero; changing invalid source address/data/info cannot create an accepted transaction.
+
+Interfaces: nvdla_core_clk, nvdla_core_rstn, dc2cvt_dat_wr_en, dc2cvt_dat_wr_addr, dc2cvt_dat_wr_data, dc2cvt_dat_wr_info_pd, img2cvt_dat_wr_en, img2cvt_dat_wr_addr, img2cvt_dat_wr_data, img2cvt_mn_wr_data, img2cvt_dat_wr_pad_mask, img2cvt_dat_wr_info_pd, nvdla_hls_clk, nvdla_core_ng_clk, reg2dp_op_en, reg2dp_in_precision, reg2dp_proc_precision, reg2dp_cvt_en, reg2dp_cvt_truncate, reg2dp_cvt_offset, reg2dp_cvt_scale, reg2dp_nan_to_zero, reg2dp_pad_value, dp2reg_done, cdma2buf_dat_wr_en, cdma2buf_dat_wr_addr, cdma2buf_dat_wr_data, slcg_hls_en, dp2reg_nan_data_num, dp2reg_inf_data_num, dp2reg_dat_flush_done
+
+Timing: Three clocks tied in phase; asynchronous active-low reset; nonblocking updates use pre-edge history.
+
+Domain: Eight byte lanes,no parameters,full native widths,exclusive sources and low transaction mask0001; fixed-clock benchmark domain.

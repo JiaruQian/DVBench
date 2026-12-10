@@ -1,4 +1,4 @@
 model/model.sv
-native_if.sv
-native_pkg.sv
-top.sv
+tb/cq_if.sv
+tb/cq_pkg.sv
+tb/dvbench_top.sv

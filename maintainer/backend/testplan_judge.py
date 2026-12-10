@@ -14,7 +14,7 @@ from pathlib import Path
 from evidence import digest, file_hash, metadata, read_json, validate_standard_ambiguity, write_json
 from feature_judge import f1, fraction, read_service_json, service_limits, service_options as feature_service_options
 from testplan_review_prompts import CLAIMS_PROMPT, COVERAGE_PROMPT
-from testplan_claim_impacts import apply_claim_impacts
+from testplan_claim_impacts import apply_claim_impacts, validate_claim_impact_policy
 
 VERSION = "dvbench1012-C-semantic-1.15"
 JSON_PARSER_POLICY = "strict-json-or-single-complete-json-fence-v1"
@@ -115,6 +115,7 @@ def prepare(task, submission):
     rubric = read_json(task, "tests/testplan_rubric.json")
     if rubric.get("method") != "natural_language_testplan_semantic_judge" or rubric["components"] != list(COMPONENTS):
         raise ValueError("unsupported testplan rubric")
+    validate_claim_impact_policy(rubric.get("claim_impact_components"), rubric["issue_codes"])
     string_list([row["obligation_id"] for row in rubric["obligations"]], "rubric obligations")
     features = read_json(submission, "flow/features.json")
     candidate = read_json(submission, "flow/testplan.json")
@@ -208,6 +209,7 @@ def score(request, receipt, coverage_only=False):
         raise ValueError("assessment sections must be arrays of objects")
     tests = {row["test_id"]: row for row in request["payload"]["candidate"]["tests"]}
     rubric = request["payload"]["rubric"]
+    validate_claim_impact_policy(rubric.get("claim_impact_components"), rubric["issue_codes"])
     obligations = {row["obligation_id"]: row for row in rubric["obligations"]}
 
     def references(values, required=True):

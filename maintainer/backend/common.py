@@ -58,3 +58,39 @@ def configuration(path):
     if not config.get('worker_image') or not config.get('license_file'):
         raise ValueError('worker_image and license_file are required')
     return config
+
+
+CATALOG_VERSION = 'v1.0'
+
+
+def catalog_entry(task_id, *, namespace='public', repository=REPOSITORY):
+    """Resolve a versioned public ID or an immutable runtime identity explicitly."""
+    key = {'public': 'task_id', 'runtime': 'runtime_id'}[namespace]
+    rows = [row for row in load(repository / 'catalog.json') if row.get(key, row['task_id']) == task_id]
+    if len(rows) != 1:
+        raise ValueError('Unknown or ambiguous ' + namespace + ' task identity: ' + str(task_id))
+    return rows[0]
+
+
+def task_for_state(state, repository=REPOSITORY):
+    """Old run receipts use the pre-v1.0 ID namespace; never reinterpret them."""
+    version = state.get('catalog_version')
+    if version is None:
+        entry = catalog_entry(state['task_id'], namespace='runtime', repository=repository)
+    elif version == CATALOG_VERSION:
+        entry = catalog_entry(state['task_id'], repository=repository)
+        if state.get('runtime_id') != entry['runtime_id']:
+            raise ValueError('Run task binding does not match the versioned catalog')
+    else:
+        raise ValueError('Unsupported run catalog version: ' + str(version))
+    return repository / 'maintainer/tasks' / entry['task_id']
+
+
+def bind_public_result(task, output, result):
+    """Expose the publication ID while preserving the frozen evaluator identity."""
+    runtime_id = load(task / 'task.json')['task_id']
+    result = dict(result, task_id=task.name, runtime_id=runtime_id, catalog_version=CATALOG_VERSION)
+    path = output / 'result.json'
+    if path.is_file():
+        save(path, result)
+    return result

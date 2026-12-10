@@ -1,57 +1,43 @@
 `timescale 1ns/1ps
-module dvbench_model(
-input logic clock,
-input logic reset,
-output logic auto_int_out_0,
-output logic auto_int_out_1,
-output logic auto_in_a_ready,
-input logic auto_in_a_valid,
-input logic [2:0] auto_in_a_bits_opcode,
-input logic [2:0] auto_in_a_bits_param,
-input logic [1:0] auto_in_a_bits_size,
-input logic [9:0] auto_in_a_bits_source,
-input logic [25:0] auto_in_a_bits_address,
-input logic [7:0] auto_in_a_bits_mask,
-input logic [63:0] auto_in_a_bits_data,
-input logic auto_in_a_bits_corrupt,
-input logic auto_in_d_ready,
-output logic auto_in_d_valid,
-output logic [2:0] auto_in_d_bits_opcode,
-output logic [1:0] auto_in_d_bits_size,
-output logic [9:0] auto_in_d_bits_source,
-output logic [63:0] auto_in_d_bits_data,
-input logic io_rtcTick
+module dvbench_model (
+input logic  alarm_button,
+output logic  alarm_sound,
+input logic  clock,
+input logic  fastwatch,
+input logic [3:0] key,
+output logic [7:0] ls_hour,
+output logic [7:0] ls_minute,
+output logic [7:0] ms_hour,
+output logic [7:0] ms_minute,
+input logic  reset,
+input logic  time_button
 );
-logic [63:0] elapsed, deadline;
-logic software_interrupt;
-logic [15:0] register_offset;
-logic write_transfer;
-always_comb begin
-  register_offset=auto_in_a_bits_address[15:0];
-  write_transfer=auto_in_a_valid && auto_in_d_ready && auto_in_a_bits_opcode!=4;
-  auto_in_a_ready=auto_in_d_ready;
-  auto_in_d_valid=auto_in_a_valid;
-  auto_in_d_bits_opcode=(auto_in_a_bits_opcode==4)?1:0;
-  auto_in_d_bits_size=auto_in_a_bits_size;
-  auto_in_d_bits_source=auto_in_a_bits_source;
-  auto_int_out_0=software_interrupt;
-  auto_int_out_1=(elapsed>=deadline);
-  auto_in_d_bits_data=0;
-  if(register_offset<8) auto_in_d_bits_data={63'b0,software_interrupt};
-  else if(register_offset>=16'h4000 && register_offset<16'h4008) auto_in_d_bits_data=deadline;
-  else if(register_offset>=16'hbff8 && register_offset<16'hc000) auto_in_d_bits_data=elapsed;
-end
-always @(posedge clock) begin
-  if(write_transfer && register_offset>=16'h4000 && register_offset<16'h4008)
-    for(integer byte_index=0;byte_index<8;byte_index=byte_index+1)
-      if(auto_in_a_bits_mask[byte_index]) deadline[byte_index*8+:8]<=auto_in_a_bits_data[byte_index*8+:8];
-  if(reset) begin elapsed<=0;software_interrupt<=0;end
-  else begin
-    if(write_transfer && register_offset>=16'hbff8 && register_offset<16'hc000 && auto_in_a_bits_mask!=0) begin
-      for(integer byte_index=0;byte_index<8;byte_index=byte_index+1)
-        if(auto_in_a_bits_mask[byte_index]) elapsed[byte_index*8+:8]<=auto_in_a_bits_data[byte_index*8+:8];
-    end else if(io_rtcTick) elapsed<=elapsed+1;
-    if(write_transfer && register_offset<8 && auto_in_a_bits_mask[0]) software_interrupt<=auto_in_a_bits_data[0];
+
+// State has no power-up initialization; the public asynchronous reset establishes 00:00.
+integer phase;
+integer minute_of_day;
+logic minute_pending;
+logic second_pending;
+always @(posedge clock or posedge reset) begin
+  if (reset) begin
+    phase = 0;
+    minute_of_day = 0;
+    minute_pending = 0;
+    second_pending = 0;
+  end else begin
+    if (fastwatch ? second_pending : minute_pending)
+      minute_of_day = (minute_of_day + 1) % 1440;
+    phase = (phase + 1) % 15360;
+    minute_pending = (phase == 0);
+    second_pending = (phase % 256 == 0);
   end
 end
+always_comb begin
+  ms_hour = 8'h30 + minute_of_day / 600;
+  ls_hour = 8'h30 + (minute_of_day / 60) % 10;
+  ms_minute = 8'h30 + (minute_of_day % 60) / 10;
+  ls_minute = 8'h30 + minute_of_day % 10;
+  alarm_sound = (minute_of_day == 0);
+end
+
 endmodule

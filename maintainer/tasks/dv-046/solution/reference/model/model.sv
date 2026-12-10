@@ -1,88 +1,91 @@
 `timescale 1ns/1ps
-module dvbench_model #(
-parameter int FpFormat=0,parameter int unsigned NumPipeRegs=0,parameter int PipeConfig=0,parameter type TagType=logic,parameter type AuxType=logic,
-localparam int E=FpFormat==1?11:(FpFormat==2||FpFormat==3)?5:8,
-localparam int M=FpFormat==0?23:FpFormat==1?52:FpFormat==2?10:FpFormat==3?2:7,
-localparam int WIDTH=1+E+M,localparam int ExtRegEnaWidth=NumPipeRegs==0?1:NumPipeRegs
-)(input logic clk_i,rst_ni,input logic[2:0][WIDTH-1:0]operands_i,input logic[2:0]is_boxed_i,input logic[2:0]rnd_mode_i,input logic[3:0]op_i,input logic op_mod_i,input TagType tag_i,input logic mask_i,input AuxType aux_i,input logic in_valid_i,output logic in_ready_o,input logic flush_i,output logic[WIDTH-1:0]result_o,output logic[4:0]status_o,output logic extension_bit_o,output TagType tag_o,output logic mask_o,output AuxType aux_o,output logic out_valid_o,input logic out_ready_i,output logic busy_o,input logic[ExtRegEnaWidth-1:0]reg_ena_i);
-localparam int B=(1<<(E-1))-1,MAXE=(1<<E)-1,SUB=B+M-1,BIG=2*(1<<E)+2*M+8;
-typedef logic[BIG-1:0]big_t;
-typedef struct packed{logic[WIDTH-1:0]result;logic[4:0]flags;TagType tag;logic mask;AuxType aux;logic uf_live_sensitive;} packet_t;
-function automatic logic[WIDTH+4:0] mathematical_fma(input logic[2:0][WIDTH-1:0]ops,input logic[2:0]boxed,input logic[2:0]rm,input logic[3:0]op,input logic modc,output logic uf_live_sensitive);
- logic[WIDTH-1:0]a[3],ans;logic[4:0]flags;bit nan[3],snan[3],inf[3],zero[3],sg[3],ps,cs,negative,guard,sticky,inc,inexact,over;int ex[3],high,drop,encoded,postexp;
- big_t magnitude[3],prod,add,absolute,retained,lowmask;logic signed[BIG-1:0]sum;logic[WIDTH-2:0]pre,rounded;
- flags=0;uf_live_sensitive=0;
- for(int i=0;i<3;i++)a[i]=ops[i];
- a[2][WIDTH-1]^=modc;
- if(op==1)a[0][WIDTH-1]=~a[0][WIDTH-1];
- if(op==2)begin a[0]=WIDTH'(B)<<M;end
- if(op==3)begin a[2]=0;a[2][WIDTH-1]=(rm!=2);end
- for(int i=0;i<3;i++)begin
-  ex[i]=a[i][M+:E];sg[i]=a[i][WIDTH-1];
-  nan[i]=(ex[i]==MAXE&&|a[i][M-1:0])||!boxed[i];snan[i]=boxed[i]&&ex[i]==MAXE&&|a[i][M-1:0]&&!a[i][M-1];inf[i]=boxed[i]&&ex[i]==MAXE&&a[i][M-1:0]==0;zero[i]=boxed[i]&&ex[i]==0&&a[i][M-1:0]==0;
-  if(op==2&&i==0)begin nan[i]=0;snan[i]=0;inf[i]=0;zero[i]=0;end
-  if(op==3&&i==2)begin nan[i]=0;snan[i]=0;inf[i]=0;zero[i]=1;end
-  magnitude[i]=a[i][M-1:0];if(ex[i]!=0)magnitude[i][M]=1;
-  magnitude[i]<<=(ex[i]==0?0:ex[i]-1);
- end
- ps=sg[0]^sg[1];cs=sg[2];ans=(WIDTH'(MAXE)<<M)|(WIDTH'(1)<<(M-1));
- if((inf[0]&&zero[1])||(zero[0]&&inf[1]))flags[4]=1;
- else if(nan[0]||nan[1]||nan[2])flags[4]=snan[0]||snan[1]||snan[2];
- else if(inf[0]||inf[1]||inf[2])begin
-  if((inf[0]||inf[1])&&inf[2]&&(ps!=cs))flags[4]=1;
-  else begin ans=(WIDTH'(MAXE)<<M);ans[WIDTH-1]=(inf[0]||inf[1])?ps:cs;end
- end else begin
-  prod=magnitude[0]*magnitude[1];add=magnitude[2]<<SUB;
-  sum=(ps?-$signed(prod):$signed(prod))+(cs?-$signed(add):$signed(add));negative=sum<0;absolute=negative?big_t'(-sum):big_t'(sum);
-  if(absolute==0)begin ans=0;ans[WIDTH-1]=(ps!=cs)?rm==2:ps;end
-  else begin
-   high=0;for(int i=0;i<BIG;i++)if(absolute[i])high=i;
-   encoded=high-2*SUB+B;drop=high-M;if(drop<SUB)drop=SUB;
-   retained=absolute>>drop;guard=drop>0?absolute[drop-1]:0;sticky=0;for(int i=0;i<drop-1;i++)sticky|=absolute[i];
-   over=encoded>=MAXE;
-   if(over)begin pre={E'(MAXE-1),{M{1'b1}}};guard=1;sticky=1;end
-   else begin pre={E'(encoded>0?encoded:0),retained[M-1:0]};end
-   inexact=guard|sticky;inc=0;
-   case(rm)0:inc=guard&&(sticky||pre[0]);1:inc=0;2:inc=inexact&&negative;3:inc=inexact&&!negative;4:inc=guard;5:inc=!pre[0]&&inexact;default:inc=1;endcase
-   rounded=pre+inc;postexp=rounded[M+:E];ans={negative,rounded};flags[2]=over||postexp==MAXE;flags[0]=inexact||flags[2];flags[1]=(postexp==0)&&flags[0];
-   // Tininess is determined by rounding the exact magnitude to full precision with an unbounded exponent.
-   // Near the smallest normal number this has half the subnormal-grid spacing.
-   if(postexp==1&&encoded<=0&&flags[0])begin
-    lowmask=(big_t'(1)<<(SUB+M))-absolute;
-    uf_live_sensitive=(lowmask>(big_t'(1)<<(SUB-2)))&&(lowmask<(big_t'(1)<<(SUB-1)));
-    if(rm==0||rm==4)flags[1]=lowmask>(big_t'(1)<<(SUB-2));
-    else flags[1]=lowmask>=(big_t'(1)<<(SUB-1));
-   end
-  end
- end
- return {ans,flags};
+module dvbench_model(input [21:0] az_addr,input [1:0] az_be_n,input az_cs,input [15:0] az_data,
+input az_rd_n,az_wr_n,clk,reset_n,
+output logic [15:0] za_data,output logic za_valid,output za_waitrequest,
+output logic [11:0] zs_addr,output logic [1:0] zs_ba,
+output zs_cas_n,zs_cke,zs_cs_n,inout wire [15:0] zs_dq,
+output logic [1:0] zs_dqm,output zs_ras_n,zs_we_n);
+typedef struct packed {logic read_op;logic [21:0] address;logic [1:0] mask;logic [15:0] data;} request_t;
+request_t pending_queue[$],active,selected,head;
+integer cycle_no=0,phase=0,countdown=0,resume_phase=0,queue_depth=0;
+logic [3:0] command=15;
+logic [2:0] read_pipeline=0;
+logic output_enable=0,deferred_pop=0,refresh_due=0,refresh_ack=0,active_enabled=0;
+logic [15:0] write_value=0;
+logic match_head,consume,accept_new;
+integer next_cycle;
+assign {zs_cs_n,zs_ras_n,zs_cas_n,zs_we_n}=command;
+assign zs_cke=1;
+assign zs_dq=output_enable ? write_value : 16'hzzzz;
+assign za_waitrequest=queue_depth==2;
+function automatic logic compatible(request_t first,request_t second);
+  return first.read_op==second.read_op && first.address[21:8]==second.address[21:8];
 endfunction
-localparam int NIN=PipeConfig==0?NumPipeRegs:PipeConfig==3?(NumPipeRegs+1)/3:0;
-localparam int NMID=PipeConfig==2?NumPipeRegs:PipeConfig==3?(NumPipeRegs+2)/3:0;
-localparam int NOUT=NumPipeRegs-NIN-NMID;
-function automatic packet_t correct_uf(input packet_t packet,input logic[2:0]live_rm);
- packet_t corrected;corrected=packet;
- if(packet.uf_live_sensitive)corrected.flags[1]=(live_rm==0||live_rm==4);
- return corrected;
-endfunction
-packet_t finalized;
-packet_t fresh,stage[NumPipeRegs+1];logic[NumPipeRegs:0]valids,ready_chain;
-always_comb begin
- {fresh.result,fresh.flags}=mathematical_fma(operands_i,is_boxed_i,rnd_mode_i,op_i,op_mod_i,fresh.uf_live_sensitive);fresh.tag=tag_i;fresh.mask=mask_i;fresh.aux=aux_i;
- ready_chain[NumPipeRegs]=out_ready_i;
- for(int i=NumPipeRegs-1;i>=0;i--)ready_chain[i]=ready_chain[i+1]||!valids[i+1];
- finalized=correct_uf(stage[NumPipeRegs],rnd_mode_i);
- in_ready_o=ready_chain[0];extension_bit_o=1;
- if(NumPipeRegs==0)begin result_o=fresh.result;status_o=fresh.flags;tag_o=tag_i;mask_o=mask_i;aux_o=aux_i;out_valid_o=in_valid_i;busy_o=in_valid_i;end
- else begin result_o=stage[NumPipeRegs].result;status_o=NOUT==0?finalized.flags:stage[NumPipeRegs].flags;tag_o=stage[NumPipeRegs].tag;mask_o=stage[NumPipeRegs].mask;aux_o=stage[NumPipeRegs].aux;out_valid_o=valids[NumPipeRegs];busy_o=in_valid_i;for(int i=1;i<=NumPipeRegs;i++)busy_o|=valids[i];end
-end
-always @(posedge clk_i or negedge rst_ni)begin
- if(!rst_ni)begin for(int i=1;i<=NumPipeRegs;i++)begin stage[i]<='0;valids[i]<=0;end end
- else begin
-  for(int i=1;i<=NumPipeRegs;i++)begin
-   if(flush_i)valids[i]<=0;else if(ready_chain[i-1])valids[i]<=i==1?in_valid_i:valids[i-1];
-   if((ready_chain[i-1]&&(i==1?in_valid_i:valids[i-1]))||reg_ena_i[i-1])stage[i]<=((NOUT>0)&&(i==NIN+NMID+1))?correct_uf(i==1?fresh:stage[i-1],rnd_mode_i):(i==1?fresh:stage[i-1]);
+always @(posedge clk or negedge reset_n) begin
+  if(!reset_n) begin
+    pending_queue.delete();queue_depth<=0; cycle_no<=0; phase<=0;countdown<=0;resume_phase<=0;
+    command<=15;zs_addr<=0;zs_ba<=0;zs_dqm<=0;write_value<=0;output_enable<=0;
+    read_pipeline<=0;za_valid<=0;za_data<=0;deferred_pop<=0;refresh_due<=0;refresh_ack<=0;active_enabled<=0;
+  end else begin
+    next_cycle=cycle_no+1;
+    cycle_no<=next_cycle;
+    za_data<=zs_dq;za_valid<=read_pipeline[2];
+    read_pipeline<={read_pipeline[1:0],command[2:0]==5};
+    refresh_due<=((next_cycle>=5783 && (next_cycle-5783)%782==0)||refresh_due)&&!refresh_ack;
+    accept_new=(pending_queue.size()<2)&&(!az_rd_n || !az_wr_n);
+    match_head=0;head='0;
+    if(pending_queue.size()>0) begin head=pending_queue[0];match_head=active_enabled&&compatible(head,active);end
+    consume=deferred_pop&&match_head;
+    selected=consume ? head : active;
+    deferred_pop<=0;output_enable<=0;
+    if(next_cycle<5018) begin
+      zs_addr<=12'hfff; command<=next_cycle<5004 ? 15 : 7;
+      case(next_cycle)
+        5003:command<=2;
+        5005,5009:command<=1;
+        5013:begin command<=0;zs_addr<=12'h030;end
+      endcase
+    end else case(phase)
+      0: begin
+        command<=refresh_due ? 7 : 15;refresh_ack<=0;
+        if(refresh_due) begin active_enabled<=0;phase<=5;resume_phase<=6;countdown<=0;end
+        else if(pending_queue.size()>0) begin active=head;active_enabled<=1;deferred_pop<=1;phase<=1;end
+      end
+      1:begin
+        command<={~active_enabled,3'd3};zs_ba<={active.address[21],active.address[8]};zs_addr<=active.address[20:9];
+        write_value<=active.data;zs_dqm<=active.mask;phase<=2;countdown<=1;resume_phase<=3;
+      end
+      2:begin
+        command<={(resume_phase==6 ? 1'b0 : ~active_enabled),3'd7};
+        if(countdown>1) countdown<=countdown-1;else phase<=resume_phase;
+      end
+      3:begin
+        command<={~active_enabled,(active.read_op ? 3'd5 : 3'd4)};
+        zs_ba<={selected.address[21],selected.address[8]};zs_addr<={4'b0,selected.address[7:0]};zs_dqm<=selected.mask;
+        if(!active.read_op) begin output_enable<=1;write_value<=selected.data;end
+        if(match_head) begin
+          if(refresh_due) begin phase<=2;resume_phase<=0;countdown<=active.read_op ? 2 : 1;end
+          else begin active=head;deferred_pop<=1;end
+        end else begin
+          if(deferred_pop) begin command<={~active_enabled,3'd7};output_enable<=0;end
+          phase<=7;
+        end
+      end
+      4:begin command<={~active_enabled,3'd7};phase<=5;countdown<=0;end
+      5:begin command<={(refresh_due ? 1'b0 : ~active_enabled),3'd2};zs_addr<=12'hfff;phase<=2;end
+      6:begin command<=1;refresh_ack<=1;phase<=2;countdown<=3;resume_phase<=0;end
+      7:begin
+        command<={~active_enabled,3'd7};
+        if(refresh_due) begin phase<=2;countdown<=1;resume_phase<=0;end
+        else if(pending_queue.size()>0) begin
+          if(match_head) begin active=head;deferred_pop<=1;phase<=3;end
+          else begin phase<=4;resume_phase<=0;countdown<=1;end
+        end
+      end
+    endcase
+    if(consume) head=pending_queue.pop_front();
+    if(accept_new) pending_queue.push_back('{az_wr_n,az_addr,(az_wr_n ? 2'b00 : az_be_n),az_data});
+    queue_depth<=pending_queue.size();
   end
- end
 end
 endmodule

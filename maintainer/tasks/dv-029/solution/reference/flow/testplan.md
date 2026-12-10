@@ -1,145 +1,65 @@
-# MemoryArbitrator testplan
+# Verification plan
 
-## T-001
+## T-01
 
-feature_ids: F-001
+Stimulus: Use fixed parameters159/2/2,eight banks and known binary inputs stable around rising edges. Establish pair/active state only through accepted enqueue and ready-gated head loads after asynchronous reset. Fill pending and active data in every bank, stall outputs, assert reset between edges, and inspect immediately after settling. Reinitialize distinct banks and flush each one while simultaneously attempting enqueue, head loading or retirement; also toggle flush between edges without a rising edge.
 
-requirement_ids: R-dv-029-001
+Expected: Reset immediately zeros all state and outputs; a flush only clears its selected bank at its edge and wins all simultaneous operations there. Other banks retain or advance according to their own inputs.
 
-stimulus: All requests low, ack low, saveBGBlock=0; first span 2 effective reset edges.; Change the active-low reset between edges to confirm that state is not cleared immediately, then cross an edge; perform operations after legally writing the cache/colors respectively, and observe Z on the undriven FIFO outputs.
+Checker: An independent input-only abstract queue and lane-eligibility model predicts every native output. Separate actual/predicted wires feed four-state comparisons1ns after rising clk and asynchronous reset. No DUT output or hierarchy enters prediction; any mismatch reports UVM_ERROR, with finite stimulus and mandatory sample/reset counts.
 
-expected: Synchronous control reset; do not assume unreset storage is cleared to 0, and do not check its data values before legal establishment.
+## T-02
 
-checker: Predict independently from protocol state and input history; compare actual/expected using four-state comparison in legal valid windows; report errors for X/Z valid data, and require both undriven FIFO outputs to be Z. Actual sampling windows for this test: Bus outputs are combinational functions of the current state/inputs and may be sampled before the edge after the inputs have been stable for 1ns; sequential state updates on the gpuClk edge.
+Stimulus: Use fixed parameters159/2/2,eight banks and known binary inputs stable around rising edges. Establish pair/active state only through accepted enqueue and ready-gated head loads after asynchronous reset. Enqueue distinct lane records into all banks, using different lane0/lane1 wid values and every mask. Sweep each field through zero, all-one, one-hot and distinct lane patterns. Repeat otherwise identical histories with only writemask changed and with arbitrary inconsistent instruction encodings.
 
-implementation_id: V-001
+Expected: Only lane0 wid selects the bank, all exported metadata remains bit-exact in its lane and bank slice, lane1 wid never reroutes, and writemask/opaque opcode choices cannot alter control behavior.
 
-source: reference_pkg.sv:reference_sequence.body;reference_scoreboard.write;reference_checker.write
+Checker: An independent input-only abstract queue and lane-eligibility model predicts every native output. Separate actual/predicted wires feed four-state comparisons1ns after rising clk and asynchronous reset. No DUT output or hierarchy enters prediction; any mismatch reports UVM_ERROR, with finite stimulus and mandatory sample/reset counts.
 
-## T-002
+## T-03
 
-feature_ids: F-002
+Stimulus: Use fixed parameters159/2/2,eight banks and known binary inputs stable around rising edges. Establish pair/active state only through accepted enqueue and ready-gated head loads after asynchronous reset. Hold downstream blocked and send at least three pairs to each bank; inspect both ready outputs and perturb rejected inputs. Then release downstream while full and keep input valid, observing rejection on the first head-loading edge and acceptance only once pre-edge occupancy is below two. Exercise simultaneous load/enqueue from occupancy one.
 
-requirement_ids: R-dv-029-002
+Expected: Ready depends on pre-edge pending occupancy and selected lane0 bank only. Capacity is two pending plus one active pair; rejected data never appears. Simultaneous operations preserve precise FIFO order without a full-queue acceptance bypass.
 
-stimulus: Apply synchronous reset and clear all requests, with ack low.; Assert the four request classes individually and simultaneously; with idle ack high/low, compare the first-beat address, cnt, and direction; hold the command, then clear it. Exercise low codes 0 through 7 with varied upper fields. Hold codes 5/6/7 across several ack-low edges, alternate ack, and compete with BG/CLUT/TEX requests; clear the command, then complete a real transaction or apply a reset edge. Test code zero with upper fields nonzero both alone and with a lower-priority request.
+Checker: An independent input-only abstract queue and lane-eligibility model predicts every native output. Separate actual/predicted wires feed four-state comparisons1ns after rising clk and asynchronous reset. No DUT output or hierarchy enters prediction; any mismatch reports UVM_ERROR, with finite stimulus and mandatory sample/reset counts.
 
-expected: Use independent priority and byte-alignment calculations; do not assume BG write priority or FIFO queuing based on source-code comments. Select commands using only bits 2:0. Code zero with nonzero upper fields must permit ordinary arbitration. For each code 5/6/7, ack-low idle emits req=1, wrt=0, cnt=0 and command block address; the edge sets busy but remains idle. Check repeated requests, ack-high suppression, unchanged busy after code removal, priority over simultaneous BG/CLUT/TEX, and recovery through a real transaction or synchronous reset.
+## T-04
 
-checker: Predict independently from protocol state and input history; compare actual/expected using four-state comparison in legal valid windows; report errors for X/Z valid data, and require both undriven FIFO outputs to be Z. Actual sampling windows for this test: Request selection is a pre-edge combinational value, and the active transaction is latched on the rising edge; subsequent cnt defaults to 0.
+Stimulus: Use fixed parameters159/2/2,eight banks and known binary inputs stable around rising edges. Establish pair/active state only through accepted enqueue and ready-gated head loads after asynchronous reset. Start with empty queue/active state and enqueue while both downstream inputs are one; track the first possible active edge. Independently hold each readiness input low with queued work, then release it with grant low. Include zero-mask pairs before nonzero pairs and grant toggles while active is empty.
 
-implementation_id: V-002
+Expected: Only the conjunction of the two readiness inputs permits a registered head load; grant is irrelevant to loading. Enqueued data has no same-edge bypass, and zero-mask payloads load and progress according to the same registered rule.
 
-source: reference_pkg.sv:reference_sequence.body;reference_scoreboard.write;reference_checker.write
+Checker: An independent input-only abstract queue and lane-eligibility model predicts every native output. Separate actual/predicted wires feed four-state comparisons1ns after rising clk and asynchronous reset. No DUT output or hierarchy enters prediction; any mismatch reports UVM_ERROR, with finite stimulus and mandatory sample/reset counts.
 
-## T-003
+## T-05
 
-feature_ids: F-003
+Stimulus: Use fixed parameters159/2/2,eight banks and known binary inputs stable around rising edges. Establish pair/active state only through accepted enqueue and ready-gated head loads after asynchronous reset. Load every mask0..3 using distinguishable lane payloads into every bank. Stall with each downstream-ready combination and grant low/high, inspect all fields before and after retiring a lane. Keep several banks valid simultaneously.
 
-requirement_ids: R-dv-029-003
+Expected: Valid follows active eligibility only; lane selection is lowest set bit and remains stable during a stall. Every field uses the same selected lane, and simultaneous banks preserve fixed output slice order.
 
-stimulus: A transaction has been selected on the first beat with ack low, and an edge has been crossed to enter the active state.; Hold ack high for 1/2/8/9 consecutive beats, changing dat_i every beat, then cross an edge with ack low; verify early termination and index wraparound. Hold ack high for 1, 2, 8, 9 and 17 beats, then terminate; include stable-address and changed-address TEX transactions and repeated pixel-pair ack-high edges.
+Checker: An independent input-only abstract queue and lane-eligibility model predicts every native output. Separate actual/predicted wires feed four-state comparisons1ns after rising clk and asynchronous reset. No DUT output or hierarchy enters prediction; any mismatch reports UVM_ERROR, with finite stimulus and mandatory sample/reset counts.
 
-expected: Predict req and termination from input ack history. Fill/command read/writeback/CLUT/BG offset=(beat%8)*4, TEX offset=(beat%2)*4, and pixel-pair address remains the latched pair address. Compare beyond beat 8 as well as early termination.
+## T-06
 
-checker: Predict independently from protocol state and input history; compare actual/expected using four-state comparison in legal valid windows; report errors for X/Z valid data, and require both undriven FIFO outputs to be Z. Actual sampling windows for this test: First stabilize ack during the low phase, check the current beat address before the edge, and check the advanced outputs after the edge; cnt has length meaning only on the first beat.
+Stimulus: Use fixed parameters159/2/2,eight banks and known binary inputs stable around rising edges. Establish pair/active state only through accepted enqueue and ready-gated head loads after asynchronous reset. Run masks1,2,3 with continuous queued traffic and continuous grant/ready, recording each lane and gap. Independently suppress grant, issue-ready or warp-ready on the would-be retirement edge, and enqueue new data concurrently. Repeat around flush and reset boundaries.
 
-implementation_id: V-003
+Expected: Only fully granted/ready valid lanes retire. Pair order and lane order remain exact; the final retirement edge leaves active invalid and the next pair loads on a later edge, with no same-edge replacement.
 
-source: reference_pkg.sv:reference_sequence.body;reference_scoreboard.write;reference_checker.write
+Checker: An independent input-only abstract queue and lane-eligibility model predicts every native output. Separate actual/predicted wires feed four-state comparisons1ns after rising clk and asynchronous reset. No DUT output or hierarchy enters prediction; any mismatch reports UVM_ERROR, with finite stimulus and mandatory sample/reset counts.
 
-## T-004
+## T-07
 
-feature_ids: F-004
+Stimulus: Use fixed parameters159/2/2,eight banks and known binary inputs stable around rising edges. Establish pair/active state only through accepted enqueue and ready-gated head loads after asynchronous reset. Load distinct lane0/lane1 payloads, retire the last eligible lane and inspect every invalid output field. Perturb all request fields during empty and full rejected cycles, load zero-mask pairs, and then flush/reset.
 
-requirement_ids: R-dv-029-004
+Expected: Invalid outputs hold/select the documented retained lane0 data rather than being unconstrained or forced zero. Only head loading, flush and reset can change the active payload snapshot.
 
-stimulus: Idle with ack low and other requests cleared.; Issue command 1 separately at each mask/pair boundary, and issue fill command 2; change command colors during activity and observe each beat with ack high. Hold ack high for 1, 2, 8, 9 and 17 beats, then terminate; include stable-address and changed-address TEX transactions and repeated pixel-pair ack-high edges.
+Checker: An independent input-only abstract queue and lane-eligibility model predicts every native output. Separate actual/predicted wires feed four-state comparisons1ns after rising clk and asynchronous reset. No DUT output or hierarchy enters prediction; any mismatch reports UVM_ERROR, with finite stimulus and mandatory sample/reset counts.
 
-expected: Decode latched colors, mask, block and pair independently. On every active ack-high cycle, the pixel-pair address is block+pair*4 and must not advance; fill advances modulo 8 words.
+## T-08
 
-checker: Predict independently from protocol state and input history; compare actual/expected using four-state comparison in legal valid windows; report errors for X/Z valid data, and require both undriven FIFO outputs to be Z. Actual sampling windows for this test: Colors and masks are latched on the initiation edge, and wrt=1 when active with ack high; the first beat still uses the default read direction.
+Stimulus: Use fixed parameters159/2/2,eight banks and known binary inputs stable around rising edges. Establish pair/active state only through accepted enqueue and ready-gated head loads after asynchronous reset. Build distinct active/queued histories in all eight banks, then vary all eight ready/grant bits independently. Simultaneously load/retire multiple banks, route input to another bank and flush a third. Compare complete ready,valid and payload vectors after every edge.
 
-implementation_id: V-004
+Expected: Only each bank own accepted history and control bits affect its state, while permitted concurrent operations occur together. No cross-bank payload, ready,valid or flush contamination occurs.
 
-source: reference_pkg.sv:reference_sequence.body;reference_scoreboard.write;reference_checker.write
-
-## T-005
-
-feature_ids: F-005
-
-requirement_ids: R-dv-029-005
-
-stimulus: Clear other requests; after the first beat, hold the address requests until activity ends.; Test L/R/both requests separately, hold ack high for 2 beats with different data on each, then provide a third value on the low termination beat; check completion and writeback in their respective windows. Hold ack high for 1, 2, 8, 9 and 17 beats, then terminate; include stable-address and changed-address TEX transactions and repeated pixel-pair ack-high edges.
-
-expected: Compute each active address from current L-first request/address inputs and (beat%2)*4. Capture the low data half on active edges with beat%8==0; otherwise assert the latched completion side. In termination check TexCacheWrite, current dat_i high half, latest captured low half, and the initiating writeback address.
-
-checker: Predict independently from protocol state and input history; compare actual/expected using four-state comparison in legal valid windows; report errors for X/Z valid data, and require both undriven FIFO outputs to be Z. Actual sampling windows for this test: The completion side and TexCacheWrite have different windows; the high half of the data follows dat_i directly and is sampled after 1ns in the termination cycle.
-
-implementation_id: V-005
-
-source: reference_pkg.sv:reference_sequence.body;reference_scoreboard.write;reference_checker.write
-
-## T-006
-
-feature_ids: F-006
-
-requirement_ids: R-dv-029-006
-
-stimulus: With no higher-priority requests, issue CLUT while idle with ack low.; Provide 8 distinct dat_i values, sample separately before and after edges, and confirm the pipeline-tail write flag after termination; test early termination after 1 beat.
-
-expected: Use an independent beat and one-beat write-index pipeline, with data passing directly from the current input.
-
-checker: Predict independently from protocol state and input history; compare actual/expected using four-state comparison in legal valid windows; report errors for X/Z valid data, and require both undriven FIFO outputs to be Z. Actual sampling windows for this test: Check pre-edge address/completion separately from post-edge write flag/index; the data itself has no corresponding register.
-
-implementation_id: V-006
-
-source: reference_pkg.sv:reference_sequence.body;reference_scoreboard.write;reference_checker.write
-
-## T-007
-
-feature_ids: F-007
-
-requirement_ids: R-dv-029-007
-
-stimulus: First hold saveBGBlock at 0 across an edge; establish usable data through a complete 8-beat background read.; Test all block/blending combinations separately, checking write masks and active addresses, write termination, and the subsequent read phase; after completion, hold nonzero, then return to 0 to retrigger.
-
-expected: Use independent edge history, a block queue, and an 8-word array; do not backfill from actual imported values.
-
-checker: Predict independently from protocol state and input history; compare actual/expected using four-state comparison in legal valid windows; report errors for X/Z valid data, and require both undriven FIFO outputs to be Z. Actual sampling windows for this test: The first beat sets busy, and the final termination edge clears busy; the background cache is valid only after a legal read history, and source-side save/load/export remain stable until completion.
-
-implementation_id: V-007
-
-source: reference_pkg.sv:reference_sequence.body;reference_scoreboard.write;reference_checker.write
-
-## T-008
-
-feature_ids: F-008
-
-requirement_ids: R-dv-029-008
-
-stimulus: Apply synchronous reset; first perform an 8-beat read command 3 for each bank.; Load both banks word by word with different dat_i values, test mask patterns and clear-other separately, then observe using subsequent command 4.
-
-expected: Use independent arrays of 16 halfwords for each of the two banks and pixel masks; the read cache itself has no public direct port and is verified through writeback.
-
-checker: Predict independently from protocol state and input history; compare actual/expected using four-state comparison in legal valid windows; report errors for X/Z valid data, and require both undriven FIFO outputs to be Z. Actual sampling windows for this test: The read-bank cache is written through a pipeline of active beats and their indices; use the writeback command only after termination.
-
-implementation_id: V-008
-
-source: reference_pkg.sv:reference_sequence.body;reference_scoreboard.write;reference_checker.write
-
-## T-009
-
-feature_ids: F-009
-
-requirement_ids: R-dv-029-009
-
-stimulus: Both banks have been fully read with legal, distinct data, and both masks have been established.; Iterate over VVIndex, bank, and force/check, with stencil alternating and all 0/1; after clearing a bank at termination, issue writeback again to observe mask clearing.
-
-expected: Use an independent circular array of 32 16-bit pixels, assembling words using arithmetic indices; use independent Boolean operations for mask and stencil.
-
-checker: Predict independently from protocol state and input history; compare actual/expected using four-state comparison in legal valid windows; report errors for X/Z valid data, and require both undriven FIFO outputs to be Z. Actual sampling windows for this test: bank, rotation, stencil, force/check, and bank-clear controls are latched on the first beat; observe each active beat with ack high.
-
-implementation_id: V-009
-
-source: reference_pkg.sv:reference_sequence.body;reference_scoreboard.write;reference_checker.write
+Checker: An independent input-only abstract queue and lane-eligibility model predicts every native output. Separate actual/predicted wires feed four-state comparisons1ns after rising clk and asynchronous reset. No DUT output or hierarchy enters prediction; any mismatch reports UVM_ERROR, with finite stimulus and mandatory sample/reset counts.

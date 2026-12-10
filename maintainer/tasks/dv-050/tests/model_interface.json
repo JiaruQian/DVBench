@@ -1,74 +1,155 @@
 {
   "ports": [
     {
-      "name": "block",
+      "name": "PADDR",
       "direction": "In",
-      "width": 512,
+      "width": 3,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 511,
+          "left": 2,
           "right": 0
         }
       ]
     },
     {
-      "name": "clk",
+      "name": "PCLK",
       "direction": "In",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "digest",
+      "name": "PENABLE",
+      "direction": "In",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "PRDATA",
       "direction": "Out",
-      "width": 256,
+      "width": 8,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 255,
+          "left": 7,
           "right": 0
         }
       ]
     },
     {
-      "name": "digest_valid",
+      "name": "PREADY",
       "direction": "Out",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "init",
+      "name": "PRESETn",
       "direction": "In",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "mode",
+      "name": "PSEL",
       "direction": "In",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "next",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "ready",
+      "name": "PSLVERR",
       "direction": "Out",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "reset_n",
+      "name": "PWDATA",
+      "direction": "In",
+      "width": 8,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 7,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "name": "PWRITE",
+      "direction": "In",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "capture_dr_i",
+      "direction": "In",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "data_register_i",
+      "direction": "In",
+      "width": 64,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 63,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "name": "int_o",
+      "direction": "Out",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "module_select_i",
+      "direction": "In",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "module_tdo_o",
+      "direction": "Out",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "rst_i",
+      "direction": "In",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "shift_dr_i",
+      "direction": "In",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "tck_i",
+      "direction": "In",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "tdi_i",
+      "direction": "In",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "top_inhibit_o",
+      "direction": "Out",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "update_dr_i",
       "direction": "In",
       "width": 1,
       "dimensions": []
     }
   ],
-  "parameters": {},
-  "parser": "pyslang 11.0.0",
-  "top": "sha256_core",
-  "scope": "fixed native RTL declaration; parser-sorted ports"
+  "parameters": {}
 }

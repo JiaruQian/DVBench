@@ -1,4 +1,2 @@
 model/model.sv
-native_if.sv
-native_pkg.sv
-top.sv
+uvm_tb.sv

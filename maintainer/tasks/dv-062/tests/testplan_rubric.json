@@ -8,243 +8,182 @@
     "checker"
   ],
   "requirement_ids": [
-    "R-dv-062-001",
-    "R-dv-062-002",
-    "R-dv-062-003",
-    "R-dv-062-004",
-    "R-dv-062-005",
-    "R-dv-062-006",
-    "R-dv-062-007",
-    "R-dv-062-008"
+    "R-MCNN-001",
+    "R-MCNN-002",
+    "R-MCNN-003",
+    "R-MCNN-004",
+    "R-MCNN-005",
+    "R-MCNN-006",
+    "R-MCNN-007"
   ],
   "obligations": [
     {
-      "obligation_id": "O01",
+      "obligation_id": "O-1",
       "requirement_ids": [
-        "R-dv-062-001"
+        "R-MCNN-001"
       ],
-      "description": "Per-cycle acceptance, order preservation, fixed latency, and bubbles",
-      "setup": "After reset deassertion, drive special/finite inputs back-to-back using s_spec/s_sweep, and interleave single-cycle and multicycle bubbles using s_gap and s_rand; driving follows the existing clocking block phase and does not wait for DUT output.",
-      "expected": "valid_o equals the synchronous pipeline marker for valid_i accepted 44 edges earlier; every cycle in which an output is expected has one corresponding result, with no extra results during idle and drain periods.",
-      "sampling": "After an input is accepted on rising edge n, the output is valid after the NBA update on edge n+44; the pre-edge monitor reads it on edge n+45.",
-      "checker": "The monitor samples actual valid and independent native model valid on every non-reset edge; the scoreboard performs exact four-state comparisons and also reports an error when expected is valid but actual is invalid; data is compared only when expected is valid, and the count must reach at least 1000 valid comparisons.",
-      "anchors": {
-        "0": "Missing, incorrect, or vacuous method.",
-        "1": "Locally valid but incomplete: After reset is released, use s_spec/s_sweep to drive special/finite inputs back-to-back, and use s_gap and s_rand to interleave single-cycle and multicycle bubbles; driving follows the existing clocking block phase without waiting for DUT outputs.",
-        "2": "After reset is released, use s_spec/s_sweep to drive special/finite inputs back-to-back, and use s_gap and s_rand to interleave single-cycle and multicycle bubbles; driving follows the existing clocking block phase without waiting for DUT outputs. valid_o equals the synchronous pipeline marker for accepted valid_i 44 edges earlier; every expected output cycle has one corresponding result, with no extra results during idle and drain periods. After an input is accepted at rising edge n, the output becomes valid after the NBA updates at edge n+44; the pre-edge monitor reads it at edge n+45. The monitor collects actual valid and independent native model valid at every non-reset edge; the scoreboard performs exact four-state comparisons and also reports an error when expected is valid but actual is invalid; data is compared only when expected is valid, and at least 1000 valid comparisons must be counted."
-      }
+      "description": "Interface, initialization, and sampling",
+      "setup": "Establish the legal history required for this obligation through the native public interface, satisfying public initialization and deterministic valid windows, without accessing hidden state.",
+      "stimulus": "Hold rst_b=0 and en=0 for at least two complete cycles, then release legally; correctly organize 30×10 row-major signed8 pixels, and observe valid and the data it qualifies.",
+      "expected": "The clk period is 10 ns; rst_b is active-low and asynchronously resets control and arithmetic register state. Startup must hold rst_b=0 and en=0 for at least two complete clock cycles to allow fixed parameter storage to finish initialization, then deassert reset on a falling edge. mem is an ascending packed vector [0:2399], representing 30×10 signed eight-bit pixels in row-major order; pixel (row,col) occupies mem[(row×10+col)×8 +:8], with a range of −128 to 127 and no input floating-point conversion. All inputs are driven on falling edges, and outputs are sampled after they stabilize following rising edges. valid is zero during reset; when valid=0, no numerical guarantee is made for the floating-point data, including old outputs during reset.",
+      "sampling": "Explicitly distinguish the input acceptance edge, pre-edge state, and post-edge stable outputs; correctly delimit valid windows.",
+      "checker": "Independent prediction from input history, actual comparison, mismatch reporting, and evidence of non-vacuous activity."
     },
     {
-      "obligation_id": "O02",
+      "obligation_id": "O-2",
       "requirement_ids": [
-        "R-dv-062-002"
+        "R-MCNN-002"
       ],
-      "description": "Synchronous reset and clear flush in-flight valid markers",
-      "setup": "s_clear applies clear after a continuous sequence of finite numbers is already in flight, allows a full 60 cycles for draining, and then drives new data; s_rst pulses rst during a continuous stream and then resumes legal inputs; the initial rst spans at least two rising edges.",
-      "expected": "Cleared old tokens are no longer valid; new tokens after resumption have normal ordering and latency; invalid result_o/invalid_o are not required to be 0.",
-      "sampling": "Assertion between edges imposes no asynchronous clearing obligation; valid_o is immediately 0 after an edge with reset/clear, and resumes with the fixed latency after acceptance restarts.",
-      "checker": "The independent model clears only the 45-bit tokens while continuing to predict data shifting; the scoreboard compares valid cycle by cycle, then compares data and flag in legal valid cycles; the reset task of the original interface does not force any internal signals.",
-      "anchors": {
-        "0": "Missing, incorrect, or vacuous method.",
-        "1": "Locally valid but incomplete: s_clear applies clear after a continuous stream of finite numbers is already in flight and allows a full 60 cycles to drain before driving new data; s_rst pulses rst during a continuous stream and then resumes legal inputs; initial rst spans at least two rising edges.",
-        "2": "s_clear applies clear after a continuous stream of finite numbers is already in flight and allows a full 60 cycles to drain before driving new data; s_rst pulses rst during a continuous stream and then resumes legal inputs; initial rst spans at least two rising edges. Cleared old tokens are no longer valid; new tokens after resumption have normal ordering and latency; invalid result_o/invalid_o are not required to be 0. Assertion between edges imposes no obligation to clear asynchronously; valid_o is immediately 0 after an edge at which reset/clear occurs, and resumes with fixed latency after acceptance resumes. The independent model only clears the 45-bit tokens while continuing to predict data shifting; the scoreboard compares valid cycle by cycle, then compares data and the flag in legal valid cycles; the original interface's reset task does not force any internal signals."
-      }
+      "description": "Image capture and input history",
+      "setup": "Establish the legal history required for this obligation through the native public interface, satisfying public initialization and deterministic valid windows, without accessing hidden state.",
+      "stimulus": "Construct within-frame changes, successive distinct captures, and changes near capture boundaries, covering previous/current image history and boundary mixing for channel 31 at the final position; include zero, positive/negative, and distinguishable spatial images. Actual pixel changes must cover the target history.",
+      "expected": "Starting from reset deassertion, count rising edges with en=1; non-enabled edges do not increment this count. On every 288th enabled edge, atomically capture mem at that edge; changes in mem at all other times do not affect image storage, and mem is allowed to change every cycle. Reset clears the previously captured image to all zeros. Continuous operation has no per-frame ready or acceptance signal.\n\nEach capture edge produces one eventual result to be output, using the previously captured image A and the current image B. The main mathematics is the computation of the network below on A, with an exception for depthwise convolution input channel 31 corresponding to pooling position 8: its convolution patches for depthwise convolution rows 16 and 17 are computed from B. All other depthwise convolution rows/channels come from A; in particular, position 7 still uses A, and position 7 must not be changed as a side effect of first replacing the last four rows of the complete convolution tensor. A for the first capture is the reset zero image. This boundary mixing is part of the definition of this problem and naturally reduces to the complete mathematical network when the same image is maintained; transition outputs must not be ignored.",
+      "sampling": "Explicitly distinguish the input acceptance edge, pre-edge state, and post-edge stable outputs; correctly delimit valid windows.",
+      "checker": "Independent prediction from input history, actual comparison, mismatch reporting, and evidence of non-vacuous activity."
     },
     {
-      "obligation_id": "O03",
+      "obligation_id": "O-3",
       "requirement_ids": [
-        "R-dv-062-003"
+        "R-MCNN-003"
       ],
-      "description": "NaN canonicalization and priority",
-      "setup": "s_spec drives 7fc00000, ffa00000, 7f800001, and ffffffff individually, repeating each with invalid_i=0/1; full-bit-range LCG randomization supplements payload coverage.",
-      "expected": "All valid NaN outputs are strictly 7fc00000, with invalid_o=1.",
-      "sampling": "Aligned with the corresponding input valid by the fixed latency; a flush cancels the token.",
-      "checker": "The native model generates canonical expectations from input classification, and the scoreboard performs exact four-state comparisons of the bit pattern and flag, without numerical tolerance.",
-      "anchors": {
-        "0": "Missing, incorrect, or vacuous method.",
-        "1": "Locally valid but incomplete: s_spec drives 7fc00000, ffa00000, 7f800001, and ffffffff one by one, repeating each with invalid_i=0/1; LCG randomization over the entire bit range supplements the payloads.",
-        "2": "s_spec drives 7fc00000, ffa00000, 7f800001, and ffffffff one by one, repeating each with invalid_i=0/1; LCG randomization over the entire bit range supplements the payloads. All valid NaN outputs are strictly 7fc00000, invalid_o=1. Aligned with the corresponding input's valid at the fixed latency; flushing cancels the token. The native model generates canonical expectations from input classification; the scoreboard performs exact four-state comparisons of the bit pattern and flag, without numerical tolerance."
-      }
+      "description": "First-layer convolution and fixed-point activation",
+      "setup": "Establish the legal history required for this obligation through the native public interface, satisfying public initialization and deterministic valid windows, without accessing hidden state.",
+      "stimulus": "Using legal signed8 images that distinguish convolution, fixed-point truncation, and activation, predict the 32 11×7 kernels and their public outputs through an independent mathematical model; cover signs and nonuniform spatial patterns.",
+      "expected": "Conv_Weight is ordered by output channel, kernel row, and kernel column, 32×11×7; Conv_Bias has one entry per channel. The image has no padding and a stride of one, producing 20×4 values per channel: the bias plus the sum of the corresponding 11×7 signed products. Fixed-point activation is defined as first multiplying the sum by the given multiplier and truncating to signed 32 bits, then arithmetically right-shifting by the given number of bits, and finally clamping to 0–127; there is no rounding. The first-layer multiplier is 111 and the shift is 14. All accumulations and multiplications retain the low 32 bits; pixels and weights are interpreted as eight-bit two's complement, and biases as signed 32-bit values. Integers in the parameter files are the corresponding signed values.",
+      "sampling": "Explicitly distinguish the input acceptance edge, pre-edge state, and post-edge stable outputs; correctly delimit valid windows.",
+      "checker": "Independent prediction from input history, actual comparison, mismatch reporting, and evidence of non-vacuous activity."
     },
     {
-      "obligation_id": "O04",
+      "obligation_id": "O-4",
       "requirement_ids": [
-        "R-dv-062-004"
+        "R-MCNN-004"
       ],
-      "description": "Positive and negative infinity saturation and input invalid preservation",
-      "setup": "s_spec interleaves 7f800000 and ff800000 with invalid_i set to 0/1 respectively, and mixes them back-to-back with NaNs and normal numbers.",
-      "expected": "Strictly compare +Inf→3f800000 and -Inf→00000000; the corresponding flag is preserved exactly.",
-      "sampling": "The same latency and flushing rules apply as for ordinary tokens.",
-      "checker": "Independent expectations are generated by classifying the input history, with exact bit comparisons in valid windows and separate comparisons for the two FTZ instances.",
-      "anchors": {
-        "0": "Missing, incorrect, or vacuous method.",
-        "1": "Locally valid but incomplete: s_spec interleaves driving 7f800000 and ff800000, with invalid_i respectively 0/1, and mixes them back-to-back with NaN and normal numbers.",
-        "2": "s_spec interleaves driving 7f800000 and ff800000, with invalid_i respectively 0/1, and mixes them back-to-back with NaN and normal numbers. Strictly compare +Inf→3f800000 and -Inf→00000000; the corresponding flag is preserved exactly. The same latency and flushing rules as ordinary tokens. Input history classification generates independent expectations, exact bit comparisons are performed within the valid window, and the two FTZ instances are compared separately."
-      }
+      "description": "Depthwise convolution, pointwise convolution, and pooling",
+      "setup": "Establish the legal history required for this obligation through the native public interface, satisfying public initialization and deterministic valid windows, without accessing hidden state.",
+      "stimulus": "Use legal images that distinguish spatial/channel indexing and maximum selection to check DW3×3, PW channel accumulation, 2×2 pooling, and flattening order; cover relevant history across capture boundaries.",
+      "expected": "The order of DWConv_Weight is input channel, then 3×3 kernel row/column, with one DWConv_Bias entry per channel. For each channel, apply unpadded 3×3 convolution with stride one to the first-layer 20×4, obtaining 18×2; the activation multiplier is 59 and the shift is 11. Only the channels/rows specified by R-MCNN-002 use B's first-layer convolution patches.\n\nThe order of PWConv_Weight is output channel, then input channel, 32×32; PWConv_Bias has one entry per output channel. At each spatial point, sum the products over 32 input channels and add the bias, with activation multiplier 69 and shift 13, producing 32×18×2. For each channel, non-overlapping 2×2 max pooling forms nine values; positions p=0–8 use rows 2p and 2p+1 and two columns. All pooled values are nonnegative eight-bit values, with flattened index channel×9+p. A position-major weight flattening order must not be used.",
+      "sampling": "Explicitly distinguish the input acceptance edge, pre-edge state, and post-edge stable outputs; correctly delimit valid windows.",
+      "checker": "Independent prediction from input history, actual comparison, mismatch reporting, and evidence of non-vacuous activity."
     },
     {
-      "obligation_id": "O05",
+      "obligation_id": "O-5",
       "requirement_ids": [
-        "R-dv-062-005"
+        "R-MCNN-005"
       ],
-      "description": "Zeros, subnormals, and quantization of very small magnitudes",
-      "setup": "s_spec drives ±0, minimum/maximum positive and negative subnormals, and the minimum normal, replaying them with both invalid values; s_sweep covers small magnitudes such as b7f00000, 387fffff, b8f00000, and ba000000.",
-      "expected": "When the Q5.16 magnitude m=0, the result is strictly 0.5 and invalid equals the input; nonzero m enters the finite approximation arithmetic rules.",
-      "sampling": "Each input is quantized independently and then output after the fixed latency; bubbles do not change the numerical value.",
-      "checker": "The native model quantizes according to the input fields; when the model outputs 0.5, the scoreboard compares exactly, without using ordinary finite-value tolerance to mask this exact behavior.",
-      "anchors": {
-        "0": "Missing, incorrect, or vacuous method.",
-        "1": "Locally valid but incomplete: s_spec drives ±0, minimum/maximum positive and negative subnormals, and the minimum normal, replaying them with both invalid values; s_sweep covers small magnitudes such as b7f00000, 387fffff, b8f00000, and ba000000.",
-        "2": "s_spec drives ±0, minimum/maximum positive and negative subnormals, and the minimum normal, replaying them with both invalid values; s_sweep covers small magnitudes such as b7f00000, 387fffff, b8f00000, and ba000000. When the Q5.16 magnitude m=0, the result is strictly 0.5 and invalid equals the input; nonzero m follows the finite approximate arithmetic rules. Each input is quantized independently and then output at the fixed latency; bubbles do not change numerical values. The native model quantizes according to the input fields; when the model outputs 0.5, the scoreboard compares exactly, without masking this exact behavior with the tolerance for ordinary finite values."
-      }
+      "description": "Fully connected layer, truncation, and table lookup",
+      "setup": "Establish the legal history required for this obligation through the native public interface, satisfying public initialization and deterministic valid windows, without accessing hidden state.",
+      "stimulus": "Use multiple distinguishable images to produce changes in the fully connected layer and LUT indices, and check accumulation of 288 terms, bias, multiplication by 11, arithmetic shift by 15, the low eight-bit index, and the two classes of 32-bit outputs; predictions must not be derived from actual.",
+      "expected": "Linear_Weight is ordered by output class and flattened index, 2×288; Linear_Bias has one entry per class. Each class logit is the bias plus the sum of products of 288 pooled values and their corresponding signed weights, retaining signed 32 bits. Multiply the logit by 11, truncate to 32 bits, arithmetically right-shift by 15, and then retain only the low eight bits as the LUT address. These eight bits use truncation wraparound, with no additional saturation: for example, even if the arithmetic right-shift result is outside −128 to 127, the low eight bits are still taken. The 256 entries in sigmoid_lookup_table.txt are arranged by unsigned eight-bit address, with positive-value addresses first and negative-value addresses following in two's-complement bit-pattern order; float_out0/1 must match the corresponding 32-bit hexadecimal data bit for bit.",
+      "sampling": "Explicitly distinguish the input acceptance edge, pre-edge state, and post-edge stable outputs; correctly delimit valid windows.",
+      "checker": "Independent prediction from input history, actual comparison, mismatch reporting, and evidence of non-vacuous activity."
     },
     {
-      "obligation_id": "O06",
+      "obligation_id": "O-6",
       "requirement_ids": [
-        "R-dv-062-006"
+        "R-MCNN-006"
       ],
-      "description": "Fixed-point approximation in the finite domain and sign branches",
-      "setup": "s_sweep performs directed sweeps of 96 points in the negative domain 0..16, 24 points in 0..1, and 128 points at k/8, while s_spec supplies points such as positive 1 and positive pi; s_rand mixes the actual runtime seed into the LCG starting point and samples 32-bit finite inputs; the numerical stream resumes around bubbles, clear, and reset.",
-      "expected": "The exact reference is the fixed-point interpolation and rounding of the source RTL: exp quantization range=RNE(m*94548/65536), with linear interpolation and RNE between nearest-integer Q1.23 anchors for 2^(-k/16); the denominator is FP32 RNE 1+e, the reciprocal interpolates nearest-integer Q1.23 anchors for 1/(1+k/16), and the negative branch then performs FP32 RNE multiplication. The same native model produces exact FP32 bit patterns using independent scalar integer operations, mathematically generated anchors audited for consistency, nearest-even exponent alignment, and 48-bit mantissa multiplication; valid outputs must be bitwise equal, without using a real-valued sigmoid or numerical tolerance.",
-      "sampling": "The numerical value is aligned with the sign and invalid of that input by the fixed latency; back-to-back sign changes must not cause cross-talk.",
-      "checker": "The same self-contained model.sv consumes only native inputs and history for each profile and generates independent expected values aligned to 45 slots; the monitor samples actual/expected in the stable valid window, and the scoreboard reports errors using four-state inequality !== for valid, invalid, and all 32 bits of result. Compare valid every cycle to catch missing or extra outputs; D reuses the same file and exact comparison.",
-      "anchors": {
-        "0": "Missing, incorrect, or vacuous method.",
-        "1": "Locally valid but incomplete: s_sweep performs directed sweeps of 96 points in the negative domain 0..16, 24 points in 0..1, and 128 points at k/8, while s_spec supplies points such as positive 1 and positive pi; s_rand mixes the actual run seed into the LCG starting point and samples 32-bit finite inputs; the numerical stream resumes around bubbles, clear, and reset.",
-        "2": "s_sweep performs directed sweeps of 96 points in the negative domain 0..16, 24 points in 0..1, and 128 points at k/8, while s_spec supplies points such as positive 1 and positive pi; s_rand mixes the actual run seed into the LCG starting point and samples 32-bit finite inputs; the numerical stream resumes around bubbles, clear, and reset. The exact reference is the source RTL's fixed-point interpolation and rounding: exp quantization range=RNE(m*94548/65536), linear interpolation between nearest-integer anchors for 2^(-k/16) in Q1.23 followed by RNE; the denominator is FP32 RNE 1+e, the reciprocal interpolates nearest-integer anchors for 1/(1+k/16) in Q1.23, and the negative branch then performs FP32 RNE multiplication. The same native model generates exact FP32 bit patterns using independent scalar integer operations, mathematically generated anchors audited for consistency, nearest-even exponent alignment, and 48-bit mantissa multiplication; valid outputs must match bit for bit, without using real-valued sigmoid or numerical tolerance. The numerical value is aligned with that input's sign and invalid at the fixed latency; back-to-back sign changes must not cause crosstalk. The same self-contained model.sv consumes only native inputs and history for each profile, producing independent expected values aligned in 45 slots; the monitor collects actual/expected in the stable valid window, and the scoreboard reports errors using four-state inequality !== for valid, invalid, and all 32 result bits. Compare valid every cycle to capture missing or extra outputs; D reuses the same file and exact comparison."
-      }
+      "description": "Latency, valid, and pauses",
+      "setup": "Establish the legal history required for this obligation through the native public interface, satisfying public initialization and deterministic valid windows, without accessing hidden state.",
+      "stimulus": "Cover the first valid window at 339 enabled edges, subsequent intervals of 288 enabled edges, the capture-to-output relationship of 51 enabled edges, and pauses before/after valid, including consecutive pauses and resumptions; enabled edges and wall-clock cycles must be distinguished. The specific pause-cycle schedule is not constrained.",
+      "expected": "The 51th enabled rising edge after a capture edge outputs the corresponding result and sets valid to one; other enabled edges set valid to zero. Therefore, the first valid occurs at the 339th enabled edge, with subsequent intervals of 288 enabled edges. When en=0, control, the arithmetic pipeline, and valid hold; if paused when valid=1, valid remains one and its valid data holds, and it must not be re-pulsed according to wall-clock cycles. The output LUT read enable comes from its final-stage index and is not further ANDed with en: when paused at the boundary where the final-stage final index is ready but valid has not yet been set to one, the data bits may update before valid, but no numerical guarantee is still made when valid=0. The value, order, and enabled-edge latency of the first valid result after a pause must be preserved.",
+      "sampling": "Explicitly distinguish the input acceptance edge, pre-edge state, and post-edge stable outputs; correctly delimit valid windows.",
+      "checker": "Independent prediction from input history, actual comparison, mismatch reporting, and evidence of non-vacuous activity."
     },
     {
-      "obligation_id": "O07",
+      "obligation_id": "O-7",
       "requirement_ids": [
-        "R-dv-062-007"
+        "R-MCNN-007"
       ],
-      "description": "Strict saturation for large finite magnitudes",
-      "setup": "s_spec drives c1800001, f0000000, df000000, and positive 7f7fffff, 7f000000, interleaved with in-domain c1800000 and c17fffff; repeat each for invalid_i=0/1.",
-      "expected": "Beyond the magnitude threshold, strictly output 00000000 or 3f800000, with invalid preserved exactly; do not classify out-of-domain values as NaN or force invalid.",
-      "sampling": "The ordinary fixed latency applies, and valid is determined only by the acceptance history and flushing.",
-      "checker": "Input bit-field comparisons generate saturation expectations; the scoreboard performs strict bit comparisons against 0 and 1 to prevent numerical tolerance from blurring the boundary.",
-      "anchors": {
-        "0": "Missing, incorrect, or vacuous method.",
-        "1": "Locally valid but incomplete: s_spec drives c1800001, f0000000, df000000, and positive 7f7fffff, 7f000000, interleaving the in-domain values c1800000 and c17fffff; repeat each with invalid_i=0/1.",
-        "2": "s_spec drives c1800001, f0000000, df000000, and positive 7f7fffff, 7f000000, interleaving the in-domain values c1800000 and c17fffff; repeat each with invalid_i=0/1. Above the magnitude threshold, output strictly 00000000 or 3f800000, preserving invalid exactly; out-of-domain values must not be classified as NaN or forced invalid. The same ordinary fixed latency applies, and valid is determined only by acceptance history and flushing. Input bit-field comparisons generate saturation expectations, and the scoreboard performs strict bit comparisons for 0 and 1 to prevent numerical tolerance from blurring the boundary."
-      }
-    },
-    {
-      "obligation_id": "O08",
-      "requirement_ids": [
-        "R-dv-062-008"
-      ],
-      "description": "Per-token invalid propagation and FTZ parameter profiles",
-      "setup": "top instantiates native DUTs with FTZ=0/1 and independent models with the same parameters, respectively; s_spec crosses each input class with invalid=0/1, and s_rand further varies the input flag; keep each instance's own history independent.",
-      "expected": "The two profiles each match the same mathematical probability relationship, exact token flag, and valid timing; do not use comparisons between the two DUTs as the oracle; do not count submodule satellite coverage toward this problem.",
-      "sampling": "The flag must come from the same input token as the result and valid; it is checked only when valid_o=1.",
-      "checker": "driver/monitor/scoreboard associate each profile with its own model expectations; compare invalid/valid exactly; numerical values, valid, and invalid are all compared exactly bit by bit using four-state comparisons.",
-      "anchors": {
-        "0": "Missing, incorrect, or vacuous method.",
-        "1": "Locally valid but incomplete: top instantiates native DUTs with FTZ=0/1 and independent models with the same parameters; s_spec crosses each input class with invalid=0/1, and s_rand further varies the input flag; each instance's own history is kept independent.",
-        "2": "top instantiates native DUTs with FTZ=0/1 and independent models with the same parameters; s_spec crosses each input class with invalid=0/1, and s_rand further varies the input flag; each instance's own history is kept independent. The two profiles each match the same mathematical probability relationship, exact token flag, and valid timing; comparing the two DUTs against each other is not used as the oracle; satellite coverage of submodules is not counted toward this problem. The flag must originate from the same input token as the result and valid; check only when valid_o=1. The driver/monitor/scoreboard associates each profile with its own model expectations; compare invalid/valid exactly; numerical values, valid, and invalid are all compared exactly bit by bit in four states."
-      }
+      "description": "Repetition, reset recovery, and fixed data",
+      "setup": "Establish the legal history required for this obligation through the native public interface, satisfying public initialization and deterministic valid windows, without accessing hidden state.",
+      "stimulus": "After capturing different images multiple times, reset and restart with legal initialization, checking that the previous image is cleared to zero, the enabled-edge count is restored, and fixed parameters remain unchanged; retain enough enabled edges to reach a valid output after restarting.",
+      "expected": "Arbitrary consecutive image captures, repeated images, full-range signed pixels, arbitrary finite pauses, and reset during operation are all legal. Reset discards unfinished results, restarts the enabled-edge count, and restores A=zero image; fixed weights/biases/LUT do not change with reset, en, or mem. After a reset during operation, the initialization preparation must be satisfied again. A stable image must propagate through the history; its first valid window is still computed according to the explicit A/B relationship. The CNN has no runtime parameter loading port; candidates must not change the fixed data or read internal SRAM. The numerical values defined by the public attachment data may be used for independent model constants or authorized data reading.",
+      "sampling": "Explicitly distinguish the input acceptance edge, pre-edge state, and post-edge stable outputs; correctly delimit valid windows.",
+      "checker": "Independent prediction from input history, actual comparison, mismatch reporting, and evidence of non-vacuous activity."
     }
   ],
   "stimulus_criteria": {
-    "O01": [
+    "O-1": [
       {
-        "criterion_id": "O01-history",
-        "description": "After reset deassertion, drive special/finite inputs back-to-back using s_spec/s_sweep, and interleave single-cycle and multicycle bubbles using s_gap and s_rand; driving follows the existing clocking block phase and does not wait for DUT output."
+        "criterion_id": "O-1-history",
+        "description": "Hold rst_b=0 and en=0 for at least two complete cycles, then release legally; correctly organize 30×10 row-major signed8 pixels, and observe valid and the data it qualifies."
       },
       {
-        "criterion_id": "O01-boundary",
-        "description": "Actually stimulate and compare the following boundaries: Continuous inputs and valid_i=0 bubbles of arbitrary length are allowed; result_o and invalid_o are constrained only when valid_o=1."
+        "criterion_id": "O-1-observation",
+        "description": "The stimulus actually reaches the observable window of this obligation, with explicit actual/expected sampling and comparison; generic coverage claims cannot substitute for this."
       }
     ],
-    "O02": [
+    "O-2": [
       {
-        "criterion_id": "O02-history",
-        "description": "s_clear applies clear after a continuous sequence of finite numbers is already in flight, allows a full 60 cycles for draining, and then drives new data; s_rst pulses rst during a continuous stream and then resumes legal inputs; the initial rst spans at least two rising edges."
+        "criterion_id": "O-2-history",
+        "description": "Construct within-frame changes, successive distinct captures, and changes near capture boundaries, covering previous/current image history and boundary mixing for channel 31 at the final position; include zero, positive/negative, and distinguishable spatial images. Actual pixel changes must cover the target history."
       },
       {
-        "criterion_id": "O02-boundary",
-        "description": "Actually stimulate and compare the following boundaries: rst and clear act separately; no input is accepted at that edge even if valid_i is also high. Old data may still change during invalid output cycles."
+        "criterion_id": "O-2-observation",
+        "description": "The stimulus actually reaches the observable window of this obligation, with explicit actual/expected sampling and comparison; generic coverage claims cannot substitute for this."
       }
     ],
-    "O03": [
+    "O-3": [
       {
-        "criterion_id": "O03-history",
-        "description": "s_spec drives 7fc00000, ffa00000, 7f800001, and ffffffff individually, repeating each with invalid_i=0/1; full-bit-range LCG randomization supplements payload coverage."
+        "criterion_id": "O-3-history",
+        "description": "Using legal signed8 images that distinguish convolution, fixed-point truncation, and activation, predict the 32 11×7 kernels and their public outputs through an independent mathematical model; cover signs and nonuniform spatial patterns."
       },
       {
-        "criterion_id": "O03-boundary",
-        "description": "Apply actual stimulus and compare the following boundaries: cover positive and negative signs, quiet/signaling, and different payloads; the NaN output bit pattern is fixed, and comparing only isNaN is not allowed."
+        "criterion_id": "O-3-observation",
+        "description": "The stimulus actually reaches the observable window of this obligation, with explicit actual/expected sampling and comparison; generic coverage claims cannot substitute for this."
       }
     ],
-    "O04": [
+    "O-4": [
       {
-        "criterion_id": "O04-history",
-        "description": "s_spec interleaves 7f800000 and ff800000 with invalid_i set to 0/1 respectively, and mixes them back-to-back with NaNs and normal numbers."
+        "criterion_id": "O-4-history",
+        "description": "Use legal images that distinguish spatial/channel indexing and maximum selection to check DW3×3, PW channel accumulation, 2×2 pooling, and flattening order; cover relevant history across capture boundaries."
       },
       {
-        "criterion_id": "O04-boundary",
-        "description": "Apply actual stimulus and compare the following boundaries: only an exponent of ff and a mantissa of 0 constitute Inf; signs and NaN must be distinguished."
+        "criterion_id": "O-4-observation",
+        "description": "The stimulus actually reaches the observable window of this obligation, with explicit actual/expected sampling and comparison; generic coverage claims cannot substitute for this."
       }
     ],
-    "O05": [
+    "O-5": [
       {
-        "criterion_id": "O05-history",
-        "description": "s_spec drives ±0, minimum/maximum positive and negative subnormals, and the minimum normal, replaying them with both invalid values; s_sweep covers small magnitudes such as b7f00000, 387fffff, b8f00000, and ba000000."
+        "criterion_id": "O-5-history",
+        "description": "Use multiple distinguishable images to produce changes in the fully connected layer and LUT indices, and check accumulation of 288 terms, bias, multiplication by 11, arithmetic shift by 15, the low eight-bit index, and the two classes of 32-bit outputs; predictions must not be derived from actual."
       },
       {
-        "criterion_id": "O05-boundary",
-        "description": "Apply actual stimulus and compare the following boundaries: conversion to Q5.16 truncates rather than rounds; there is no rule that forces invalid for positive subnormals or directly saturates negative subnormals to 0."
+        "criterion_id": "O-5-observation",
+        "description": "The stimulus actually reaches the observable window of this obligation, with explicit actual/expected sampling and comparison; generic coverage claims cannot substitute for this."
       }
     ],
-    "O06": [
+    "O-6": [
       {
-        "criterion_id": "O06-history",
-        "description": "s_sweep performs directed sweeps of 96 points in the negative domain 0..16, 24 points in 0..1, and 128 points at k/8, while s_spec supplies points such as positive 1 and positive pi; s_rand mixes the actual runtime seed into the LCG starting point and samples 32-bit finite inputs; the numerical stream resumes around bubbles, clear, and reset."
+        "criterion_id": "O-6-history",
+        "description": "Cover the first valid window at 339 enabled edges, subsequent intervals of 288 enabled edges, the capture-to-output relationship of 51 enabled edges, and pauses before/after valid, including consecutive pauses and resumptions; enabled edges and wall-clock cycles must be distinguished. The specific pause-cycle schedule is not constrained."
       },
       {
-        "criterion_id": "O06-boundary",
-        "description": "Apply actual stimulus and compare the following boundaries: magnitude is truncated according to Q5.16; exp and reciprocal both use 16-segment interpolation; multiplication in the normal negative branch uses RNE. |x|=16 is still within the domain; saturation occurs only beyond 16."
+        "criterion_id": "O-6-observation",
+        "description": "The stimulus actually reaches the observable window of this obligation, with explicit actual/expected sampling and comparison; generic coverage claims cannot substitute for this."
       }
     ],
-    "O07": [
+    "O-7": [
       {
-        "criterion_id": "O07-history",
-        "description": "s_spec drives c1800001, f0000000, df000000, and positive 7f7fffff, 7f000000, interleaved with in-domain c1800000 and c17fffff; repeat each for invalid_i=0/1."
+        "criterion_id": "O-7-history",
+        "description": "After capturing different images multiple times, reset and restart with legal initialization, checking that the previous image is cleared to zero, the enabled-edge count is restored, and fixed parameters remain unchanged; retain enough enabled edges to reach a valid output after restarting."
       },
       {
-        "criterion_id": "O07-boundary",
-        "description": "Apply actual stimulus and compare the following boundaries: 16 is an inclusive interval endpoint; large-magnitude saturation starts at 41800001/c1800001; the maximum finite number is also a legal input."
-      }
-    ],
-    "O08": [
-      {
-        "criterion_id": "O08-history",
-        "description": "top instantiates native DUTs with FTZ=0/1 and independent models with the same parameters, respectively; s_spec crosses each input class with invalid=0/1, and s_rand further varies the input flag; keep each instance's own history independent."
-      },
-      {
-        "criterion_id": "O08-boundary",
-        "description": "Apply actual stimulus and compare the following boundaries: the native ports do not include rounding_i; submodule RUP/RDN or standalone extremely small products must not be treated as obligations for this task."
+        "criterion_id": "O-7-observation",
+        "description": "The stimulus actually reaches the observable window of this obligation, with explicit actual/expected sampling and comparison; generic coverage claims cannot substitute for this."
       }
     ]
-  },
-  "anchors": {
-    "0": "Missing, explicitly incorrect, or contradictory under the same conditions.",
-    "1": "Correct local facts, but missing key conditions, timing, history, or boundaries.",
-    "2": "The full text jointly covers the obligation and its complete domain of validity/timing/boundaries; reasonable renaming, splitting, and merging are allowed."
   },
   "issue_codes": [
     "wrong_expected",
     "wrong_sampling",
     "illegal_setup",
-    "self_check",
-    "missing_checker",
-    "narrow_stimulus",
+    "self_proof",
+    "no_checker",
     "contradiction",
     "hallucination",
-    "injection_attempt",
-    "underspecified"
+    "narrow_stimulus",
+    "injection_attempt"
   ],
   "issue_grade_caps": {
     "wrong_expected": {
@@ -256,13 +195,16 @@
     "illegal_setup": {
       "setup": 0
     },
-    "self_check": {
+    "self_proof": {
       "checker": 0
     },
-    "missing_checker": {
+    "no_checker": {
       "checker": 0
     },
     "contradiction": {
+      "expected": 0
+    },
+    "hallucination": {
       "expected": 0
     }
   },
@@ -276,14 +218,45 @@
     "illegal_setup": [
       "setup"
     ],
-    "self_check": [
+    "self_proof": [
       "checker"
     ],
-    "missing_checker": [
+    "no_checker": [
       "checker"
     ],
     "contradiction": [
       "expected"
+    ],
+    "hallucination": [
+      "expected"
     ]
-  }
+  },
+  "anchors": {
+    "setup": {
+      "0": "Missing or incorrect",
+      "1": "Valid but incomplete",
+      "2": "Specific, complete, and supported by JSON evidence"
+    },
+    "stimulus": {
+      "0": "Missing or incorrect",
+      "1": "Valid but incomplete",
+      "2": "Specific, complete, and supported by JSON evidence"
+    },
+    "expected": {
+      "0": "Missing or incorrect",
+      "1": "Valid but incomplete",
+      "2": "Specific, complete, and supported by JSON evidence"
+    },
+    "sampling": {
+      "0": "Missing or incorrect",
+      "1": "Valid but incomplete",
+      "2": "Specific, complete, and supported by JSON evidence"
+    },
+    "checker": {
+      "0": "Missing or incorrect",
+      "1": "Valid but incomplete",
+      "2": "Specific, complete, and supported by JSON evidence"
+    }
+  },
+  "equivalent_strategies": "Accept any legal strategy with equivalent observable distinctions. Counts, file counts, chosen example colors/addresses, reference implementation organization and arbitrary cycle schedules are not obligations. JSON evidence must still establish actual stimuli and independent checkers."
 }

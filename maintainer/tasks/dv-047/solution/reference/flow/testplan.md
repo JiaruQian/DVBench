@@ -1,43 +1,95 @@
-# Test Plan
+### T01
 
-## T1
-Function: F1; requirement: R-dv-047-001.
-First initialize history with a valid first round; test modes 10/12/14 and all selection codes 0..63, using their respective valid key indices for the latter. Use seed1/7/42; drive when clk=0, wait 2ns to observe the pre-edge combinational output, raise clk after 1ns, wait another 2ns for post-edge observation, and lower clk after 1ns. Use 12 groups for each of the three main modes; at least one group for each selection code. Add perturbations of ignored low-order bits and data changes without rising edges.
-All inputs are two-state values. counter and maxRound can both take values 0..63; the module has no internal round counter or handshake. maxRound=10 uses AES-128 key expansion of Key[255:128], =12 uses AES-192 expansion of Key[255:64], and all other values use AES-256 expansion of the full Key. Let (Nr,Nk,base)=(10,4,10), (12,6,12), and (14,8,14), respectively. The current round key is round Nr-(counter-base) of the expansion (0 is the original first 128-bit word group). The valid counter range for key selection is base..base+Nr. Key is a live input; changes between edges also affect the combinational output, and it is not latched in the first round. Unused low-order Key bits have no effect on the selected expansion. Compute expected values from input history and independent algorithmic AES key expansion and inverse round operations; never read actual DUT outputs to generate expected values.
-Within the defined window, the monitor separately samples pre-edge and post-edge out and the predictions from the same dvbench_model; the scoreboard compares actual and expected using four-state inequality, and also reports an error if an expected value contains unknowns. In out-of-bounds data windows, skip only value comparisons while still maintaining state according to input history; the count for each test event and the total comparison count must be nonzero. Report mismatches as UVM_ERROR; complete after normal draining.
-Implementation: V1, tb/test_pkg.sv:aes_driver.run_phase / tb/driver_tasks.svh:exercise / aes_scoreboard.write
+feature_ids: ["F01"]
 
-## T2
-Function: F2; requirement: R-dv-047-002.
-Start from any old state; in a first round with a valid index, set in to 0, all ones, and random asymmetric blocks, change in between edges, and then save on a rising edge. Use seed1/7/42; drive when clk=0, wait 2ns to observe the pre-edge combinational output, raise clk after 1ns, wait another 2ns for post-edge observation, and lower clk after 1ns. Use 12 groups for each of the three main modes; at least one group for each selection code. Add perturbations of ignored low-order bits and data changes without rising edges.
-When counter=maxRound, out directly equals in, without waiting for a clock and independently of the old state; this condition takes precedence over other output selections. The datapath for this cycle also uses in as its state source; other cycles use the inter-round state S. After inputs change, wait for combinational settling before observing. The module has no reset, and initial S is unknown; S must first be established by a first round with a valid key index and state updates enabled before relying on historical state. The first round may restart without first completing the old sequence. Compute expected values from input history and independent algorithmic AES key expansion and inverse round operations; never read actual DUT outputs to generate expected values.
-Within the defined window, the monitor separately samples pre-edge and post-edge out and the predictions from the same dvbench_model; the scoreboard compares actual and expected using four-state inequality, and also reports an error if an expected value contains unknowns. In out-of-bounds data windows, skip only value comparisons while still maintaining state according to input history; the count for each test event and the total comparison count must be nonzero. Report mismatches as UVM_ERROR; complete after normal draining.
-Implementation: V2, tb/test_pkg.sv:aes_driver.run_phase / tb/driver_tasks.svh:exercise / aes_scoreboard.write
+requirement_ids: ["dv-022/R01"]
 
-## T3
-Function: F3; requirement: R-dv-047-003.
-Establish S with a valid first round; drive consecutive rounds, repeat the last round, jump back to an intermediate round, dwell after the final round, and return to a valid index under conditions that do not update state. Cover 32 and other wraparound thresholds. Use seed1/7/42; drive when clk=0, wait 2ns to observe the pre-edge combinational output, raise clk after 1ns, wait another 2ns for post-edge observation, and lower clk after 1ns. Use 12 groups for each of the three main modes; at least one group for each selection code. Add perturbations of ignored low-order bits and data changes without rising edges.
-On each rising edge of clk, compute the next state from the pre-edge inputs and old S; save that next state when counter < ((2*maxRound) mod 64), otherwise hold S. Neither falling edges nor input changes between edges save state. The six-bit addition of maxRound wraps around; for example, at 32 the threshold is 0. Holding state does not mean holding out: the combinational output is still determined by the current inputs and key. counter may repeat, jump, or proceed in reverse order; behavior is interpreted according to actual history, not implicit automatic incrementing. Compute expected values from input history and independent algorithmic AES key expansion and inverse round operations; never read actual DUT outputs to generate expected values.
-Within the defined window, the monitor separately samples pre-edge and post-edge out and the predictions from the same dvbench_model; the scoreboard compares actual and expected using four-state inequality, and also reports an error if an expected value contains unknowns. In out-of-bounds data windows, skip only value comparisons while still maintaining state according to input history; the count for each test event and the total comparison count must be nonzero. Report mismatches as UVM_ERROR; complete after normal draining.
-Implementation: V3, tb/test_pkg.sv:aes_driver.run_phase / tb/driver_tasks.svh:exercise / aes_scoreboard.write
+stimulus: Apply synchronous reset and wait for pre-edge EXT_TAG_VALID; allocate 32 slots consecutively, check the full condition and that no further allocation occurs, then complete all packets and wait for slots to become available; repeat for two rounds to map all 64 routes.
 
-## T4
-Function: F4; requirement: R-dv-047-004.
-Starting from a valid first round, drive the first round, intermediate rounds, 2m-1, 2m, and the hold window one by one, then return to a valid index. Use seed1/7/42; drive when clk=0, wait 2ns to observe the pre-edge combinational output, raise clk after 1ns, wait another 2ns for post-edge observation, and lower clk after 1ns. Use 12 groups for each of the three main modes; at least one group for each selection code. Add perturbations of ignored low-order bits and data changes without rising edges.
-Let A be the 128-bit result of bitwise XOR of the current state source with the current round key, and M be the AES inverse MixColumns result of A. When counter=maxRound, out=in; otherwise, when counter=((2*maxRound-1) mod 64), out=M; in all other cases, out=A. The final key index counter=2*maxRound in the conventional 10/12/14 modes still outputs A and no longer saves S. There is no additional completion pulse or output register. Compute expected values from input history and independent algorithmic AES key expansion and inverse round operations; never read actual DUT outputs to generate expected values.
-Within the defined window, the monitor separately samples pre-edge and post-edge out and the predictions from the same dvbench_model; the scoreboard compares actual and expected using four-state inequality, and also reports an error if an expected value contains unknowns. In out-of-bounds data windows, skip only value comparisons while still maintaining state according to input history; the count for each test event and the total comparison count must be nonzero. Report mismatches as UVM_ERROR; complete after normal draining.
-Implementation: V4, tb/test_pkg.sv:aes_driver.run_phase / tb/driver_tasks.svh:exercise / aes_scoreboard.write
+expected: When INT_TAG_VALID and pre-edge EXT_TAG_VALID are both 1 at a CLK rising edge, allocate the external slot indicated by pre-edge EXT_TAG, mapping all 6 bits of INT_TAG; external slots cycle through 0..31. The first non-reset edge after synchronous reset restores the empty-slot availability indication, and occupied slots must not be allocated again. At most 32 simultaneous in-flight allocations are allowed; subsequent reuse must wait for that slot to be cleared and for its availability indication.
 
-## T5
-Function: F5; requirement: R-dv-047-005.
-For each of the three key widths, use 0, all-one, and asymmetric random keys; cover every valid index and change the live key and ignored low-order bits. Use seed1/7/42; drive when clk=0, wait 2ns to observe the pre-edge combinational output, raise clk after 1ns, wait another 2ns for post-edge observation, and lower clk after 1ns. Use 12 groups for each of the three main modes; at least one group for each selection code. Add perturbations of ignored low-order bits and data changes without rising edges.
-Block bytes are numbered b0..b15 starting from the most significant byte, with AES column-major layout b[4*c+r], r,c=0..3. The initial 32-bit key words W[0..Nk-1] are arranged from the high-order to low-order bits of the selected key. Subsequent words are W[i]=W[i-Nk] XOR temp; temp initially equals W[i-1]. When i mod Nk=0, apply RotWord (rotate left by 1 byte), then SubWord, then XOR with Rcon[i/Nk]; when Nk=8 and i mod Nk=4, apply only SubWord. Rcon starts at 01 and advances by multiplication by 02 in GF(256), and is placed in the most significant byte of the word. The round q key consists of W[4q], W[4q+1], W[4q+2], W[4q+3] in high-to-low order. SubWord uses the standard AES S-box: take the inverse in GF(256) (0 maps to 0), then apply the AES affine transformation with constant 63; the finite-field modulus polynomial is x^8+x^4+x^3+x+1. Compute expected values from input history and independent algorithmic AES key expansion and inverse round operations; never read actual DUT outputs to generate expected values.
-Within the defined window, the monitor separately samples pre-edge and post-edge out and the predictions from the same dvbench_model; the scoreboard compares actual and expected using four-state inequality, and also reports an error if an expected value contains unknowns. In out-of-bounds data windows, skip only value comparisons while still maintaining state according to input history; the count for each test event and the total comparison count must be nonzero. Report mismatches as UVM_ERROR; complete after normal draining.
-Implementation: V5, tb/test_pkg.sv:aes_driver.run_phase / tb/driver_tasks.svh:exercise / aes_scoreboard.write
+checker: Independently compute the allocation/packet sequence or segmented arithmetic from input history, without reading actual DUT outputs to generate expected; sample inputs at CLK rising edges and compare after a #1 delay/NBA settling; valid payload is qualified by route/count from independent input history, not by guards determined from DUT outputs; separately cover reset synchrony between edges. Compare every valid port using four-state !==, and report UVM_ERROR for X/Z or mismatches; drain after legal stimulus ends, and report an error if the comparison count is 0.
 
-## T6
-Function: F6; requirement: R-dv-047-006.
-Start with a known first-round history, cover every inverse round, asymmetric blocks, and random blocks, and pass through saving edges in both first and non-first rounds. Use seed1/7/42; drive when clk=0, wait 2ns to observe the pre-edge combinational output, raise clk after 1ns, wait another 2ns for post-edge observation, and lower clk after 1ns. Use 12 groups for each of the three main modes; at least one group for each selection code. Add perturbations of ignored low-order bits and data changes without rising edges.
-Inverse MixColumns multiplies the four bytes of each column by the matrix [0e,0b,0d,09;09,0e,0b,0d;0d,09,0e,0b;0b,0d,09,0e], with XOR as addition and multiplication in the same GF(256). Inverse ShiftRows takes the input at ((c-r) mod 4,r) for output position (column c,row r), after which each byte uses the standard AES inverse S-box. When pre-edge counter=maxRound, the next state is InvSubBytes(InvShiftRows(A)); otherwise it is InvSubBytes(InvShiftRows(M)). This task is not an API that completes decryption in one call, but a stateful interface with externally driven rounds. When the key index is out of bounds, data results are unspecified except for the first-round out=in bypass; if saving is triggered within this window, state must subsequently be reestablished with a valid first round. State holding can still be verified in the out-of-bounds window, and a valid index can be revisited without triggering saving to check holding. Initially unknown data is not treated as a known value for mismatch detection. Compute expected values from input history and independent algorithmic AES key expansion and inverse round operations; never read actual DUT outputs to generate expected values.
-Within the defined window, the monitor separately samples pre-edge and post-edge out and the predictions from the same dvbench_model; the scoreboard compares actual and expected using four-state inequality, and also reports an error if an expected value contains unknowns. In out-of-bounds data windows, skip only value comparisons while still maintaining state according to input history; the count for each test event and the total comparison count must be nonzero. Report mismatches as UVM_ERROR; complete after normal draining.
-Implementation: V6, tb/test_pkg.sv:aes_driver.run_phase / tb/driver_tasks.svh:exercise / aes_scoreboard.write
+implementation_id: CHK01
+
+source: tb/package.sv:dvbench_scoreboard.write
+
+### T02
+
+feature_ids: ["F02"]
+
+requirement_ids: ["dv-022/R02"]
+
+stimulus: First allocate legally; input consecutive same-tag beats and interleaved different-tag beats using low-lane count1..4, lengths 1..16 and 128 DW, with known, distinct random values for each DW; cover DONE-only, ERR-only, and simultaneous termination by both, with all idle inputs disabled.
+
+expected: Input packets only for allocated TAGs. When VALID=1, DATA_EN must specify 1..4 contiguous low-order lanes, and DATA_EN_COUNT must be the same number of DWs, with 32 bits per lane; beats with the same tag are appended in order, and interleaving different tags is allowed. Each packet has a total length of 1..128 DW and terminates exactly once on its final valid beat with DONE or ERR or both set to 1; when VALID=0 or RST=1, DATA_EN, COUNT, and DONE/ERR must all be set to 0. Do not perform duplicate allocation and send a new slot's payload on the same edge, and do not reuse a slot before completion.
+
+checker: Independently compute the allocation/packet sequence or segmented arithmetic from input history, without reading actual DUT outputs to generate expected; sample inputs at CLK rising edges and compare after a #1 delay/NBA settling; valid payload is qualified by route/count from independent input history, not by guards determined from DUT outputs; separately cover reset synchrony between edges. Compare every valid port using four-state !==, and report UVM_ERROR for X/Z or mismatches; drain after legal stimulus ends, and report an error if the comparison count is 0.
+
+implementation_id: CHK02
+
+source: tb/package.sv:dvbench_scoreboard.write
+
+### T03
+
+feature_ids: ["F03"]
+
+requirement_ids: ["dv-022/R03"]
+
+stimulus: After consecutively allocating 32 tags, complete them in reverse order 31..0, initially leaving head incomplete to confirm that no out-of-order output occurs; map 0..63 over two rounds, cover packet lengths 1..16 and 128 DW, record every final input edge and packet order, and wait at least 2000 edges to drain.
+
+expected: Output completed packets in allocation order starting from external tag0; a later tag that completes first is still blocked by an incomplete head packet. The output has no backpressure, with low-order DWs output first, at most 4 DW per beat, and the remaining 1..4 DW on the final beat. The low 4 bits of the mapped route are the channel, and groups 0/1/2 correspond to MAIN/SG_RX/SG_TX respectively; only route0..11, 16..27, and 32..43 map to exposed count vectors; other 6-bit routes are legal but have no exposed routing activity. ENG_DATA is defined only in the low 32*count bits for the corresponding count. If the head packet's final input edge is n, an idle output engine outputs no earlier than edge n+10; the first beat of a subsequent completed packet is no earlier than its own n+10, and no earlier than 2 edges after the previous packet's final beat (if the previous packet is no more than 4 DW) or 1 edge after it (if the previous packet exceeds 4 DW); output is continuous on every edge within a packet.
+
+checker: Independently compute the allocation/packet sequence or segmented arithmetic from input history, without reading actual DUT outputs to generate expected; sample inputs at CLK rising edges and compare after a #1 delay/NBA settling; valid payload is qualified by route/count from independent input history, not by guards determined from DUT outputs; separately cover reset synchrony between edges. Compare every valid port using four-state !==, and report UVM_ERROR for X/Z or mismatches; drain after legal stimulus ends, and report an error if the comparison count is 0.
+
+implementation_id: CHK03
+
+source: tb/package.sv:dvbench_scoreboard.write
+
+### T04
+
+feature_ids: ["F04"]
+
+requirement_ids: ["dv-022/R04"]
+
+stimulus: Allocate, fill, and terminate 32 slots, and check each packet's final beat using a mix of visible/invisible routes and the three termination combinations; after output and clearing make slots available, allocate all 32 slots again to confirm wraparound and isolation from old data.
+
+expected: On the final beat, DONE for the corresponding route equals the final input DONE OR ERR, and ERR equals the final ERR; controls are 0 on non-final beats and inactive beats, subject to the initial routing exception in R06. Packets are cleared after ordered output, and cleared slots may be reallocated when EXT_TAG_VALID permits; all 32 slots may wrap around for multiple rounds. Invisible routes likewise consume and clear their packets and must not block subsequent visible routes.
+
+checker: Independently compute the allocation/packet sequence or segmented arithmetic from input history, without reading actual DUT outputs to generate expected; sample inputs at CLK rising edges and compare after a #1 delay/NBA settling; valid payload is qualified by route/count from independent input history, not by guards determined from DUT outputs; separately cover reset synchrony between edges. Compare every valid port using four-state !==, and report UVM_ERROR for X/Z or mismatches; drain after legal stimulus ends, and report an error if the comparison count is 0.
+
+implementation_id: CHK04
+
+source: tb/package.sv:dvbench_scoreboard.write
+
+### T05
+
+feature_ids: ["F05"]
+
+requirement_ids: ["dv-022/R05"]
+
+stimulus: First establish in-flight allocations/partial payload/completed packets, keep all inputs disabled, then assert RST across a CLK edge and reallocate new packets; also apply an RST pulse that does not span an edge to check synchrony.
+
+expected: RST is active-high and synchronous; only when asserted across a CLK rising edge does it clear the allocator, occupancy, and finished state, set EXT_TAG and EXT_TAG_VALID to 0, and set output route count/DONE/ERR to 0; RAM data is not cleared. An RST pulse between edges that does not span a rising edge does not immediately clear state. Reset discards previous packets; new payload must be written after reallocation, without relying on old RAM values.
+
+checker: Independently compute the allocation/packet sequence or segmented arithmetic from input history, without reading actual DUT outputs to generate expected; sample inputs at CLK rising edges and compare after a #1 delay/NBA settling; valid payload is qualified by route/count from independent input history, not by guards determined from DUT outputs; separately cover reset synchrony between edges. Compare every valid port using four-state !==, and report UVM_ERROR for X/Z or mismatches; drain after legal stimulus ends, and report an error if the comparison count is 0.
+
+implementation_id: CHK05
+
+source: tb/package.sv:dvbench_scoreboard.write
+
+### T06
+
+feature_ids: ["F06"]
+
+requirement_ids: ["dv-022/R06"]
+
+stimulus: After synchronous reset, observe the undefined idle fields before the first activity; complete a legal visible-route packet, then observe activity and at least eight idle edges, checking valid fields and subsequent idle controls.
+
+expected: Post-edge controls are 0 after reset, but non-reset idle route count, DONE, ERR and ENG_DATA before the first output-ready packet may be uninitialized and must not be required to be 0. After the first packet establishes the route, count/DONE/ERR return to 0 on every inactive output edge; on active edges, exposed route/count, DONE/ERR, and valid DWs must be checked, and X/Z must not be masked during the active window.
+
+checker: Independently compute the allocation/packet sequence or segmented arithmetic from input history, without reading actual DUT outputs to generate expected; sample inputs at CLK rising edges and compare after a #1 delay/NBA settling; valid payload is qualified by route/count from independent input history, not by guards determined from DUT outputs; separately cover reset synchrony between edges. Compare every valid port using four-state !==, and report UVM_ERROR for X/Z or mismatches; drain after legal stimulus ends, and report an error if the comparison count is 0.
+
+implementation_id: CHK06
+
+source: tb/package.sv:dvbench_scoreboard.write

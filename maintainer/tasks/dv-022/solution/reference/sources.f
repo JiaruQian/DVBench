@@ -1,4 +1,4 @@
 model/model.sv
-tb/interface.sv
-tb/package.sv
-tb/top.sv
+tb/aluexe_if.sv
+tb/aluexe_pkg.sv
+tb/dvbench_top.sv

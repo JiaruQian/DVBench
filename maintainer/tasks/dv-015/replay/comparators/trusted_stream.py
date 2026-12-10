@@ -1,22 +1,35 @@
-"""All21 native resolved-bus bits; literal four-state equality, no masks."""
+"""Stream exact D017 masked history without exposing trusted values to model worker."""
 from pathlib import Path
-import itertools,re,json
+
 def assess(output,oracle,result):
- output=Path(output);oracle=Path(oracle)
  if result.get('status')=='INFRA_FAILURE':return dict(status='INFRA_FAILURE',total_points=None,different_points=None)
  if result.get('compile_exit_code')!=0:return dict(status='MODEL_COMPILE_FAILED',total_points=None,different_points=None)
  if result.get('simulation_exit_code')!=0:return dict(status='MODEL_EXECUTION_FAILED',total_points=None,different_points=None)
- log=(output/'simulation-console.log').read_text()
- if log.count('REPLAY_COMPLETED')!=1 or '$finish' not in log:return dict(status='MODEL_EXECUTION_FAILED',different_points=None,total_points=None,reason='Native replay did not complete')
- samples=json.loads((oracle.parent/'input-history.json').read_text())['samples_ps'];count=diff=unknown=0;first=[]
- with oracle.open() as gold,(output/'build/trace.txt').open() as model:
-  for stamp,g,p in itertools.zip_longest(samples,gold,model):
-   if stamp is None:
-    return dict(status='INFRA_FAILURE' if g is not None else 'MODEL_EXECUTION_FAILED',different_points=None,total_points=None,reason='Extra native observation')
-   gm=re.fullmatch(r'(\d+) ([01xXzZ]{21})\n',g or '');pm=re.fullmatch(r'(\d+) ([01xXzZ]{21})\n',p or '')
-   if not gm or int(gm[1])!=stamp:return dict(status='INFRA_FAILURE',different_points=None,total_points=None,reason='Golden trace differs from exact sample schedule')
-   if not pm or int(pm[1])!=stamp:return dict(status='MODEL_EXECUTION_FAILED',different_points=None,total_points=None,reason='Missing,extra,reordered or malformed model observation')
-   a=pm[2].lower();b=gm[2].lower();wrong=a!=b;count+=1;diff+=wrong;unknown+=bool(set(b)-set('01'))
-   if wrong and len(first)<8:first.append(dict(time_ps=stamp,actual=a,golden=b))
- if count!=16946:return dict(status='INFRA_FAILURE',different_points=None,total_points=None,reason='Wrong native denominator')
- return dict(status='EVALUATED',different_points=diff,total_points=count,compared_bits=count*21,excluded_points=0,literal_unknown_golden_groups=unknown,first_mismatches=first,comparison='All native21 bits literal0/1/X/Z equality; public R-dv-015-005 includes receive-ACK X; no masking or wildcard')
+ points=diff=observed=skipped=0;first=[];complete=[];finished=False;bad=None
+ with Path(oracle).open() as history,(Path(output)/'simulation-console.log').open() as logs:
+  def next_output():
+   for line in history:
+    f=line.split();assert len(f)==6
+    if f[3]=='1':return f
+   return None
+  expected=next_output()
+  for line in logs:
+   if line.startswith('D_OUTPUT '):
+    p=line.split()
+    if expected is None or len(p)!=3 or p[1]!=expected[0] or len(p[2])!=len(expected[4]) or set(p[2])-set('01xz'):
+     bad='Missing, duplicate, reordered or wrong-width sample';break
+    _,_,_,_,gold,mask=expected
+    if len(mask)!=len(gold) or set(mask)-set('01'):raise ValueError('Malformed trusted mask')
+    if any(m=='1' and g not in '01' for g,m in zip(gold,mask)):
+     return dict(status='INFRA_FAILURE',different_points=None,total_points=None,reason='Golden X/Z in defined D017 domain')
+    observed+=1
+    if '1' in mask:
+     points+=1;wrong=any(m=='1' and a!=g for a,g,m in zip(p[2],gold,mask));diff+=wrong
+     if wrong and len(first)<10:first.append(dict(tick=int(p[1]),group=0,actual=p[2],golden=gold,mask=mask))
+    else:skipped+=1
+    expected=next_output()
+   elif line.startswith('D_ISOLATED_COMPLETE observations='):complete.append(int(line.split('=')[1]))
+   if '$finish' in line:finished=True
+ if bad or expected is not None or complete!=[observed] or not finished:
+  return dict(status='MODEL_EXECUTION_FAILED',different_points=None,total_points=None,reason=bad or 'Incomplete chronology/completion marker',observed_points=observed)
+ return dict(status='EVALUATED',different_points=diff,total_points=points,first_mismatches=first,unknown_expected_points=0,excluded_zero_mask_points=skipped,observed_points=observed)

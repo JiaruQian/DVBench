@@ -1,57 +1,67 @@
 {
   "schema": "dvbench-mutant-names-v1",
-  "task_id": "dv-051",
-  "policy": "Preserve existing m1..m10 IDs; assign remaining mutants in prior manifest order to vacant numeric IDs. RTL bytes are unchanged.",
+  "task_id": "dv-033",
   "variants": [
     {
       "id": "m1",
-      "previous_id": "n1",
-      "tree_sha256": "865083644d6f34f35f51f42c39aaaade3649bbb2e05ec01f3ecf4e5fc80d3b9d"
+      "previous_id": "m1",
+      "tree_sha256": "f7b4951b6708d215ba2c8e918c009ad68b8f6a633d219de49435d49664811555",
+      "renaming_baseline_tree_sha256": "7219ddc7a380854141651e652d93ace136d6c38b5d546326c191bb1eb418eaf0"
     },
     {
       "id": "m2",
       "previous_id": "m2",
-      "tree_sha256": "cfd9e2eab423b8655937a0d35f83aa388e2d1e2dd5039cf88c0dd3d1f7cbc814"
+      "tree_sha256": "96a8944edb216d0ac00baae764b21d3852e81e0b586225c843d9db161c17dd8e",
+      "renaming_baseline_tree_sha256": "ae7147d33b5ce489d3a4af1e1926cac890f6db898157ddbc9169d4f23d48ede5"
     },
     {
       "id": "m3",
       "previous_id": "m3",
-      "tree_sha256": "5d79c0b22e3381106037cd5d6565e70f60490ce325071ee5aa7db04076ce6f2f"
+      "tree_sha256": "750d0fbb7b9909d00d3a306b5979ba1b301a2b8b983403dc37066407788b9592",
+      "renaming_baseline_tree_sha256": "33378fef9cff8ebda9af2f3ddf204455a6af9cab0c3f12f9bcb39f19afd6c49c"
     },
     {
       "id": "m4",
       "previous_id": "m4",
-      "tree_sha256": "1e9685c701d16c87717417965792cc2cfa6b3429f79f4dbbd831e17c0808ca8f"
+      "tree_sha256": "c5875509732eb7caba0719b413440a1e125f69bdbc6b5313c5812b5cc8dbc950",
+      "renaming_baseline_tree_sha256": "892c6424c14fcf8f501d6d8f899a4a3086075c146b3f75734bdf768ceef529e5"
     },
     {
       "id": "m5",
       "previous_id": "m5",
-      "tree_sha256": "feaa656036e1557e564f856e28891fa8e0da0e79d05ff887b6b672627968ce91"
+      "tree_sha256": "92e1254e32ae4c18ecea9a90974850003bfe60cdb6ab511a37c258b5dc798062",
+      "renaming_baseline_tree_sha256": "b4a1513e909dfaa77005f0d40e1dc945353a8531d7372f1093cd4bc8cf0d2124"
     },
     {
       "id": "m6",
       "previous_id": "m6",
-      "tree_sha256": "6fa9a961c92781eb4762a6980743d02a417644ac51f6d6b22cae7bb561b17fd4"
+      "tree_sha256": "b5262ddaffec8e99e3094702699fe64f437f0ac51529baa5f3f3197d3e6615cc",
+      "renaming_baseline_tree_sha256": "155b36f9b619db6720e95cf1cfa09d1fe3d135905743f26224a579cb62bb41af"
     },
     {
       "id": "m7",
       "previous_id": "m7",
-      "tree_sha256": "38d24249bb9f09874d7a2d67c42d77550608114fc5d2504187a1b0eacf15be92"
+      "tree_sha256": "2edf0e98528e34ff3d1789aa6dd64411a434f0b0c5ef2bcc9ef6c66bff64cf6b",
+      "renaming_baseline_tree_sha256": "eb815f12388dca3aac8431eb6cb64a1047b4ae3ea7856187b7294420229d82c2"
     },
     {
       "id": "m8",
       "previous_id": "m8",
-      "tree_sha256": "f1e16f7e4e73a7029a78229d4a493278614ee46de1433f5a4f0ca43c5c0acbb5"
+      "tree_sha256": "64586a5e67d159213d2a2b5a76a29b62254f889620703c98ed80e021648d2750",
+      "renaming_baseline_tree_sha256": "20ac3792d900c2240be86cc3d34090515b14cd2dcee1feb2057f2932bb907aa1"
     },
     {
       "id": "m9",
       "previous_id": "m9",
-      "tree_sha256": "9c2065b54b152552b7aa46e7b187f1ac3af086ccd57306f327e60662fc79fe68"
+      "tree_sha256": "e54bfd35e3a01c0a120d6cd5159b18a53881b85359c05d467f23d69224378e5b",
+      "renaming_baseline_tree_sha256": "60bcdd6ce835cf9b97fa2b2e489be15b27739db11e177001696d7c7604cefa5f"
     },
     {
       "id": "m10",
       "previous_id": "m10",
-      "tree_sha256": "bd069167a86f98425294f6ad9f41be481bb2291f868bef1eb7bde991e5910363"
+      "tree_sha256": "1f61f36b6c906efc207f4305425456c9628fdb3b500fd679cf349c94cfb561e9",
+      "renaming_baseline_tree_sha256": "2f60a8459a9425e0bb507eed325983454cd842e5d19916145a058b0ac2fd5ae2"
     }
-  ]
+  ],
+  "policy": "Preserve canonical m1..m10 identity and fault semantics; apply the golden structural repair to each variant. Original renaming hashes retained separately."
 }

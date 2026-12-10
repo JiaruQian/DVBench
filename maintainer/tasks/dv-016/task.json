@@ -1,12 +1,128 @@
 {
-  "task_id": "dv-016",
-  "dut_top": "gbe_rx_filter",
+  "task_id": "dv-018",
+  "dut_top": "width_convert",
   "rtl_root": "rtl",
   "rtl_files": [
-    "chksum_calc.v",
-    "gbe_rx_filter.v"
+    "width_combin.sv",
+    "width_convert.sv",
+    "width_destruct.sv"
   ],
   "mutant_root": "mutants/{variant}",
+  "submission_top": "dvbench_top",
+  "uvm_test": "dvbench_test",
+  "reference_top": "dvbench_top",
+  "reference_test": "dvbench_test",
+  "model_contract_policy": "native-module-v1",
+  "model_interface": {
+    "ports": [
+      {
+        "name": "clock",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "rd_data",
+        "direction": "Out",
+        "width": 8,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 7,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "rd_last",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "rd_ready",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "rd_vld",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "rst_n",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "wr_align_last",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "wr_data",
+        "direction": "In",
+        "width": 4,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 3,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "wr_last",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "wr_ready",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "wr_vld",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      }
+    ],
+    "parameters": {
+      "ISIZE": "4",
+      "OSIZE": "8"
+    },
+    "parser": "pyslang 12.1.0"
+  },
+  "model_replay_tb": "reference/model_replay_tb.sv",
+  "coverage_scope": "dvbench_top.dut",
+  "parameter_profiles": [
+    {
+      "profile": "p4to8",
+      "ISIZE": 4,
+      "OSIZE": 8,
+      "task": "profiles/p4to8"
+    },
+    {
+      "profile": "p8to4",
+      "ISIZE": 8,
+      "OSIZE": 4,
+      "task": "profiles/p8to4"
+    },
+    {
+      "profile": "p8to8",
+      "ISIZE": 8,
+      "OSIZE": 8,
+      "task": "profiles/p8to8"
+    }
+  ],
+  "reference_submission": "solution/reference",
   "mutants": [
     "m1",
     "m2",
@@ -19,266 +135,10 @@
     "m9",
     "m10"
   ],
-  "submission_top": "dvbench_top",
-  "uvm_test": "dvbench_test",
-  "reference_top": "dvbench_top",
-  "reference_test": "dvbench_test",
-  "reference_submission": "solution/reference",
-  "model_contract_policy": "native-module-v1",
-  "model_interface": {
-    "ports": [
-      {
-        "name": "clk",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "filter_ip_addr1",
-        "direction": "In",
-        "width": 32,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 31,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "filter_ip_addr2",
-        "direction": "In",
-        "width": 32,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 31,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "filter_ip_addr3",
-        "direction": "In",
-        "width": 32,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 31,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "filter_ip_addr4",
-        "direction": "In",
-        "width": 32,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 31,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "filter_ip_addr5",
-        "direction": "In",
-        "width": 32,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 31,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "filter_ip_addr6",
-        "direction": "In",
-        "width": 32,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 31,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "filter_ip_addr7",
-        "direction": "In",
-        "width": 32,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 31,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "filter_ip_addr8",
-        "direction": "In",
-        "width": 32,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 31,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "gbe_rx_byte_cnt",
-        "direction": "Out",
-        "width": 32,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 31,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "gbe_rx_pkt_cnt",
-        "direction": "Out",
-        "width": 32,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 31,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "is_searching",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "local_ip",
-        "direction": "In",
-        "width": 32,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 31,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "local_ip2",
-        "direction": "In",
-        "width": 32,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 31,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "mac_i_data",
-        "direction": "In",
-        "width": 8,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 7,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "mac_i_last",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "mac_i_valid",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "pkt_type",
-        "direction": "Out",
-        "width": 2,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 1,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "rst",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "table_rd_addr",
-        "direction": "Out",
-        "width": 9,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 8,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "table_rd_data",
-        "direction": "In",
-        "width": 64,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 63,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "udp_filter_index",
-        "direction": "Out",
-        "width": 16,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 15,
-            "right": 0
-          }
-        ]
-      }
-    ],
-    "parameters": {
-      "U_DLY": "1",
-      "ST_MAC_WIDTH": "8",
-      "ST_MAC_HEAD": "8'd1",
-      "ST_IP_HEAD": "8'd2",
-      "ST_NOT_IP": "8'd4",
-      "ST_UDP_HEAD": "8'd8",
-      "ST_UDP_SEARCH": "8'd16",
-      "ST_NOT_UDP": "8'd32",
-      "ST_CHECKSUM_ERR": "8'd64",
-      "ST_UDP_SEARCH_END": "8'd128"
-    },
-    "parser": "pyslang 12.1.0"
-  },
   "rtl_sources": [
-    "chksum_calc.v",
-    "gbe_rx_filter.v"
+    "width_combin.sv",
+    "width_convert.sv",
+    "width_destruct.sv"
   ],
   "seeds": [
     1,
@@ -289,7 +149,8 @@
   "simulation_timeout_seconds": 600,
   "mutant_simulation_timeout_seconds": 1800,
   "rtl_compile_files": [
-    "chksum_calc.v",
-    "gbe_rx_filter.v"
+    "width_combin.sv",
+    "width_convert.sv",
+    "width_destruct.sv"
   ]
 }

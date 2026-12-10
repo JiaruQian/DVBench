@@ -1,102 +1,88 @@
 `timescale 1ns/1ps
-module dvbench_model(
-input logic MRxClk,MRxDV, input logic[3:0] MRxD,
-input logic Reset,Transmitting,input logic[15:0] MaxFL,
-input logic r_IFG,HugEn,DlyCrcEn,
-output wire[7:0] RxData,output wire RxValid,RxStartFrm,RxEndFrm,
-output wire[15:0] ByteCnt,output wire ByteCntEq0,ByteCntGreat2,ByteCntMaxFrame,CrcError,StateIdle,StatePreamble,StateSFD,
-output wire[1:0] StateData,input logic[47:0] MAC,
-input logic r_Pro,r_Bro,input logic[31:0] r_HASH0,r_HASH1,
-output wire RxAbort,AddressMiss,input logic PassAll,ControlFrmAddressOK);
-typedef enum logic[2:0] {DISCARD,WAIT_FRAME,WAIT_FIVE,WAIT_DELIMITER,FRAME_PHASE0,FRAME_PHASE1} receive_phase_t;
-receive_phase_t phase;
-logic[15:0] count;
-logic[4:0] gap;
-logic[3:0] delay_phase;
-logic[7:0] history,pending_byte,predicted_byte;
-logic previous_phase0,pending_valid,predicted_valid,pending_start,predicted_start,pending_end,predicted_end;
-logic[31:0] crc;
-logic[5:0] hash;
-logic hash_valid,broadcast_candidate,multicast_candidate,unicast_match,multicast_match,predicted_abort,predicted_miss;
-wire p0=phase==FRAME_PHASE0,p1=phase==FRAME_PHASE1;
-wire in_frame=p0||p1;
-wire at_limit=count==MaxFL&&!HugEn;
-wire gap_ready=gap==24||r_IFG;
-wire[63:0] hash_table={r_HASH1,r_HASH0};
-wire byte_event=p0&&(count!=0||delay_phase>=3);
-wire start_event=p0&&((!DlyCrcEn&&count==1)||(DlyCrcEn&&delay_phase==3));
-wire end_event=p0&&((!MRxDV&&count>2)||at_limit);
-wire dribble=p1&&!MRxDV&&count>2;
-wire address_window=in_frame&&count==7;
-function automatic logic[31:0] advance(input logic[31:0] old_crc,input logic[3:0] nibble,input logic active);
-logic[31:0] v;logic f;
-v=old_crc;
-for(int i=0;i<4;i++)begin f=active&(v[31]^nibble[i]);v={v[30:0],1'b0}^({32{f}}&32'h04c11db7);end
-return v;
-endfunction
-assign RxData=predicted_byte;
-assign RxValid=predicted_valid;
-assign RxStartFrm=predicted_start;
-assign RxEndFrm=predicted_end;
-assign RxAbort=predicted_abort;
-assign AddressMiss=predicted_miss;
-assign ByteCnt=count+(DlyCrcEn?16'd4:16'd0);
-assign ByteCntEq0=count==0;
-assign ByteCntGreat2=count>2;
-assign ByteCntMaxFrame=at_limit;
-assign CrcError=crc!=32'hc704dd7b;
-assign StateIdle=phase==WAIT_FRAME;
-assign StatePreamble=phase==WAIT_FIVE;
-assign StateSFD=phase==WAIT_DELIMITER;
-assign StateData={p1,p0};
-always @(posedge MRxClk or posedge Reset)begin
- if(Reset)begin
- phase<=DISCARD;count<=0;gap<=0;delay_phase<=0;
- history<=0;pending_byte<=0;predicted_byte<=0;previous_phase0<=0;
- pending_valid<=0;predicted_valid<=0;pending_start<=0;predicted_start<=0;pending_end<=0;predicted_end<=0;
- crc<=32'hffffffff;broadcast_candidate<=0;multicast_candidate<=0;unicast_match<=0;multicast_match<=0;predicted_abort<=0;predicted_miss<=0;
- end else begin
- case(phase)
- DISCARD:if(!MRxDV)phase<=WAIT_FRAME;
- WAIT_FRAME:if(MRxDV)begin if(Transmitting)phase<=DISCARD;else if(MRxD==5)phase<=WAIT_DELIMITER;else phase<=WAIT_FIVE;end
- WAIT_FIVE:if(!MRxDV)phase<=WAIT_FRAME;else if(MRxD==5)phase<=WAIT_DELIMITER;
- WAIT_DELIMITER:if(!MRxDV)phase<=WAIT_FRAME;else if(MRxD==13)phase<=gap_ready?FRAME_PHASE0:DISCARD;
- FRAME_PHASE0:if(!MRxDV)phase<=WAIT_FRAME;else if(at_limit)phase<=DISCARD;else phase<=FRAME_PHASE1;
- FRAME_PHASE1:if(!MRxDV)phase<=WAIT_FRAME;else phase<=FRAME_PHASE0;
- default:phase<=DISCARD;
- endcase
- if(MRxDV&&((phase==WAIT_DELIMITER&&MRxD==13)||(p0&&at_limit)))count<=0;
- else if(MRxDV&&(phase==WAIT_FIVE||phase==WAIT_DELIMITER||(phase==WAIT_FRAME&&!Transmitting)||(p1&&count!=16'hffff&&!(DlyCrcEn&&delay_phase!=0))))count<=count+16'd1;
- if(phase==DISCARD||(phase==WAIT_DELIMITER&&MRxDV&&MRxD==13))gap<=0;
- else if((phase==WAIT_FRAME||phase==WAIT_FIVE||phase==WAIT_DELIMITER)&&!gap_ready)gap<=gap+5'd1;
- if(delay_phase==9)delay_phase<=0;
- else if(DlyCrcEn&&phase==WAIT_DELIMITER)delay_phase<=1;
- else if(DlyCrcEn&&delay_phase!=0)delay_phase<=delay_phase+4'd1;
- history<={MRxD,history[7:4]};previous_phase0<=p0;
- if(byte_event)pending_byte<=history;else if(!previous_phase0)pending_byte<=0;
- predicted_byte<=pending_byte;pending_valid<=byte_event;predicted_valid<=pending_valid;
- pending_start<=start_event;predicted_start<=pending_start;pending_end<=end_event;predicted_end<=pending_end||dribble;
- if(phase==WAIT_DELIMITER||(DlyCrcEn&&delay_phase!=0&&delay_phase<9))crc<=32'hffffffff;
- else crc<=advance(crc,MRxD,MRxDV&&in_frame&&!at_limit);
- if(p0&&count<7&&history!=8'hff)broadcast_candidate<=0;
- else if(p0&&count==1&&history==8'hff)broadcast_candidate<=1;
- else if(predicted_abort||predicted_end)broadcast_candidate<=0;
- if(p0&&count==1&&history[0])multicast_candidate<=1;
- else if(predicted_abort||predicted_end)multicast_candidate<=0;
- if(in_frame&&count>=2&&count<=7)begin
- if(count==2)unicast_match<=predicted_byte==MAC[47:40];
- else unicast_match<=unicast_match&&(predicted_byte==MAC[(7-count)*8+:8]);
- end else if(predicted_end||predicted_abort)unicast_match<=0;
- if(predicted_end||predicted_abort)multicast_match<=0;
- else if(hash_valid&&multicast_candidate)multicast_match<=hash_table[hash];
- predicted_abort<=address_window&&!(unicast_match||(broadcast_candidate&&!r_Bro)||multicast_match||r_Pro);
- if(count==0)predicted_miss<=0;
- else if(address_window)predicted_miss<=!(unicast_match||(broadcast_candidate&&!r_Bro)||multicast_match||(PassAll&&ControlFrmAddressOK));
+module dvbench_model #(
+parameter int FpFormat=0,parameter int unsigned NumPipeRegs=0,parameter int PipeConfig=0,parameter type TagType=logic,parameter type AuxType=logic,
+localparam int E=FpFormat==1?11:(FpFormat==2||FpFormat==3)?5:8,
+localparam int M=FpFormat==0?23:FpFormat==1?52:FpFormat==2?10:FpFormat==3?2:7,
+localparam int WIDTH=1+E+M,localparam int ExtRegEnaWidth=NumPipeRegs==0?1:NumPipeRegs
+)(input logic clk_i,rst_ni,input logic[2:0][WIDTH-1:0]operands_i,input logic[2:0]is_boxed_i,input logic[2:0]rnd_mode_i,input logic[3:0]op_i,input logic op_mod_i,input TagType tag_i,input logic mask_i,input AuxType aux_i,input logic in_valid_i,output logic in_ready_o,input logic flush_i,output logic[WIDTH-1:0]result_o,output logic[4:0]status_o,output logic extension_bit_o,output TagType tag_o,output logic mask_o,output AuxType aux_o,output logic out_valid_o,input logic out_ready_i,output logic busy_o,input logic[ExtRegEnaWidth-1:0]reg_ena_i);
+localparam int B=(1<<(E-1))-1,MAXE=(1<<E)-1,SUB=B+M-1,BIG=2*(1<<E)+2*M+8;
+typedef logic[BIG-1:0]big_t;
+typedef struct packed{logic[WIDTH-1:0]result;logic[4:0]flags;TagType tag;logic mask;AuxType aux;logic uf_live_sensitive;} packet_t;
+function automatic logic[WIDTH+4:0] mathematical_fma(input logic[2:0][WIDTH-1:0]ops,input logic[2:0]boxed,input logic[2:0]rm,input logic[3:0]op,input logic modc,output logic uf_live_sensitive);
+ logic[WIDTH-1:0]a[3],ans;logic[4:0]flags;bit nan[3],snan[3],inf[3],zero[3],sg[3],ps,cs,negative,guard,sticky,inc,inexact,over;int ex[3],high,drop,encoded,postexp;
+ big_t magnitude[3],prod,add,absolute,retained,lowmask;logic signed[BIG-1:0]sum;logic[WIDTH-2:0]pre,rounded;
+ flags=0;uf_live_sensitive=0;
+ for(int i=0;i<3;i++)a[i]=ops[i];
+ a[2][WIDTH-1]^=modc;
+ if(op==1)a[0][WIDTH-1]=~a[0][WIDTH-1];
+ if(op==2)begin a[0]=WIDTH'(B)<<M;end
+ if(op==3)begin a[2]=0;a[2][WIDTH-1]=(rm!=2);end
+ for(int i=0;i<3;i++)begin
+  ex[i]=a[i][M+:E];sg[i]=a[i][WIDTH-1];
+  nan[i]=(ex[i]==MAXE&&|a[i][M-1:0])||!boxed[i];snan[i]=boxed[i]&&ex[i]==MAXE&&|a[i][M-1:0]&&!a[i][M-1];inf[i]=boxed[i]&&ex[i]==MAXE&&a[i][M-1:0]==0;zero[i]=boxed[i]&&ex[i]==0&&a[i][M-1:0]==0;
+  if(op==2&&i==0)begin nan[i]=0;snan[i]=0;inf[i]=0;zero[i]=0;end
+  if(op==3&&i==2)begin nan[i]=0;snan[i]=0;inf[i]=0;zero[i]=1;end
+  magnitude[i]=a[i][M-1:0];if(ex[i]!=0)magnitude[i][M]=1;
+  magnitude[i]<<=(ex[i]==0?0:ex[i]-1);
  end
+ ps=sg[0]^sg[1];cs=sg[2];ans=(WIDTH'(MAXE)<<M)|(WIDTH'(1)<<(M-1));
+ if((inf[0]&&zero[1])||(zero[0]&&inf[1]))flags[4]=1;
+ else if(nan[0]||nan[1]||nan[2])flags[4]=snan[0]||snan[1]||snan[2];
+ else if(inf[0]||inf[1]||inf[2])begin
+  if((inf[0]||inf[1])&&inf[2]&&(ps!=cs))flags[4]=1;
+  else begin ans=(WIDTH'(MAXE)<<M);ans[WIDTH-1]=(inf[0]||inf[1])?ps:cs;end
+ end else begin
+  prod=magnitude[0]*magnitude[1];add=magnitude[2]<<SUB;
+  sum=(ps?-$signed(prod):$signed(prod))+(cs?-$signed(add):$signed(add));negative=sum<0;absolute=negative?big_t'(-sum):big_t'(sum);
+  if(absolute==0)begin ans=0;ans[WIDTH-1]=(ps!=cs)?rm==2:ps;end
+  else begin
+   high=0;for(int i=0;i<BIG;i++)if(absolute[i])high=i;
+   encoded=high-2*SUB+B;drop=high-M;if(drop<SUB)drop=SUB;
+   retained=absolute>>drop;guard=drop>0?absolute[drop-1]:0;sticky=0;for(int i=0;i<drop-1;i++)sticky|=absolute[i];
+   over=encoded>=MAXE;
+   if(over)begin pre={E'(MAXE-1),{M{1'b1}}};guard=1;sticky=1;end
+   else begin pre={E'(encoded>0?encoded:0),retained[M-1:0]};end
+   inexact=guard|sticky;inc=0;
+   case(rm)0:inc=guard&&(sticky||pre[0]);1:inc=0;2:inc=inexact&&negative;3:inc=inexact&&!negative;4:inc=guard;5:inc=!pre[0]&&inexact;default:inc=1;endcase
+   rounded=pre+inc;postexp=rounded[M+:E];ans={negative,rounded};flags[2]=over||postexp==MAXE;flags[0]=inexact||flags[2];flags[1]=(postexp==0)&&flags[0];
+   // Tininess is determined by rounding the exact magnitude to full precision with an unbounded exponent.
+   // Near the smallest normal number this has half the subnormal-grid spacing.
+   if(postexp==1&&encoded<=0&&flags[0])begin
+    lowmask=(big_t'(1)<<(SUB+M))-absolute;
+    uf_live_sensitive=(lowmask>(big_t'(1)<<(SUB-2)))&&(lowmask<(big_t'(1)<<(SUB-1)));
+    if(rm==0||rm==4)flags[1]=lowmask>(big_t'(1)<<(SUB-2));
+    else flags[1]=lowmask>=(big_t'(1)<<(SUB-1));
+   end
+  end
+ end
+ return {ans,flags};
+endfunction
+localparam int NIN=PipeConfig==0?NumPipeRegs:PipeConfig==3?(NumPipeRegs+1)/3:0;
+localparam int NMID=PipeConfig==2?NumPipeRegs:PipeConfig==3?(NumPipeRegs+2)/3:0;
+localparam int NOUT=NumPipeRegs-NIN-NMID;
+function automatic packet_t correct_uf(input packet_t packet,input logic[2:0]live_rm);
+ packet_t corrected;corrected=packet;
+ if(packet.uf_live_sensitive)corrected.flags[1]=(live_rm==0||live_rm==4);
+ return corrected;
+endfunction
+packet_t finalized;
+packet_t fresh,stage[NumPipeRegs+1];logic[NumPipeRegs:0]valids,ready_chain;
+always_comb begin
+ {fresh.result,fresh.flags}=mathematical_fma(operands_i,is_boxed_i,rnd_mode_i,op_i,op_mod_i,fresh.uf_live_sensitive);fresh.tag=tag_i;fresh.mask=mask_i;fresh.aux=aux_i;
+ ready_chain[NumPipeRegs]=out_ready_i;
+ for(int i=NumPipeRegs-1;i>=0;i--)ready_chain[i]=ready_chain[i+1]||!valids[i+1];
+ finalized=correct_uf(stage[NumPipeRegs],rnd_mode_i);
+ in_ready_o=ready_chain[0];extension_bit_o=1;
+ if(NumPipeRegs==0)begin result_o=fresh.result;status_o=fresh.flags;tag_o=tag_i;mask_o=mask_i;aux_o=aux_i;out_valid_o=in_valid_i;busy_o=in_valid_i;end
+ else begin result_o=stage[NumPipeRegs].result;status_o=NOUT==0?finalized.flags:stage[NumPipeRegs].flags;tag_o=stage[NumPipeRegs].tag;mask_o=stage[NumPipeRegs].mask;aux_o=stage[NumPipeRegs].aux;out_valid_o=valids[NumPipeRegs];busy_o=in_valid_i;for(int i=1;i<=NumPipeRegs;i++)busy_o|=valids[i];end
 end
-always @(posedge MRxClk)begin
-hash_valid<=p0&&count==6;
-if(Reset||phase==WAIT_FRAME)hash<=0;
-else if(p0&&count==6)hash<=crc[31:26];
+always @(posedge clk_i or negedge rst_ni)begin
+ if(!rst_ni)begin for(int i=1;i<=NumPipeRegs;i++)begin stage[i]<='0;valids[i]<=0;end end
+ else begin
+  for(int i=1;i<=NumPipeRegs;i++)begin
+   if(flush_i)valids[i]<=0;else if(ready_chain[i-1])valids[i]<=i==1?in_valid_i:valids[i-1];
+   if((ready_chain[i-1]&&(i==1?in_valid_i:valids[i-1]))||reg_ena_i[i-1])stage[i]<=((NOUT>0)&&(i==NIN+NMID+1))?correct_uf(i==1?fresh:stage[i-1],rnd_mode_i):(i==1?fresh:stage[i-1]);
+  end
+ end
 end
 endmodule

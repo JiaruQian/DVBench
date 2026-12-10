@@ -1,4 +1,4 @@
 model/model.sv
-tb/fft_if.sv
-tb/dvbench_test_pkg.sv
-tb/dvbench_top.sv
+tests/pcs10g_if.sv
+tests/pcs10g_pkg.sv
+tests/tb_top.sv

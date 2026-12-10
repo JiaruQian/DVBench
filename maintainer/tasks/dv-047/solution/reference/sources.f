@@ -1,4 +1,4 @@
 model/model.sv
-tb/aes_if.sv
-tb/test_pkg.sv
+tb/interface.sv
+tb/package.sv
 tb/top.sv

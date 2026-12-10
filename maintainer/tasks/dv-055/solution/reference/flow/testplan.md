@@ -1,67 +1,145 @@
-# testplan
+# Test Plan
 
-## T-FRAME-VALUES
+## T01
 
-feature_ids: F-INPUT-WRITE, F-FFT-DATA, F-OUTPUT-READ
+feature_ids: F01
 
-requirement_ids: R-dv-055-001, R-dv-055-002, R-dv-055-003, R-dv-055-004
+requirement_ids: R-2dbefb593c6f-001
 
-stimulus: Assert the active-high reset, release it, then write all 32 addresses once. Use zero, an impulse at address zero, a seeded full-range random frame, and alternating signed rail values. Shuffle the address order for the impulse and rail frames. Deassert m_we after the final write and hold all write inputs stable for at least 20 clk rising edges. Include a negative full-scale impulse at index17 and reset while reads are disabled, then rewrite a complete seeded frame and wait20 rising edges. Run clk continuously at 10 ns period, drive all inputs at the falling edge, use profile DIVISOR=5,N=16,Q=8,ADDR_WIDTH=5,DATA_WIDTH=16,DEPTH=32; no start/ready/done is used. For random frames each of the 32 words independently ranges over 0..65535 under the fixed simulator seed.
+stimulus: First run for more than 40 cycles, then assert nreset=0 on a falling edge and compare before the edge and after the next rising edge; release reset after holding it for 4 cycles, then run for 70 cycles. Also repeat reset near phases 31/32.
 
-expected: After the settling interval, the 32 output words equal the fixed-point transform in R-dv-055-004 in natural frequency order. Each output word is {real[15:0],imag[15:0]}.
+expected: nreset is an active-low synchronous reset. Only when it is 0 at a rising edge of clk are all 58 bits of scrambler history set to 1 and phase p set to 0; assertion between edges does not reset immediately. The fragment register contents are not cleared by reset; every rising edge (including reset edges) still captures a fragment according to the pre-edge phase and scrambled value. The initial state is defined only after at least one reset rising edge.
 
-checker: At each s_re read, compare the DUT s_data with the independently instantiated dvbench_model output after the same rising edge. Reject unknown data and any 32-bit mismatch. Read all addresses once in ascending or descending order. The same self-contained model computes the bit-reversal, five radix-2 stages, coefficient lookup, magnitude-product truncation by256, signed restoration and 16-bit modular addition from enabled input writes only; sample 1 ns after the rising edge.
+checker: Drive signals to be stable after the falling edge; sample 1ns before the next rising edge and 1ns after the rising-edge NBA, respectively. The UVM monitor samples #1step before the rising edge, and the model and actual use the same input history and the same phase window. The independent input-history model reads only reset and inputs, not DUT outputs; the monitor obtains actual from public ports. Compare ready at each point, and compare data bits bit by bit where the independent expected value is 0/1; X in actual must also be reported as UVM_ERROR. Count expected X bits separately. Any mismatch causes failure. Require at least 100 comparison cycles and 1000 valid data bits; otherwise the non-vacuity check fails. End after a fixed number of cycles.
 
-implementation_id: fft_sequence.frame + fft_scoreboard.write
+implementation_id: pcs-reset
 
-source: tb/dvbench_test_pkg.sv
+source: tests/pcs10g_pkg.sv:pcs10g_sb.write; tests/tb_top.sv:expected_model
 
-## T-WRITE-GATING
+implementation_status: Input-history UVM plus separate 1200-cycle pre/post-edge replay; text scenarios may exceed directed UVM bins
 
-feature_ids: F-INPUT-WRITE, F-FFT-DATA
+## T02
 
-requirement_ids: R-dv-055-001, R-dv-055-004
+feature_ids: F02
 
-stimulus: After a complete settled frame, hold m_we low while changing m_addr and m_data across every address. Wait at least 20 clk rising edges without an enabled write, then read the full output frame.
+requirement_ids: R-2dbefb593c6f-002
 
-expected: The disabled writes do not change the stored input frame; all output words remain equal to the prior frame's independent model values.
+stimulus: Establish a deterministic history from reset, iterate over c=0..255, and for each c drive a 64-bit word with distinct values by byte index. Separately change the byte selected by m to 07/fd/fe/other values; also place these values in unselected positions of the same byte as controls.
 
-checker: Read each output address with s_re asserted and compare the DUT output against the model output. Fail on unknown data or a bitwise mismatch.
+expected: Byte j is xgmii_txd_i[8j+7:8j], with j=0 being the lowest byte. Let c be the 8-bit xgmii_txc_i, and m=(-c) modulo 256; if m=0, the selected byte b is 0; otherwise b is the input byte corresponding to the index of the highest set bit in m. The idle condition is c[7]=1 and b=07, and the term condition is c[7]=1 and b=fd. All 256 input c values and the full 64-bit data are within the fixed interface range; this is not a standard Ethernet protocol interpretation.
 
-implementation_id: fft_sequence.frame disabled-write phase + fft_scoreboard.write
+checker: Drive signals to be stable after the falling edge; sample 1ns before the next rising edge and 1ns after the rising-edge NBA, respectively. The UVM monitor samples #1step before the rising edge, and the model and actual use the same input history and the same phase window. The independent input-history model reads only reset and inputs, not DUT outputs; the monitor obtains actual from public ports. Compare ready at each point, and compare data bits bit by bit where the independent expected value is 0/1; X in actual must also be reported as UVM_ERROR. Count expected X bits separately. Any mismatch causes failure. Require at least 100 comparison cycles and 1000 valid data bits; otherwise the non-vacuity check fails. End after a fixed number of cycles.
 
-source: tb/dvbench_test_pkg.sv
+implementation_id: pcs-decode
 
-## T-READ-HOLD
+source: tests/pcs10g_pkg.sv:pcs10g_sb.write; tests/tb_top.sv:expected_model
 
-feature_ids: F-OUTPUT-READ
+implementation_status: Input-history UVM plus separate 1200-cycle pre/post-edge replay; text scenarios may exceed directed UVM bins
 
-requirement_ids: R-dv-055-002
+## T03
 
-stimulus: After a complete settled frame, request output address zero for one rising edge. On the following falling edge, deassert s_re and change s_addr to 17.
+feature_ids: F03
 
-expected: The first request returns address zero after the sampling edge. During the next cycle with s_re low, s_data holds the value captured for address zero despite the address change.
+requirement_ids: R-2dbefb593c6f-003
 
-checker: After each rising edge plus 1 ns compare s_data with independently driven dvbench_model, which retains its previous output when s_re=0; reject unknown or unequal values. The model never consumes DUT outputs.
+stimulus: Set byte 0/4 to fb individually, both to fb, or neither to fb, combined with c=00/01/10/80/ff; hold each case for 35 cycles, independently encode and compare the serial output, covering the presence or absence of data control and high control-bit gating.
 
-implementation_id: fft_sequence.frame disabled-read phase + fft_scoreboard.write
+expected: The effective start0 condition is c[7]=0, byte 0=fb, and byte 4 not equal to fb. Byte 4=fb suppresses start0; the byte-4 start indication is truncated in the top-level connection and cannot generate block type 33. Even when c[0]=0, the start0 condition is still determined only by the data described above and c[7].
 
-source: tb/dvbench_test_pkg.sv
+checker: Drive signals to be stable after the falling edge; sample 1ns before the next rising edge and 1ns after the rising-edge NBA, respectively. The UVM monitor samples #1step before the rising edge, and the model and actual use the same input history and the same phase window. The independent input-history model reads only reset and inputs, not DUT outputs; the monitor obtains actual from public ports. Compare ready at each point, and compare data bits bit by bit where the independent expected value is 0/1; X in actual must also be reported as UVM_ERROR. Count expected X bits separately. Any mismatch causes failure. Require at least 100 comparison cycles and 1000 valid data bits; otherwise the non-vacuity check fails. End after a fixed number of cycles.
 
-## T-RESET-HELD-OUTPUT
+implementation_id: pcs-start
 
-feature_ids: F-FFT-DATA
+source: tests/pcs10g_pkg.sv:pcs10g_sb.write; tests/tb_top.sv:expected_model
 
-requirement_ids: R-dv-055-002, R-dv-055-003
+implementation_status: Input-history UVM plus separate 1200-cycle pre/post-edge replay; text scenarios may exceed directed UVM bins
 
-stimulus: After a known complete stable frame has been read, drive rst=1 with s_re=0 for two rising edges while changing s_addr, then deassert reset; no writes or reads during this reset history.
+## T04
 
-expected: The registered s_data holds the prior read word throughout this disabled-read reset history. For subsequent numeric checks rewrite all32 words and wait20 rising edges.
+feature_ids: F04
 
-checker: fft_monitor captures four-state actual and model outputs after the rising edge; fft_scoreboard compares to the same independent dvbench_model output and emits UVM_ERROR for unknown or unequal words.
+requirement_ids: R-2dbefb593c6f-004
 
-implementation_id: fft_sequence.body + fft_scoreboard.write
+stimulus: Drive idle, error, ordinary data, start, and term; combine term with all 64 low-6-bit k values and high-bit gating, distinguishing reachable codes from unknown codes. Use all-0/all-1/walking-bit words to cover retention of the upper 56 bits and clearing on idle.
 
-source: tb/dvbench_test_pkg.sv
+expected: Let k be the low 6 bits of c zero-extended to 8 bits, and q=k+1; when q=1/2/4/8/16/32/64, the termination codes are respectively 87/99/aa/b4/cc/d2/e1; the termination code for other q values is unknown. With the fixed connection, q=128 is unreachable. The block type is the bitwise OR of the idle contribution 1e, the term contribution of the termination code, and the start0 contribution 78 (an inactive contribution is 0); err contributes nothing to the block type. When c is nonzero, the low 8 bits of the encoded word are the block type; when c=0, the original low 8 bits are retained. The upper 56 bits of the encoded word are 0 on idle; otherwise the upper 56 input bits are retained. The synchronization header is 01 when c=0 and 10 when c is nonzero; the header does not participate in scrambling.
 
-Maintenance reference extension: after the directed frames, run 64 additional complete full-width randomized frames. Each keeps the original 20-edge settling interval, independent model comparison at all 32 read addresses, and read-disable hold checks.
+checker: Drive signals to be stable after the falling edge; sample 1ns before the next rising edge and 1ns after the rising-edge NBA, respectively. The UVM monitor samples #1step before the rising edge, and the model and actual use the same input history and the same phase window. The independent input-history model reads only reset and inputs, not DUT outputs; the monitor obtains actual from public ports. Compare ready at each point, and compare data bits bit by bit where the independent expected value is 0/1; X in actual must also be reported as UVM_ERROR. Count expected X bits separately. Any mismatch causes failure. Require at least 100 comparison cycles and 1000 valid data bits; otherwise the non-vacuity check fails. End after a fixed number of cycles.
+
+implementation_id: pcs-encode
+
+source: tests/pcs10g_pkg.sv:pcs10g_sb.write; tests/tb_top.sv:expected_model
+
+implementation_status: Input-history UVM plus separate 1200-cycle pre/post-edge replay; text scenarios may exceed directed UVM bins
+
+## T05
+
+feature_ids: F05
+
+requirement_ids: R-2dbefb593c6f-005
+
+stimulus: After reset, continuously drive all-0, all-1, walking-1, and at least 100 random full words, spanning at least 3 phase wraps of 33 cycles; change the input at phase 32 and then hold it, calculate scrambling bit by bit from the input history, and check freezing/resumption.
+
+expected: Process each encoded word from bit 0 through bit 63, with current output bit = current encoded bit XOR the 39th preceding scrambled bit XOR the 58th preceding scrambled bit. The 58-bit history is initially all 1s. After calculating each bit, shift that output bit into the temporary history for use in calculating subsequent bits of this word; commit the history after the entire word only on rising edges where the pre-edge phase p is not 32 and nreset=1. When p=32, the history holds, while the combinational scrambled result still changes with the current input.
+
+checker: Drive signals to be stable after the falling edge; sample 1ns before the next rising edge and 1ns after the rising-edge NBA, respectively. The UVM monitor samples #1step before the rising edge, and the model and actual use the same input history and the same phase window. The independent input-history model reads only reset and inputs, not DUT outputs; the monitor obtains actual from public ports. Compare ready at each point, and compare data bits bit by bit where the independent expected value is 0/1; X in actual must also be reported as UVM_ERROR. Count expected X bits separately. Any mismatch causes failure. Require at least 100 comparison cycles and 1000 valid data bits; otherwise the non-vacuity check fails. End after a fixed number of cycles.
+
+implementation_id: pcs-scramble
+
+source: tests/pcs10g_pkg.sv:pcs10g_sb.write; tests/tb_top.sv:expected_model
+
+implementation_status: Input-history UVM plus separate 1200-cycle pre/post-edge replay; text scenarios may exceed directed UVM bins
+
+## T06
+
+feature_ids: F06
+
+requirement_ids: R-2dbefb593c6f-006
+
+stimulus: Count clocks independently starting at reset release, run for at least 132 cycles, and check ready on every cycle; alternately hold and change the input at expected p=31/32/0, and also reset around p=32. Do not use DUT ready as the basis for the predictor's count.
+
+expected: The phase after reset is p=0. Every rising edge of clk with nreset=1 advances p cyclically through 0,1,...,32,0. ready_o is 0 when p=32 and 1 otherwise, independent of the input word and control value. Reset changes the phase only on rising edges; ready_o is not combinationally gated by nreset. Inputs may change when ready_o is low, but scrambler history is not committed; the upper layer may choose to hold the input, and data_o is not required to hold during backpressure cycles.
+
+checker: Drive signals to be stable after the falling edge; sample 1ns before the next rising edge and 1ns after the rising-edge NBA, respectively. The UVM monitor samples #1step before the rising edge, and the model and actual use the same input history and the same phase window. The independent input-history model reads only reset and inputs, not DUT outputs; the monitor obtains actual from public ports. Compare ready at each point, and compare data bits bit by bit where the independent expected value is 0/1; X in actual must also be reported as UVM_ERROR. Count expected X bits separately. Any mismatch causes failure. Require at least 100 comparison cycles and 1000 valid data bits; otherwise the non-vacuity check fails. End after a fixed number of cycles.
+
+implementation_id: pcs-ready
+
+source: tests/pcs10g_pkg.sv:pcs10g_sb.write; tests/tb_top.sv:expected_model
+
+implementation_status: Input-history UVM plus separate 1200-cycle pre/post-edge replay; text scenarios may exceed directed UVM bins
+
+## T07
+
+feature_ids: F07
+
+requirement_ids: R-2dbefb593c6f-007
+
+stimulus: At every phase of at least two complete 0..32 phase wraps, change data and control after the falling edge, first take a stable sample before the next rising edge, then sample after the rising-edge NBA; specifically check header positions, complete fragments, and known bit widths at the p=0/1/31/32 transitions.
+
+expected: Let s be the 64-bit scrambled word calculated from the current input and the pre-edge history. Every rising edge, without gating by ready or reset, captures the highest L bits of s into the low L bits of the fragment register, with the remaining upper bits unknown, where L=2*((pre-edge p) modulo 32)+2. When the current p=0, data_o combinationally outputs {s[61:0],synchronization header[1:0]}; when p=1..32, it outputs the entire captured fragment register. This is whole-word selection; current data and an old fragment must not be concatenated bit by bit. When p=0, an input change in the same cycle can combinationally change data_o; when p is nonzero, it changes only at the next capture edge.
+
+checker: Drive signals to be stable after the falling edge; sample 1ns before the next rising edge and 1ns after the rising-edge NBA, respectively. The UVM monitor samples #1step before the rising edge, and the model and actual use the same input history and the same phase window. The independent input-history model reads only reset and inputs, not DUT outputs; the monitor obtains actual from public ports. Compare ready at each point, and compare data bits bit by bit where the independent expected value is 0/1; X in actual must also be reported as UVM_ERROR. Count expected X bits separately. Any mismatch causes failure. Require at least 100 comparison cycles and 1000 valid data bits; otherwise the non-vacuity check fails. End after a fixed number of cycles.
+
+implementation_id: pcs-fragment
+
+source: tests/pcs10g_pkg.sv:pcs10g_sb.write; tests/tb_top.sv:expected_model
+
+implementation_status: Input-history UVM plus separate 1200-cycle pre/post-edge replay; text scenarios may exceed directed UVM bins
+
+## T08
+
+feature_ids: F08
+
+requirement_ids: R-2dbefb593c6f-008
+
+stimulus: After a clean random history, inject words with c=fe/fc/f8/f0/e0 and the selected byte equal to fd, and continuously observe the known-bit mask and subsequent contamination; then reset and send 70 known data words to resume comparison. Count comparison cycles and known bits, requiring at least 100 cycles and 1000 data bits.
+
+expected: Inputs are required to be known 0/1, with fixed XGMII_DATA_W=64; outputs contain explicitly unknown bits: the unfilled upper bits of the fragment, and bits propagated from illegal termination codes through the scrambler history. Constrain only data_o bits whose independent expected values are known 0/1; no values are specified for bits expected to be unknown. Known expected values must not be skipped because actual is X. ready_o must have an exact known value after the first effective reset. Unknown termination codes may contaminate subsequent scrambler history; reset restores the all-1 history. Do not narrow the input control word or byte ranges to avoid this case.
+
+checker: Drive signals to be stable after the falling edge; sample 1ns before the next rising edge and 1ns after the rising-edge NBA, respectively. The UVM monitor samples #1step before the rising edge, and the model and actual use the same input history and the same phase window. The independent input-history model reads only reset and inputs, not DUT outputs; the monitor obtains actual from public ports. Compare ready at each point, and compare data bits bit by bit where the independent expected value is 0/1; X in actual must also be reported as UVM_ERROR. Count expected X bits separately. Any mismatch causes failure. Require at least 100 comparison cycles and 1000 valid data bits; otherwise the non-vacuity check fails. End after a fixed number of cycles.
+
+implementation_id: pcs-defined
+
+source: tests/pcs10g_pkg.sv:pcs10g_sb.write; tests/tb_top.sv:expected_model
+
+implementation_status: Input-history UVM plus separate 1200-cycle pre/post-edge replay; text scenarios may exceed directed UVM bins

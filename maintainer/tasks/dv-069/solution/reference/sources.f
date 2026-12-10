@@ -1,4 +1,4 @@
 model/model.sv
-vmult_if.sv
-vmult_pkg.sv
-dvbench_top.sv
+tb/cvt_if.sv
+tb/cvt_pkg.sv
+tb/dvbench_top.sv

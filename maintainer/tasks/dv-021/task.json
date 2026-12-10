@@ -1,113 +1,20 @@
 {
-  "task_id": "dv-021",
-  "dut_top": "top_stopwatch_watch",
+  "task_id": "dv-025",
+  "dut_top": "TLPLIC",
   "rtl_root": "rtl",
   "rtl_files": [
-    "button_debounce.v",
-    "fnd_controller.v",
-    "mux_2x1_nbit.v",
-    "stopwatch_datapath.v",
-    "top_control_unit.v",
-    "top_stopwatch_watch.v",
-    "watch_datapath.v",
-    "watch_fnd_adapter.v"
+    "TLPLIC.sv",
+    "Queue_28.sv",
+    "TLMonitor_34.sv",
+    "plusarg_reader.v"
+  ],
+  "rtl_sources": [
+    "TLPLIC.sv",
+    "Queue_28.sv",
+    "TLMonitor_34.sv",
+    "plusarg_reader.v"
   ],
   "mutant_root": "mutants/{variant}",
-  "submission_top": "dvbench_top",
-  "uvm_test": "dvbench_test",
-  "reference_top": "dvbench_top",
-  "reference_test": "dvbench_test",
-  "model_contract_policy": "native-module-v1",
-  "model_interface": {
-    "ports": [
-      {
-        "name": "btnL",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "btnR",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "btnU",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "btuD",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "clk",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "fnd_com",
-        "direction": "Out",
-        "width": 4,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 3,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "fnd_data",
-        "direction": "Out",
-        "width": 8,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 7,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "led",
-        "direction": "Out",
-        "width": 8,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 7,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "rst",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "sw",
-        "direction": "In",
-        "width": 3,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 2,
-            "right": 0
-          }
-        ]
-      }
-    ],
-    "parameters": {}
-  },
-  "reference_submission": "solution/reference",
   "mutants": [
     "m1",
     "m2",
@@ -120,16 +27,190 @@
     "m9",
     "m10"
   ],
-  "rtl_sources": [
-    "button_debounce.v",
-    "fnd_controller.v",
-    "mux_2x1_nbit.v",
-    "stopwatch_datapath.v",
-    "top_control_unit.v",
-    "top_stopwatch_watch.v",
-    "watch_datapath.v",
-    "watch_fnd_adapter.v"
-  ],
+  "submission_top": "dvbench_top",
+  "uvm_test": "dvbench_test",
+  "model_contract_policy": "native-module-v1",
+  "parameters": {},
+  "model_interface": {
+    "ports": [
+      {
+        "name": "auto_in_a_bits_address",
+        "direction": "In",
+        "width": 28,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 27,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "auto_in_a_bits_corrupt",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "auto_in_a_bits_data",
+        "direction": "In",
+        "width": 64,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 63,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "auto_in_a_bits_mask",
+        "direction": "In",
+        "width": 8,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 7,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "auto_in_a_bits_opcode",
+        "direction": "In",
+        "width": 3,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 2,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "auto_in_a_bits_param",
+        "direction": "In",
+        "width": 3,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 2,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "auto_in_a_bits_size",
+        "direction": "In",
+        "width": 2,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 1,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "auto_in_a_bits_source",
+        "direction": "In",
+        "width": 10,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 9,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "auto_in_a_ready",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "auto_in_a_valid",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "auto_in_d_bits_data",
+        "direction": "Out",
+        "width": 64,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 63,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "auto_in_d_bits_opcode",
+        "direction": "Out",
+        "width": 3,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 2,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "auto_in_d_bits_size",
+        "direction": "Out",
+        "width": 2,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 1,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "auto_in_d_bits_source",
+        "direction": "Out",
+        "width": 10,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 9,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "auto_in_d_ready",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "auto_in_d_valid",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "clock",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "reset",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      }
+    ],
+    "parameters": {}
+  },
+  "reference_submission": "solution/reference",
   "seeds": [
     1,
     7,
@@ -139,13 +220,10 @@
   "simulation_timeout_seconds": 600,
   "mutant_simulation_timeout_seconds": 1800,
   "rtl_compile_files": [
-    "button_debounce.v",
-    "fnd_controller.v",
-    "mux_2x1_nbit.v",
-    "stopwatch_datapath.v",
-    "top_control_unit.v",
-    "top_stopwatch_watch.v",
-    "watch_datapath.v",
-    "watch_fnd_adapter.v"
-  ]
+    "TLPLIC.sv",
+    "Queue_28.sv",
+    "TLMonitor_34.sv",
+    "plusarg_reader.v"
+  ],
+  "d_comparison_policy": "tlplic_input_history_initialized_metadata_v1"
 }

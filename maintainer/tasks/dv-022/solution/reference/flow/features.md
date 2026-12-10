@@ -1,95 +1,129 @@
-### F01
+# features
 
-requirement_ids: ["dv-022/R01"]
+## F1
 
-module: reorder_queue
+feature_id: F1
 
-definition: On a rising edge of CLK, when INT_TAG_VALID and the pre-edge EXT_TAG_VALID are both 1, allocate the external slot indicated by the pre-edge EXT_TAG, mapping all 6 bits of INT_TAG; external slots cycle through 0..31. The first non-reset edge after synchronous reset restores the indication that an empty slot is available; occupied slots must not be allocated again. Up to 32 simultaneously in-flight allocations are allowed; subsequent reuse must wait for the slot to be cleared and for the availability indication.
+requirement_ids: ["R-dv-026-001"]
 
-interface: ["CLK", "RST", "INT_TAG", "INT_TAG_VALID", "EXT_TAG", "EXT_TAG_VALID"]
+module: CLINT
 
-timing: Sample inputs on the rising edge of CLK and compare after a #1 delay/NBA settling; valid payload is delimited by route/count from independent input history, and the guard is not determined from DUT outputs; reset additionally covers synchronism between edges.
+definition: This native CLINT has one clock and synchronous active-high reset. State updates only on rising clock edges. Observe combinational outputs after propagation settles. Legal active requests outside reset use opcode 0 (PutFull), 1 (PutPartial), or 4 (Get), param zero, corrupt zero, source 0..767, address[25:16]=0x200, naturally aligned size 0..3 corresponding to 1,2,4,8 bytes, and a byte mask contained within the addressed size/lanes; Get and PutFull use every addressed byte lane. A stalled A request retains valid and payload until accepted. Protocol monitor assertions remain enabled. X/Z numerical behavior is unspecified, except the comparison-register initialization rule below.
 
-boundary: On a rising edge of CLK, when INT_TAG_VALID and the pre-edge EXT_TAG_VALID are both 1, allocate the external slot indicated by the pre-edge EXT_TAG, mapping all 6 bits of INT_TAG; external slots cycle through 0..31. The first non-reset edge after synchronous reset restores the indication that an empty slot is available; occupied slots must not be allocated again. Up to 32 simultaneously in-flight allocations are allowed; subsequent reuse must wait for the slot to be cleared and for the availability indication.
+interface: ["clock", "reset", "auto_int_out_0", "auto_int_out_1", "auto_in_a_ready", "auto_in_a_valid", "auto_in_a_bits_opcode", "auto_in_a_bits_param", "auto_in_a_bits_size", "auto_in_a_bits_source", "auto_in_a_bits_address", "auto_in_a_bits_mask", "auto_in_a_bits_data", "auto_in_a_bits_corrupt", "auto_in_d_ready", "auto_in_d_valid", "auto_in_d_bits_opcode", "auto_in_d_bits_size", "auto_in_d_bits_source", "auto_in_d_bits_data", "io_rtcTick"]
 
-parent_id: null
+timing: State changes on rising clock edges; sample combinational outputs after settling.
 
-### F02
+boundary: Exercise reset sampling and legal sizes, byte lanes, sources and read/write opcodes; initialize every comparison byte before numerical comparison checks.
 
-requirement_ids: ["dv-022/R02"]
+## F2
 
-module: reorder_queue
+feature_id: F2
 
-definition: Input packets only for allocated TAGs. When VALID=1, DATA_EN must specify 1..4 contiguous low-order lanes, and DATA_EN_COUNT must be the same number of DWs, with 32 bits per lane; beats with the same tag are appended in order, and interleaving different tags is allowed. Each packet has a total length of 1..128 DW and terminates exactly once on its final valid beat with DONE or ERR or both set to 1; when VALID=0 or RST=1, DATA_EN, COUNT, and DONE/ERR must all be set to 0. Do not perform duplicate allocation and send a new slot's payload on the same edge, and do not reuse a slot before completion.
+requirement_ids: ["R-dv-026-002"]
 
-interface: ["CLK", "VALID", "DATA", "DATA_EN", "DATA_EN_COUNT", "DONE", "ERR", "TAG"]
+module: CLINT
 
-timing: Sample inputs on the rising edge of CLK and compare after a #1 delay/NBA settling; valid payload is delimited by route/count from independent input history, and the guard is not determined from DUT outputs; reset additionally covers synchronism between edges.
+definition: auto_in_a_ready always equals auto_in_d_ready; auto_in_d_valid always equals auto_in_a_valid. No response buffer or extra cycle exists. Response source and size always copy current A source and size, including when valid is low. Response opcode is 1 precisely when current A opcode is 4 and otherwise 0. Reset does not gate these outputs. A transfer occurs when A valid and D ready are both one.
 
-boundary: Input packets only for allocated TAGs. When VALID=1, DATA_EN must specify 1..4 contiguous low-order lanes, and DATA_EN_COUNT must be the same number of DWs, with 32 bits per lane; beats with the same tag are appended in order, and interleaving different tags is allowed. Each packet has a total length of 1..128 DW and terminates exactly once on its final valid beat with DONE or ERR or both set to 1; when VALID=0 or RST=1, DATA_EN, COUNT, and DONE/ERR must all be set to 0. Do not perform duplicate allocation and send a new slot's payload on the same edge, and do not reuse a slot before completion.
+interface: ["clock", "reset", "auto_int_out_0", "auto_int_out_1", "auto_in_a_ready", "auto_in_a_valid", "auto_in_a_bits_opcode", "auto_in_a_bits_param", "auto_in_a_bits_size", "auto_in_a_bits_source", "auto_in_a_bits_address", "auto_in_a_bits_mask", "auto_in_a_bits_data", "auto_in_a_bits_corrupt", "auto_in_d_ready", "auto_in_d_valid", "auto_in_d_bits_opcode", "auto_in_d_bits_size", "auto_in_d_bits_source", "auto_in_d_bits_data", "io_rtcTick"]
 
-parent_id: null
+timing: State changes on rising clock edges; sample combinational outputs after settling.
 
-### F03
+boundary: Cross A valid and D ready including stalls, and vary opcode/source/size while invalid; compare immediate coupling and metadata.
 
-requirement_ids: ["dv-022/R03"]
+## F3
 
-module: reorder_queue
+feature_id: F3
 
-definition: Output completed packets in allocation order starting from external tag0; a later tag that completes first is still blocked by an incomplete head packet. The output has no backpressure, with low-order DWs output first, at most 4 DW per beat, and the remaining 1..4 DW on the final beat. The low 4 bits of the mapped route are the channel, and groups 0/1/2 correspond to MAIN/SG_RX/SG_TX respectively; only route0..11, 16..27, and 32..43 map to exposed count vectors; other 6-bit routes are legal but have no exposed routing activity. ENG_DATA is defined only in the low 32*count bits for the corresponding count. If the head packet's final input edge is n, an idle output engine outputs no earlier than edge n+10; the first beat of a subsequent completed packet is no earlier than its own n+10, and no earlier than 2 edges after the previous packet's final beat (if the previous packet is no more than 4 DW) or 1 edge after it (if the previous packet exceeds 4 DW); output is continuous on every edge within a packet.
+requirement_ids: ["R-dv-026-003"]
 
-interface: ["CLK", "TAG", "ENG_DATA", "MAIN_DATA_EN", "SG_RX_DATA_EN", "SG_TX_DATA_EN", "MAIN_DONE", "SG_RX_DONE", "SG_TX_DONE"]
+module: CLINT
 
-timing: Sample inputs on the rising edge of CLK and compare after a #1 delay/NBA settling; valid payload is delimited by route/count from independent input history, and the guard is not determined from DUT outputs; reset additionally covers synchronism between edges.
+definition: Decode using only address[15:0] rounded down to an eight-byte boundary. Offsets 0x0000..0x0007 read the software interrupt as a zero-extended bit; 0x4000..0x4007 read the 64-bit comparison register; 0xbff8..0xbfff read the 64-bit timer. All other offsets read zero, including the entire 0xc000..0xffff region. D data reflects this decode unconditionally, even on writes, invalid cycles and reset. It is not shifted or masked according to size or address low bits.
 
-boundary: Output completed packets in allocation order starting from external tag0; a later tag that completes first is still blocked by an incomplete head packet. The output has no backpressure, with low-order DWs output first, at most 4 DW per beat, and the remaining 1..4 DW on the final beat. The low 4 bits of the mapped route are the channel, and groups 0/1/2 correspond to MAIN/SG_RX/SG_TX respectively; only route0..11, 16..27, and 32..43 map to exposed count vectors; other 6-bit routes are legal but have no exposed routing activity. ENG_DATA is defined only in the low 32*count bits for the corresponding count. If the head packet's final input edge is n, an idle output engine outputs no earlier than edge n+10; the first beat of a subsequent completed packet is no earlier than its own n+10, and no earlier than 2 edges after the previous packet's final beat (if the previous packet is no more than 4 DW) or 1 edge after it (if the previous packet exceeds 4 DW); output is continuous on every edge within a packet.
+interface: ["clock", "reset", "auto_int_out_0", "auto_int_out_1", "auto_in_a_ready", "auto_in_a_valid", "auto_in_a_bits_opcode", "auto_in_a_bits_param", "auto_in_a_bits_size", "auto_in_a_bits_source", "auto_in_a_bits_address", "auto_in_a_bits_mask", "auto_in_a_bits_data", "auto_in_a_bits_corrupt", "auto_in_d_ready", "auto_in_d_valid", "auto_in_d_bits_opcode", "auto_in_d_bits_size", "auto_in_d_bits_source", "auto_in_d_bits_data", "io_rtcTick"]
 
-parent_id: null
+timing: State changes on rising clock edges; sample combinational outputs after settling.
 
-### F04
+boundary: Read each register and neighboring unmapped locations including0xc000; vary size and low address bits legally and compare full unshifted data.
 
-requirement_ids: ["dv-022/R04"]
+## F4
 
-module: reorder_queue
+feature_id: F4
 
-definition: On the final beat, DONE for the corresponding route equals the final input DONE OR ERR, and ERR equals the final ERR; controls are 0 on non-final beats and inactive beats, subject to the initial routing exception in R06. Packets are cleared after ordered output, and cleared slots may be reallocated when EXT_TAG_VALID permits; all 32 slots may wrap around for multiple rounds. Invisible routes likewise consume and clear their packets and must not block subsequent visible routes.
+requirement_ids: ["R-dv-026-004"]
 
-interface: ["CLK", "DONE", "ERR", "TAG", "MAIN_DONE", "MAIN_ERR", "SG_RX_DONE", "SG_RX_ERR", "SG_TX_DONE", "SG_TX_ERR"]
+module: CLINT
 
-timing: Sample inputs on the rising edge of CLK and compare after a #1 delay/NBA settling; valid payload is delimited by route/count from independent input history, and the guard is not determined from DUT outputs; reset additionally covers synchronism between edges.
+definition: Reset sets the software interrupt state to zero, overriding writes. Otherwise an accepted non-Get transfer to offsets0x0000..0x0007 updates it from A data bit0 only when A mask bit0 is one. All other input data bits and mask bits have no effect on this state. auto_int_out_0 always equals this state.
 
-boundary: On the final beat, DONE for the corresponding route equals the final input DONE OR ERR, and ERR equals the final ERR; controls are 0 on non-final beats and inactive beats, subject to the initial routing exception in R06. Packets are cleared after ordered output, and cleared slots may be reallocated when EXT_TAG_VALID permits; all 32 slots may wrap around for multiple rounds. Invisible routes likewise consume and clear their packets and must not block subsequent visible routes.
+interface: ["clock", "reset", "auto_int_out_0", "auto_int_out_1", "auto_in_a_ready", "auto_in_a_valid", "auto_in_a_bits_opcode", "auto_in_a_bits_param", "auto_in_a_bits_size", "auto_in_a_bits_source", "auto_in_a_bits_address", "auto_in_a_bits_mask", "auto_in_a_bits_data", "auto_in_a_bits_corrupt", "auto_in_d_ready", "auto_in_d_valid", "auto_in_d_bits_opcode", "auto_in_d_bits_size", "auto_in_d_bits_source", "auto_in_d_bits_data", "io_rtcTick"]
 
-parent_id: null
+timing: State changes on rising clock edges; sample combinational outputs after settling.
 
-### F05
+boundary: Write software interrupt values0/1, exercise mask0 selected/unselected and reset/write overlap; observe both interrupt and readback.
 
-requirement_ids: ["dv-022/R05"]
+## F5
 
-module: reorder_queue
+feature_id: F5
 
-definition: RST is active-high and synchronous; only when asserted across a CLK rising edge does it clear the allocator, occupancy, and finished state, set EXT_TAG and EXT_TAG_VALID to 0, and set output route count/DONE/ERR to 0; RAM data is not cleared. An RST pulse between edges that does not span a rising edge does not immediately clear state. Reset discards previous packets; new payload must be written after reallocation, without relying on old RAM values.
+requirement_ids: ["R-dv-026-005"]
 
-interface: ["CLK", "RST", "EXT_TAG", "EXT_TAG_VALID", "MAIN_DATA_EN", "SG_RX_DATA_EN", "SG_TX_DATA_EN"]
+module: CLINT
 
-timing: Sample inputs on the rising edge of CLK and compare after a #1 delay/NBA settling; valid payload is delimited by route/count from independent input history, and the guard is not determined from DUT outputs; reset additionally covers synchronism between edges.
+definition: Reset sets the 64-bit timer to zero and overrides writes and io_rtcTick. Otherwise an accepted non-Get transfer to offsets0xbff8..0xbfff with any asserted mask byte updates each selected byte from the same byte lane of A data, preserving unselected bytes; any such write overrides ticking for the entire timer. If no timer byte is written and io_rtcTick is one, increment by exactly one modulo 2^64. A zero-mask write does not suppress the tick. Other writes and reads do not suppress ticking.
 
-boundary: RST is active-high and synchronous; only when asserted across a CLK rising edge does it clear the allocator, occupancy, and finished state, set EXT_TAG and EXT_TAG_VALID to 0, and set output route count/DONE/ERR to 0; RAM data is not cleared. An RST pulse between edges that does not span a rising edge does not immediately clear state. Reset discards previous packets; new payload must be written after reallocation, without relying on old RAM values.
+interface: ["clock", "reset", "auto_int_out_0", "auto_int_out_1", "auto_in_a_ready", "auto_in_a_valid", "auto_in_a_bits_opcode", "auto_in_a_bits_param", "auto_in_a_bits_size", "auto_in_a_bits_source", "auto_in_a_bits_address", "auto_in_a_bits_mask", "auto_in_a_bits_data", "auto_in_a_bits_corrupt", "auto_in_d_ready", "auto_in_d_valid", "auto_in_d_bits_opcode", "auto_in_d_bits_size", "auto_in_d_bits_source", "auto_in_d_bits_data", "io_rtcTick"]
 
-parent_id: null
+timing: State changes on rising clock edges; sample combinational outputs after settling.
 
-### F06
+boundary: Cross every byte mask with rtcTick, timer write/nonwrite and reset; test low/high bytes, zero mask, carry,64-bit wrap and tick suppression.
 
-requirement_ids: ["dv-022/R06"]
+## F6
 
-module: reorder_queue
+feature_id: F6
 
-definition: Post-edge controls are 0 after reset, but non-reset idle route count, DONE, ERR and ENG_DATA before the first output-ready packet may be uninitialized and must not be required to be 0. After the first packet establishes the route, count/DONE/ERR return to 0 on every inactive output edge; on active edges, exposed route/count, DONE/ERR, and valid DWs must be checked, and X/Z must not be masked during the active window.
+requirement_ids: ["R-dv-026-006"]
 
-interface: ["CLK", "ENG_DATA", "MAIN_DATA_EN", "MAIN_DONE", "MAIN_ERR", "SG_RX_DATA_EN", "SG_RX_DONE", "SG_RX_ERR", "SG_TX_DATA_EN", "SG_TX_DONE", "SG_TX_ERR"]
+module: CLINT
 
-timing: Sample inputs on the rising edge of CLK and compare after a #1 delay/NBA settling; valid payload is delimited by route/count from independent input history, and the guard is not determined from DUT outputs; reset additionally covers synchronism between edges.
+definition: The 64-bit comparison register has no reset initialization. An accepted non-Get transfer to offsets0x4000..0x4007 writes selected byte lanes from A data and preserves other lanes, even while reset is high. A reset without such a write leaves its previous contents unchanged. Before initialization its unwritten bytes are unspecified; initialize every byte through legal writes before checking numerical comparison-register read data or timer interrupt. There is no other update source.
 
-boundary: Post-edge controls are 0 after reset, but non-reset idle route count, DONE, ERR and ENG_DATA before the first output-ready packet may be uninitialized and must not be required to be 0. After the first packet establishes the route, count/DONE/ERR return to 0 on every inactive output edge; on active edges, exposed route/count, DONE/ERR, and valid DWs must be checked, and X/Z must not be masked during the active window.
+interface: ["clock", "reset", "auto_int_out_0", "auto_int_out_1", "auto_in_a_ready", "auto_in_a_valid", "auto_in_a_bits_opcode", "auto_in_a_bits_param", "auto_in_a_bits_size", "auto_in_a_bits_source", "auto_in_a_bits_address", "auto_in_a_bits_mask", "auto_in_a_bits_data", "auto_in_a_bits_corrupt", "auto_in_d_ready", "auto_in_d_valid", "auto_in_d_bits_opcode", "auto_in_d_bits_size", "auto_in_d_bits_source", "auto_in_d_bits_data", "io_rtcTick"]
 
-parent_id: null
+timing: State changes on rising clock edges; sample combinational outputs after settling.
+
+boundary: Initialize comparison in reset, alter single byte lanes, then reset again without writing and verify preservation; initialize all bytes before judging values.
+
+## F7
+
+feature_id: F7
+
+requirement_ids: ["R-dv-026-007"]
+
+module: CLINT
+
+definition: auto_int_out_1 is the unsigned comparison timer>=comparison_register with equality included. It is combinational, independent of bus valid/ready, and not explicitly gated by reset. After initializing the comparison register, compare it against timer state including byte writes, tick transitions, equality, maximum values and wraparound.
+
+interface: ["clock", "reset", "auto_int_out_0", "auto_int_out_1", "auto_in_a_ready", "auto_in_a_valid", "auto_in_a_bits_opcode", "auto_in_a_bits_param", "auto_in_a_bits_size", "auto_in_a_bits_source", "auto_in_a_bits_address", "auto_in_a_bits_mask", "auto_in_a_bits_data", "auto_in_a_bits_corrupt", "auto_in_d_ready", "auto_in_d_valid", "auto_in_d_bits_opcode", "auto_in_d_bits_size", "auto_in_d_bits_source", "auto_in_d_bits_data", "io_rtcTick"]
+
+timing: State changes on rising clock edges; sample combinational outputs after settling.
+
+boundary: Set timer below/equal/above threshold, maximum and zero, then tick across equality and wrap; compare timer interrupt without bus gating.
+
+## F8
+
+feature_id: F8
+
+requirement_ids: ["R-dv-026-008"]
+
+module: CLINT
+
+definition: When A valid=0 or D ready=0, no bus write occurs, even though D valid and data remain combinationally visible. io_rtcTick may still increment the timer. All write decisions use current acceptance and opcode!=4; legal PutFull and PutPartial have the same masked state-update rules. The timer, comparison and software interrupt retain independent state; writes to unmapped addresses change none of them, while ticking remains active.
+
+interface: ["clock", "reset", "auto_int_out_0", "auto_int_out_1", "auto_in_a_ready", "auto_in_a_valid", "auto_in_a_bits_opcode", "auto_in_a_bits_param", "auto_in_a_bits_size", "auto_in_a_bits_source", "auto_in_a_bits_address", "auto_in_a_bits_mask", "auto_in_a_bits_data", "auto_in_a_bits_corrupt", "auto_in_d_ready", "auto_in_d_valid", "auto_in_d_bits_opcode", "auto_in_d_bits_size", "auto_in_d_bits_source", "auto_in_d_bits_data", "io_rtcTick"]
+
+timing: State changes on rising clock edges; sample combinational outputs after settling.
+
+boundary: Hold a legal write under backpressure, tick while stalled, accept later, and exercise invalid and unmapped write cycles without state changes.

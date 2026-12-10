@@ -16,5 +16,12 @@
     1,
     7,
     42
-  ]
+  ],
+  "maintenance_D_policy": {
+    "id": "SQRT_DONE_WINDOW_V1",
+    "implementation": "tools/d_replay.py",
+    "status": "PRIVATE_ADAPTER_VALIDATED_INTEGRATION_PENDING",
+    "public_contract_changed": false,
+    "validation": "tasks/dv-074/D-v1/result.json"
+  }
 }

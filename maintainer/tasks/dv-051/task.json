@@ -1,16 +1,525 @@
 {
-  "task_id": "dv-051",
-  "dut_top": "BIMBranchPredictorBank",
+  "task_id": "dv-033",
+  "dut_top": "user_io",
   "rtl_root": "rtl",
   "rtl_files": [
-    "BIMBranchPredictorBank.sv",
-    "deps/mock/data_2048x8.sv"
-  ],
-  "rtl_sources": [
-    "BIMBranchPredictorBank.sv",
-    "deps/mock/data_2048x8.sv"
+    "user_io.v"
   ],
   "mutant_root": "mutants/{variant}",
+  "submission_top": "dvbench_top",
+  "uvm_test": "dvbench_test",
+  "reference_top": "dvbench_top",
+  "reference_test": "dvbench_test",
+  "model_contract_policy": "native-module-v1",
+  "model_interface": {
+    "ports": [
+      {
+        "name": "SPI_CLK",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "SPI_MISO",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "SPI_MOSI",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "SPI_SS_IO",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "buttons",
+        "direction": "Out",
+        "width": 2,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 1,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "clk_sd",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "clk_sys",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "conf_addr",
+        "direction": "Out",
+        "width": 10,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 9,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "conf_chr",
+        "direction": "In",
+        "width": 8,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 7,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "conf_str",
+        "direction": "In",
+        "width": 2,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": -1,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "core_mod",
+        "direction": "Out",
+        "width": 7,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 6,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "img_mounted",
+        "direction": "Out",
+        "width": 2,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 1,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "img_size",
+        "direction": "Out",
+        "width": 32,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 31,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "joystick_0",
+        "direction": "Out",
+        "width": 32,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 31,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "joystick_1",
+        "direction": "Out",
+        "width": 32,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 31,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "joystick_2",
+        "direction": "Out",
+        "width": 32,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 31,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "joystick_3",
+        "direction": "Out",
+        "width": 32,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 31,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "joystick_4",
+        "direction": "Out",
+        "width": 32,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 31,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "joystick_analog_0",
+        "direction": "Out",
+        "width": 16,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 15,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "joystick_analog_1",
+        "direction": "Out",
+        "width": 16,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 15,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "key_code",
+        "direction": "Out",
+        "width": 8,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 7,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "key_extended",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "key_pressed",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "key_strobe",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "mouse_flags",
+        "direction": "Out",
+        "width": 8,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 7,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "mouse_idx",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "mouse_strobe",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "mouse_x",
+        "direction": "Out",
+        "width": 9,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 8,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "mouse_y",
+        "direction": "Out",
+        "width": 9,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 8,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "mouse_z",
+        "direction": "Out",
+        "width": 4,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 3,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "no_csync",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "ps2_kbd_clk",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "ps2_kbd_data",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "ps2_mouse_clk",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "ps2_mouse_data",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "rtc",
+        "direction": "Out",
+        "width": 64,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 63,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "scandoubler_disable",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "sd_ack",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "sd_ack_conf",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "sd_buff_addr",
+        "direction": "Out",
+        "width": 9,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 8,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "sd_conf",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "sd_din",
+        "direction": "In",
+        "width": 8,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 7,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "sd_din_strobe",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "sd_dout",
+        "direction": "Out",
+        "width": 8,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 7,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "sd_dout_strobe",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "sd_lba",
+        "direction": "In",
+        "width": 32,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 31,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "sd_rd",
+        "direction": "In",
+        "width": 2,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 1,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "sd_sdhc",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "sd_wr",
+        "direction": "In",
+        "width": 2,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 1,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "serial_data",
+        "direction": "In",
+        "width": 8,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 7,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "serial_strobe",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "status",
+        "direction": "Out",
+        "width": 32,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 31,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "switches",
+        "direction": "Out",
+        "width": 2,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 1,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "ypbpr",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      }
+    ],
+    "parameters": {
+      "STRLEN": "0",
+      "PS2DIV": "100",
+      "ROM_DIRECT_UPLOAD": "0"
+    },
+    "parser": "pyslang 9.1.0"
+  },
+  "reference_submission": "solution/reference",
   "mutants": [
     "m1",
     "m2",
@@ -23,976 +532,9 @@
     "m9",
     "m10"
   ],
-  "submission_top": "dvbench_top",
-  "uvm_test": "dvbench_test",
-  "model_contract_policy": "native-module-v1",
-  "parameters": {},
-  "model_interface": {
-    "ports": [
-      {
-        "name": "clock",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_f0_pc",
-        "direction": "In",
-        "width": 40,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 39,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "io_f0_valid",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_f3_meta",
-        "direction": "Out",
-        "width": 120,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 119,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "io_resp_f1_0_is_br",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_f1_0_is_jal",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_f1_0_predicted_pc_bits",
-        "direction": "Out",
-        "width": 40,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 39,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "io_resp_f1_0_predicted_pc_valid",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_f1_0_taken",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_f1_1_is_br",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_f1_1_is_jal",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_f1_1_predicted_pc_bits",
-        "direction": "Out",
-        "width": 40,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 39,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "io_resp_f1_1_predicted_pc_valid",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_f1_1_taken",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_f1_2_is_br",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_f1_2_is_jal",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_f1_2_predicted_pc_bits",
-        "direction": "Out",
-        "width": 40,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 39,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "io_resp_f1_2_predicted_pc_valid",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_f1_2_taken",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_f1_3_is_br",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_f1_3_is_jal",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_f1_3_predicted_pc_bits",
-        "direction": "Out",
-        "width": 40,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 39,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "io_resp_f1_3_predicted_pc_valid",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_f1_3_taken",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_f2_0_is_br",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_f2_0_is_jal",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_f2_0_predicted_pc_bits",
-        "direction": "Out",
-        "width": 40,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 39,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "io_resp_f2_0_predicted_pc_valid",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_f2_0_taken",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_f2_1_is_br",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_f2_1_is_jal",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_f2_1_predicted_pc_bits",
-        "direction": "Out",
-        "width": 40,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 39,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "io_resp_f2_1_predicted_pc_valid",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_f2_1_taken",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_f2_2_is_br",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_f2_2_is_jal",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_f2_2_predicted_pc_bits",
-        "direction": "Out",
-        "width": 40,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 39,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "io_resp_f2_2_predicted_pc_valid",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_f2_2_taken",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_f2_3_is_br",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_f2_3_is_jal",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_f2_3_predicted_pc_bits",
-        "direction": "Out",
-        "width": 40,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 39,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "io_resp_f2_3_predicted_pc_valid",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_f2_3_taken",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_f3_0_is_br",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_f3_0_is_jal",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_f3_0_predicted_pc_bits",
-        "direction": "Out",
-        "width": 40,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 39,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "io_resp_f3_0_predicted_pc_valid",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_f3_0_taken",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_f3_1_is_br",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_f3_1_is_jal",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_f3_1_predicted_pc_bits",
-        "direction": "Out",
-        "width": 40,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 39,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "io_resp_f3_1_predicted_pc_valid",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_f3_1_taken",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_f3_2_is_br",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_f3_2_is_jal",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_f3_2_predicted_pc_bits",
-        "direction": "Out",
-        "width": 40,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 39,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "io_resp_f3_2_predicted_pc_valid",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_f3_2_taken",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_f3_3_is_br",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_f3_3_is_jal",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_f3_3_predicted_pc_bits",
-        "direction": "Out",
-        "width": 40,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 39,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "io_resp_f3_3_predicted_pc_valid",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_f3_3_taken",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_in_0_f1_0_is_br",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_in_0_f1_0_is_jal",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_in_0_f1_0_predicted_pc_bits",
-        "direction": "In",
-        "width": 40,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 39,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "io_resp_in_0_f1_0_predicted_pc_valid",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_in_0_f1_0_taken",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_in_0_f1_1_is_br",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_in_0_f1_1_is_jal",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_in_0_f1_1_predicted_pc_bits",
-        "direction": "In",
-        "width": 40,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 39,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "io_resp_in_0_f1_1_predicted_pc_valid",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_in_0_f1_1_taken",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_in_0_f1_2_is_br",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_in_0_f1_2_is_jal",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_in_0_f1_2_predicted_pc_bits",
-        "direction": "In",
-        "width": 40,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 39,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "io_resp_in_0_f1_2_predicted_pc_valid",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_in_0_f1_2_taken",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_in_0_f1_3_is_br",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_in_0_f1_3_is_jal",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_in_0_f1_3_predicted_pc_bits",
-        "direction": "In",
-        "width": 40,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 39,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "io_resp_in_0_f1_3_predicted_pc_valid",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_in_0_f1_3_taken",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_in_0_f2_0_is_br",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_in_0_f2_0_is_jal",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_in_0_f2_0_predicted_pc_bits",
-        "direction": "In",
-        "width": 40,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 39,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "io_resp_in_0_f2_0_predicted_pc_valid",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_in_0_f2_1_is_br",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_in_0_f2_1_is_jal",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_in_0_f2_1_predicted_pc_bits",
-        "direction": "In",
-        "width": 40,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 39,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "io_resp_in_0_f2_1_predicted_pc_valid",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_in_0_f2_2_is_br",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_in_0_f2_2_is_jal",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_in_0_f2_2_predicted_pc_bits",
-        "direction": "In",
-        "width": 40,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 39,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "io_resp_in_0_f2_2_predicted_pc_valid",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_in_0_f2_3_is_br",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_in_0_f2_3_is_jal",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_in_0_f2_3_predicted_pc_bits",
-        "direction": "In",
-        "width": 40,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 39,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "io_resp_in_0_f2_3_predicted_pc_valid",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_in_0_f3_0_is_br",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_in_0_f3_0_is_jal",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_in_0_f3_0_predicted_pc_bits",
-        "direction": "In",
-        "width": 40,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 39,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "io_resp_in_0_f3_0_predicted_pc_valid",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_in_0_f3_1_is_br",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_in_0_f3_1_is_jal",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_in_0_f3_1_predicted_pc_bits",
-        "direction": "In",
-        "width": 40,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 39,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "io_resp_in_0_f3_1_predicted_pc_valid",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_in_0_f3_2_is_br",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_in_0_f3_2_is_jal",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_in_0_f3_2_predicted_pc_bits",
-        "direction": "In",
-        "width": 40,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 39,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "io_resp_in_0_f3_2_predicted_pc_valid",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_in_0_f3_3_is_br",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_in_0_f3_3_is_jal",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_resp_in_0_f3_3_predicted_pc_bits",
-        "direction": "In",
-        "width": 40,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 39,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "io_resp_in_0_f3_3_predicted_pc_valid",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_update_bits_br_mask",
-        "direction": "In",
-        "width": 4,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 3,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "io_update_bits_btb_mispredicts",
-        "direction": "In",
-        "width": 4,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 3,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "io_update_bits_cfi_idx_bits",
-        "direction": "In",
-        "width": 2,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 1,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "io_update_bits_cfi_idx_valid",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_update_bits_cfi_is_br",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_update_bits_cfi_is_jal",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_update_bits_cfi_taken",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_update_bits_is_mispredict_update",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_update_bits_is_repair_update",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "io_update_bits_meta",
-        "direction": "In",
-        "width": 120,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 119,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "io_update_bits_pc",
-        "direction": "In",
-        "width": 40,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 39,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "io_update_valid",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "reset",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      }
-    ],
-    "parameters": {}
-  },
-  "reference_submission": "solution/reference",
+  "rtl_sources": [
+    "user_io.v"
+  ],
   "seeds": [
     1,
     7,
@@ -1002,7 +544,6 @@
   "simulation_timeout_seconds": 600,
   "mutant_simulation_timeout_seconds": 1800,
   "rtl_compile_files": [
-    "BIMBranchPredictorBank.sv",
-    "deps/mock/data_2048x8.sv"
+    "user_io.v"
   ]
 }

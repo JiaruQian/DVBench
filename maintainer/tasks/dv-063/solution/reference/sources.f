@@ -1,4 +1,4 @@
 model/model.sv
-stimulus.sv
-interface.sv
-tb.sv
+video_if.sv
+video_pkg.sv
+tb_top.sv

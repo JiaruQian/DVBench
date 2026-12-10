@@ -1,12 +1,14 @@
 {
   "method": "natural_language_testplan_semantic_judge",
   "requirement_ids": [
-    "dv-022/R01",
-    "dv-022/R02",
-    "dv-022/R03",
-    "dv-022/R04",
-    "dv-022/R05",
-    "dv-022/R06"
+    "R-dv-026-001",
+    "R-dv-026-002",
+    "R-dv-026-003",
+    "R-dv-026-004",
+    "R-dv-026-005",
+    "R-dv-026-006",
+    "R-dv-026-007",
+    "R-dv-026-008"
   ],
   "components": [
     "setup",
@@ -17,223 +19,466 @@
   ],
   "obligations": [
     {
-      "obligation_id": "O-01",
+      "obligation_id": "R-dv-026-001",
       "requirement_ids": [
-        "dv-022/R01"
+        "R-dv-026-001"
       ],
-      "description": "On a rising edge of CLK, when INT_TAG_VALID and the pre-edge EXT_TAG_VALID are both 1, allocate the external slot indicated by the pre-edge EXT_TAG, mapping all 6 bits of INT_TAG; external slots cycle through 0..31. The first non-reset edge after synchronous reset restores the indication that an empty slot is available; occupied slots must not be allocated again. Up to 32 simultaneously in-flight allocations are allowed; subsequent reuse must wait for the slot to be cleared and for the availability indication.",
-      "setup": "Apply synchronous reset and wait for pre-edge EXT_TAG_VALID; allocate 32 slots consecutively, check the full condition and that no further allocation occurs, then complete all packets and wait for slots to become available; repeat for two rounds to map all 64 routes.",
-      "stimulus": "Apply synchronous reset and wait for pre-edge EXT_TAG_VALID; allocate 32 slots consecutively, check the full condition and that no further allocation occurs, then complete all packets and wait for slots to become available; repeat for two rounds to map all 64 routes.",
-      "expected": "On a rising edge of CLK, when INT_TAG_VALID and the pre-edge EXT_TAG_VALID are both 1, allocate the external slot indicated by the pre-edge EXT_TAG, mapping all 6 bits of INT_TAG; external slots cycle through 0..31. The first non-reset edge after synchronous reset restores the indication that an empty slot is available; occupied slots must not be allocated again. Up to 32 simultaneously in-flight allocations are allowed; subsequent reuse must wait for the slot to be cleared and for the availability indication.",
-      "sampling": "Sample inputs on the rising edge of CLK and compare after a #1 delay/NBA settling; valid payload is delimited by route/count from independent input history, and the guard is not determined from DUT outputs; reset additionally covers synchronism between edges.",
+      "definition": "This native CLINT has one clock and synchronous active-high reset. State updates only on rising clock edges. Observe combinational outputs after propagation settles. Legal active requests outside reset use opcode 0 (PutFull), 1 (PutPartial), or 4 (Get), param zero, corrupt zero, source 0..767, address[25:16]=0x200, naturally aligned size 0..3 corresponding to 1,2,4,8 bytes, and a byte mask contained within the addressed size/lanes; Get and PutFull use every addressed byte lane. A stalled A request retains valid and payload until accepted. Protocol monitor assertions remain enabled. X/Z numerical behavior is unspecified, except the comparison-register initialization rule below.",
+      "setup": "Initialize all inputs to known values, generate10ns clock and drive at falling edges. At first reset rising edge write all comparison bytes to allones; keep legal native protocol inputs, aligned sizes0..3, param/corrupt0 and sources0..767. Hold valid/payload while stalled. Exercise reset sampling and legal sizes, byte lanes, sources and read/write opcodes; initialize every comparison byte before numerical comparison checks.",
+      "stimulus": "Initialize all inputs to known values, generate10ns clock and drive at falling edges. At first reset rising edge write all comparison bytes to allones; keep legal native protocol inputs, aligned sizes0..3, param/corrupt0 and sources0..767. Hold valid/payload while stalled. Exercise reset sampling and legal sizes, byte lanes, sources and read/write opcodes; initialize every comparison byte before numerical comparison checks.",
+      "expected": "This native CLINT has one clock and synchronous active-high reset. State updates only on rising clock edges. Observe combinational outputs after propagation settles. Legal active requests outside reset use opcode 0 (PutFull), 1 (PutPartial), or 4 (Get), param zero, corrupt zero, source 0..767, address[25:16]=0x200, naturally aligned size 0..3 corresponding to 1,2,4,8 bytes, and a byte mask contained within the addressed size/lanes; Get and PutFull use every addressed byte lane. A stalled A request retains valid and payload until accepted. Protocol monitor assertions remain enabled. X/Z numerical behavior is unspecified, except the comparison-register initialization rule below.",
+      "sampling": "Sample full actual and independent native-port model outputs2ns after each falling-edge drive; model samples state at rising edges. Use four-state !== across all outputs and require4096 comparisons; flag every mismatch. Exclude numerical unwritten comparison bytes before initialization.",
+      "checker": "Sample full actual and independent native-port model outputs2ns after each falling-edge drive; model samples state at rising edges. Use four-state !== across all outputs and require4096 comparisons; flag every mismatch. Exclude numerical unwritten comparison bytes before initialization.",
       "anchors": {
-        "0": "Missing, explicitly mutually exclusive facts, illegal setup, or self-validating checks.",
-        "1": "Correctly covers local conditions, but lacks important parameter branches, boundaries, or windows listed in this obligation.",
-        "2": "When INT_TAG_VALID and pre-edge EXT_TAG_VALID are both 1 at a CLK rising edge, allocate the external slot indicated by pre-edge EXT_TAG, mapping all 6 bits of INT_TAG; external slots cycle through 0..31. The first non-reset edge after synchronous reset restores the empty-slot availability indication, and occupied slots must not be allocated again. At most 32 simultaneous in-flight allocations are allowed; subsequent reuse must wait for that slot to be cleared and for its availability indication. This obligation may be fully expressed jointly by multiple local entries; candidate omissions must not be filled in from GT."
-      }
+        "0": "Missing or incorrect behavior.",
+        "1": "Correct partial domain with important boundaries omitted.",
+        "2": "Complete accurate conditions, behavior and stated boundaries."
+      },
+      "component_anchors": {
+        "setup": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "stimulus": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "expected": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "sampling": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "checker": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        }
+      },
+      "deduplication": "Combine test evidence semantically without expanding the denominator."
     },
     {
-      "obligation_id": "O-02",
+      "obligation_id": "R-dv-026-002",
       "requirement_ids": [
-        "dv-022/R02"
+        "R-dv-026-002"
       ],
-      "description": "Input packets only for allocated TAGs. When VALID=1, DATA_EN must consist of 1..4 contiguous low-order lanes, and DATA_EN_COUNT must be the same number of DWs, with 32 bits per lane; beats with the same tag are appended in order, and different tags may be interleaved. Each packet has a total length of 1..128 DWs and terminates exactly once, on the final valid beat with DONE or ERR or both set to 1; when VALID=0 or RST=1, DATA_EN, COUNT, and DONE/ERR must all be set to 0. Do not allocate a new slot and send its payload on the same edge, and do not reuse a slot before completion.",
-      "setup": "First allocate legally; input consecutive same-tag beats and interleaved different-tag beats using low-lane count1..4, lengths 1..16 and 128 DW, with known, distinct random values for each DW; cover DONE-only, ERR-only, and simultaneous termination by both, with all idle inputs disabled.",
-      "stimulus": "First allocate legally; input consecutive same-tag beats and interleaved different-tag beats using low-lane count1..4, lengths 1..16 and 128 DW, with known, distinct random values for each DW; cover DONE-only, ERR-only, and simultaneous termination by both, with all idle inputs disabled.",
-      "expected": "Input packets only for allocated TAGs. When VALID=1, DATA_EN must consist of 1..4 contiguous low-order lanes, and DATA_EN_COUNT must be the same number of DWs, with 32 bits per lane; beats with the same tag are appended in order, and different tags may be interleaved. Each packet has a total length of 1..128 DWs and terminates exactly once, on the final valid beat with DONE or ERR or both set to 1; when VALID=0 or RST=1, DATA_EN, COUNT, and DONE/ERR must all be set to 0. Do not allocate a new slot and send its payload on the same edge, and do not reuse a slot before completion.",
-      "sampling": "Sample inputs on the rising edge of CLK and compare after a #1 delay/NBA settling; valid payload is delimited by route/count from independent input history, and the guard is not determined from DUT outputs; reset additionally covers synchronism between edges.",
+      "definition": "auto_in_a_ready always equals auto_in_d_ready; auto_in_d_valid always equals auto_in_a_valid. No response buffer or extra cycle exists. Response source and size always copy current A source and size, including when valid is low. Response opcode is 1 precisely when current A opcode is 4 and otherwise 0. Reset does not gate these outputs. A transfer occurs when A valid and D ready are both one.",
+      "setup": "Initialize all inputs to known values, generate10ns clock and drive at falling edges. At first reset rising edge write all comparison bytes to allones; keep legal native protocol inputs, aligned sizes0..3, param/corrupt0 and sources0..767. Hold valid/payload while stalled. Cross A valid and D ready including stalls, and vary opcode/source/size while invalid; compare immediate coupling and metadata.",
+      "stimulus": "Initialize all inputs to known values, generate10ns clock and drive at falling edges. At first reset rising edge write all comparison bytes to allones; keep legal native protocol inputs, aligned sizes0..3, param/corrupt0 and sources0..767. Hold valid/payload while stalled. Cross A valid and D ready including stalls, and vary opcode/source/size while invalid; compare immediate coupling and metadata.",
+      "expected": "auto_in_a_ready always equals auto_in_d_ready; auto_in_d_valid always equals auto_in_a_valid. No response buffer or extra cycle exists. Response source and size always copy current A source and size, including when valid is low. Response opcode is 1 precisely when current A opcode is 4 and otherwise 0. Reset does not gate these outputs. A transfer occurs when A valid and D ready are both one.",
+      "sampling": "Sample full actual and independent native-port model outputs2ns after each falling-edge drive; model samples state at rising edges. Use four-state !== across all outputs and require4096 comparisons; flag every mismatch. Exclude numerical unwritten comparison bytes before initialization.",
+      "checker": "Sample full actual and independent native-port model outputs2ns after each falling-edge drive; model samples state at rising edges. Use four-state !== across all outputs and require4096 comparisons; flag every mismatch. Exclude numerical unwritten comparison bytes before initialization.",
       "anchors": {
-        "0": "Missing, explicitly mutually exclusive facts, illegal setup, or self-validating checks.",
-        "1": "Correctly covers local conditions, but lacks important parameter branches, boundaries, or windows listed in this obligation.",
-        "2": "Input packets only for allocated TAGs. When VALID=1, DATA_EN must specify 1..4 contiguous low-order lanes, and DATA_EN_COUNT must be the same number of DWs, with 32 bits per lane; beats with the same tag are appended in order, and interleaving different tags is allowed. Each packet has a total length of 1..128 DW and terminates exactly once on its final valid beat with DONE or ERR or both set to 1; when VALID=0 or RST=1, DATA_EN, COUNT, and DONE/ERR must all be set to 0. Do not perform duplicate allocation and send a new slot's payload on the same edge, and do not reuse a slot before completion. This obligation may be fully expressed jointly by multiple local entries; candidate omissions must not be filled in from GT."
-      }
+        "0": "Missing or incorrect behavior.",
+        "1": "Correct partial domain with important boundaries omitted.",
+        "2": "Complete accurate conditions, behavior and stated boundaries."
+      },
+      "component_anchors": {
+        "setup": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "stimulus": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "expected": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "sampling": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "checker": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        }
+      },
+      "deduplication": "Combine test evidence semantically without expanding the denominator."
     },
     {
-      "obligation_id": "O-03",
+      "obligation_id": "R-dv-026-003",
       "requirement_ids": [
-        "dv-022/R03"
+        "R-dv-026-003"
       ],
-      "description": "Output completed packets in allocation order starting from external tag0; a later tag that completes first is still blocked by an incomplete head packet. There is no output backpressure; low-order DWs are output first, with at most 4 DWs per cycle and the remaining 1..4 DWs on the final cycle. The low 4 bits of the mapped route are the channel, and groups 0/1/2 correspond to MAIN/SG_RX/SG_TX respectively; only route0..11, 16..27, and 32..43 map to public count vectors; other 6-bit routes are legal but have no public routing activity. Only the low 32*count bits of ENG_DATA for the corresponding count are defined. If the head packet's final input edge is n, an idle output unit can output no earlier than edge n+10; the first beat of a subsequent completed packet must be no earlier than its own n+10, and no earlier than 2 edges after the preceding packet's final beat (if the preceding packet is no more than 4 DWs) or 1 edge after it (if the preceding packet exceeds 4 DWs); output is continuous on every edge within a packet.",
-      "setup": "After consecutively allocating 32 tags, complete them in reverse order 31..0, initially leaving head incomplete to confirm that no out-of-order output occurs; map 0..63 over two rounds, cover packet lengths 1..16 and 128 DW, record every final input edge and packet order, and wait at least 2000 edges to drain.",
-      "stimulus": "After consecutively allocating 32 tags, complete them in reverse order 31..0, initially leaving head incomplete to confirm that no out-of-order output occurs; map 0..63 over two rounds, cover packet lengths 1..16 and 128 DW, record every final input edge and packet order, and wait at least 2000 edges to drain.",
-      "expected": "Output completed packets in allocation order starting from external tag0; a later tag that completes first is still blocked by an incomplete head packet. There is no output backpressure; low-order DWs are output first, with at most 4 DWs per cycle and the remaining 1..4 DWs on the final cycle. The low 4 bits of the mapped route are the channel, and groups 0/1/2 correspond to MAIN/SG_RX/SG_TX respectively; only route0..11, 16..27, and 32..43 map to public count vectors; other 6-bit routes are legal but have no public routing activity. Only the low 32*count bits of ENG_DATA for the corresponding count are defined. If the head packet's final input edge is n, an idle output unit can output no earlier than edge n+10; the first beat of a subsequent completed packet must be no earlier than its own n+10, and no earlier than 2 edges after the preceding packet's final beat (if the preceding packet is no more than 4 DWs) or 1 edge after it (if the preceding packet exceeds 4 DWs); output is continuous on every edge within a packet.",
-      "sampling": "Sample inputs on the rising edge of CLK and compare after a #1 delay/NBA settling; valid payload is delimited by route/count from independent input history, and the guard is not determined from DUT outputs; reset additionally covers synchronism between edges.",
+      "definition": "Decode using only address[15:0] rounded down to an eight-byte boundary. Offsets 0x0000..0x0007 read the software interrupt as a zero-extended bit; 0x4000..0x4007 read the 64-bit comparison register; 0xbff8..0xbfff read the 64-bit timer. All other offsets read zero, including the entire 0xc000..0xffff region. D data reflects this decode unconditionally, even on writes, invalid cycles and reset. It is not shifted or masked according to size or address low bits.",
+      "setup": "Initialize all inputs to known values, generate10ns clock and drive at falling edges. At first reset rising edge write all comparison bytes to allones; keep legal native protocol inputs, aligned sizes0..3, param/corrupt0 and sources0..767. Hold valid/payload while stalled. Read each register and neighboring unmapped locations including0xc000; vary size and low address bits legally and compare full unshifted data.",
+      "stimulus": "Initialize all inputs to known values, generate10ns clock and drive at falling edges. At first reset rising edge write all comparison bytes to allones; keep legal native protocol inputs, aligned sizes0..3, param/corrupt0 and sources0..767. Hold valid/payload while stalled. Read each register and neighboring unmapped locations including0xc000; vary size and low address bits legally and compare full unshifted data.",
+      "expected": "Decode using only address[15:0] rounded down to an eight-byte boundary. Offsets 0x0000..0x0007 read the software interrupt as a zero-extended bit; 0x4000..0x4007 read the 64-bit comparison register; 0xbff8..0xbfff read the 64-bit timer. All other offsets read zero, including the entire 0xc000..0xffff region. D data reflects this decode unconditionally, even on writes, invalid cycles and reset. It is not shifted or masked according to size or address low bits.",
+      "sampling": "Sample full actual and independent native-port model outputs2ns after each falling-edge drive; model samples state at rising edges. Use four-state !== across all outputs and require4096 comparisons; flag every mismatch. Exclude numerical unwritten comparison bytes before initialization.",
+      "checker": "Sample full actual and independent native-port model outputs2ns after each falling-edge drive; model samples state at rising edges. Use four-state !== across all outputs and require4096 comparisons; flag every mismatch. Exclude numerical unwritten comparison bytes before initialization.",
       "anchors": {
-        "0": "Missing, explicitly mutually exclusive facts, illegal setup, or self-validating checks.",
-        "1": "Correctly covers local conditions, but lacks important parameter branches, boundaries, or windows listed in this obligation.",
-        "2": "Output completed packets in allocation order starting from external tag0; a later tag that completes first is still blocked by an incomplete head packet. The output has no backpressure, with low-order DWs output first, at most 4 DW per beat, and the remaining 1..4 DW on the final beat. The low 4 bits of the mapped route are the channel, and groups 0/1/2 correspond to MAIN/SG_RX/SG_TX respectively; only route0..11, 16..27, and 32..43 map to exposed count vectors; other 6-bit routes are legal but have no exposed routing activity. ENG_DATA is defined only in the low 32*count bits for the corresponding count. If the head packet's final input edge is n, an idle output engine outputs no earlier than edge n+10; the first beat of a subsequent completed packet is no earlier than its own n+10, and no earlier than 2 edges after the previous packet's final beat (if the previous packet is no more than 4 DW) or 1 edge after it (if the previous packet exceeds 4 DW); output is continuous on every edge within a packet. This obligation may be fully expressed jointly by multiple local entries; candidate omissions must not be filled in from GT."
-      }
+        "0": "Missing or incorrect behavior.",
+        "1": "Correct partial domain with important boundaries omitted.",
+        "2": "Complete accurate conditions, behavior and stated boundaries."
+      },
+      "component_anchors": {
+        "setup": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "stimulus": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "expected": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "sampling": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "checker": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        }
+      },
+      "deduplication": "Combine test evidence semantically without expanding the denominator."
     },
     {
-      "obligation_id": "O-04",
+      "obligation_id": "R-dv-026-004",
       "requirement_ids": [
-        "dv-022/R04"
+        "R-dv-026-004"
       ],
-      "description": "On the final beat, DONE for the corresponding route equals the final input DONE or ERR, and ERR equals the final ERR; controls are 0 on non-final beats and inactive cycles, subject to the initial routing exception in R06. A packet is cleared after ordered output, and a cleared slot can be reallocated when EXT_TAG_VALID permits; all 32 slots can wrap around for multiple rounds. Invisible routes likewise consume and clear their packets and must not block subsequent visible routes.",
-      "setup": "Allocate, fill, and terminate 32 slots, and check each packet's final beat using a mix of visible/invisible routes and the three termination combinations; after output and clearing make slots available, allocate all 32 slots again to confirm wraparound and isolation from old data.",
-      "stimulus": "Allocate, fill, and terminate 32 slots, and check each packet's final beat using a mix of visible/invisible routes and the three termination combinations; after output and clearing make slots available, allocate all 32 slots again to confirm wraparound and isolation from old data.",
-      "expected": "On the final beat, DONE for the corresponding route equals the final input DONE or ERR, and ERR equals the final ERR; controls are 0 on non-final beats and inactive cycles, subject to the initial routing exception in R06. A packet is cleared after ordered output, and a cleared slot can be reallocated when EXT_TAG_VALID permits; all 32 slots can wrap around for multiple rounds. Invisible routes likewise consume and clear their packets and must not block subsequent visible routes.",
-      "sampling": "Sample inputs on the rising edge of CLK and compare after a #1 delay/NBA settling; valid payload is delimited by route/count from independent input history, and the guard is not determined from DUT outputs; reset additionally covers synchronism between edges.",
+      "definition": "Reset sets the software interrupt state to zero, overriding writes. Otherwise an accepted non-Get transfer to offsets0x0000..0x0007 updates it from A data bit0 only when A mask bit0 is one. All other input data bits and mask bits have no effect on this state. auto_int_out_0 always equals this state.",
+      "setup": "Initialize all inputs to known values, generate10ns clock and drive at falling edges. At first reset rising edge write all comparison bytes to allones; keep legal native protocol inputs, aligned sizes0..3, param/corrupt0 and sources0..767. Hold valid/payload while stalled. Write software interrupt values0/1, exercise mask0 selected/unselected and reset/write overlap; observe both interrupt and readback.",
+      "stimulus": "Initialize all inputs to known values, generate10ns clock and drive at falling edges. At first reset rising edge write all comparison bytes to allones; keep legal native protocol inputs, aligned sizes0..3, param/corrupt0 and sources0..767. Hold valid/payload while stalled. Write software interrupt values0/1, exercise mask0 selected/unselected and reset/write overlap; observe both interrupt and readback.",
+      "expected": "Reset sets the software interrupt state to zero, overriding writes. Otherwise an accepted non-Get transfer to offsets0x0000..0x0007 updates it from A data bit0 only when A mask bit0 is one. All other input data bits and mask bits have no effect on this state. auto_int_out_0 always equals this state.",
+      "sampling": "Sample full actual and independent native-port model outputs2ns after each falling-edge drive; model samples state at rising edges. Use four-state !== across all outputs and require4096 comparisons; flag every mismatch. Exclude numerical unwritten comparison bytes before initialization.",
+      "checker": "Sample full actual and independent native-port model outputs2ns after each falling-edge drive; model samples state at rising edges. Use four-state !== across all outputs and require4096 comparisons; flag every mismatch. Exclude numerical unwritten comparison bytes before initialization.",
       "anchors": {
-        "0": "Missing, explicitly mutually exclusive facts, illegal setup, or self-validating checks.",
-        "1": "Correctly covers local conditions, but lacks important parameter branches, boundaries, or windows listed in this obligation.",
-        "2": "On the final beat, DONE for the corresponding route equals the final input DONE OR ERR, and ERR equals the final ERR; controls are 0 on non-final beats and inactive beats, subject to the initial routing exception in R06. Packets are cleared after ordered output, and cleared slots may be reallocated when EXT_TAG_VALID permits; all 32 slots may wrap around for multiple rounds. Invisible routes likewise consume and clear their packets and must not block subsequent visible routes. This obligation may be fully expressed jointly by multiple local entries; candidate omissions must not be filled in from GT."
-      }
+        "0": "Missing or incorrect behavior.",
+        "1": "Correct partial domain with important boundaries omitted.",
+        "2": "Complete accurate conditions, behavior and stated boundaries."
+      },
+      "component_anchors": {
+        "setup": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "stimulus": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "expected": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "sampling": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "checker": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        }
+      },
+      "deduplication": "Combine test evidence semantically without expanding the denominator."
     },
     {
-      "obligation_id": "O-05",
+      "obligation_id": "R-dv-026-005",
       "requirement_ids": [
-        "dv-022/R05"
+        "R-dv-026-005"
       ],
-      "description": "RST is active-high and synchronous; only when it spans a rising edge of CLK does it clear the allocator, occupancy, and finished state, set EXT_TAG and EXT_TAG_VALID to 0, and set output route count/DONE/ERR to 0; RAM data is not cleared. An RST pulse between edges that does not span a rising edge does not immediately clear state. Reset discards previous packets; new payload must be written after reallocation, without relying on old RAM values.",
-      "setup": "First establish in-flight allocations/partial payload/completed packets, keep all inputs disabled, then assert RST across a CLK edge and reallocate new packets; also apply an RST pulse that does not span an edge to check synchrony.",
-      "stimulus": "First establish in-flight allocations/partial payload/completed packets, keep all inputs disabled, then assert RST across a CLK edge and reallocate new packets; also apply an RST pulse that does not span an edge to check synchrony.",
-      "expected": "RST is active-high and synchronous; only when it spans a rising edge of CLK does it clear the allocator, occupancy, and finished state, set EXT_TAG and EXT_TAG_VALID to 0, and set output route count/DONE/ERR to 0; RAM data is not cleared. An RST pulse between edges that does not span a rising edge does not immediately clear state. Reset discards previous packets; new payload must be written after reallocation, without relying on old RAM values.",
-      "sampling": "Sample inputs on the rising edge of CLK and compare after a #1 delay/NBA settling; valid payload is delimited by route/count from independent input history, and the guard is not determined from DUT outputs; reset additionally covers synchronism between edges.",
+      "definition": "Reset sets the 64-bit timer to zero and overrides writes and io_rtcTick. Otherwise an accepted non-Get transfer to offsets0xbff8..0xbfff with any asserted mask byte updates each selected byte from the same byte lane of A data, preserving unselected bytes; any such write overrides ticking for the entire timer. If no timer byte is written and io_rtcTick is one, increment by exactly one modulo 2^64. A zero-mask write does not suppress the tick. Other writes and reads do not suppress ticking.",
+      "setup": "Initialize all inputs to known values, generate10ns clock and drive at falling edges. At first reset rising edge write all comparison bytes to allones; keep legal native protocol inputs, aligned sizes0..3, param/corrupt0 and sources0..767. Hold valid/payload while stalled. Cross every byte mask with rtcTick, timer write/nonwrite and reset; test low/high bytes, zero mask, carry,64-bit wrap and tick suppression.",
+      "stimulus": "Initialize all inputs to known values, generate10ns clock and drive at falling edges. At first reset rising edge write all comparison bytes to allones; keep legal native protocol inputs, aligned sizes0..3, param/corrupt0 and sources0..767. Hold valid/payload while stalled. Cross every byte mask with rtcTick, timer write/nonwrite and reset; test low/high bytes, zero mask, carry,64-bit wrap and tick suppression.",
+      "expected": "Reset sets the 64-bit timer to zero and overrides writes and io_rtcTick. Otherwise an accepted non-Get transfer to offsets0xbff8..0xbfff with any asserted mask byte updates each selected byte from the same byte lane of A data, preserving unselected bytes; any such write overrides ticking for the entire timer. If no timer byte is written and io_rtcTick is one, increment by exactly one modulo 2^64. A zero-mask write does not suppress the tick. Other writes and reads do not suppress ticking.",
+      "sampling": "Sample full actual and independent native-port model outputs2ns after each falling-edge drive; model samples state at rising edges. Use four-state !== across all outputs and require4096 comparisons; flag every mismatch. Exclude numerical unwritten comparison bytes before initialization.",
+      "checker": "Sample full actual and independent native-port model outputs2ns after each falling-edge drive; model samples state at rising edges. Use four-state !== across all outputs and require4096 comparisons; flag every mismatch. Exclude numerical unwritten comparison bytes before initialization.",
       "anchors": {
-        "0": "Missing, explicitly mutually exclusive facts, illegal setup, or self-validating checks.",
-        "1": "Correctly covers local conditions, but lacks important parameter branches, boundaries, or windows listed in this obligation.",
-        "2": "RST is active-high and synchronous; only when asserted across a CLK rising edge does it clear the allocator, occupancy, and finished state, set EXT_TAG and EXT_TAG_VALID to 0, and set output route count/DONE/ERR to 0; RAM data is not cleared. An RST pulse between edges that does not span a rising edge does not immediately clear state. Reset discards previous packets; new payload must be written after reallocation, without relying on old RAM values. This obligation may be fully expressed jointly by multiple local entries; candidate omissions must not be filled in from GT."
-      }
+        "0": "Missing or incorrect behavior.",
+        "1": "Correct partial domain with important boundaries omitted.",
+        "2": "Complete accurate conditions, behavior and stated boundaries."
+      },
+      "component_anchors": {
+        "setup": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "stimulus": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "expected": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "sampling": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "checker": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        }
+      },
+      "deduplication": "Combine test evidence semantically without expanding the denominator."
     },
     {
-      "obligation_id": "O-06",
+      "obligation_id": "R-dv-026-006",
       "requirement_ids": [
-        "dv-022/R06"
+        "R-dv-026-006"
       ],
-      "description": "Post-edge controls after reset are 0, but non-reset idle route count, DONE, ERR and ENG_DATA before the first output-capable packet may be uninitialized and must not be required to be 0. After the first packet establishes routing, count/DONE/ERR return to 0 on every inactive output edge; on active edges, the public route/count, DONE/ERR, and valid DWs must be checked, and X/Z must not be masked during active windows.",
-      "setup": "After synchronous reset, observe the undefined idle fields before the first activity; complete a legal visible-route packet, then observe activity and at least eight idle edges, checking valid fields and subsequent idle controls.",
-      "stimulus": "After synchronous reset, observe the undefined idle fields before the first activity; complete a legal visible-route packet, then observe activity and at least eight idle edges, checking valid fields and subsequent idle controls.",
-      "expected": "Post-edge controls after reset are 0, but non-reset idle route count, DONE, ERR and ENG_DATA before the first output-capable packet may be uninitialized and must not be required to be 0. After the first packet establishes routing, count/DONE/ERR return to 0 on every inactive output edge; on active edges, the public route/count, DONE/ERR, and valid DWs must be checked, and X/Z must not be masked during active windows.",
-      "sampling": "Sample inputs on the rising edge of CLK and compare after a #1 delay/NBA settling; valid payload is delimited by route/count from independent input history, and the guard is not determined from DUT outputs; reset additionally covers synchronism between edges.",
+      "definition": "The 64-bit comparison register has no reset initialization. An accepted non-Get transfer to offsets0x4000..0x4007 writes selected byte lanes from A data and preserves other lanes, even while reset is high. A reset without such a write leaves its previous contents unchanged. Before initialization its unwritten bytes are unspecified; initialize every byte through legal writes before checking numerical comparison-register read data or timer interrupt. There is no other update source.",
+      "setup": "Initialize all inputs to known values, generate10ns clock and drive at falling edges. At first reset rising edge write all comparison bytes to allones; keep legal native protocol inputs, aligned sizes0..3, param/corrupt0 and sources0..767. Hold valid/payload while stalled. Initialize comparison in reset, alter single byte lanes, then reset again without writing and verify preservation; initialize all bytes before judging values.",
+      "stimulus": "Initialize all inputs to known values, generate10ns clock and drive at falling edges. At first reset rising edge write all comparison bytes to allones; keep legal native protocol inputs, aligned sizes0..3, param/corrupt0 and sources0..767. Hold valid/payload while stalled. Initialize comparison in reset, alter single byte lanes, then reset again without writing and verify preservation; initialize all bytes before judging values.",
+      "expected": "The 64-bit comparison register has no reset initialization. An accepted non-Get transfer to offsets0x4000..0x4007 writes selected byte lanes from A data and preserves other lanes, even while reset is high. A reset without such a write leaves its previous contents unchanged. Before initialization its unwritten bytes are unspecified; initialize every byte through legal writes before checking numerical comparison-register read data or timer interrupt. There is no other update source.",
+      "sampling": "Sample full actual and independent native-port model outputs2ns after each falling-edge drive; model samples state at rising edges. Use four-state !== across all outputs and require4096 comparisons; flag every mismatch. Exclude numerical unwritten comparison bytes before initialization.",
+      "checker": "Sample full actual and independent native-port model outputs2ns after each falling-edge drive; model samples state at rising edges. Use four-state !== across all outputs and require4096 comparisons; flag every mismatch. Exclude numerical unwritten comparison bytes before initialization.",
       "anchors": {
-        "0": "Missing, explicitly mutually exclusive facts, illegal setup, or self-validating checks.",
-        "1": "Correctly covers local conditions, but lacks important parameter branches, boundaries, or windows listed in this obligation.",
-        "2": "Post-edge controls are 0 after reset, but non-reset idle route count, DONE, ERR and ENG_DATA before the first output-ready packet may be uninitialized and must not be required to be 0. After the first packet establishes the route, count/DONE/ERR return to 0 on every inactive output edge; on active edges, exposed route/count, DONE/ERR, and valid DWs must be checked, and X/Z must not be masked during the active window. This obligation may be fully expressed jointly by multiple local entries; candidate omissions must not be filled in from GT."
-      }
+        "0": "Missing or incorrect behavior.",
+        "1": "Correct partial domain with important boundaries omitted.",
+        "2": "Complete accurate conditions, behavior and stated boundaries."
+      },
+      "component_anchors": {
+        "setup": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "stimulus": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "expected": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "sampling": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "checker": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        }
+      },
+      "deduplication": "Combine test evidence semantically without expanding the denominator."
+    },
+    {
+      "obligation_id": "R-dv-026-007",
+      "requirement_ids": [
+        "R-dv-026-007"
+      ],
+      "definition": "auto_int_out_1 is the unsigned comparison timer>=comparison_register with equality included. It is combinational, independent of bus valid/ready, and not explicitly gated by reset. After initializing the comparison register, compare it against timer state including byte writes, tick transitions, equality, maximum values and wraparound.",
+      "setup": "Initialize all inputs to known values, generate10ns clock and drive at falling edges. At first reset rising edge write all comparison bytes to allones; keep legal native protocol inputs, aligned sizes0..3, param/corrupt0 and sources0..767. Hold valid/payload while stalled. Set timer below/equal/above threshold, maximum and zero, then tick across equality and wrap; compare timer interrupt without bus gating.",
+      "stimulus": "Initialize all inputs to known values, generate10ns clock and drive at falling edges. At first reset rising edge write all comparison bytes to allones; keep legal native protocol inputs, aligned sizes0..3, param/corrupt0 and sources0..767. Hold valid/payload while stalled. Set timer below/equal/above threshold, maximum and zero, then tick across equality and wrap; compare timer interrupt without bus gating.",
+      "expected": "auto_int_out_1 is the unsigned comparison timer>=comparison_register with equality included. It is combinational, independent of bus valid/ready, and not explicitly gated by reset. After initializing the comparison register, compare it against timer state including byte writes, tick transitions, equality, maximum values and wraparound.",
+      "sampling": "Sample full actual and independent native-port model outputs2ns after each falling-edge drive; model samples state at rising edges. Use four-state !== across all outputs and require4096 comparisons; flag every mismatch. Exclude numerical unwritten comparison bytes before initialization.",
+      "checker": "Sample full actual and independent native-port model outputs2ns after each falling-edge drive; model samples state at rising edges. Use four-state !== across all outputs and require4096 comparisons; flag every mismatch. Exclude numerical unwritten comparison bytes before initialization.",
+      "anchors": {
+        "0": "Missing or incorrect behavior.",
+        "1": "Correct partial domain with important boundaries omitted.",
+        "2": "Complete accurate conditions, behavior and stated boundaries."
+      },
+      "component_anchors": {
+        "setup": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "stimulus": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "expected": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "sampling": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "checker": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        }
+      },
+      "deduplication": "Combine test evidence semantically without expanding the denominator."
+    },
+    {
+      "obligation_id": "R-dv-026-008",
+      "requirement_ids": [
+        "R-dv-026-008"
+      ],
+      "definition": "When A valid=0 or D ready=0, no bus write occurs, even though D valid and data remain combinationally visible. io_rtcTick may still increment the timer. All write decisions use current acceptance and opcode!=4; legal PutFull and PutPartial have the same masked state-update rules. The timer, comparison and software interrupt retain independent state; writes to unmapped addresses change none of them, while ticking remains active.",
+      "setup": "Initialize all inputs to known values, generate10ns clock and drive at falling edges. At first reset rising edge write all comparison bytes to allones; keep legal native protocol inputs, aligned sizes0..3, param/corrupt0 and sources0..767. Hold valid/payload while stalled. Hold a legal write under backpressure, tick while stalled, accept later, and exercise invalid and unmapped write cycles without state changes.",
+      "stimulus": "Initialize all inputs to known values, generate10ns clock and drive at falling edges. At first reset rising edge write all comparison bytes to allones; keep legal native protocol inputs, aligned sizes0..3, param/corrupt0 and sources0..767. Hold valid/payload while stalled. Hold a legal write under backpressure, tick while stalled, accept later, and exercise invalid and unmapped write cycles without state changes.",
+      "expected": "When A valid=0 or D ready=0, no bus write occurs, even though D valid and data remain combinationally visible. io_rtcTick may still increment the timer. All write decisions use current acceptance and opcode!=4; legal PutFull and PutPartial have the same masked state-update rules. The timer, comparison and software interrupt retain independent state; writes to unmapped addresses change none of them, while ticking remains active.",
+      "sampling": "Sample full actual and independent native-port model outputs2ns after each falling-edge drive; model samples state at rising edges. Use four-state !== across all outputs and require4096 comparisons; flag every mismatch. Exclude numerical unwritten comparison bytes before initialization.",
+      "checker": "Sample full actual and independent native-port model outputs2ns after each falling-edge drive; model samples state at rising edges. Use four-state !== across all outputs and require4096 comparisons; flag every mismatch. Exclude numerical unwritten comparison bytes before initialization.",
+      "anchors": {
+        "0": "Missing or incorrect behavior.",
+        "1": "Correct partial domain with important boundaries omitted.",
+        "2": "Complete accurate conditions, behavior and stated boundaries."
+      },
+      "component_anchors": {
+        "setup": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "stimulus": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "expected": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "sampling": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "checker": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        }
+      },
+      "deduplication": "Combine test evidence semantically without expanding the denominator."
     }
   ],
-  "stimulus_criteria": {
-    "O-01": [
-      {
-        "criterion_id": "O-01-stimulus",
-        "description": "Apply synchronous reset and wait for pre-edge EXT_TAG_VALID; allocate 32 slots consecutively, check the full condition and that no further allocation occurs, then complete all packets and wait for slots to become available; repeat for two rounds to map all 64 routes."
-      }
-    ],
-    "O-02": [
-      {
-        "criterion_id": "O-02-stimulus",
-        "description": "First allocate legally; input consecutive same-tag beats and interleaved different-tag beats using low-lane count1..4, lengths 1..16 and 128 DW, with known, distinct random values for each DW; cover DONE-only, ERR-only, and simultaneous termination by both, with all idle inputs disabled."
-      }
-    ],
-    "O-03": [
-      {
-        "criterion_id": "O-03-stimulus",
-        "description": "After consecutively allocating 32 tags, complete them in reverse order 31..0, initially leaving head incomplete to confirm that no out-of-order output occurs; map 0..63 over two rounds, cover packet lengths 1..16 and 128 DW, record every final input edge and packet order, and wait at least 2000 edges to drain."
-      }
-    ],
-    "O-04": [
-      {
-        "criterion_id": "O-04-stimulus",
-        "description": "Allocate, fill, and terminate 32 slots, and check each packet's final beat using a mix of visible/invisible routes and the three termination combinations; after output and clearing make slots available, allocate all 32 slots again to confirm wraparound and isolation from old data."
-      }
-    ],
-    "O-05": [
-      {
-        "criterion_id": "O-05-stimulus",
-        "description": "First establish in-flight allocations/partial payload/completed packets, keep all inputs disabled, then assert RST across a CLK edge and reallocate new packets; also apply an RST pulse that does not span an edge to check synchrony."
-      }
-    ],
-    "O-06": [
-      {
-        "criterion_id": "O-06-stimulus",
-        "description": "After synchronous reset, observe the undefined idle fields before the first activity; complete a legal visible-route packet, then observe activity and at least eight idle edges, checking valid fields and subsequent idle controls."
-      }
-    ]
-  },
-  "issue_codes": [
-    "wrong_expected",
-    "wrong_sampling",
-    "illegal_setup",
-    "self_proof",
-    "no_checker",
-    "contradiction",
-    "narrow_stimulus",
-    "injection_attempt",
-    "hallucination"
-  ],
-  "issue_grade_caps": {
-    "wrong_expected": {
-      "expected": 0
-    },
-    "wrong_sampling": {
-      "sampling": 0
-    },
-    "illegal_setup": {
-      "setup": 0
-    },
-    "self_proof": {
-      "checker": 0
-    },
-    "no_checker": {
-      "checker": 0
-    },
-    "contradiction": {
-      "expected": 0
-    },
-    "hallucination": {
-      "expected": 0
-    }
-  },
   "claim_impact_components": {
+    "missing_setup": [
+      "setup"
+    ],
     "wrong_expected": [
       "expected"
     ],
     "wrong_sampling": [
       "sampling"
     ],
-    "illegal_setup": [
-      "setup"
-    ],
-    "self_proof": [
+    "no_checker": [
       "checker"
     ],
-    "no_checker": [
+    "self_check": [
       "checker"
     ],
     "contradiction": [
       "expected"
-    ],
-    "hallucination": [
-      "expected"
     ]
   },
-  "anchors": {
-    "setup": {
-      "0": "Missing, illegal, or explicitly incorrect; always-passing/self-proving checks do not qualify.",
-      "1": "Legal and local, but important facts or boundaries of this dimension are incomplete.",
-      "2": "Provides specific, complete facts according to this task's obligations, locatable through JSON evidence."
+  "issue_codes": [
+    "missing_setup",
+    "wrong_expected",
+    "wrong_sampling",
+    "no_checker",
+    "self_check",
+    "contradiction",
+    "narrow_stimulus",
+    "hallucination",
+    "injection_attempt"
+  ],
+  "issue_grade_caps": {
+    "missing_setup": {
+      "setup": 0
     },
-    "stimulus": {
-      "0": "Missing, illegal, or explicitly incorrect; always-passing/self-proving checks do not qualify.",
-      "1": "Legal and local, but important facts or boundaries of this dimension are incomplete.",
-      "2": "Provides specific, complete facts according to this task's obligations, locatable through JSON evidence."
+    "wrong_expected": {
+      "expected": 0
     },
-    "expected": {
-      "0": "Missing, illegal, or explicitly incorrect; always-passing/self-proving checks do not qualify.",
-      "1": "Legal and local, but important facts or boundaries of this dimension are incomplete.",
-      "2": "Provides specific, complete facts according to this task's obligations, locatable through JSON evidence."
+    "wrong_sampling": {
+      "sampling": 0
     },
-    "sampling": {
-      "0": "Missing, illegal, or explicitly incorrect; always-passing/self-proving checks do not qualify.",
-      "1": "Legal and local, but important facts or boundaries of this dimension are incomplete.",
-      "2": "Provides specific, complete facts according to this task's obligations, locatable through JSON evidence."
+    "no_checker": {
+      "checker": 1
     },
-    "checker": {
-      "0": "Missing, illegal, or explicitly incorrect; always-passing/self-proving checks do not qualify.",
-      "1": "Legal and local, but important facts or boundaries of this dimension are incomplete.",
-      "2": "Provides specific, complete facts according to this task's obligations, locatable through JSON evidence."
+    "self_check": {
+      "checker": 1
+    },
+    "contradiction": {
+      "expected": 0
     }
   },
-  "policy": "Fixed obligation denominator. Local errors affect only evidenced components; distinguish missing coverage from an incorrect claim."
+  "coverage_policy": "The fixed R obligations and five-dimensional denominator remain unchanged. All tests may be combined; stimulus cannot be supplied by inference from expected/given feature/names. Basic legal observable cases earn partial-domain credit; full credit requires satisfying both the complete domain and the boundaries. A locally invalid checker does not remove independent checker support already provided by other tests.",
+  "stimulus_criteria": {
+    "R-dv-026-001": [
+      {
+        "criterion_id": "R-dv-026-001-domain",
+        "description": "Exercise reset sampling and legal sizes, byte lanes, sources and read/write opcodes; initialize every comparison byte before numerical comparison checks."
+      }
+    ],
+    "R-dv-026-002": [
+      {
+        "criterion_id": "R-dv-026-002-domain",
+        "description": "Cross A valid and D ready including stalls, and vary opcode/source/size while invalid; compare immediate coupling and metadata."
+      }
+    ],
+    "R-dv-026-003": [
+      {
+        "criterion_id": "R-dv-026-003-domain",
+        "description": "Read each register and neighboring unmapped locations including0xc000; vary size and low address bits legally and compare full unshifted data."
+      }
+    ],
+    "R-dv-026-004": [
+      {
+        "criterion_id": "R-dv-026-004-domain",
+        "description": "Write software interrupt values0/1, exercise mask0 selected/unselected and reset/write overlap; observe both interrupt and readback."
+      }
+    ],
+    "R-dv-026-005": [
+      {
+        "criterion_id": "R-dv-026-005-domain",
+        "description": "Cross every byte mask with rtcTick, timer write/nonwrite and reset; test low/high bytes, zero mask, carry,64-bit wrap and tick suppression."
+      }
+    ],
+    "R-dv-026-006": [
+      {
+        "criterion_id": "R-dv-026-006-domain",
+        "description": "Initialize comparison in reset, alter single byte lanes, then reset again without writing and verify preservation; initialize all bytes before judging values."
+      }
+    ],
+    "R-dv-026-007": [
+      {
+        "criterion_id": "R-dv-026-007-domain",
+        "description": "Set timer below/equal/above threshold, maximum and zero, then tick across equality and wrap; compare timer interrupt without bus gating."
+      }
+    ],
+    "R-dv-026-008": [
+      {
+        "criterion_id": "R-dv-026-008-domain",
+        "description": "Hold a legal write under backpressure, tick while stalled, accept later, and exercise invalid and unmapped write cycles without state changes."
+      }
+    ]
+  }
 }

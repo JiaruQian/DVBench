@@ -1,27 +1,20 @@
 {
-  "task_id": "dv-042",
-  "dut_top": "csrexe",
+  "task_id": "dv-071",
+  "dut_top": "IEEE802TX",
   "rtl_root": "rtl",
-  "rtl_files": [
-    "csrexe.v",
-    "csrfile.v"
-  ],
-  "rtl_sources": [
-    "csrexe.v",
-    "csrfile.v",
-    "deps/common_cell/stream_fifo_pipe_true.v",
-    "deps/common_cell/fifo.v"
-  ],
-  "rtl_compile_files": [
-    "csrexe.v",
-    "csrfile.v",
-    "deps/common_cell/stream_fifo_pipe_true.v",
-    "deps/common_cell/fifo.v"
-  ],
-  "include_dirs": [
-    "deps/define"
-  ],
   "mutant_root": "mutants/{variant}",
+  "rtl_files": [
+    "CRC_gen.v",
+    "EthernetTx.v"
+  ],
+  "submission_top": "dvbench_top",
+  "uvm_test": "dvbench_test",
+  "reference_top": "dvbench_top",
+  "reference_test": "dvbench_test",
+  "reference_sources": [
+    "model/model.sv",
+    "uvm_tb.sv"
+  ],
   "mutants": [
     "m1",
     "m2",
@@ -34,333 +27,22 @@
     "m9",
     "m10"
   ],
-  "submission_top": "dvbench_top",
-  "uvm_test": "dvbench_test",
-  "reference_top": "dvbench_top",
-  "reference_test": "dvbench_test",
+  "coverage": {
+    "vcs_compile": "-cm line+cond+tgl+branch+fsm -cm_dir build/simv.vdb",
+    "urg": "urg -full64 -dir build/simv.vdb -report build/urg"
+  },
+  "resource_policy": {
+    "agent_tokens": "record raw provider usage",
+    "compile_sim": "GNU time CPU/wall separately",
+    "network_and_urg": "separate phase records",
+    "missing": null
+  },
+  "replay_adapter_id": "dv-071-ethernet-tx",
   "model_contract_policy": "native-module-v1",
   "model_interface": {
     "ports": [
       {
-        "name": "CTA2csr_valid_i",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "clk",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "ctrl_csr_i",
-        "direction": "In",
-        "width": 2,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 1,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "ctrl_custom_signal_0_i",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "ctrl_inst_i",
-        "direction": "In",
-        "width": 32,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 31,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "ctrl_isvec_i",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "ctrl_reg_idxw_i",
-        "direction": "In",
-        "width": 8,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 7,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "ctrl_wid_i",
-        "direction": "In",
-        "width": 3,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 2,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "ctrl_wxd_i",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "dispatch2cu_csr_knl_dispatch_i",
-        "direction": "In",
-        "width": 32,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 31,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "dispatch2cu_lds_base_dispatch_i",
-        "direction": "In",
-        "width": 18,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 17,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "dispatch2cu_pds_base_dispatch_i",
-        "direction": "In",
-        "width": 32,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 31,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "dispatch2cu_sgpr_base_dispatch_i",
-        "direction": "In",
-        "width": 11,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 10,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "dispatch2cu_vgpr_base_dispatch_i",
-        "direction": "In",
-        "width": 11,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 10,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "dispatch2cu_wf_size_dispatch_i",
-        "direction": "In",
-        "width": 10,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 9,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "dispatch2cu_wf_tag_dispatch_i",
-        "direction": "In",
-        "width": 7,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 6,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "dispatch2cu_wg_id_i",
-        "direction": "In",
-        "width": 32,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 31,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "dispatch2cu_wg_wf_count_i",
-        "direction": "In",
-        "width": 4,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 3,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "dispatch2cu_wgid_x_dispatch_i",
-        "direction": "In",
-        "width": 10,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 9,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "dispatch2cu_wgid_y_dispatch_i",
-        "direction": "In",
-        "width": 10,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 9,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "dispatch2cu_wgid_z_dispatch_i",
-        "direction": "In",
-        "width": 10,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 9,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "in1_i",
-        "direction": "In",
-        "width": 32,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 31,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "in_ready_o",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "in_valid_i",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "lsu_numw_o",
-        "direction": "Out",
-        "width": 32,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 31,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "lsu_pds_o",
-        "direction": "Out",
-        "width": 32,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 31,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "lsu_tid_o",
-        "direction": "Out",
-        "width": 32,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 31,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "lsu_wid_i",
-        "direction": "In",
-        "width": 3,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 2,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "out_ready_i",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "out_valid_o",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "reg_idxw_o",
-        "direction": "Out",
-        "width": 8,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 7,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "rm_o",
+        "name": "Addres",
         "direction": "Out",
         "width": 9,
         "dimensions": [
@@ -372,98 +54,32 @@
         ]
       },
       {
-        "name": "rm_wid_i",
-        "direction": "In",
-        "width": 9,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 8,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "rst_n",
+        "name": "Clk",
         "direction": "In",
         "width": 1,
         "dimensions": []
       },
       {
-        "name": "sgpr_base_o",
-        "direction": "Out",
-        "width": 88,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 87,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "simt_rpc_o",
-        "direction": "Out",
-        "width": 32,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 31,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "simt_wid_i",
+        "name": "Reset",
         "direction": "In",
-        "width": 3,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 2,
-            "right": 0
-          }
-        ]
+        "width": 1,
+        "dimensions": []
       },
       {
-        "name": "vgpr_base_o",
-        "direction": "Out",
-        "width": 88,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 87,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "warp_id_o",
-        "direction": "Out",
-        "width": 3,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 2,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "wb_wxd_rd_o",
-        "direction": "Out",
-        "width": 32,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 31,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "wid_i",
+        "name": "clk_en",
         "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "complete",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "diagnostic",
+        "direction": "Out",
         "width": 3,
         "dimensions": [
           {
@@ -474,16 +90,61 @@
         ]
       },
       {
-        "name": "wxd_o",
+        "name": "gmii_tx_en",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "gmii_tx_er",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "gmii_txd",
+        "direction": "Out",
+        "width": 8,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 7,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "i8Data",
+        "direction": "In",
+        "width": 16,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 15,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "iEmpty",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "oRead",
         "direction": "Out",
         "width": 1,
         "dimensions": []
       }
     ],
     "parameters": {},
-    "parser": "Audited native csrexe declarations and supplied define.v widths"
+    "parser": "pyslang 11.0.0"
   },
-  "coverage_scope": "dvbench_top.dut",
+  "rtl_sources": [
+    "CRC_gen.v",
+    "EthernetTx.v"
+  ],
   "seeds": [
     1,
     7,
@@ -491,5 +152,10 @@
   ],
   "compile_timeout_seconds": 900,
   "simulation_timeout_seconds": 600,
-  "mutant_simulation_timeout_seconds": 1800
+  "mutant_simulation_timeout_seconds": 1800,
+  "rtl_compile_files": [
+    "CRC_gen.v",
+    "EthernetTx.v"
+  ],
+  "reference_submission": "solution/reference"
 }

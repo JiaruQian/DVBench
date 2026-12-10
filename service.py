@@ -20,6 +20,8 @@ def dispatch(configuration, request):
         raise ValueError('A bounded request_id is required')
     if request.get('protocol') != 'dvbench-rpc-1' or request.get('operation') not in OPERATIONS or not isinstance(request.get('payload'), dict):
         raise ValueError('Invalid DVBench request')
+    if request.get('catalog_version') != 'v1.0':
+        raise ValueError('Client catalog version mismatch: expected v1.0')
     command = configuration.get('adapter_argv')
     if not isinstance(command, list) or not command or not all(isinstance(item, str) for item in command) or not Path(command[0]).is_absolute():
         raise ValueError('Configure an absolute, trusted adapter_argv')
@@ -29,6 +31,8 @@ def dispatch(configuration, request):
     result = json.loads(completed.stdout)
     if not isinstance(result, dict) or result.get('request_id') != identity:
         raise ValueError('Execution adapter returned an unbound response')
+    if result.get('catalog_version') != 'v1.0':
+        raise ValueError('Execution adapter catalog version mismatch: expected v1.0')
     return result
 
 

@@ -1,79 +1,71 @@
-### F01
+### F-001
+feature_id: F-001
+requirement_ids: R-dv-021-001
+module: top_stopwatch_watch
+definition: rst is an active-high asynchronous reset that clears button sampling history, control state, mode, both timers, and divider remainders; both time values become zero, and the scan index becomes zero. During reset, LED bits directly driven by switches still follow sw.
+interface: clk, rst, btnR, btnL, btnU, btuD, sw, fnd_com, fnd_data, led
+timing: Reset takes effect immediately even when asserted between two source clock edges; after deassertion, operation continues according to the input switches and subsequent valid buttons.
+boundary: Defaults are MSEC_WIDTH=7, SEC_WIDTH=6, MIN_WIDTH=6, HOUR_WIDTH=5, with fixed native clock division and no hierarchical modification allowed.
 
-requirement_ids: ["dv-018/R01"]
+### F-002
+feature_id: F-002
+requirement_ids: R-dv-021-002
+module: top_stopwatch_watch
+definition: The four buttons are sampled once every 100000 source clock rising edges; each button must have 8 consecutive samples of 1 to generate one event. Holding a button does not repeat the event; retriggering requires at least one low sample followed by another 8 high samples.
+interface: clk, rst, btnR, btnL, btnU, btuD, sw, led, fnd_data
+timing: The event goes high after the 8th high sampling edge, and the controller and data editing use that event on the next source edge; buttons are not accepted directly on every source edge.
+boundary: Short pulses, 7/8 high samples, interrupted highs, and long holds, with the four buttons independent; simultaneous events are handled according to control priority.
 
-module: width_convert
+### F-003
+feature_id: F-003
+requirement_ids: R-dv-021-003
+module: top_stopwatch_watch
+definition: The initial state enters stopwatch stopped when sw[1]=0; it enters clock running when sw[1]=1 and sw[2]=0, and waits if both are 1. In stopwatch stopped, sw[1] has first priority to enter clock mode, then R to enter running, then L to enter single-cycle clear, then D to enter single-cycle direction flip. Stopwatch running accepts only sw[1] to switch to clock mode or R to stop; L/D have no effect. The clear and direction states return to stopped after one cycle.
+interface: clk, rst, btnR, btnL, btuD, sw, led, fnd_data
+timing: Control and direction are registered on source rising edges; direction flips on the next edge after the old direction state. All buttons are qualified events.
+boundary: Priority among simultaneous R/L/D, L/D having no effect while running, clear/direction lasting only one cycle, and the stopwatch pausing when switching modes.
 
-definition: The three parameter instances in this task are ISIZE/OSIZE=4/8, 8/4, and 8/8, all measured at the same width_convert native root. 4/8 and 8/4 use active-low asynchronous rst_n; upon assertion, the segment position, rd_data, rd_vld, and rd_last are cleared without waiting for clock; 8/4 also clears wr_ready. For 4/8, wr_ready remains combinationally equal to rd_ready. 8/8 is entirely combinational pass-through, and clock and rst_n do not affect any output.
+### F-004
+feature_id: F-004
+requirement_ids: R-dv-021-004
+module: top_stopwatch_watch
+definition: While the stopwatch is running, one registered tick is generated every 1000000 enabled source edges, and the next source edge advances the time by one hundredth of a second. Time spans 24 hours × 60 minutes × 60 seconds × 100 hundredths of a second, with incrementing carrying through successive fields; in reverse, borrowing propagates from 0 through successive fields to 23:59:59.99. Stopping freezes the divider remainder, and clearing clears the remainder; for each digit, tick takes priority over clear on the same edge.
+interface: clk, rst, btnR, btnL, btuD, sw, fnd_com, fnd_data
+timing: The tick-generation edge and the data-update edge are separated by one source period; after stopping, a tick already generated on the preceding edge can still be consumed.
+boundary: 0/99 hundredths of a second, 0/59 seconds and minutes, 0/23 hours, and full-day wraparound; pause/resume preserves the sub-tick remainder, and counting restarts for a full interval after clearing.
 
-interface: ["rst_n", "clock", "rd_data", "rd_vld", "rd_last"]
+### F-005
+feature_id: F-005
+requirement_ids: R-dv-021-005
+module: top_stopwatch_watch
+definition: The clock runs autonomously in all non-editing control states, generating a registered tick every 1000000 enabled edges and counting hundredths of a second on the following edge. In W_RUN, sw[1]=0 is handled first to return to stopwatch stopped; otherwise, sw[2]=1 enters editing of the seconds units digit. In an editing state, sw[2]=0 returns to W_RUN; sw[1] does not directly cause an exit during editing. Editing freezes the clock divider remainder.
+interface: clk, rst, sw, btnL, btnR, led, fnd_data
+timing: Switches change the control state only on source edges, while the display selection itself follows sw[1] combinationally.
+boundary: The clock continues running while the stopwatch is displayed; the remainder is preserved across entry into and exit from editing, and all combinations of sw[1] and sw[2] are defined.
 
-timing: For registered branches, compare after signals settle following the rising edge of clock; compare asynchronous reset between edges; compare the pass-through branch and the combinational relationship of wr_ready after inputs settle and before the edge.
+### F-006
+feature_id: F-006
+requirement_ids: R-dv-021-006
+module: top_stopwatch_watch
+definition: The editing cursor order is seconds units, seconds tens, minutes units, minutes tens, and hours; L moves forward and R backward, with wraparound, and L takes priority over R. U increments the current digit by 1, and D decrements it by 1, with U taking priority over D; seconds/minutes units are modulo 10, tens are modulo 6, and hours are modulo 24, with no carry or borrow between digits during editing. For a digit that actually receives tick, tick takes priority over editing.
+interface: clk, rst, sw, btnR, btnL, btnU, btuD, led, fnd_com, fnd_data
+timing: Qualified button events are applied on source edges; when movement and editing occur on the same edge, editing uses the old cursor.
+boundary: Units 0↔9, tens 0↔5, hours 0↔23, with combined L/R and U/D priorities; unselected digits hold their values.
 
-boundary: The three parameter instances in this task are ISIZE/OSIZE=4/8, 8/4, and 8/8, all measured at the same width_convert native root. 4/8 and 8/4 use active-low asynchronous rst_n; upon assertion, the segment position, rd_data, rd_vld, and rd_last are cleared without waiting for clock; 8/4 also clears wr_ready. For 4/8, wr_ready remains combinationally equal to rd_ready. 8/8 is entirely combinational pass-through, and clock and rst_n do not affect any output.
+### F-007
+feature_id: F-007
+requirement_ids: R-dv-021-007
+module: top_stopwatch_watch
+definition: led[0]=sw[0], led[1]=sw[1], led[2]=sw[1]&!sw[2], led[3]=sw[1]&sw[2]; led4 corresponds to minutes units, led5 to minutes tens, led6 to seconds units or hours, and led7 to seconds tens; the cursor LEDs are off in other control states.
+interface: sw, led, clk, rst, btnL, btnR
+timing: The low 4 bits change combinationally, and the cursor bits change according to the current registered control state; reset turns the cursor off.
+boundary: All 8 switch combinations, the five cursor positions, and non-editing states are defined.
 
-parent_id: null
-
-### F02
-
-requirement_ids: ["dv-018/R02"]
-
-module: width_convert
-
-definition: For 4/8, wr_ready is combinationally equal to rd_ready, and the current 4-bit input is processed on each rising edge of clock only when wr_vld and rd_ready are both asserted. For 8/4, the segment advancement condition is likewise wr_vld and rd_ready, without gating by wr_ready: wr_ready is set to 1 on the edge that processes the high half-word, cleared to 0 on the next edge with both wr_ready and wr_vld asserted, and held otherwise, with setting to 1 taking priority. For 8/8, wr_ready=rd_ready, rd_vld=wr_vld. All inputs are stable before the edge; there is no need to interpret this interface as an additional internal FIFO.
-
-interface: ["clock", "wr_vld", "wr_ready", "rd_ready"]
-
-timing: For registered branches, compare after signals settle following the rising edge of clock; compare asynchronous reset between edges; compare the pass-through branch and the combinational relationship of wr_ready after inputs settle and before the edge.
-
-boundary: For 4/8, wr_ready is combinationally equal to rd_ready, and the current 4-bit input is processed on each rising edge of clock only when wr_vld and rd_ready are both asserted. For 8/4, the segment advancement condition is likewise wr_vld and rd_ready, without gating by wr_ready: wr_ready is set to 1 on the edge that processes the high half-word, cleared to 0 on the next edge with both wr_ready and wr_vld asserted, and held otherwise, with setting to 1 taking priority. For 8/8, wr_ready=rd_ready, rd_vld=wr_vld. All inputs are stable before the edge; there is no need to interpret this interface as an additional internal FIFO.
-
-parent_id: null
-
-### F03
-
-requirement_ids: ["dv-018/R03"]
-
-module: width_convert
-
-definition: 4/8 writes the two successively processed half-words into rd_data[7:4] and [3:0]; each updated segment remains defined when rd_vld=0. The second segment sets rd_vld, and a newly completed word takes priority over consumption on the same edge. 8/4 alternately takes the high half-word and low half-word from wr_data at that edge and registers the segment into rd_data; each processing edge sets rd_vld; otherwise, if the old rd_vld is asserted and ready is not asserted, it is held, and in all other cases it is cleared to 0. rd_data holds on edges without processing. For 8/8, rd_data is combinationally equal to wr_data, with no added latency.
-
-interface: ["clock", "wr_data", "wr_vld", "rd_data", "rd_vld"]
-
-timing: For registered branches, compare after signals settle following the rising edge of clock; compare asynchronous reset between edges; compare the pass-through branch and the combinational relationship of wr_ready after inputs settle and before the edge.
-
-boundary: 4/8 writes the two successively processed half-words into rd_data[7:4] and [3:0]; each updated segment remains defined when rd_vld=0. The second segment sets rd_vld, and a newly completed word takes priority over consumption on the same edge. 8/4 alternately takes the high half-word and low half-word from wr_data at that edge and registers the segment into rd_data; each processing edge sets rd_vld; otherwise, if the old rd_vld is asserted and ready is not asserted, it is held, and in all other cases it is cleared to 0. rd_data holds on edges without processing. For 8/8, rd_data is combinationally equal to wr_data, with no added latency.
-
-parent_id: null
-
-### F04
-
-requirement_ids: ["dv-018/R04"]
-
-module: width_convert
-
-definition: For 4/8, wr_last or wr_align_last returns the position to the first segment after processing the current segment, without undoing the write of this segment; wr_last is registered into rd_last only on a second-segment edge; otherwise, rd_last is cleared when the old valid output is consumed and held in all other cases. last on the first segment is allowed; an incomplete word does not produce valid as a result. 8/4 ignores wr_align_last; when processing the high half-word, rd_last=wr_last, and when processing the low half-word, rd_last=0; when there is no processing, it is held if the old rd_vld is asserted and ready is not asserted, and otherwise cleared to 0. For 8/8, rd_last is combinationally equal to wr_last, and wr_align_last does not affect the outputs.
-
-interface: ["clock", "wr_last", "wr_align_last", "rd_last", "rd_vld"]
-
-timing: For registered branches, compare after signals settle following the rising edge of clock; compare asynchronous reset between edges; compare the pass-through branch and the combinational relationship of wr_ready after inputs settle and before the edge.
-
-boundary: For 4/8, wr_last or wr_align_last returns the position to the first segment after processing the current segment, without undoing the write of this segment; wr_last is registered into rd_last only on a second-segment edge; otherwise, rd_last is cleared when the old valid output is consumed and held in all other cases. last on the first segment is allowed; an incomplete word does not produce valid as a result. 8/4 ignores wr_align_last; when processing the high half-word, rd_last=wr_last, and when processing the low half-word, rd_last=0; when there is no processing, it is held if the old rd_vld is asserted and ready is not asserted, and otherwise cleared to 0. For 8/8, rd_last is combinationally equal to wr_last, and wr_align_last does not affect the outputs.
-
-parent_id: null
-
-### F05
-
-requirement_ids: ["dv-018/R05"]
-
-module: width_convert
-
-definition: 4/8 and 8/4 do not process input when rd_ready=0, and rd_data, rd_vld, and rd_last hold; however, wr_ready for 8/4 still changes according to rule R02. After ready is restored, processing uses the input at the current edge; input acceptance must not be inferred backward from DUT outputs. Observe registered branches after the native edge and NBA settling, and observe asynchronous reset between edges; 8/8 can be observed once inputs settle, and even rd_ready=0 does not freeze pass-through data/valid/last.
-
-interface: ["clock", "rd_ready", "wr_ready", "rd_data", "rd_last", "rd_vld"]
-
-timing: For registered branches, compare after signals settle following the rising edge of clock; compare asynchronous reset between edges; compare the pass-through branch and the combinational relationship of wr_ready after inputs settle and before the edge.
-
-boundary: 4/8 and 8/4 do not process input when rd_ready=0, and rd_data, rd_vld, and rd_last hold; however, wr_ready for 8/4 still changes according to rule R02. After ready is restored, processing uses the input at the current edge; input acceptance must not be inferred backward from DUT outputs. Observe registered branches after the native edge and NBA settling, and observe asynchronous reset between edges; 8/8 can be observed once inputs settle, and even rd_ready=0 does not freeze pass-through data/valid/last.
-
-parent_id: null
+### F-008
+feature_id: F-008
+requirement_ids: R-dv-021-008
+module: top_stopwatch_watch
+definition: The display combinationally selects the stopwatch or clock corresponding to sw[1]. The scan index resets to 0, reaches 1 after the first 50000 source edges, and then increments by 1 modulo 8 every 100000 edges. fnd_com follows the sequence 1110/1101/1011/0111 based only on the low 2 bits of the index. Indices 0/1 display hundredths-of-a-second units/tens (sw0=0) or minutes units/tens (sw0=1); 2/3 display seconds units/tens or hours units/tens; 4/5/7 are blank, and 6 displays a dot when hundredths of a second <=50 and is blank when >50.
+interface: clk, rst, sw, fnd_com, fnd_data
+timing: Changes to the scan index and the selected time take effect combinationally; sample 1ns after source edges, and switch changes between edges can also be observed.
+boundary: The segment codes for digits 0..9 are C0,F9,A4,B0,99,92,82,F8,80,90 in order; the dot is 7F and blank is FF. Dot boundary 50/51, scan 7→0, and all four digit selects.

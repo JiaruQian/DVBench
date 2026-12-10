@@ -1,113 +1,127 @@
-# Functional Description
+# MemoryArbitrator features
 
-## F01
+## F-001
 
-requirement_ids: R-2dbefb593c6f-001
+requirement_ids: R-dv-029-001
 
-module: xgmii_pcs_10g_tx
+module: MemoryArbitrator
 
-definition: nreset is an active-low synchronous reset. Only when it is 0 at a rising edge of clk are all 58 scrambler-history bits set to 1 and phase p set to 0; assertion between edges does not immediately reset them. The fragment register contents are not cleared by reset, and fragments are still captured on every rising edge (including reset edges) according to the pre-edge phase and scrambled value. The initial state is defined only after at least one rising edge with reset asserted.
+definition: i_nRst is synchronous active-low; only source rising edges clear active state, beat count, busy flag, bank/index, write stencil, etc. Colors, addresses, read caches, and masks that are not reset must be established by legal transactions before use. fifoFull/fifoComplete are undriven and constantly Z in functional simulation; they do not indicate the existence of a command FIFO.
 
-interface: clk, nreset, xgmii_txd_i, xgmii_txc_i, ready_o, data_o
+interface: gpuClk, i_nRst, fifoFull, fifoComplete, req_o, cnt_o, adr_o, dat_o, sel_o, wrt_o, saveLoadOnGoing, importedBGBlock
 
-timing: The combinational and rising-edge conditions in this item follow definition.
+timing: Bus outputs are combinational functions of the current state/inputs and may be sampled before the edge after inputs have been stable for 1ns; sequential state updates on the gpuClk edge.
 
-boundary: Fixed 64-bit profile and known inputs; judge according to the valid output bits defined in this item.
+boundary: Fix all parameters to their defaults only; memory commands, TEX, CLUT, and background transactions are all in scope. Addresses/data have transaction meaning only within the corresponding req/write/completion windows.
 
-## F02
+## F-002
 
-requirement_ids: R-2dbefb593c6f-002
+requirement_ids: R-dv-029-002
 
-module: xgmii_pcs_10g_tx
+module: MemoryArbitrator
 
-definition: Byte j is xgmii_txd_i[8j+7:8j], with j=0 being the least significant byte. Let c be the 8-bit xgmii_txc_i and m=(-c) modulo 256; if m=0, the selected byte b is 0; otherwise, b is the input byte corresponding to the index of the highest set bit in m. The idle condition is c[7]=1 and b=07, and the term condition is c[7]=1 and b=fd. All 256 values of c and the full 64-bit input data are within the fixed interface scope; this is not an interpretation of the standard Ethernet protocol.
+definition: When idle, initiate a request only when ack_i=0, prioritizing memoryWriteCommand[2:0] != 0, then a saveBGBlock transition from 0 to nonzero with a value of 2/3 or 1 with blending, then CLUT, and finally TEX. On the first beat, req=1; the command address is command21:7 shifted left by 5, the CLUT address is shifted left by 5, and TEX selects the L address, otherwise R, shifted left by 3; the first background beat address is 0. On the first beat, wrt_o=0; cnt for command 1 is 0, for commands 2/3/4 and BG/CLUT it is 7, and for TEX it is 1. A zero low-three-bit code does not request a memory command, even when upper command fields are nonzero. Codes 5, 6 and 7 issue the idle request at the command block address with cnt_o=0 and wrt_o=0, and each accepting rising edge sets busy and latches address/colors, but leaves the controller idle. Holding such a code repeats this request whenever ack_i=0; ack_i=1 suppresses it. Clearing the code resumes ordinary arbitration but does not clear busy. Busy remains set until reset or the final termination edge of a subsequent active transaction.
 
-interface: clk, nreset, xgmii_txd_i, xgmii_txc_i, ready_o, data_o
+interface: gpuClk, i_nRst, memoryWriteCommand, ack_i, saveBGBlock, isBlending, requClutCacheUpdate, requTexCacheUpdateL, requTexCacheUpdateR, adr_o, cnt_o, req_o, wrt_o
 
-timing: The combinational and rising-edge conditions in this item follow definition.
+timing: Request selection is the combinational value before the edge; for commands 1/2/3/4, BG, CLUT and TEX the rising edge latches an active transaction, whose subsequent cnt defaults to 0; codes 5/6/7 remain idle as described above.
 
-boundary: Fixed 64-bit profile and known inputs; judge according to the valid output bits defined in this item.
+boundary: No request is issued while idle with ack high; simultaneous L/R addresses select L, but the completion side is latched separately according to the R request; holding a nonzero command initiates it again during a later idle period.
 
-## F03
+## F-003
 
-requirement_ids: R-2dbefb593c6f-003
+requirement_ids: R-dv-029-003
 
-module: xgmii_pcs_10g_tx
+module: MemoryArbitrator
 
-definition: The valid start0 condition is c[7]=0, byte 0=fb, and byte 4 not equal to fb. Byte 4=fb suppresses start0; the byte-4 start indication is truncated in the top-level connection and cannot generate block type 33. Even when c[0]=0, the start0 condition is still determined only by the data described above and c[7].
+definition: After entering the active state, req remains 1 while ack_i=1; ack_i=0 makes req low in that cycle and schedules idle or the subsequent BG phase on the next edge. Low ack ends the transaction rather than waiting indefinitely. For fill, command read/writeback, CLUT, and background operations, each active edge with ack_i=1 advances the beat index and the active byte offset is (beat modulo 8) times 4. TEX also advances on each such edge, but its byte offset is (beat modulo 2) times 4. Pixel-pair writes keep the latched pair index and address unchanged throughout all active ack-high edges. None of these operations stops automatically at the advertised length.
 
-interface: clk, nreset, xgmii_txd_i, xgmii_txc_i, ready_o, data_o
+interface: gpuClk, ack_i, req_o, cnt_o, adr_o, wrt_o, memoryWriteCommand
 
-timing: The combinational and rising-edge conditions in this item follow definition.
+timing: Stabilize ack during the low phase first; check the current beat address before the edge and the advanced outputs after the edge; cnt has length meaning only on the first beat.
 
-boundary: Fixed 64-bit profile and known inputs; judge according to the valid output bits defined in this item.
+boundary: ack going low early at any beat, standard 1/2/8 beats, and wraparound beyond 8 beats; do not count external timeouts as error detection.
 
-## F04
+## F-004
 
-requirement_ids: R-2dbefb593c6f-004
+requirement_ids: R-dv-029-004
 
-module: xgmii_pcs_10g_tx
+module: MemoryArbitrator
 
-definition: Let k be the low 6 bits of c zero-extended to 8 bits, and q=k+1; for q=1/2/4/8/16/32/64, the termination codes are respectively 87/99/aa/b4/cc/d2/e1, and termination codes for other q values are unknown; q=128 is unreachable under the fixed connections. The block type is the bitwise OR of the idle contribution 1e, the term contribution of the termination code, and the start0 contribution 78 (an inactive contribution is 0); err does not contribute to the block type. When c is nonzero, the low 8 bits of the encoded word are the block type; when c=0, the original low 8 bits are retained. The high 56 bits of the encoded word are 0 during idle; otherwise, the high 56 input bits are retained. The synchronization header is 01 when c=0 and 10 when c is nonzero; the header is not scrambled.
+definition: A command with low 3 bits equal to 1 is a pixel-pair write: field 55:40 is the low 16-bit color, 39:24 is the high 16-bit color, 23:22 gives the validity of the two halfwords, and 6:4 is the pair index; the active write address is the latched block address plus pair×4, and data is {high color,low color}. The latched pair and this active address remain fixed even if ack stays high for multiple edges. Command 2 fills 8 words, replicating color 55:40 into both halfwords, with the mask fully valid and the active address advancing by (beat modulo 8)×4. Each halfword mask expands into two sel bits.
 
-interface: clk, nreset, xgmii_txd_i, xgmii_txc_i, ready_o, data_o
+interface: memoryWriteCommand, gpuClk, ack_i, adr_o, dat_o, sel_o, wrt_o, req_o
 
-timing: The combinational and rising-edge conditions in this item follow definition.
+timing: Colors and masks are latched on the initiation edge; while active with ack high, wrt=1; the first beat still uses the default read-direction value.
 
-boundary: Fixed 64-bit profile and known inputs; judge according to the valid output bits defined in this item.
+boundary: Colors all 0/all 1/distinct, masks 00/01/10/11, pair 0/7, first and last blocks; changes to command inputs during activity do not replace the latched colors.
 
-## F05
+## F-005
 
-requirement_ids: R-2dbefb593c6f-005
+requirement_ids: R-dv-029-005
 
-module: xgmii_pcs_10g_tx
+module: MemoryArbitrator
 
-definition: Process each encoded word from bit 0 through bit 63, with current output bit = current encoded bit XOR the 39th preceding scrambled bit XOR the 58th preceding scrambled bit. The 58-bit history is initially all ones. After each bit is computed, that output bit is shifted into the temporary history for computing subsequent bits of this word; the history after the entire word is committed only at rising edges where the pre-edge phase p is not 32 and nreset=1. When p=32, the history is held, but the combinational scrambled result still changes with the current input.
+definition: At initiation, TEX selects the current L address if the L request is high, otherwise the current R address; the completion side separately latches the R request bit. During active ack-high cycles, the address is still selected from the current request/address inputs by this same L-first rule, shifted left by 3 and offset by (beat modulo 2) times 4. It alternates offsets 0 and 4 when those inputs remain stable, including runs longer than two beats. Whenever the low three beat-index bits are zero (beats 0, 8, 16, and so on), the active ack-high edge captures dat_i as the low 32 bits and neither completion side is asserted. On the other active ack-high beats, the latched completion side is asserted. TexCacheWrite is asserted in the termination cycle when ack goes low; TexCacheData combines the current dat_i as its high half with the most recently captured low half. adrTexCacheWrite remains the initiating byte address shifted right by 3, independent of later request/address changes.
 
-interface: clk, nreset, xgmii_txd_i, xgmii_txc_i, ready_o, data_o
+interface: requTexCacheUpdateL, requTexCacheUpdateR, adrTexCacheUpdateL, adrTexCacheUpdateR, gpuClk, ack_i, dat_i, TexCacheData, TexCacheWrite, adrTexCacheWrite, updateTexCacheCompleteL, updateTexCacheCompleteR
 
-timing: The combinational and rising-edge conditions in this item follow definition.
+timing: The completion side and TexCacheWrite occupy different windows; the high data half follows dat_i directly; sample 1ns into the termination cycle.
 
-boundary: Fixed 64-bit profile and known inputs; judge according to the valid output bits defined in this item.
+boundary: L only, R only, both requests, different addresses/data, early low ack; check the 64-bit value only in the valid writeback window.
 
-## F06
+## F-006
 
-requirement_ids: R-2dbefb593c6f-006
+requirement_ids: R-dv-029-006
 
-module: xgmii_pcs_10g_tx
+module: MemoryArbitrator
 
-definition: The phase after reset is p=0. Each rising edge of clk with nreset=1 advances p cyclically through 0,1,...,32,0. ready_o is 0 when p=32 and 1 otherwise, independently of the input word and control value. Reset changes the phase only at rising edges; ready_o is not combinationally gated by nreset. Inputs may change while ready_o is low, but the scrambler history is not committed; the upstream logic may choose to hold the inputs, and data_o is not required to remain unchanged during a backpressure cycle.
+definition: The CLUT first beat has cnt7; the active address uses the current adrClutCacheUpdate and the low 3 beat bits×4. When ack is high, an internal cache write intent is issued; ClutCacheWrite and ClutWriteIndex are registered on the source edge, while ClutCacheData always passes dat_i through directly; at beat7, the completion output is 1.
 
-interface: clk, nreset, xgmii_txd_i, xgmii_txc_i, ready_o, data_o
+interface: requClutCacheUpdate, adrClutCacheUpdate, gpuClk, ack_i, dat_i, ClutCacheWrite, ClutWriteIndex, ClutCacheData, updateClutCacheComplete
 
-timing: The combinational and rising-edge conditions in this item follow definition.
+timing: Check pre-edge address/completion separately from post-edge write flag/index; the data itself has no corresponding register.
 
-boundary: Fixed 64-bit profile and known inputs; judge according to the valid output bits defined in this item.
+boundary: beat0/7, 8 consecutive beats and early termination, address changes during activity; ClutCacheData must not be treated as data delayed by one beat.
 
-## F07
+## F-007
 
-requirement_ids: R-2dbefb593c6f-007
+requirement_ids: R-dv-029-007
 
-module: xgmii_pcs_10g_tx
+module: MemoryArbitrator
 
-definition: Let s be the 64-bit scrambled word computed from the current input and the pre-edge history. Every rising edge, without gating by ready or reset, captures the highest L bits of s into the low L bits of the fragment register, with the remaining high bits unknown, where L=2*((pre-edge p) modulo 32)+2. When the current p=0, data_o combinationally outputs {s[61:0],synchronization header[1:0]}; when p=1..32, it outputs the entire captured fragment register. This is whole-word selection; the current data must not be spliced bitwise with the old fragment. When p=0, an input change within the same cycle can combinationally change data_o; when p is nonzero, it changes only at the next capture edge.
+definition: Only a saveBGBlock transition from 0 to nonzero triggers an operation. 1 reads the background only with blending; 2/3 first write 8 words, taking data and masks directly from the corresponding beat of the current exported block. Write termination generates resetMask; with blending and a value other than 3, issue another read first beat and read loadAdr; otherwise, terminate and generate a pipeline reset pulse. Read termination issues an import pulse and pipeline reset; the imported block is arranged as 8 32-bit dat_i values.
 
-interface: clk, nreset, xgmii_txd_i, xgmii_txc_i, ready_o, data_o
+interface: saveBGBlock, isBlending, saveAdr, loadAdr, exportedBGBlock, exportedMSKBGBlock, gpuClk, ack_i, adr_o, dat_o, sel_o, wrt_o, resetMask, resetPipelinePixelStateSpike, importBGBlockSingleClock, importedBGBlock, saveLoadOnGoing
 
-timing: The combinational and rising-edge conditions in this item follow definition.
+timing: The first beat sets busy, and the final termination edge clears busy; the background cache is valid only after a legal read history, and the source keeps save/load/export stable until completion.
 
-boundary: Fixed 64-bit profile and known inputs; judge according to the valid output bits defined in this item.
+boundary: saveBlock 0/1/2/3×blending, no retrigger while held, retrigger after 0, read after write, no further read for flush3.
 
-## F08
+## F-008
 
-requirement_ids: R-2dbefb593c6f-008
+requirement_ids: R-dv-029-008
 
-module: xgmii_pcs_10g_tx
+module: MemoryArbitrator
 
-definition: Inputs are required to be known 0/1, with fixed XGMII_DATA_W=64; outputs contain explicitly unknown bits: the unfilled upper bits of the fragment, and bits propagated from illegal termination codes through the scrambler history. Constrain only data_o bits whose independent expected values are known 0/1; no values are specified for bits expected to be unknown. Known expected values must not be skipped because actual is X. ready_o must have an exact known value after the first effective reset. Unknown termination codes may contaminate subsequent scrambler history; reset restores the all-1 history. Do not narrow the input control word or byte ranges to avoid this case.
+definition: Command 3 reads 8 words into one of two banks, each containing 8 32-bit words; the bank is command3. The corresponding 16-bit pixel mask comes from 55:40; when command22 is 1, clear the other bank's mask. The cache and masks are not fully reset; both banks must first be legally loaded separately before use.
 
-interface: clk, nreset, xgmii_txd_i, xgmii_txc_i, ready_o, data_o
+interface: memoryWriteCommand, gpuClk, ack_i, dat_i, adr_o, req_o, saveLoadOnGoing
 
-timing: The combinational and rising-edge conditions in this item follow definition.
+timing: The read-bank cache is written through a pipeline of active beats and their indices; use the writeback command only after termination.
 
-boundary: Fixed 64-bit profile and known inputs; judge according to the valid output bits defined in this item.
+boundary: bank0/1, masks all zeros/all ones/alternating, clearing the other bank versus retaining it; do not check data in an uninitialized bank.
+
+## F-009
+
+requirement_ids: R-dv-029-009
+
+module: MemoryArbitrator
+
+definition: Command 4 writes back 8 words. bank=command3, VVIndex=27:24; the pixel source starting point rotates forward by bank×16+VVIndex 16-bit pixels modulo 32, then advances by 2 pixels per beat; the two halfwords come from this cyclic pixel sequence. command4 forces the most significant bit of each halfword to 1. When command5 is 1, only pixels whose corresponding stencil bit is 0 are written, and the source pixel mask must still be valid. stencil comes from 55:40, with two bits selected according to the current beat. After termination, command23:22 selects clearing the bank0/1 mask.
+
+interface: memoryWriteCommand, gpuClk, ack_i, dat_o, sel_o, adr_o, wrt_o
+
+timing: bank, rotation, stencil, force/check, and bank-clear controls are latched on the first beat; observe each active beat with ack high.
+
+boundary: VVIndex0..15, including odd-halfword rotations, the cross-bank modulo-32 boundary, all four stencil pairs, force/check combinations, and another writeback after clearing a bank.

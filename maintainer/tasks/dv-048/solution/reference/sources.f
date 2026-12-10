@@ -1,4 +1,4 @@
 model/model.sv
-dpc_if.sv
-dpc_pkg.sv
+native_if.sv
+native_pkg.sv
 top.sv

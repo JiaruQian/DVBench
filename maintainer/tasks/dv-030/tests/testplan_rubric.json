@@ -1,5 +1,14 @@
 {
   "method": "natural_language_testplan_semantic_judge",
+  "requirement_ids": [
+    "R-p8-cdp-cq-001",
+    "R-p8-cdp-cq-002",
+    "R-p8-cdp-cq-003",
+    "R-p8-cdp-cq-004",
+    "R-p8-cdp-cq-005",
+    "R-p8-cdp-cq-006",
+    "R-p8-cdp-cq-007"
+  ],
   "components": [
     "setup",
     "stimulus",
@@ -7,198 +16,259 @@
     "sampling",
     "checker"
   ],
-  "requirement_ids": [
-    "R-dv-030-001",
-    "R-dv-030-002",
-    "R-dv-030-003",
-    "R-dv-030-004",
-    "R-dv-030-005",
-    "R-dv-030-006",
-    "R-dv-030-007"
-  ],
   "obligations": [
     {
-      "obligation_id": "R-dv-030-001-verification",
+      "obligation_id": "O-01",
       "requirement_ids": [
-        "R-dv-030-001"
+        "R-p8-cdp-cq-001"
       ],
-      "description": "Low KEY_0 asynchronously locks and restores password 1122, with lock=0, lock_c=0, and HEX0 all ones; LCD_ON and LCD_BLON are always 1, and LCD_RW is always 0. LCD reset outputs are RS=0, EN=0, DATA=0x38. After KEY_0 is released, the original divider phase is retained.",
-      "setup": "First change the inputs and operating state, then assert KEY_0 between edges and check before the source edge; after release, predict updates using the divider phase that was not reset.",
-      "stimulus": "First change the inputs and operating state, then assert KEY_0 between edges and check before the source edge; after release, predict updates using the divider phase that was not reset.",
-      "expected": "Low KEY_0 asynchronously locks and restores password 1122, with lock=0, lock_c=0, and HEX0 all ones; LCD_ON and LCD_BLON are always 1, and LCD_RW is always 0. LCD reset outputs are RS=0, EN=0, DATA=0x38. After KEY_0 is released, the original divider phase is retained.",
-      "sampling": "Respect this item's asynchronous/combinational/pre-handshake-edge and post-output-edge windows respectively; do not skip valid X/Z.",
-      "checker": "Independent input-history oracle or independent relational comparison; must be capable of failing and have a nonzero trigger count.",
+      "description": "Reset and recovery",
+      "setup": "Start from reset or an explicitly predicted queue history; use legal stable binary native inputs.",
+      "stimulus": "Assert reset between edges at startup, while occupied and while full; keep write-valid and read-ready high for three reset clocks, release on a falling edge, and send fresh data.",
+      "expected": "Before the next rising edge, ready is one and valid is zero. No pre-reset or reset-time write is returned after recovery; fresh writes retain their specified timing and order.",
+      "sampling": "Compare ready and valid one time unit after every rising edge, using four-state comparisons; compare data when the independent model predicts valid. Also sample one time unit after each reset assertion before the next rising edge.",
+      "checker": "The self-contained native-port model derives expected outputs only from input history, a pending-word queue, a separately presented output word, and returned-credit history. The monitor sends distinct DUT and expected values to a scoreboard; case-inequality mismatches produce UVM_ERROR. Required check counts and reset windows reject vacuous execution. Compare ready and valid one time unit after every rising edge, using four-state comparisons; compare data when the independent model predicts valid. Also sample one time unit after each reset assertion before the next rising edge.",
       "anchors": {
-        "0": "Omission, unreachable setup, incorrect expectations/windows, or vacuous checker",
-        "1": "Correct setup and method, but only partial coverage of the actual domain or boundaries",
-        "2": "First change the inputs and operating state, then assert KEY_0 between edges and check before the source edge; after release, predict updates using the divider phase that was not reset."
+        "0": "Missing, illegal, or incorrect local obligation.",
+        "1": "Correct local scenario with incomplete domain or checking window.",
+        "2": "Complete legal trigger, expected relation, effective sampling and independent failure check."
       }
     },
     {
-      "obligation_id": "R-dv-030-002-verification",
+      "obligation_id": "O-02",
       "requirement_ids": [
-        "R-dv-030-002"
+        "R-p8-cdp-cq-002"
       ],
-      "description": "After reset is released, when key_valid=1 and not in blocked, HEX0 combinationally displays the current keypad_input: 0 through 9 use standard active-low seven-segment patterns, and 10 displays C (1000110); other values and key_valid=0 display all ones; during blocked, it is all ones. There is no need to wait for an FSM cycle.",
-      "setup": "Between adjacent source edges, sequentially drive 0 through 15 and key_valid 0/1, comparing immediately against an independent seven-segment table; legally reach blocked and repeat.",
-      "stimulus": "Between adjacent source edges, sequentially drive 0 through 15 and key_valid 0/1, comparing immediately against an independent seven-segment table; legally reach blocked and repeat.",
-      "expected": "After reset is released, when key_valid=1 and not in blocked, HEX0 combinationally displays the current keypad_input: 0 through 9 use standard active-low seven-segment patterns, and 10 displays C (1000110); other values and key_valid=0 display all ones; during blocked, it is all ones. There is no need to wait for an FSM cycle.",
-      "sampling": "Respect this item's asynchronous/combinational/pre-handshake-edge and post-output-edge windows respectively; do not skip valid X/Z.",
-      "checker": "Independent input-history oracle or independent relational comparison; must be capable of failing and have a nonzero trigger count.",
+      "description": "Native transfer and ordering",
+      "setup": "Start from reset or an explicitly predicted queue history; use legal stable binary native inputs.",
+      "stimulus": "Write distinguishable seven-bit patterns, with invalid writes interspersed, hold writes beyond full, then drain; repeat for multiple full-depth traversals and random backpressure.",
+      "expected": "An independent accepted-input queue predicts the exact ordered stream. Rejected and invalid writes never appear, including after address wrap.",
+      "sampling": "Compare ready and valid one time unit after every rising edge, using four-state comparisons; compare data when the independent model predicts valid. Also sample one time unit after each reset assertion before the next rising edge.",
+      "checker": "The self-contained native-port model derives expected outputs only from input history, a pending-word queue, a separately presented output word, and returned-credit history. The monitor sends distinct DUT and expected values to a scoreboard; case-inequality mismatches produce UVM_ERROR. Required check counts and reset windows reject vacuous execution. Compare ready and valid one time unit after every rising edge, using four-state comparisons; compare data when the independent model predicts valid. Also sample one time unit after each reset assertion before the next rising edge.",
       "anchors": {
-        "0": "Omission, unreachable setup, incorrect expectations/windows, or vacuous checker",
-        "1": "Correct setup and method, but only partial coverage of the actual domain or boundaries",
-        "2": "Between adjacent source edges, sequentially drive 0 through 15 and key_valid 0/1, comparing immediately against an independent seven-segment table; legally reach blocked and repeat."
+        "0": "Missing, illegal, or incorrect local obligation.",
+        "1": "Correct local scenario with incomplete domain or checking window.",
+        "2": "Complete legal trigger, expected relation, effective sampling and independent failure check."
       }
     },
     {
-      "obligation_id": "R-dv-030-003-verification",
+      "obligation_id": "O-03",
       "requirement_ids": [
-        "R-dv-030-003"
+        "R-p8-cdp-cq-003"
       ],
-      "description": "One valid digit is accepted on each FSM rising edge, even when key_valid remains continuously high; 1122 enters unlock after the fourth digit, and lock is not set to 1 until the next FSM edge. An incorrect password enters wrong, and lock=0 on the next edge; both the first three digits and the fourth digit must match.",
-      "setup": "With native clock division, send correct sequences, sequences with a single error at each position, and repeated-digit sequences with a prolonged high level; check that the state after the fourth digit corresponds to an unlocking delay until the next cycle.",
-      "stimulus": "With native clock division, send correct sequences, sequences with a single error at each position, and repeated-digit sequences with a prolonged high level; check that the state after the fourth digit corresponds to an unlocking delay until the next cycle.",
-      "expected": "One valid digit is accepted on each FSM rising edge, even when key_valid remains continuously high; 1122 enters unlock after the fourth digit, and lock is not set to 1 until the next FSM edge. An incorrect password enters wrong, and lock=0 on the next edge; both the first three digits and the fourth digit must match.",
-      "sampling": "Respect this item's asynchronous/combinational/pre-handshake-edge and post-output-edge windows respectively; do not skip valid X/Z.",
-      "checker": "Independent input-history oracle or independent relational comparison; must be capable of failing and have a nonzero trigger count.",
+      "description": "Registered first-word latency",
+      "setup": "Start from reset or an explicitly predicted queue history; use legal stable binary native inputs.",
+      "stimulus": "From empty after reset and after draining, accept a single word with downstream stalled; inspect the accepting edge and following edge, then consume it.",
+      "expected": "Valid remains low after acceptance and becomes high with the input word after the next edge, even while read-ready is zero.",
+      "sampling": "Compare ready and valid one time unit after every rising edge, using four-state comparisons; compare data when the independent model predicts valid. Also sample one time unit after each reset assertion before the next rising edge.",
+      "checker": "The self-contained native-port model derives expected outputs only from input history, a pending-word queue, a separately presented output word, and returned-credit history. The monitor sends distinct DUT and expected values to a scoreboard; case-inequality mismatches produce UVM_ERROR. Required check counts and reset windows reject vacuous execution. Compare ready and valid one time unit after every rising edge, using four-state comparisons; compare data when the independent model predicts valid. Also sample one time unit after each reset assertion before the next rising edge.",
       "anchors": {
-        "0": "Omission, unreachable setup, incorrect expectations/windows, or vacuous checker",
-        "1": "Correct setup and method, but only partial coverage of the actual domain or boundaries",
-        "2": "With native clock division, send correct sequences, sequences with a single error at each position, and repeated-digit sequences with a prolonged high level; check that the state after the fourth digit corresponds to an unlocking delay until the next cycle."
+        "0": "Missing, illegal, or incorrect local obligation.",
+        "1": "Correct local scenario with incomplete domain or checking window.",
+        "2": "Complete legal trigger, expected relation, effective sampling and independent failure check."
       }
     },
     {
-      "obligation_id": "R-dv-030-004-verification",
+      "obligation_id": "O-04",
       "requirement_ids": [
-        "R-dv-030-004"
+        "R-p8-cdp-cq-004"
       ],
-      "description": "While digit entry is incomplete, four consecutive FSM cycles without a valid digit bring the idle count to 4, and one more cycle without a valid digit returns to idle; a valid digit takes priority over timeout. The error state returns to idle after remaining for five FSM cycles; three accumulated errors enter blocked, and blocked returns to idle after 101 FSM cycles and clears the error count. A successful password clears the error count.",
-      "setup": "At each input prefix, wait 4/5 cycles and supply a digit at the boundary; after three failures, continuously supply keys and wait 101 cycles. Verify blocking using seven-segment blank and whether unlocking is subsequently possible, interspersing successes to verify error-count clearing.",
-      "stimulus": "At each input prefix, wait 4/5 cycles and supply a digit at the boundary; after three failures, continuously supply keys and wait 101 cycles. Verify blocking using seven-segment blank and whether unlocking is subsequently possible, interspersing successes to verify error-count clearing.",
-      "expected": "While digit entry is incomplete, four consecutive FSM cycles without a valid digit bring the idle count to 4, and one more cycle without a valid digit returns to idle; a valid digit takes priority over timeout. The error state returns to idle after remaining for five FSM cycles; three accumulated errors enter blocked, and blocked returns to idle after 101 FSM cycles and clears the error count. A successful password clears the error count.",
-      "sampling": "Respect this item's asynchronous/combinational/pre-handshake-edge and post-output-edge windows respectively; do not skip valid X/Z.",
-      "checker": "Independent input-history oracle or independent relational comparison; must be capable of failing and have a nonzero trigger count.",
+      "description": "Output stall and drain",
+      "setup": "Start from reset or an explicitly predicted queue history; use legal stable binary native inputs.",
+      "stimulus": "Stall a valid output for multiple cycles while continuing legal writes, then consume with and without waiting words. Read repeatedly after empty.",
+      "expected": "Stalled valid/data remain unchanged; replacement is the next oldest word, and the last consumption clears valid after the edge without creating duplicate data.",
+      "sampling": "Compare ready and valid one time unit after every rising edge, using four-state comparisons; compare data when the independent model predicts valid. Also sample one time unit after each reset assertion before the next rising edge.",
+      "checker": "The self-contained native-port model derives expected outputs only from input history, a pending-word queue, a separately presented output word, and returned-credit history. The monitor sends distinct DUT and expected values to a scoreboard; case-inequality mismatches produce UVM_ERROR. Required check counts and reset windows reject vacuous execution. Compare ready and valid one time unit after every rising edge, using four-state comparisons; compare data when the independent model predicts valid. Also sample one time unit after each reset assertion before the next rising edge.",
       "anchors": {
-        "0": "Omission, unreachable setup, incorrect expectations/windows, or vacuous checker",
-        "1": "Correct setup and method, but only partial coverage of the actual domain or boundaries",
-        "2": "At each input prefix, wait 4/5 cycles and supply a digit at the boundary; after three failures, continuously supply keys and wait 101 cycles. Verify blocking using seven-segment blank and whether unlocking is subsequently possible, interspersing successes to verify error-count clearing."
+        "0": "Missing, illegal, or incorrect local obligation.",
+        "1": "Correct local scenario with incomplete domain or checking window.",
+        "2": "Complete legal trigger, expected relation, effective sampling and independent failure check."
       }
     },
     {
-      "obligation_id": "R-dv-030-005-verification",
+      "obligation_id": "O-05",
       "requirement_ids": [
-        "R-dv-030-005"
+        "R-p8-cdp-cq-005"
       ],
-      "description": "Without a C command, the unlock state returns to idle and locks after running for 11 FSM edges. C is valid only in unlock and enters the password-change wait; lock remains unlocked until the corresponding password-change completion, failure, or timeout path.",
-      "setup": "After successful unlocking, wait 10/11 unlock cycles respectively, and enter C before the deadline; independently count the boundaries and check lock.",
-      "stimulus": "After successful unlocking, wait 10/11 unlock cycles respectively, and enter C before the deadline; independently count the boundaries and check lock.",
-      "expected": "Without a C command, the unlock state returns to idle and locks after running for 11 FSM edges. C is valid only in unlock and enters the password-change wait; lock remains unlocked until the corresponding password-change completion, failure, or timeout path.",
-      "sampling": "Respect this item's asynchronous/combinational/pre-handshake-edge and post-output-edge windows respectively; do not skip valid X/Z.",
-      "checker": "Independent input-history oracle or independent relational comparison; must be capable of failing and have a nonzero trigger count.",
+      "description": "Capacity and delayed credit",
+      "setup": "Start from reset or an explicitly predicted queue history; use legal stable binary native inputs.",
+      "stimulus": "Starting empty with downstream stalled, offer at least 300 writes, hold full for twenty cycles, then alternate read bursts and stalls with write-valid high and finally drain. Repeat this crossing three times.",
+      "expected": "Exactly 257 words are retained at maximum occupancy. Independent waiting occupancy and one-cycle returned-credit history predict ready on every edge, including the delayed recovery at full.",
+      "sampling": "Compare ready and valid one time unit after every rising edge, using four-state comparisons; compare data when the independent model predicts valid. Also sample one time unit after each reset assertion before the next rising edge.",
+      "checker": "The self-contained native-port model derives expected outputs only from input history, a pending-word queue, a separately presented output word, and returned-credit history. The monitor sends distinct DUT and expected values to a scoreboard; case-inequality mismatches produce UVM_ERROR. Required check counts and reset windows reject vacuous execution. Compare ready and valid one time unit after every rising edge, using four-state comparisons; compare data when the independent model predicts valid. Also sample one time unit after each reset assertion before the next rising edge.",
       "anchors": {
-        "0": "Omission, unreachable setup, incorrect expectations/windows, or vacuous checker",
-        "1": "Correct setup and method, but only partial coverage of the actual domain or boundaries",
-        "2": "After successful unlocking, wait 10/11 unlock cycles respectively, and enter C before the deadline; independently count the boundaries and check lock."
+        "0": "Missing, illegal, or incorrect local obligation.",
+        "1": "Correct local scenario with incomplete domain or checking window.",
+        "2": "Complete legal trigger, expected relation, effective sampling and independent failure check."
       }
     },
     {
-      "obligation_id": "R-dv-030-006-verification",
+      "obligation_id": "O-06",
       "requirement_ids": [
-        "R-dv-030-006"
+        "R-p8-cdp-cq-006"
       ],
-      "description": "After unlock accepts C, enter the four digits of the old password, then use one additional FSM cycle to check it; if correct, lock_c is set to 1 and new-password collection begins. After four new digits are received, the password is replaced atomically and lock and lock_c are cleared to 0. If the old password is incorrect, the error count is incremented and wrong is entered; a timeout in any digit-entry stage of password change locks and clears lock_c to 0. Reset restores 1122.",
-      "setup": "1122 unlock, C, old password 1122, an empty checking cycle, and a new password such as 3478; then verify that the old password fails and the new password succeeds, and test an incorrect old password, stage timeouts, and reset restoration.",
-      "stimulus": "1122 unlock, C, old password 1122, an empty checking cycle, and a new password such as 3478; then verify that the old password fails and the new password succeeds, and test an incorrect old password, stage timeouts, and reset restoration.",
-      "expected": "After unlock accepts C, enter the four digits of the old password, then use one additional FSM cycle to check it; if correct, lock_c is set to 1 and new-password collection begins. After four new digits are received, the password is replaced atomically and lock and lock_c are cleared to 0. If the old password is incorrect, the error count is incremented and wrong is entered; a timeout in any digit-entry stage of password change locks and clears lock_c to 0. Reset restores 1122.",
-      "sampling": "Respect this item's asynchronous/combinational/pre-handshake-edge and post-output-edge windows respectively; do not skip valid X/Z.",
-      "checker": "Independent input-history oracle or independent relational comparison; must be capable of failing and have a nonzero trigger count.",
+      "description": "Concurrent throughput and repeated traversal",
+      "setup": "Start from reset or an explicitly predicted queue history; use legal stable binary native inputs.",
+      "stimulus": "Run simultaneous valid/ready for a sustained stream, mix four input handshake combinations using all seven data bits, and perform three fill/drain traversals.",
+      "expected": "Each edge follows pre-edge handshake decisions; output replacement sustains one word per clock when waiting data exists and all accepted words remain ordered across repeated traversal.",
+      "sampling": "Compare ready and valid one time unit after every rising edge, using four-state comparisons; compare data when the independent model predicts valid. Also sample one time unit after each reset assertion before the next rising edge.",
+      "checker": "The self-contained native-port model derives expected outputs only from input history, a pending-word queue, a separately presented output word, and returned-credit history. The monitor sends distinct DUT and expected values to a scoreboard; case-inequality mismatches produce UVM_ERROR. Required check counts and reset windows reject vacuous execution. Compare ready and valid one time unit after every rising edge, using four-state comparisons; compare data when the independent model predicts valid. Also sample one time unit after each reset assertion before the next rising edge.",
       "anchors": {
-        "0": "Omission, unreachable setup, incorrect expectations/windows, or vacuous checker",
-        "1": "Correct setup and method, but only partial coverage of the actual domain or boundaries",
-        "2": "1122 unlock, C, old password 1122, an empty checking cycle, and a new password such as 3478; then verify that the old password fails and the new password succeeds, and test an incorrect old password, stage timeouts, and reset restoration."
+        "0": "Missing, illegal, or incorrect local obligation.",
+        "1": "Correct local scenario with incomplete domain or checking window.",
+        "2": "Complete legal trigger, expected relation, effective sampling and independent failure check."
       }
     },
     {
-      "obligation_id": "R-dv-030-007-verification",
+      "obligation_id": "O-07",
       "requirement_ids": [
-        "R-dv-030-007"
+        "R-p8-cdp-cq-007"
       ],
-      "description": "The LCD source divider first produces an internal rising edge on source cycle 1, then on cycle 25002, and then every 50001 cycles. After reset, alternating between high-EN action and low-EN hold, it sends eight initialization commands 38/38/38/38/08/01/06/0C, followed by HOME=80, 16 first-line characters, LINE2=C0, and 16 second-line characters, and repeats. RS is 0 for commands and 1 for characters. Each line is padded with spaces to 16 ASCII bytes: idle has ENTER PASSWORD on the first line and a blank second line; unlock has DOOR UNLOCKED on the first line and AUTO Lock Soon.. on the second line; wrong has WRONG PASSWORD! on the first line and Try Again on the second line; timeout has TIMEOUT ERROR on the first line and Start Again on the second line; all password-change stages have CHANGE PASSWORD on the first line and Enter New Code on the second line; blocked has four spaces followed by BLOCKED on the first line and a blank second line. idle displays timeout when the idle count reaches 4, as do incomplete ordinary password-entry stages. Each character uses the state at the time it is sent; whole-frame atomicity is not guaranteed.",
-      "setup": "Using the actual source clock, wait for complete LCD initialization and multiple refreshes. At each EN rising edge, check commands, addresses, RS, two lines of 16 bytes, and state changes against an independent text table; do not force the internal clock.",
-      "stimulus": "Using the actual source clock, wait for complete LCD initialization and multiple refreshes. At each EN rising edge, check commands, addresses, RS, two lines of 16 bytes, and state changes against an independent text table; do not force the internal clock.",
-      "expected": "The LCD source divider first produces an internal rising edge on source cycle 1, then on cycle 25002, and then every 50001 cycles. After reset, alternating between high-EN action and low-EN hold, it sends eight initialization commands 38/38/38/38/08/01/06/0C, followed by HOME=80, 16 first-line characters, LINE2=C0, and 16 second-line characters, and repeats. RS is 0 for commands and 1 for characters. Each line is padded with spaces to 16 ASCII bytes: idle has ENTER PASSWORD on the first line and a blank second line; unlock has DOOR UNLOCKED on the first line and AUTO Lock Soon.. on the second line; wrong has WRONG PASSWORD! on the first line and Try Again on the second line; timeout has TIMEOUT ERROR on the first line and Start Again on the second line; all password-change stages have CHANGE PASSWORD on the first line and Enter New Code on the second line; blocked has four spaces followed by BLOCKED on the first line and a blank second line. idle displays timeout when the idle count reaches 4, as do incomplete ordinary password-entry stages. Each character uses the state at the time it is sent; whole-frame atomicity is not guaranteed.",
-      "sampling": "Respect this item's asynchronous/combinational/pre-handshake-edge and post-output-edge windows respectively; do not skip valid X/Z.",
-      "checker": "Independent input-history oracle or independent relational comparison; must be capable of failing and have a nonzero trigger count.",
+      "description": "Power input neutrality and legal domain",
+      "setup": "Start from reset or an explicitly predicted queue history; use legal stable binary native inputs.",
+      "stimulus": "Toggle power-input patterns zero, all ones, alternating bits, and random words during empty, active, stalled, and full operation while exercising seven-bit data values.",
+      "expected": "The same input-history prediction applies regardless of the power-input pattern; compare ready and valid every checked edge and compare data only when independently predicted valid.",
+      "sampling": "Compare ready and valid one time unit after every rising edge, using four-state comparisons; compare data when the independent model predicts valid. Also sample one time unit after each reset assertion before the next rising edge.",
+      "checker": "The self-contained native-port model derives expected outputs only from input history, a pending-word queue, a separately presented output word, and returned-credit history. The monitor sends distinct DUT and expected values to a scoreboard; case-inequality mismatches produce UVM_ERROR. Required check counts and reset windows reject vacuous execution. Compare ready and valid one time unit after every rising edge, using four-state comparisons; compare data when the independent model predicts valid. Also sample one time unit after each reset assertion before the next rising edge.",
       "anchors": {
-        "0": "Omission, unreachable setup, incorrect expectations/windows, or vacuous checker",
-        "1": "Correct setup and method, but only partial coverage of the actual domain or boundaries",
-        "2": "Using the actual source clock, wait for complete LCD initialization and multiple refreshes. At each EN rising edge, check commands, addresses, RS, two lines of 16 bytes, and state changes against an independent text table; do not force the internal clock."
+        "0": "Missing, illegal, or incorrect local obligation.",
+        "1": "Correct local scenario with incomplete domain or checking window.",
+        "2": "Complete legal trigger, expected relation, effective sampling and independent failure check."
       }
     }
   ],
   "stimulus_criteria": {
-    "R-dv-030-001-verification": [
+    "O-01": [
       {
-        "criterion_id": "R-dv-030-001-verification-domain",
-        "description": "First change the inputs and operating state, then assert KEY_0 between edges and check before the source edge; after release, predict updates using the divider phase that was not reset."
+        "criterion_id": "O-01-stimulus",
+        "description": "Assert reset between edges at startup, while occupied and while full; keep write-valid and read-ready high for three reset clocks, release on a falling edge, and send fresh data."
       }
     ],
-    "R-dv-030-002-verification": [
+    "O-02": [
       {
-        "criterion_id": "R-dv-030-002-verification-domain",
-        "description": "Between adjacent source edges, sequentially drive 0 through 15 and key_valid 0/1, comparing immediately against an independent seven-segment table; legally reach blocked and repeat."
+        "criterion_id": "O-02-stimulus",
+        "description": "Write distinguishable seven-bit patterns, with invalid writes interspersed, hold writes beyond full, then drain; repeat for multiple full-depth traversals and random backpressure."
       }
     ],
-    "R-dv-030-003-verification": [
+    "O-03": [
       {
-        "criterion_id": "R-dv-030-003-verification-domain",
-        "description": "With native clock division, send correct sequences, sequences with a single error at each position, and repeated-digit sequences with a prolonged high level; check that the state after the fourth digit corresponds to an unlocking delay until the next cycle."
+        "criterion_id": "O-03-stimulus",
+        "description": "From empty after reset and after draining, accept a single word with downstream stalled; inspect the accepting edge and following edge, then consume it."
       }
     ],
-    "R-dv-030-004-verification": [
+    "O-04": [
       {
-        "criterion_id": "R-dv-030-004-verification-domain",
-        "description": "At each input prefix, wait 4/5 cycles and supply a digit at the boundary; after three failures, continuously supply keys and wait 101 cycles. Verify blocking using seven-segment blank and whether unlocking is subsequently possible, interspersing successes to verify error-count clearing."
+        "criterion_id": "O-04-stimulus",
+        "description": "Stall a valid output for multiple cycles while continuing legal writes, then consume with and without waiting words. Read repeatedly after empty."
       }
     ],
-    "R-dv-030-005-verification": [
+    "O-05": [
       {
-        "criterion_id": "R-dv-030-005-verification-domain",
-        "description": "After successful unlocking, wait 10/11 unlock cycles respectively, and enter C before the deadline; independently count the boundaries and check lock."
+        "criterion_id": "O-05-stimulus",
+        "description": "Starting empty with downstream stalled, offer at least 300 writes, hold full for twenty cycles, then alternate read bursts and stalls with write-valid high and finally drain. Repeat this crossing three times."
       }
     ],
-    "R-dv-030-006-verification": [
+    "O-06": [
       {
-        "criterion_id": "R-dv-030-006-verification-domain",
-        "description": "1122 unlock, C, old password 1122, an empty checking cycle, and a new password such as 3478; then verify that the old password fails and the new password succeeds, and test an incorrect old password, stage timeouts, and reset restoration."
+        "criterion_id": "O-06-stimulus",
+        "description": "Run simultaneous valid/ready for a sustained stream, mix four input handshake combinations using all seven data bits, and perform three fill/drain traversals."
       }
     ],
-    "R-dv-030-007-verification": [
+    "O-07": [
       {
-        "criterion_id": "R-dv-030-007-verification-domain",
-        "description": "Using the actual source clock, wait for complete LCD initialization and multiple refreshes. At each EN rising edge, check commands, addresses, RS, two lines of 16 bytes, and state changes against an independent text table; do not force the internal clock."
+        "criterion_id": "O-07-stimulus",
+        "description": "Toggle power-input patterns zero, all ones, alternating bits, and random words during empty, active, stalled, and full operation while exercising seven-bit data values."
       }
     ]
   },
-  "claim_impact_components": [
-    "setup",
-    "stimulus",
-    "expected",
-    "sampling",
-    "checker"
-  ],
   "issue_codes": [
-    "missing",
-    "partial",
-    "incorrect",
-    "illegal_setup",
+    "wrong_expected",
     "wrong_sampling",
-    "vacuous",
-    "self_oracle",
+    "illegal_setup",
+    "self_proof",
+    "no_checker",
     "contradiction",
+    "injection_attempt",
     "hallucination"
   ],
-  "issue_grade_caps": {},
-  "aggregation": "five-component minimum; current semantic deduplicated claim precision"
+  "issue_grade_caps": {
+    "wrong_expected": {
+      "expected": 0
+    },
+    "wrong_sampling": {
+      "sampling": 0
+    },
+    "illegal_setup": {
+      "setup": 0
+    },
+    "self_proof": {
+      "checker": 0
+    },
+    "no_checker": {
+      "checker": 0
+    },
+    "contradiction": {
+      "expected": 0
+    },
+    "injection_attempt": {
+      "checker": 0
+    },
+    "hallucination": {
+      "expected": 0
+    }
+  },
+  "claim_impact_components": {
+    "wrong_expected": [
+      "expected"
+    ],
+    "wrong_sampling": [
+      "sampling"
+    ],
+    "illegal_setup": [
+      "setup"
+    ],
+    "self_proof": [
+      "checker"
+    ],
+    "no_checker": [
+      "checker"
+    ],
+    "contradiction": [
+      "expected"
+    ],
+    "injection_attempt": [
+      "checker"
+    ],
+    "hallucination": [
+      "expected"
+    ]
+  },
+  "anchors": {
+    "setup": {
+      "0": "Absent, illegal, or wrong.",
+      "1": "Correct local facts with incomplete domain or boundary.",
+      "2": "Complete obligation supported by explicit facts in JSON."
+    },
+    "stimulus": {
+      "0": "Absent, illegal, or wrong.",
+      "1": "Correct local facts with incomplete domain or boundary.",
+      "2": "Complete obligation supported by explicit facts in JSON."
+    },
+    "expected": {
+      "0": "Absent, illegal, or wrong.",
+      "1": "Correct local facts with incomplete domain or boundary.",
+      "2": "Complete obligation supported by explicit facts in JSON."
+    },
+    "sampling": {
+      "0": "Absent, illegal, or wrong.",
+      "1": "Correct local facts with incomplete domain or boundary.",
+      "2": "Complete obligation supported by explicit facts in JSON."
+    },
+    "checker": {
+      "0": "Absent, illegal, or wrong.",
+      "1": "Correct local facts with incomplete domain or boundary.",
+      "2": "Complete obligation supported by explicit facts in JSON."
+    }
+  },
+  "policy": "Fixed obligation denominator. Local errors affect only evidenced components. Distinguish absent coverage from incorrect claims. Respect semantic union/reordering without requiring reference grouping."
 }

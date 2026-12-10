@@ -1,341 +1,140 @@
 {
   "ports": [
     {
-      "name": "auto_in_a_bits_address",
-      "direction": "In",
-      "width": 13,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 12,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "auto_in_a_bits_corrupt",
+      "name": "HCLK",
       "direction": "In",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "auto_in_a_bits_data",
-      "direction": "In",
-      "width": 64,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 63,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "auto_in_a_bits_mask",
-      "direction": "In",
-      "width": 8,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 7,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "auto_in_a_bits_opcode",
-      "direction": "In",
-      "width": 3,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 2,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "auto_in_a_bits_param",
-      "direction": "In",
-      "width": 3,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 2,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "auto_in_a_bits_size",
-      "direction": "In",
-      "width": 3,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 2,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "auto_in_a_bits_source",
-      "direction": "In",
-      "width": 6,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 5,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "auto_in_a_ready",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "auto_in_a_valid",
+      "name": "HRESETn",
       "direction": "In",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "auto_in_d_bits_data",
-      "direction": "Out",
-      "width": 64,
+      "name": "PADDR",
+      "direction": "In",
+      "width": 12,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 63,
+          "left": 11,
           "right": 0
         }
       ]
     },
     {
-      "name": "auto_in_d_bits_opcode",
-      "direction": "Out",
-      "width": 3,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 2,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "auto_in_d_bits_size",
-      "direction": "Out",
-      "width": 3,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 2,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "auto_in_d_bits_source",
-      "direction": "Out",
-      "width": 6,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 5,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "auto_in_d_ready",
+      "name": "PENABLE",
       "direction": "In",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "auto_in_d_valid",
+      "name": "PRDATA",
+      "direction": "Out",
+      "width": 32,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 31,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "name": "PREADY",
       "direction": "Out",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "auto_out_a_bits_address",
-      "direction": "Out",
-      "width": 13,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 12,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "auto_out_a_bits_corrupt",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "auto_out_a_bits_data",
-      "direction": "Out",
-      "width": 64,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 63,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "auto_out_a_bits_mask",
-      "direction": "Out",
-      "width": 8,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 7,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "auto_out_a_bits_opcode",
-      "direction": "Out",
-      "width": 3,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 2,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "auto_out_a_bits_param",
-      "direction": "Out",
-      "width": 3,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 2,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "auto_out_a_bits_size",
-      "direction": "Out",
-      "width": 2,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 1,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "auto_out_a_bits_source",
-      "direction": "Out",
-      "width": 10,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 9,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "auto_out_a_ready",
+      "name": "PSEL",
       "direction": "In",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "auto_out_a_valid",
+      "name": "PSLVERR",
       "direction": "Out",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "auto_out_d_bits_data",
+      "name": "PWDATA",
       "direction": "In",
-      "width": 64,
+      "width": 32,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 63,
+          "left": 31,
           "right": 0
         }
       ]
     },
     {
-      "name": "auto_out_d_bits_opcode",
+      "name": "PWRITE",
       "direction": "In",
-      "width": 3,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 2,
-          "right": 0
-        }
-      ]
+      "width": 1,
+      "dimensions": []
     },
     {
-      "name": "auto_out_d_bits_size",
-      "direction": "In",
-      "width": 2,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 1,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "auto_out_d_bits_source",
-      "direction": "In",
-      "width": 10,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 9,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "auto_out_d_ready",
+      "name": "busy_o",
       "direction": "Out",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "auto_out_d_valid",
+      "name": "dft_cg_enable_i",
       "direction": "In",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "clock",
+      "name": "event_hi_i",
       "direction": "In",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "reset",
+      "name": "event_lo_i",
       "direction": "In",
       "width": 1,
       "dimensions": []
+    },
+    {
+      "name": "irq_hi_o",
+      "direction": "Out",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "irq_lo_o",
+      "direction": "Out",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "ref_clk_i",
+      "direction": "In",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "timer_val_lo_o",
+      "direction": "Out",
+      "width": 32,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 31,
+          "right": 0
+        }
+      ]
     }
   ],
-  "parameters": {}
+  "parameters": {
+    "APB_ADDR_WIDTH": "12"
+  },
+  "parser": "Native declarations and backfilled package manually audited; pyslang sorted port/string parameter contract"
 }

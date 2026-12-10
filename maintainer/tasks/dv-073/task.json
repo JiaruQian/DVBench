@@ -1,35 +1,23 @@
 {
-  "task_id": "dv-073",
-  "replay_adapter_id": "dv-073-sha3-mmio",
-  "dut_top": "sha3_mmio",
+  "task_id": "dv-072",
+  "replay_adapter_id": "dv-072-des",
+  "dut_top": "DES_core",
   "rtl_root": "rtl",
   "rtl_files": [
-    "TOp_module.v",
-    "chi.v",
-    "input_register.v",
-    "iota.v",
-    "keccak_f.v",
-    "keccak_round.v",
-    "padder_unit.v",
-    "pi.v",
-    "rho.v",
-    "sha3_mmio.v",
-    "state_formation.v",
-    "theta.v"
+    "DES_Counter.v",
+    "DES_DecipherAndKey_Controller.v",
+    "DES_Encipher_Controller.v",
+    "DES_core.v",
+    "E_Permutation.v",
+    "IP.v",
+    "Inverse_IP.v",
+    "PC1.v",
+    "PC2.v",
+    "P_Permutation.v",
+    "S_Box.v"
   ],
   "rtl_compile_files": [
-    "TOp_module.v",
-    "chi.v",
-    "input_register.v",
-    "iota.v",
-    "keccak_f.v",
-    "keccak_round.v",
-    "padder_unit.v",
-    "pi.v",
-    "rho.v",
-    "sha3_mmio.v",
-    "state_formation.v",
-    "theta.v"
+    "DES_core.v"
   ],
   "mutant_root": "mutants/{variant}",
   "mutants": [
@@ -49,61 +37,67 @@
   "model_interface": {
     "ports": [
       {
-        "name": "addr",
-        "direction": "In",
-        "width": 32,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 31,
-            "right": 0
-          }
-        ]
-      },
-      {
         "name": "clk",
         "direction": "In",
         "width": 1,
         "dimensions": []
       },
       {
-        "name": "rd",
+        "name": "des_data",
+        "direction": "In",
+        "width": 64,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 63,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "des_decipher_en",
         "direction": "In",
         "width": 1,
         "dimensions": []
       },
       {
-        "name": "rdata",
+        "name": "des_encipher_en",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "des_key_in",
+        "direction": "In",
+        "width": 64,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 63,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "desc_ready",
         "direction": "Out",
-        "width": 32,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 31,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "rst",
-        "direction": "In",
         "width": 1,
         "dimensions": []
       },
       {
-        "name": "wdata",
-        "direction": "In",
-        "width": 32,
+        "name": "desc_result",
+        "direction": "Out",
+        "width": 64,
         "dimensions": [
           {
             "kind": "packed",
-            "left": 31,
+            "left": 63,
             "right": 0
           }
         ]
       },
       {
-        "name": "we",
+        "name": "rst_n",
         "direction": "In",
         "width": 1,
         "dimensions": []
@@ -115,18 +109,7 @@
   "model_contract_policy": "native-module-v1",
   "reference_submission": "solution/reference",
   "rtl_sources": [
-    "TOp_module.v",
-    "chi.v",
-    "input_register.v",
-    "iota.v",
-    "keccak_f.v",
-    "keccak_round.v",
-    "padder_unit.v",
-    "pi.v",
-    "rho.v",
-    "sha3_mmio.v",
-    "state_formation.v",
-    "theta.v"
+    "DES_core.v"
   ],
   "seeds": [
     1,

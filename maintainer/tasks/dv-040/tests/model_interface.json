@@ -1,162 +1,251 @@
 {
   "ports": [
     {
-      "name": "cacc2glb_done_intr_pd",
+      "name": "clk",
       "direction": "In",
-      "width": 2,
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "ctrl_alu_fn_i",
+      "direction": "In",
+      "width": 6,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 1,
+          "left": 5,
           "right": 0
         }
       ]
     },
     {
-      "name": "cdma_dat2glb_done_intr_pd",
+      "name": "ctrl_reg_idxw_i",
       "direction": "In",
-      "width": 2,
+      "width": 8,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 1,
+          "left": 7,
           "right": 0
         }
       ]
     },
     {
-      "name": "cdma_wt2glb_done_intr_pd",
+      "name": "ctrl_reverse_i",
       "direction": "In",
-      "width": 2,
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "ctrl_wid_i",
+      "direction": "In",
+      "width": 3,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 1,
+          "left": 2,
           "right": 0
         }
       ]
     },
     {
-      "name": "cdp2glb_done_intr_pd",
+      "name": "ctrl_wvd_i",
       "direction": "In",
-      "width": 2,
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "ctrl_wxd_i",
+      "direction": "In",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "in1_i",
+      "direction": "In",
+      "width": 128,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 1,
+          "left": 127,
           "right": 0
         }
       ]
     },
     {
-      "name": "core_intr",
+      "name": "in2_i",
+      "direction": "In",
+      "width": 128,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 127,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "name": "in3_i",
+      "direction": "In",
+      "width": 128,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 127,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "name": "in_ready_o",
       "direction": "Out",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "csb2glb_req_pd",
+      "name": "in_valid_i",
       "direction": "In",
-      "width": 63,
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "mask_i",
+      "direction": "In",
+      "width": 4,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 62,
+          "left": 3,
           "right": 0
         }
       ]
     },
     {
-      "name": "csb2glb_req_prdy",
+      "name": "outv_ready_i",
+      "direction": "In",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "outv_reg_idxw_o",
+      "direction": "Out",
+      "width": 8,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 7,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "name": "outv_valid_o",
       "direction": "Out",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "csb2glb_req_pvld",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "direct_reset_",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "glb2csb_resp_pd",
+      "name": "outv_warp_id_o",
       "direction": "Out",
-      "width": 34,
+      "width": 3,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 33,
+          "left": 2,
           "right": 0
         }
       ]
     },
     {
-      "name": "glb2csb_resp_valid",
+      "name": "outv_wb_wxd_rd_o",
+      "direction": "Out",
+      "width": 128,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 127,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "name": "outv_wvd_mask_o",
+      "direction": "Out",
+      "width": 4,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 3,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "name": "outv_wvd_o",
       "direction": "Out",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "nvdla_core_clk",
+      "name": "outx_ready_i",
       "direction": "In",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "nvdla_core_rstn",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "nvdla_falcon_clk",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "nvdla_falcon_rstn",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "pdp2glb_done_intr_pd",
-      "direction": "In",
-      "width": 2,
+      "name": "outx_reg_idwx_o",
+      "direction": "Out",
+      "width": 8,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 1,
+          "left": 7,
           "right": 0
         }
       ]
     },
     {
-      "name": "sdp2glb_done_intr_pd",
-      "direction": "In",
-      "width": 2,
+      "name": "outx_valid_o",
+      "direction": "Out",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "outx_warp_id_o",
+      "direction": "Out",
+      "width": 3,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 1,
+          "left": 2,
           "right": 0
         }
       ]
     },
     {
-      "name": "test_mode",
+      "name": "outx_wb_wxd_rd_o",
+      "direction": "Out",
+      "width": 32,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 31,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "name": "outx_wxd_o",
+      "direction": "Out",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "rst_n",
       "direction": "In",
       "width": 1,
       "dimensions": []
     }
   ],
-  "parameters": {},
-  "parser": "manual native declaration audit; sorted for native-module-v1 preflight"
+  "parameters": {}
 }

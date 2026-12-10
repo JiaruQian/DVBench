@@ -1,145 +1,27 @@
-# testplan
+### T-001
 
-## T1
+{"test_id": "T-001", "feature_ids": ["F-001"], "requirement_ids": ["R-dv-030-001"], "stimulus": "First change the inputs and operating state, then assert KEY_0 between edges and check before the source edge; after release, predict updates using the divider phase that was not reset.", "expected": "Low KEY_0 asynchronously locks and restores password 1122, with lock=0, lock_c=0, and HEX0 all ones; LCD_ON and LCD_BLON are always 1, and LCD_RW is always 0. LCD reset outputs are RS=0, EN=0, DATA=0x38. After KEY_0 is released, the original divider phase is retained.", "checker": "Predict independently only from inputs and their legal history, and compare public outputs using four-state inequality in each valid window in expected; report UVM_ERROR on a mismatch. The actual observation/comparison count for each item must be nonzero; finish after transactions have drained. Do not generate expected values from actual DUT outputs.", "implementation_id": "V-001", "source": "native_pkg.sv:native_sequence.body;native_pkg.sv:native_scoreboard.write;model/model.sv:dvbench_model"}
 
-test_id: T1
+### T-002
 
-feature_ids: ["F1"]
+{"test_id": "T-002", "feature_ids": ["F-002"], "requirement_ids": ["R-dv-030-002"], "stimulus": "Between adjacent source edges, sequentially drive 0 through 15 and key_valid 0/1, comparing immediately against an independent seven-segment table; legally reach blocked and repeat.", "expected": "After reset is released, when key_valid=1 and not in blocked, HEX0 combinationally displays the current keypad_input: 0 through 9 use standard active-low seven-segment patterns, and 10 displays C (1000110); other values and key_valid=0 display all ones; during blocked, it is all ones. There is no need to wait for an FSM cycle.", "checker": "Predict independently only from inputs and their legal history, and compare public outputs using four-state inequality in each valid window in expected; report UVM_ERROR on a mismatch. The actual observation/comparison count for each item must be nonzero; finish after transactions have drained. Do not generate expected values from actual DUT outputs.", "implementation_id": "V-002", "source": "native_pkg.sv:native_sequence.body;native_pkg.sv:native_scoreboard.write;model/model.sv:dvbench_model"}
 
-requirement_ids: ["R-dv-024-001"]
+### T-003
 
-stimulus: Initialize all native inputs, generate a 10 ns clock and synchronous reset, then initialize both payload slots before judging invalid payload numerically. Drive at falling edges; enforce the complete legal TileLink domain, source uniqueness, multibeat headers and stalled-payload retention. A downstream port agent returns matching acknowledgment source/size/opcode only for accepted outgoing requests and provides independently generated response data. Exercise all legal opcodes, source groups, sizes 0..6 and byte lanes; include multibeat reads/writes and both-direction concurrent handshakes.
+{"test_id": "T-003", "feature_ids": ["F-003"], "requirement_ids": ["R-dv-030-003"], "stimulus": "With native clock division, send correct sequences, sequences with a single error at each position, and repeated-digit sequences with a prolonged high level; check that the state after the fourth digit corresponds to an unlocking delay until the next cycle.", "expected": "One valid digit is accepted on each FSM rising edge, even when key_valid remains continuously high; 1122 enters unlock after the fourth digit, and lock is not set to 1 until the next FSM edge. An incorrect password enters wrong, and lock=0 on the next edge; both the first three digits and the fourth digit must match.", "checker": "Predict independently only from inputs and their legal history, and compare public outputs using four-state inequality in each valid window in expected; report UVM_ERROR on a mismatch. The actual observation/comparison count for each item must be nonzero; finish after transactions have drained. Do not generate expected values from actual DUT outputs.", "implementation_id": "V-003", "source": "native_pkg.sv:native_sequence.body;native_pkg.sv:native_scoreboard.write;model/model.sv:dvbench_model"}
 
-expected: The complete native TLBuffer contains independent depth-two FIFOs for A requests from auto_in to auto_out and D responses from auto_out to auto_in, plus the original observational TileLink monitor. It has one clock and synchronous active-high reset, no top parameters, no combinational flow-through and no full-queue replacement path. Functional transformations operate per accepted beat, including multibeat messages. Legal active A messages use opcode 0/1/4 (PutFull/PutPartial/Get), param zero, source in {0..9,16,32..47}, size 0..6, address[12]=1 and address aligned to 2^size. Sizes above three span multiple 64-bit beats for writes and read responses. Get and PutFull use the exact addressed lane mask; PutPartial uses a subset, possibly zero. Get corrupt is zero; write corrupt is passed through. Match D source, size and acknowledgment opcode to the outstanding A transaction, preserve multibeat metadata, keep stalled payload stable and reuse sources only after completion. Native monitor assertions remain enabled.
+### T-004
 
-checker: Drive inputs at falling clock edges and sample all native actual and independent model outputs after 2 ns. Model state updates only at rising edges. Compare with four-state !==, require 4096 observations and fail on every mismatch or empty run. Numerical uninitialized payload is not assigned an invented value; preserve four-state unknowns until an accepted capture initializes it.
+{"test_id": "T-004", "feature_ids": ["F-004"], "requirement_ids": ["R-dv-030-004"], "stimulus": "At each input prefix, wait 4/5 cycles and supply a digit at the boundary; after three failures, continuously supply keys and wait 101 cycles. Verify blocking using seven-segment blank and whether unlocking is subsequently possible, interspersing successes to verify error-count clearing.", "expected": "While digit entry is incomplete, four consecutive FSM cycles without a valid digit bring the idle count to 4, and one more cycle without a valid digit returns to idle; a valid digit takes priority over timeout. The error state returns to idle after remaining for five FSM cycles; three accumulated errors enter blocked, and blocked returns to idle after 101 FSM cycles and clears the error count. A successful password clears the error count.", "checker": "Predict independently only from inputs and their legal history, and compare public outputs using four-state inequality in each valid window in expected; report UVM_ERROR on a mismatch. The actual observation/comparison count for each item must be nonzero; finish after transactions have drained. Do not generate expected values from actual DUT outputs.", "implementation_id": "V-004", "source": "native_pkg.sv:native_sequence.body;native_pkg.sv:native_scoreboard.write;model/model.sv:dvbench_model"}
 
-implementation_id: aluexe_if.prepare+aluexe_sequence+aluexe_scoreboard
+### T-005
 
-source: tb/aluexe_if.sv;tb/aluexe_pkg.sv;model/model.sv
+{"test_id": "T-005", "feature_ids": ["F-005"], "requirement_ids": ["R-dv-030-005"], "stimulus": "After successful unlocking, wait 10/11 unlock cycles respectively, and enter C before the deadline; independently count the boundaries and check lock.", "expected": "Without a C command, the unlock state returns to idle and locks after running for 11 FSM edges. C is valid only in unlock and enters the password-change wait; lock remains unlocked until the corresponding password-change completion, failure, or timeout path.", "checker": "Predict independently only from inputs and their legal history, and compare public outputs using four-state inequality in each valid window in expected; report UVM_ERROR on a mismatch. The actual observation/comparison count for each item must be nonzero; finish after transactions have drained. Do not generate expected values from actual DUT outputs.", "implementation_id": "V-005", "source": "native_pkg.sv:native_sequence.body;native_pkg.sv:native_scoreboard.write;model/model.sv:dvbench_model"}
 
-## T2
+### T-006
 
-test_id: T2
+{"test_id": "T-006", "feature_ids": ["F-006"], "requirement_ids": ["R-dv-030-006"], "stimulus": "1122 unlock, C, old password 1122, an empty checking cycle, and a new password such as 3478; then verify that the old password fails and the new password succeeds, and test an incorrect old password, stage timeouts, and reset restoration.", "expected": "After unlock accepts C, enter the four digits of the old password, then use one additional FSM cycle to check it; if correct, lock_c is set to 1 and new-password collection begins. After four new digits are received, the password is replaced atomically and lock and lock_c are cleared to 0. If the old password is incorrect, the error count is incremented and wrong is entered; a timeout in any digit-entry stage of password change locks and clears lock_c to 0. Reset restores 1122.", "checker": "Predict independently only from inputs and their legal history, and compare public outputs using four-state inequality in each valid window in expected; report UVM_ERROR on a mismatch. The actual observation/comparison count for each item must be nonzero; finish after transactions have drained. Do not generate expected values from actual DUT outputs.", "implementation_id": "V-006", "source": "native_pkg.sv:native_sequence.body;native_pkg.sv:native_scoreboard.write;model/model.sv:dvbench_model"}
 
-feature_ids: ["F2"]
+### T-007
 
-requirement_ids: ["R-dv-024-002"]
-
-stimulus: Initialize all native inputs, generate a 10 ns clock and synchronous reset, then initialize both payload slots before judging invalid payload numerically. Drive at falling edges; enforce the complete legal TileLink domain, source uniqueness, multibeat headers and stalled-payload retention. A downstream port agent returns matching acknowledgment source/size/opcode only for accepted outgoing requests and provides independently generated response data. Reset empty, partly occupied and full FIFOs, overlap input valid with reset and check reset-edge slot capture versus pointer/occupancy reset, without assuming zero payload.
-
-expected: At each rising edge with reset high both FIFO occupancies and read/write positions become empty at slot zero. Payload storage is not reset or cleared. Outputs are not directly gated by the reset level before that edge. Reset discards pending beats. Separately, a pre-edge nonfull FIFO can still write incoming valid payload into its pre-edge write slot on a reset edge, while its occupancy and positions are reset; a pre-edge full FIFO cannot capture on that edge. Before slot initialization numerical payload is unspecified.
-
-checker: Drive inputs at falling clock edges and sample all native actual and independent model outputs after 2 ns. Model state updates only at rising edges. Compare with four-state !==, require 4096 observations and fail on every mismatch or empty run. Numerical uninitialized payload is not assigned an invented value; preserve four-state unknowns until an accepted capture initializes it.
-
-implementation_id: aluexe_if.prepare+aluexe_sequence+aluexe_scoreboard
-
-source: tb/aluexe_if.sv;tb/aluexe_pkg.sv;model/model.sv
-
-## T3
-
-test_id: T3
-
-feature_ids: ["F3"]
-
-requirement_ids: ["R-dv-024-003"]
-
-stimulus: Initialize all native inputs, generate a 10 ns clock and synchronous reset, then initialize both payload slots before judging invalid payload numerically. Drive at falling edges; enforce the complete legal TileLink domain, source uniqueness, multibeat headers and stalled-payload retention. A downstream port agent returns matching acknowledgment source/size/opcode only for accepted outgoing requests and provides independently generated response data. Fill A to two entries under downstream stall, offer a third stable beat, drain a full queue and verify no replacement on the draining edge; separately check empty latency and ready/valid combinations.
-
-expected: auto_in_a_ready is one exactly when the A FIFO has fewer than two stored beats, and auto_out_a_valid is one exactly when it has at least one. An A input beat is captured at a rising edge iff auto_in_a_valid and auto_in_a_ready are one; an A output beat is removed iff auto_out_a_valid and auto_out_a_ready are one. At empty there is no same-cycle bypass. At full, input ready stays zero even when the output is ready; draining a full FIFO cannot also accept a replacement beat on that edge.
-
-checker: Drive inputs at falling clock edges and sample all native actual and independent model outputs after 2 ns. Model state updates only at rising edges. Compare with four-state !==, require 4096 observations and fail on every mismatch or empty run. Numerical uninitialized payload is not assigned an invented value; preserve four-state unknowns until an accepted capture initializes it.
-
-implementation_id: aluexe_if.prepare+aluexe_sequence+aluexe_scoreboard
-
-source: tb/aluexe_if.sv;tb/aluexe_pkg.sv;model/model.sv
-
-## T4
-
-test_id: T4
-
-feature_ids: ["F4"]
-
-requirement_ids: ["R-dv-024-004"]
-
-stimulus: Initialize all native inputs, generate a 10 ns clock and synchronous reset, then initialize both payload slots before judging invalid payload numerically. Drive at falling edges; enforce the complete legal TileLink domain, source uniqueness, multibeat headers and stalled-payload retention. A downstream port agent returns matching acknowledgment source/size/opcode only for accepted outgoing requests and provides independently generated response data. Use distinguishable patterns in all A fields, single and multibeat messages, wrap both slot positions, stall output and cross simultaneous input/output handshakes; compare every field in FIFO order.
-
-expected: Every captured A beat retains all bits of opcode, param, size, source, address, mask, data and corrupt without transformation. Output payload is the oldest queued beat. Accepted beats preserve order across stalls, simultaneous enqueue/dequeue and wraparound. Output payload remains stable while output valid is one and output ready is zero. Input changes while full or invalid do not overwrite a retained beat.
-
-checker: Drive inputs at falling clock edges and sample all native actual and independent model outputs after 2 ns. Model state updates only at rising edges. Compare with four-state !==, require 4096 observations and fail on every mismatch or empty run. Numerical uninitialized payload is not assigned an invented value; preserve four-state unknowns until an accepted capture initializes it.
-
-implementation_id: aluexe_if.prepare+aluexe_sequence+aluexe_scoreboard
-
-source: tb/aluexe_if.sv;tb/aluexe_pkg.sv;model/model.sv
-
-## T5
-
-test_id: T5
-
-feature_ids: ["F5"]
-
-requirement_ids: ["R-dv-024-005"]
-
-stimulus: Initialize all native inputs, generate a 10 ns clock and synchronous reset, then initialize both payload slots before judging invalid payload numerically. Drive at falling edges; enforce the complete legal TileLink domain, source uniqueness, multibeat headers and stalled-payload retention. A downstream port agent returns matching acknowledgment source/size/opcode only for accepted outgoing requests and provides independently generated response data. Fill D to two beats under upstream stall, offer an additional stable response, then drain; test empty latency, partial occupancy, simultaneous capture/removal and no full replacement.
-
-expected: auto_out_d_ready is one exactly when the D FIFO has fewer than two stored beats, and auto_in_d_valid is one exactly when it has at least one. Capture D at a rising edge iff auto_out_d_valid and auto_out_d_ready are one; remove its oldest beat iff auto_in_d_valid and auto_in_d_ready are one. It has no empty bypass and no same-edge replacement while full. Accepted response beats preserve order with simultaneous enqueue/dequeue and pointer wraparound.
-
-checker: Drive inputs at falling clock edges and sample all native actual and independent model outputs after 2 ns. Model state updates only at rising edges. Compare with four-state !==, require 4096 observations and fail on every mismatch or empty run. Numerical uninitialized payload is not assigned an invented value; preserve four-state unknowns until an accepted capture initializes it.
-
-implementation_id: aluexe_if.prepare+aluexe_sequence+aluexe_scoreboard
-
-source: tb/aluexe_if.sv;tb/aluexe_pkg.sv;model/model.sv
-
-## T6
-
-test_id: T6
-
-feature_ids: ["F6"]
-
-requirement_ids: ["R-dv-024-006"]
-
-stimulus: Initialize all native inputs, generate a 10 ns clock and synchronous reset, then initialize both payload slots before judging invalid payload numerically. Drive at falling edges; enforce the complete legal TileLink domain, source uniqueness, multibeat headers and stalled-payload retention. A downstream port agent returns matching acknowledgment source/size/opcode only for accepted outgoing requests and provides independently generated response data. Return opcode 0/1, all legal sizes/source groups and varied 64-bit response data; verify retained order, stalls and zero param/sink/denied/corrupt only after slot capture.
-
-expected: D output opcode, size, source and all 64 data bits equal those of the oldest captured auto_out D beat. On each D capture, the stored output param, sink, denied and corrupt fields are all zero; after those slots are initialized these fields remain zero for their contents. D payload stays stable while valid and stalled. Invalid output payload is not automatically zeroed; it reflects the current read slot, including retained earlier data.
-
-checker: Drive inputs at falling clock edges and sample all native actual and independent model outputs after 2 ns. Model state updates only at rising edges. Compare with four-state !==, require 4096 observations and fail on every mismatch or empty run. Numerical uninitialized payload is not assigned an invented value; preserve four-state unknowns until an accepted capture initializes it.
-
-implementation_id: aluexe_if.prepare+aluexe_sequence+aluexe_scoreboard
-
-source: tb/aluexe_if.sv;tb/aluexe_pkg.sv;model/model.sv
-
-## T7
-
-test_id: T7
-
-feature_ids: ["F7"]
-
-requirement_ids: ["R-dv-024-007"]
-
-stimulus: Initialize all native inputs, generate a 10 ns clock and synchronous reset, then initialize both payload slots before judging invalid payload numerically. Drive at falling edges; enforce the complete legal TileLink domain, source uniqueness, multibeat headers and stalled-payload retention. A downstream port agent returns matching acknowledgment source/size/opcode only for accepted outgoing requests and provides independently generated response data. Independently stall each direction while the other progresses, then drive both directions together. Exercise sizes 4..6 with correct per-message beat counts and verify no loss/duplication/reordering.
-
-expected: The A and D FIFO storage, occupancy, enqueue, dequeue and backpressure decisions are independent. Fullness or stalling in one direction cannot directly gate the other direction. Both directions may capture/remove beats simultaneously at the same rising edge. A FIFO stores each message beat rather than assembling a transaction, changing beat count, changing source IDs or interpreting addresses; legal multibeat payload ordering is preserved.
-
-checker: Drive inputs at falling clock edges and sample all native actual and independent model outputs after 2 ns. Model state updates only at rising edges. Compare with four-state !==, require 4096 observations and fail on every mismatch or empty run. Numerical uninitialized payload is not assigned an invented value; preserve four-state unknowns until an accepted capture initializes it.
-
-implementation_id: aluexe_if.prepare+aluexe_sequence+aluexe_scoreboard
-
-source: tb/aluexe_if.sv;tb/aluexe_pkg.sv;model/model.sv
-
-## T8
-
-test_id: T8
-
-feature_ids: ["F8"]
-
-requirement_ids: ["R-dv-024-008"]
-
-stimulus: Initialize all native inputs, generate a 10 ns clock and synchronous reset, then initialize both payload slots before judging invalid payload numerically. Drive at falling edges; enforce the complete legal TileLink domain, source uniqueness, multibeat headers and stalled-payload retention. A downstream port agent returns matching acknowledgment source/size/opcode only for accepted outgoing requests and provides independently generated response data. Initialize two distinct payloads per FIFO, drain to empty and inspect read-slot payload, wrap and reset both positions, then capture during reset from a nonfull state. Keep unknown/uninitialized numerical values out of obligated comparisons.
-
-expected: Each FIFO has two persistent payload slots. Its write position advances modulo two only on accepted input beats; its read position advances modulo two only on accepted output beats. Non-reset simultaneous enqueue/dequeue advances both. Output payload continuously reflects the slot at the current read position, even while empty; after removing the last beat, it can therefore switch to the other slot's retained or uninitialized data. Reset returns both positions to slot zero without clearing its payload. Numerical comparisons before a slot's first initialization are outside the required domain; do not infer payload-zeroing from reset or valid low.
-
-checker: Drive inputs at falling clock edges and sample all native actual and independent model outputs after 2 ns. Model state updates only at rising edges. Compare with four-state !==, require 4096 observations and fail on every mismatch or empty run. Numerical uninitialized payload is not assigned an invented value; preserve four-state unknowns until an accepted capture initializes it.
-
-implementation_id: aluexe_if.prepare+aluexe_sequence+aluexe_scoreboard
-
-source: tb/aluexe_if.sv;tb/aluexe_pkg.sv;model/model.sv
+{"test_id": "T-007", "feature_ids": ["F-007"], "requirement_ids": ["R-dv-030-007"], "stimulus": "Using the actual source clock, wait for complete LCD initialization and multiple refreshes. At each EN rising edge, check commands, addresses, RS, two lines of 16 bytes, and state changes against an independent text table; do not force the internal clock.", "expected": "The LCD source divider first produces an internal rising edge on source cycle 1, then on cycle 25002, and then every 50001 cycles. After reset, alternating between high-EN action and low-EN hold, it sends eight initialization commands 38/38/38/38/08/01/06/0C, followed by HOME=80, 16 first-line characters, LINE2=C0, and 16 second-line characters, and repeats. RS is 0 for commands and 1 for characters. Each line is padded with spaces to 16 ASCII bytes: idle has ENTER PASSWORD on the first line and a blank second line; unlock has DOOR UNLOCKED on the first line and AUTO Lock Soon.. on the second line; wrong has WRONG PASSWORD! on the first line and Try Again on the second line; timeout has TIMEOUT ERROR on the first line and Start Again on the second line; all password-change stages have CHANGE PASSWORD on the first line and Enter New Code on the second line; blocked has four spaces followed by BLOCKED on the first line and a blank second line. idle displays timeout when the idle count reaches 4, as do incomplete ordinary password-entry stages. Each character uses the state at the time it is sent; whole-frame atomicity is not guaranteed.", "checker": "Predict independently only from inputs and their legal history, and compare public outputs using four-state inequality in each valid window in expected; report UVM_ERROR on a mismatch. The actual observation/comparison count for each item must be nonzero; finish after transactions have drained. Do not generate expected values from actual DUT outputs.", "implementation_id": "V-007", "source": "native_pkg.sv:native_sequence.body;native_pkg.sv:native_scoreboard.write;model/model.sv:dvbench_model"}

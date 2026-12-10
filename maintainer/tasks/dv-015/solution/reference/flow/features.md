@@ -1,83 +1,86 @@
-## F-1
+# Functional Reference
 
-requirement_ids: R-dv-015-001
+## F1
 
-module: i2c
+Requirement: R-dv-017-sram-arbiter-001; module: prim_sram_arbiter.
 
-definition: Low rst_n resets the state only on a rising edge of clk, sets o_data to 0, and sets s_busy/s_done/sda_en to 0; sda/scl are released in idle. Asserting reset between edges does not immediately clear registered state. With init=0, no automatic start occurs in idle. No queuing; wait for STOP to complete before issuing the next request.
+Interface: clk_i, rst_ni, req_i, req_write_i, gnt_o, sram_req_o.
 
-interface: clk, rst_n, init, sda, scl, o_data, s_busy, s_done, sda_en
+Definition: sram_req_o combinationally equals the OR of all bits of req_i. When there are no requests, gnt_o is all zeros; when there are requests, exactly one bit is set and its corresponding request is valid. After reset, the lowest index has priority. After each rising edge of clk_i with a request present, the next selection first considers requests at higher indices following the current winner; if there are none, it wraps around to the lowest index. Idle edges retain the next priority. The read/write type does not change arbitration priority. There is no SRAM ready or backpressure; one command is issued on every rising edge with a request present. Requests may change between acceptance edges, and remaining high allows commands to be formed repeatedly on subsequent edges.
 
-timing: Sample after settling following assertion between edges and following the rising edge; check bus release while init remains 0.
+Timing: Combinational relationships are visible after stable inputs have propagated; rising edges of clk_i update the next priority and owners, and a low rst_ni asynchronously clears history; the returned valid uses the current queue head before the edge.
 
-boundary: No parameters; fixed macro DVSR=16 (from backfill/package.svh), with 16 clk cycles per SCL bit period. Two-state master inputs avoid rising edges of clk; pulse init for one clk cycle only in idle after STOP completes, and hold addr/cmd/data/rd_wr/wr throughout, from initiation through STOP. The external slave may only pull sda low or release it, must not drive it high, and must not drive scl; the slave releases the line when sda_en=1 during DUT read finalization to avoid strong-drive contention. External pull-ups make released lines 1. No guarantees for multi-master arbitration, clock stretching, or analog metastability.
+Boundaries: Only the three fixed configurations and two-state inputs; the command payload is valid only when request is valid, while broadcasts are always valid; the first edge after deassertion drops the owner, and the full check uses pre-edge occupancy.
 
-## F-2
+## F2
 
-requirement_ids: R-dv-015-002
+Requirement: R-dv-017-sram-arbiter-002; module: prim_sram_arbiter.
 
-module: i2c
+Interface: req_i, req_addr_i, req_write_i, req_wdata_i, req_wmask_i, gnt_o, sram_req_o, sram_addr_o, sram_write_o, sram_wdata_o, sram_wmask_o.
 
-definition: START is generated after init is sampled in idle. The address byte is {addr,rd_wr}, sent MSB first; in the write direction, cmd is sent next, followed by data when wr=1, or termination after cmd when wr=0. Each bit takes 16 clk cycles, and master fields remain stable throughout the frame; tx_data is refreshed internally on every edge, so do not assume that everything is latched at startup.
+Definition: During a valid command window in which sram_req_o is 1, sram_addr_o, sram_write_o, and sram_wdata_o equal the granted port's req_addr_i, req_write_i, and req_wdata_i, respectively. When EnMask=1, sram_wmask_o equals the granted port's req_wmask_i; when EnMask=0, sram_wmask_o for a valid command is all ones. When there is no request, the command payload does not belong to a valid command, and no functional requirements apply to these payload fields.
 
-interface: clk, init, addr, cmd, data, rd_wr, wr, sda, scl, s_busy, s_done
+Timing: Combinational relationships are visible after stable inputs have propagated; rising edges of clk_i update the next priority and owners, and a low rst_ni asynchronously clears history; the returned valid uses the current queue head before the edge.
 
-timing: Sample transmitted bytes during the stable high phase, compare the driven fields MSB→LSB, and check busy and ACK waiting at byte boundaries.
+Boundaries: Only the three fixed configurations and two-state inputs; the command payload is valid only when request is valid, while broadcasts are always valid; the first edge after deassertion drops the owner, and the full check uses pre-edge occupancy.
 
-boundary: No parameters; fixed macro DVSR=16 (from backfill/package.svh), with 16 clk cycles per SCL bit period. Two-state master inputs avoid rising edges of clk; pulse init for one clk cycle only in idle after STOP completes, and hold addr/cmd/data/rd_wr/wr throughout, from initiation through STOP. The external slave may only pull sda low or release it, must not drive it high, and must not drive scl; the slave releases the line when sda_en=1 during DUT read finalization to avoid strong-drive contention. External pull-ups make released lines 1. No guarantees for multi-master arbitration, clock stretching, or analog metastability.
+## F3
 
-## F-3
+Requirement: R-dv-017-sram-arbiter-003; module: prim_sram_arbiter.
 
-requirement_ids: R-dv-015-003
+Interface: clk_i, rst_ni, req_i, req_write_i, gnt_o, sram_req_o, sram_write_o, sram_rvalid_i, rsp_rvalid_o.
 
-module: i2c
+Definition: Only read commands retain the granted port as an outstanding read owner; write commands do not retain an owner. Except for the first edge after reset deassertion and windows in which capacity is full, read owners are added to an ordered queue on the rising edge of clk_i. When the queue is nonempty and sram_rvalid_i is 1, rsp_rvalid_o combinationally equals the one-hot vector of the oldest owner, and that owner is removed on that rising edge; when sram_rvalid_i is 0, rsp_rvalid_o is all zeros. An empty queue does not produce a port valid even if sram_rvalid_i is 1. Issuing a new read and receiving a return in the same cycle with an empty queue does not bypass the new owner; the new owner can become the queue head only after the acceptance edge.
 
-definition: When rd_wr=1, the read address is sent first, and bytes are received after ACK. If the low two bits of cmd are 00 or 11, two bytes are received: the first byte is written to the high 8 bits of o_data, and after the master ACK, the second byte is written to the low 8 bits, followed by NACK; for 01 or 10, only the first byte is received into the high 8 bits, while the low 8 bits retain their old value. Write frames do not modify o_data. The receiver samples the current bit every clk; the sample in the SCL low phase at the end of the bit, when the divider wraps around, determines the final value of that bit, rather than sampling only on the rising edge of SCL.
+Timing: Combinational relationships are visible after stable inputs have propagated; rising edges of clk_i update the next priority and owners, and a low rst_ni asynchronously clears history; the returned valid uses the current queue head before the edge.
 
-interface: clk, cmd, rd_wr, sda, scl, o_data, sda_en, s_busy, s_done
+Boundaries: Only the three fixed configurations and two-state inputs; the command payload is valid only when request is valid, while broadcasts are always valid; the first edge after deassertion drops the owner, and the full check uses pre-edge occupancy.
 
-timing: The result updates on the next rising edge of clk after byte busy falls; observe the values after each byte and after STOP, assembling them independently from the slave drive history.
+## F4
 
-boundary: No parameters; fixed macro DVSR=16 (from backfill/package.svh), with 16 clk cycles per SCL bit period. Two-state master inputs avoid rising edges of clk; pulse init for one clk cycle only in idle after STOP completes, and hold addr/cmd/data/rd_wr/wr throughout, from initiation through STOP. The external slave may only pull sda low or release it, must not drive it high, and must not drive scl; the slave releases the line when sda_en=1 during DUT read finalization to avoid strong-drive contention. External pull-ups make released lines 1. No guarantees for multi-master arbitration, clock stretching, or analog metastability.
+Requirement: R-dv-017-sram-arbiter-004; module: prim_sram_arbiter.
 
-## F-4
+Interface: clk_i, req_i, req_write_i, gnt_o, sram_req_o, sram_write_o, sram_rvalid_i, rsp_rvalid_o.
 
-requirement_ids: R-dv-015-004
+Definition: At most four outstanding read owners are retained. Read commands issued when four entries are already present still receive a grant and an SRAM request, but the new owner is discarded, with neither backpressure nor a dedicated error signal. Acceptance capacity is determined from the occupancy before the rising edge: if the queue was full and an old read returns in the same cycle as a new read is issued, the old owner is removed but the new owner is still discarded; if the queue was neither full nor empty, a simultaneous return and new read preserve occupancy, appending the new owner to the tail.
 
-module: i2c
+Timing: Combinational relationships are visible after stable inputs have propagated; rising edges of clk_i update the next priority and owners, and a low rst_ni asynchronously clears history; the returned valid uses the current queue head before the edge.
 
-definition: At the end of a transmitted byte, busy becomes 0 and ACK is entered; sampling low during source clk phases 8 through 11 of each ACK bit can set the ACK memory, and advancement occurs only at the end of the 16-cycle divider period and only if ACK has been sampled. Without ACK, waiting continues and the ACK clock repeats; s_done does not occur. A subsequent valid ACK allows continuation; synchronous reset can cancel the wait and restore idle. s_busy is 0 during the ACK gap of every byte and does not indicate completion of the entire frame.
+Boundaries: Only the three fixed configurations and two-state inputs; the command payload is valid only when request is valid, while broadcasts are always valid; the first edge after deassertion drops the owner, and the full check uses pre-edge occupancy.
 
-interface: clk, rst_n, sda, scl, s_busy, s_done
+## F5
 
-timing: Sample separately during the valid ACK high phase and at the end of the divider period; wait at least two complete 16-cycle periods, and check recovery after reset.
+Requirement: R-dv-017-sram-arbiter-005; module: prim_sram_arbiter.
 
-boundary: No parameters; fixed macro DVSR=16 (from backfill/package.svh), with 16 clk cycles per SCL bit period. Two-state master inputs avoid rising edges of clk; pulse init for one clk cycle only in idle after STOP completes, and hold addr/cmd/data/rd_wr/wr throughout, from initiation through STOP. The external slave may only pull sda low or release it, must not drive it high, and must not drive scl; the slave releases the line when sda_en=1 during DUT read finalization to avoid strong-drive contention. External pull-ups make released lines 1. No guarantees for multi-master arbitration, clock stretching, or analog metastability.
+Interface: sram_rdata_i, sram_rerror_i, sram_rvalid_i, rsp_rdata_o, rsp_error_o.
 
-## F-5
+Definition: rsp_rdata_o of every port always combinationally equals sram_rdata_i, and rsp_error_o of every port always combinationally equals sram_rerror_i; all four two-bit error codes propagate unchanged. This broadcast relationship holds regardless of which owner is valid, whether any reads are outstanding, whether the returned valid is high or low, or whether reset is asserted. This module does not implement SRAM storage contents or correct error codes.
 
-requirement_ids: R-dv-015-005
+Timing: Combinational relationships are visible after stable inputs have propagated; rising edges of clk_i update the next priority and owners, and a low rst_ni asynchronously clears history; the returned valid uses the current queue head before the edge.
 
-module: i2c
+Boundaries: Only the three fixed configurations and two-state inputs; the command payload is valid only when request is valid, while broadcasts are always valid; the first edge after deassertion drops the owner, and the full check uses pre-edge occupancy.
 
-definition: SCL is released for high and pulled to 0 for low; when sda_en=0, the DUT only pulls SDA low or releases it during transmit and normal receive data phases. During the first source clk cycle of the ACK gap at the end of a received byte, the response selection is still Z, and digital combinational resolution makes SDA X (even when the slave releases it); this cycle must not be treated as a definite 1. When sda_en=1, ACK=0 or NACK=1 is driven directly (NACK is actively driven high, so operation is not strictly open-drain throughout). During the 16 cycles before START, SCL is high for the first 8 cycles and low for the last 8 cycles, and SDA is pulled low after the count>4; during data/ACK periods, SCL is high at tick4 through 11 and low otherwise. Read ACK/NACK is driven by the sda_en window; it is still disabled on the first clk of the first receive ACK gap and is enabled only on the next clk. ACK drive is retained for the first clk at the start of the second byte, then released.
+## F6
 
-interface: clk, sda, scl, sda_en, rd_wr, cmd, init
+Requirement: R-dv-017-sram-arbiter-006; module: prim_sram_arbiter.
 
-timing: Sample after settling after each clk and at phase midpoints; four-state bus resolution must not convert X/Z to bit in advance; compare only within the publicly specified legal, contention-free drive domain.
+Interface: clk_i, rst_ni, req_i, req_write_i, gnt_o, sram_req_o, sram_rvalid_i, rsp_rvalid_o.
 
-boundary: No parameters; fixed macro DVSR=16 (from backfill/package.svh), with 16 clk cycles per SCL bit period. Two-state master inputs avoid rising edges of clk; pulse init for one clk cycle only in idle after STOP completes, and hold addr/cmd/data/rd_wr/wr throughout, from initiation through STOP. The external slave may only pull sda low or release it, must not drive it high, and must not drive scl; the slave releases the line when sda_en=1 during DUT read finalization to avoid strong-drive contention. External pull-ups make released lines 1. No guarantees for multi-master arbitration, clock stretching, or analog metastability.
+Definition: A low rst_ni asserts asynchronous reset, clearing all read owners and restoring the next priority to the lowest index. Reset does not mask combinational requests or grant; a nonzero req_i during reset still produces sram_req_o and a one-hot gnt_o, but no read owner is retained. The first rising edge of clk_i after deassertion performs arbitration and advances priority, but does not accept a read owner; normal owner retention starts only at the second rising edge. Reset discards previously outstanding reads, and a return to an empty queue after reset does not produce a port valid.
 
-## F-6
+Timing: Combinational relationships are visible after stable inputs have propagated; rising edges of clk_i update the next priority and owners, and a low rst_ni asynchronously clears history; the returned valid uses the current queue head before the edge.
 
-requirement_ids: R-dv-015-006
+Boundaries: Only the three fixed configurations and two-state inputs; the command payload is valid only when request is valid, while broadcasts are always valid; the first edge after deassertion drops the owner, and the full check uses pre-edge occupancy.
 
-module: i2c
+## F7
 
-definition: After the final byte ACK, the completion window is entered, with s_done at 1, s_busy at 0, and SCL/SDA low; the completion window spans tick0 through 5, totaling 6 source clk cycles. In the subsequent STOP phase, SCL is high starting at tick6, SDA is released starting at tick9, and idle is re-entered after tick15. s_done is already deasserted before STOP, so a rising edge of done must not be treated as completion of STOP; o_data is retained during idle and subsequent writes.
+Requirement: R-dv-017-sram-arbiter-007; module: prim_sram_arbiter.
 
-interface: clk, s_done, s_busy, scl, sda, o_data, init
+Interface: clk_i, rst_ni, req_i, req_addr_i, req_write_i, req_wdata_i, req_wmask_i, gnt_o, rsp_rvalid_o, rsp_rdata_o, rsp_error_o, sram_req_o, sram_addr_o, sram_write_o, sram_wdata_o, sram_wmask_o, sram_rvalid_i, sram_rdata_i, sram_rerror_i.
 
-timing: Count the done width and the ordering relative to STOP in source clk cycles, rather than merely waiting for busy to fall.
+Definition: This problem includes three configurations: N=4, SramAw=12, SramDw=32, ArbiterImpl set to PPC, EnMask=0 (default); the same widths with N=4, PPC, EnMask=1; and N=2, the same address and data widths, BINTREE, EnMask=1. Both arbitration implementations follow the same round-robin and response contract, with masks handled according to EnMask. Other parameter points are outside the domain of this problem. Inputs are known two-state values and are stable around the accepting rising edge; combinational relationships are observable after stable inputs have propagated. The return stream is consumed in retained-owner order, without identifying the source from the data.
 
-boundary: No parameters; fixed macro DVSR=16 (from backfill/package.svh), with 16 clk cycles per SCL bit period. Two-state master inputs avoid rising edges of clk; pulse init for one clk cycle only in idle after STOP completes, and hold addr/cmd/data/rd_wr/wr throughout, from initiation through STOP. The external slave may only pull sda low or release it, must not drive it high, and must not drive scl; the slave releases the line when sda_en=1 during DUT read finalization to avoid strong-drive contention. External pull-ups make released lines 1. No guarantees for multi-master arbitration, clock stretching, or analog metastability.
+Timing: Combinational relationships are visible after stable inputs have propagated; rising edges of clk_i update the next priority and owners, and a low rst_ni asynchronously clears history; the returned valid uses the current queue head before the edge.
+
+Boundaries: Only the three fixed configurations and two-state inputs; the command payload is valid only when request is valid, while broadcasts are always valid; the first edge after deassertion drops the owner, and the full check uses pre-edge occupancy.
+

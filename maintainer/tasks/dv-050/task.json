@@ -1,13 +1,25 @@
 {
-  "task_id": "dv-050",
-  "dut_top": "sha256_core",
+  "task_id": "dv-032",
+  "dut_top": "adbg_jsp_apb_module",
   "rtl_root": "rtl",
   "rtl_files": [
-    "sha256_core.v",
-    "sha256_k_constants.v",
-    "sha256_w_mem.v"
+    "backfill/adbg_jsp_pkg.sv",
+    "verilog/ahb3/adbg_jsp_apb_biu.sv",
+    "verilog/ahb3/adbg_jsp_apb_module.sv",
+    "verilog/core/adbg_jsp_module_core.sv",
+    "verilog/core/bytefifo.v",
+    "verilog/core/syncflop.v",
+    "verilog/core/syncreg.v"
   ],
-  "parameters": {},
+  "rtl_compile_files": [
+    "backfill/adbg_jsp_pkg.sv",
+    "verilog/ahb3/adbg_jsp_apb_biu.sv",
+    "verilog/ahb3/adbg_jsp_apb_module.sv",
+    "verilog/core/adbg_jsp_module_core.sv",
+    "verilog/core/bytefifo.v",
+    "verilog/core/syncflop.v",
+    "verilog/core/syncreg.v"
+  ],
   "mutant_root": "mutants/{variant}",
   "mutants": [
     "m1",
@@ -21,89 +33,181 @@
     "m9",
     "m10"
   ],
-  "reference_top": "dvbench_top",
-  "reference_test": "dvbench_test",
   "submission_top": "dvbench_top",
   "uvm_test": "dvbench_test",
-  "rtl_sources": [
-    "sha256_core.v",
-    "sha256_k_constants.v",
-    "sha256_w_mem.v"
-  ],
+  "reference_top": "dvbench_top",
+  "reference_test": "dvbench_test",
   "model_interface": {
     "ports": [
       {
-        "name": "block",
+        "name": "PADDR",
         "direction": "In",
-        "width": 512,
+        "width": 3,
         "dimensions": [
           {
             "kind": "packed",
-            "left": 511,
+            "left": 2,
             "right": 0
           }
         ]
       },
       {
-        "name": "clk",
+        "name": "PCLK",
         "direction": "In",
         "width": 1,
         "dimensions": []
       },
       {
-        "name": "digest",
+        "name": "PENABLE",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "PRDATA",
         "direction": "Out",
-        "width": 256,
+        "width": 8,
         "dimensions": [
           {
             "kind": "packed",
-            "left": 255,
+            "left": 7,
             "right": 0
           }
         ]
       },
       {
-        "name": "digest_valid",
+        "name": "PREADY",
         "direction": "Out",
         "width": 1,
         "dimensions": []
       },
       {
-        "name": "init",
+        "name": "PRESETn",
         "direction": "In",
         "width": 1,
         "dimensions": []
       },
       {
-        "name": "mode",
+        "name": "PSEL",
         "direction": "In",
         "width": 1,
         "dimensions": []
       },
       {
-        "name": "next",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "ready",
+        "name": "PSLVERR",
         "direction": "Out",
         "width": 1,
         "dimensions": []
       },
       {
-        "name": "reset_n",
+        "name": "PWDATA",
+        "direction": "In",
+        "width": 8,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 7,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "PWRITE",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "capture_dr_i",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "data_register_i",
+        "direction": "In",
+        "width": 64,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 63,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "int_o",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "module_select_i",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "module_tdo_o",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "rst_i",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "shift_dr_i",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "tck_i",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "tdi_i",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "top_inhibit_o",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "update_dr_i",
         "direction": "In",
         "width": 1,
         "dimensions": []
       }
     ],
     "parameters": {},
-    "parser": "pyslang 11.0.0",
-    "top": "sha256_core",
-    "scope": "fixed native RTL declaration; parser-sorted ports"
+    "parser": "pyslang 12.1.0"
   },
+  "parameter_profiles": [],
+  "reference_submission": "solution/reference",
+  "rtl_sources": [
+    "backfill/adbg_jsp_pkg.sv",
+    "verilog/ahb3/adbg_jsp_apb_biu.sv",
+    "verilog/ahb3/adbg_jsp_apb_module.sv",
+    "verilog/core/adbg_jsp_module_core.sv",
+    "verilog/core/bytefifo.v",
+    "verilog/core/syncflop.v",
+    "verilog/core/syncreg.v"
+  ],
+  "include_dirs": [
+    "backfill",
+    "support"
+  ],
   "seeds": [
     1,
     7,
@@ -111,10 +215,5 @@
   ],
   "compile_timeout_seconds": 900,
   "simulation_timeout_seconds": 600,
-  "mutant_simulation_timeout_seconds": 1800,
-  "rtl_compile_files": [
-    "sha256_core.v",
-    "sha256_k_constants.v",
-    "sha256_w_mem.v"
-  ]
+  "mutant_simulation_timeout_seconds": 1800
 }

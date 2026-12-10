@@ -1,184 +1,154 @@
 {
   "requirement_ids": [
-    "R-dv-014-ap3216c-sensor-001",
-    "R-dv-014-ap3216c-sensor-002",
-    "R-dv-014-ap3216c-sensor-003",
-    "R-dv-014-ap3216c-sensor-004",
-    "R-dv-014-ap3216c-sensor-005",
-    "R-dv-014-ap3216c-sensor-006",
-    "R-dv-014-ap3216c-sensor-007",
-    "R-dv-014-ap3216c-sensor-008",
-    "R-dv-014-ap3216c-sensor-009"
+    "R-dv-015-001",
+    "R-dv-015-002",
+    "R-dv-015-003",
+    "R-dv-015-004",
+    "R-dv-015-005",
+    "R-dv-015-006"
   ],
   "atoms": [
     {
-      "atom_id": "R-dv-014-ap3216c-sensor-001-behavior",
+      "atom_id": "A-1",
       "requirement_ids": [
-        "R-dv-014-ap3216c-sensor-001"
+        "R-dv-015-001"
       ],
-      "description": "sys_rst_n is asynchronous active-low. After reset, the I2C clock and master SDA drive are both high, led=0000, sel=111111, and seg_led=C0. Reset interrupts in-flight polling, and initialization restarts after release; no data guarantee is made for the ALS displayed value before the first complete publication, and this undefined domain must not be used to reject a legal design.",
-      "grade_anchors": {
-        "0": "Omitted, or an explicit contradiction exists under the same conditions/window",
-        "1": "Covers only part of the actual legal domain or lacks key timing/boundaries for this item",
-        "2": "sys_rst_n is asynchronous active-low. After reset, the I2C clock and master SDA drive are both high, led=0000, sel=111111, and seg_led=C0. Reset interrupts in-flight polling, and initialization restarts after release; no data guarantee is made for the ALS displayed value before the first complete publication, and this undefined domain must not be used to reject a legal design."
-      }
+      "description": "Low rst_n resets the state only on a rising edge of clk, sets o_data to 0, and sets s_busy/s_done/sda_en to 0; sda/scl are released in idle. Asserting reset between edges does not immediately clear registered state. With init=0, no automatic start occurs in idle. No queuing; wait for STOP to complete before issuing the next request.",
+      "anchors": {
+        "0": "Omitted or explicitly contradictory to this entry's object/condition/window; support must not be inferred from names or IDs.",
+        "1": "True local behavior, but missing an important boundary or window of this entry.",
+        "2": "Low rst_n resets the state, sets o_data to 0 and s_busy/s_done/sda_en to 0 only on a clk rising edge, and releases sda/scl in idle; asserting reset between edges does not immediately clear the registered state. init=0 does not automatically start a transaction in idle. No queuing; wait for STOP to complete before issuing the next request. Sample stably after assertion between edges and after the rising edge, and check that the bus is released while init is held at 0."
+      },
+      "legal_history": "First reset in idle to establish 0; also establish non-idle states during transmission and reception and a nonzero read result."
     },
     {
-      "atom_id": "R-dv-014-ap3216c-sensor-002-behavior",
+      "atom_id": "A-2",
       "requirement_ids": [
-        "R-dv-014-ap3216c-sensor-002"
+        "R-dv-015-002"
       ],
-      "description": "Fixed sys_clk=50MHz, CLK_FREQ=50000000, I2C_FREQ=250000. I2C operations use a 1MHz internal time tick; the master holds each data bit for four ticks, transmitting MSB first; SDA changes during the SCL-low phase and remains stable during the high phase, except for START and STOP. SCL clock stretching and multi-master arbitration are not supported.",
-      "grade_anchors": {
-        "0": "Omitted, or an explicit contradiction exists under the same conditions/window",
-        "1": "Covers only part of the actual legal domain or lacks key timing/boundaries for this item",
-        "2": "Fixed sys_clk=50MHz, CLK_FREQ=50000000, I2C_FREQ=250000. I2C operations use a 1MHz internal time tick; the master holds each data bit for four ticks, transmitting MSB first; SDA changes during the SCL-low phase and remains stable during the high phase, except for START and STOP. SCL clock stretching and multi-master arbitration are not supported."
-      }
+      "description": "START is generated after init is sampled in idle. The address byte is {addr,rd_wr}, sent MSB first; in the write direction, cmd is sent next, followed by data when wr=1, or termination after cmd when wr=0. Each bit takes 16 clk cycles, and master fields remain stable throughout the frame; tx_data is refreshed internally on every edge, so do not assume that everything is latched at startup.",
+      "anchors": {
+        "0": "Omitted or explicitly contradictory to this entry's object/condition/window; support must not be inferred from names or IDs.",
+        "1": "True local behavior, but missing an important boundary or window of this entry.",
+        "2": "After init is sampled in idle, generate START; the address byte is {addr,rd_wr}, sent MSB first. In the write direction, subsequently send cmd; for wr=1, then send data, and for wr=0, end after cmd. Each bit takes 16 clk cycles, and the master fields are held throughout the frame; tx_data is refreshed internally on every edge, so do not assume everything is latched at startup. Sample transmitted bytes during the stable high phase, compare the driven fields MSB→LSB, and check busy and ACK waiting at byte boundaries."
+      },
+      "legal_history": "Synchronously reset to idle; configure a legal slave to ACK every transmitted byte."
     },
     {
-      "atom_id": "R-dv-014-ap3216c-sensor-003-behavior",
+      "atom_id": "A-3",
       "requirement_ids": [
-        "R-dv-014-ap3216c-sensor-003"
+        "R-dv-015-003"
       ],
-      "description": "After each reset release, the master waits for the startup delay, then issues a write transaction to 7-bit address 1E, sending 8-bit register address 00 and data 03. The first START occurs on the 105th operation-tick rising edge after release; clock division restarts from a count cleared to zero during reset. The configuration write occurs only once after reset.",
-      "grade_anchors": {
-        "0": "Omitted, or an explicit contradiction exists under the same conditions/window",
-        "1": "Covers only part of the actual legal domain or lacks key timing/boundaries for this item",
-        "2": "After each reset release, the master waits for the startup delay, then issues a write transaction to 7-bit address 1E, sending 8-bit register address 00 and data 03. The first START occurs on the 105th operation-tick rising edge after release; clock division restarts from a count cleared to zero during reset. The configuration write occurs only once after reset."
-      }
+      "description": "When rd_wr=1, the read address is sent first, and bytes are received after ACK. If the low two bits of cmd are 00 or 11, two bytes are received: the first byte is written to the high 8 bits of o_data, and after the master ACK, the second byte is written to the low 8 bits, followed by NACK; for 01 or 10, only the first byte is received into the high 8 bits, while the low 8 bits retain their old value. Write frames do not modify o_data. The receiver samples the current bit every clk; the sample in the SCL low phase at the end of the bit, when the divider wraps around, determines the final value of that bit, rather than sampling only on the rising edge of SCL.",
+      "anchors": {
+        "0": "Omitted or explicitly contradictory to this entry's object/condition/window; support must not be inferred from names or IDs.",
+        "1": "True local behavior, but missing an important boundary or window of this entry.",
+        "2": "When rd_wr=1, first send the read address, then receive bytes after ACK. If the low two bits of cmd are 00 or 11, receive two bytes: write the first byte to the high 8 bits of o_data; after the master ACK, write the second byte to the low 8 bits, then NACK. For 01 or 10, receive only the first byte into the high 8 bits and retain the old value of the low 8 bits. Write frames do not modify o_data. The receiver samples the current bit every clk; the SCL low-phase sample at the end of the bit, when the divider wraps around, determines the final value of that bit, rather than sampling only on the SCL rising edge. The result updates on the next clk rising edge after the byte's busy falls; observe the values after each byte and after STOP, assembling them independently from the slave's drive history."
+      },
+      "legal_history": "First use a two-byte read to establish distinct high and low bytes, then perform a one-byte read and a write to verify retention rather than merely a reset value of 0."
     },
     {
-      "atom_id": "R-dv-014-ap3216c-sensor-004-behavior",
+      "atom_id": "A-4",
       "requirement_ids": [
-        "R-dv-014-ap3216c-sensor-004"
+        "R-dv-015-004"
       ],
-      "description": "After initialization, repeatedly read one byte each in the order 0E, 0F, 0C, 0D indefinitely. Each read first writes the device address and 8-bit register address, then issues a repeated START and the device read address, receives 8 bits, and sends a high-level non-acknowledgment followed by STOP. The interval from the SDA rising edge of the preceding STOP to the next START is: 12519 operation ticks after the configuration write or a 0D read; 21 operation ticks after a 0E or 0C read; 100019 operation ticks after a 0F read. The complete top level must not be reduced to a standalone display or I2C submodule.",
-      "grade_anchors": {
-        "0": "Omitted, or an explicit contradiction exists under the same conditions/window",
-        "1": "Covers only part of the actual legal domain or lacks key timing/boundaries for this item",
-        "2": "After initialization, repeatedly read one byte each in the order 0E, 0F, 0C, 0D indefinitely. Each read first writes the device address and 8-bit register address, then issues a repeated START and the device read address, receives 8 bits, and sends a high-level non-acknowledgment followed by STOP. The interval from the SDA rising edge of the preceding STOP to the next START is: 12519 operation ticks after the configuration write or a 0D read; 21 operation ticks after a 0E or 0C read; 100019 operation ticks after a 0F read. The complete top level must not be reduced to a standalone display or I2C submodule."
-      }
+      "description": "At the end of a transmitted byte, busy becomes 0 and ACK is entered; sampling low during source clk phases 8 through 11 of each ACK bit can set the ACK memory, and advancement occurs only at the end of the 16-cycle divider period and only if ACK has been sampled. Without ACK, waiting continues and the ACK clock repeats; s_done does not occur. A subsequent valid ACK allows continuation; synchronous reset can cancel the wait and restore idle. s_busy is 0 during the ACK gap of every byte and does not indicate completion of the entire frame.",
+      "anchors": {
+        "0": "Omitted or explicitly contradictory to this entry's object/condition/window; support must not be inferred from names or IDs.",
+        "1": "True local behavior, but missing an important boundary or window of this entry.",
+        "2": "At the end of a transmitted byte, busy becomes 0 and ACK is entered; sampling low during source-clk phases 8 through 11 of each ACK bit can set the ACK memory, and advancement occurs only at the end of the 16-cycle divider period and if ACK has been sampled. With no ACK, waiting continues and ACK clocks repeat, and s_done does not occur. A subsequent legal ACK allows continuation; synchronous reset can cancel the wait and restore idle. s_busy is 0 during each byte's ACK gap and does not indicate that the whole frame is complete. Sample the ACK-valid high phase and the end of the divider period separately; wait at least two complete 16-cycle periods, and check recovery after reset."
+      },
+      "legal_history": "Complete START and one transmitted byte, reaching the ACK window."
     },
     {
-      "atom_id": "R-dv-014-ap3216c-sensor-005-behavior",
+      "atom_id": "A-5",
       "requirement_ids": [
-        "R-dv-014-ap3216c-sensor-005"
+        "R-dv-015-005"
       ],
-      "description": "The master actively drives 0 or 1 when transmitting bits and non-acknowledgments; it releases SDA when receiving slave ACKs and data, with the external pull-up and slave pull-down forming the input. A high ACK level does not terminate subsequent bytes, STOP, or polling. The external sensor must drive only within receive windows in which the master releases the line, keeping data stable before sampling; a high ap_sda level from the master is not synonymous with open-drain release.",
-      "grade_anchors": {
-        "0": "Omitted, or an explicit contradiction exists under the same conditions/window",
-        "1": "Covers only part of the actual legal domain or lacks key timing/boundaries for this item",
-        "2": "The master actively drives 0 or 1 when transmitting bits and non-acknowledgments; it releases SDA when receiving slave ACKs and data, with the external pull-up and slave pull-down forming the input. A high ACK level does not terminate subsequent bytes, STOP, or polling. The external sensor must drive only within receive windows in which the master releases the line, keeping data stable before sampling; a high ap_sda level from the master is not synonymous with open-drain release."
-      }
+      "description": "SCL is released for high and pulled to 0 for low; when sda_en=0, the DUT only pulls SDA low or releases it during transmit and normal receive data phases. During the first source clk cycle of the ACK gap at the end of a received byte, the response selection is still Z, and digital combinational resolution makes SDA X (even when the slave releases it); this cycle must not be treated as a definite 1. When sda_en=1, ACK=0 or NACK=1 is driven directly (NACK is actively driven high, so operation is not strictly open-drain throughout). During the 16 cycles before START, SCL is high for the first 8 cycles and low for the last 8 cycles, and SDA is pulled low after the count>4; during data/ACK periods, SCL is high at tick4 through 11 and low otherwise. Read ACK/NACK is driven by the sda_en window; it is still disabled on the first clk of the first receive ACK gap and is enabled only on the next clk. ACK drive is retained for the first clk at the start of the second byte, then released.",
+      "anchors": {
+        "0": "Omitted or explicitly contradictory to this entry's object/condition/window; support must not be inferred from names or IDs.",
+        "1": "True local behavior, but missing an important boundary or window of this entry.",
+        "2": "SCL is released for high and pulled to 0 for low; when sda_en=0, the DUT only pulls SDA low or releases it during transmission and normal data reception. During the first source-clk cycle of the ACK gap at the end of a received byte, the acknowledgment selection is still Z, and digital combinational resolution makes SDA X (even when the slave releases it); this cycle must not be treated as a definite 1. When sda_en=1, directly drive ACK=0 or NACK=1 (NACK is actively high, so operation is not strictly open-drain throughout). During the 16 cycles before START, SCL is high for the first 8 cycles and low for the last 8 cycles, and SDA is pulled low after the count is >4; during data/ACK periods, SCL is high at tick4 through 11 and low otherwise. Read ACK/NACK is driven by the sda_en window; it is still not enabled on the first clk of the first receive ACK gap and is enabled only on the next clk; the first clk at the start of the second byte retains the ACK drive, which is then released. Sample stably after each clk and at phase midpoints; four-state bus resolution must not convert X/Z to bit in advance; compare only within the publicly specified legal, contention-free drive domain."
+      },
+      "legal_history": "Release in idle, and configure the master and an external slave that obeys the termination release rules."
     },
     {
-      "atom_id": "R-dv-014-ap3216c-sensor-006-behavior",
+      "atom_id": "A-6",
       "requirement_ids": [
-        "R-dv-014-ap3216c-sensor-006"
+        "R-dv-015-006"
       ],
-      "description": "The low 4 bits of the byte received from 0E become the low 4 bits of the PS value, and the low 6 bits of the byte received from 0F become its high 6 bits. Bits 6 and 7 in the two bytes do not inhibit data publication. This 10-bit value is published 100015 operation ticks after the STOP of the 0F transaction, and the LEDs update one operation tick later. For PS less than 16, the LEDs are 0001; for 16 through 127, 0011; for 128 through 511, 0111; for 512 through 1023, 1111; before the first PS publication, outside reset, display 0001 according to PS=0.",
-      "grade_anchors": {
-        "0": "Omitted, or an explicit contradiction exists under the same conditions/window",
-        "1": "Covers only part of the actual legal domain or lacks key timing/boundaries for this item",
-        "2": "The low 4 bits of the byte received from 0E become the low 4 bits of the PS value, and the low 6 bits of the byte received from 0F become its high 6 bits. Bits 6 and 7 in the two bytes do not inhibit data publication. This 10-bit value is published 100015 operation ticks after the STOP of the 0F transaction, and the LEDs update one operation tick later. For PS less than 16, the LEDs are 0001; for 16 through 127, 0011; for 128 through 511, 0111; for 512 through 1023, 1111; before the first PS publication, outside reset, display 0001 according to PS=0."
-      }
-    },
-    {
-      "atom_id": "R-dv-014-ap3216c-sensor-007-behavior",
-      "requirement_ids": [
-        "R-dv-014-ap3216c-sensor-007"
-      ],
-      "description": "The 0C byte is the low byte of the raw ALS value, and the 0D byte is the high byte. Publish the converted value 14 operation ticks after the STOP of the 0D transaction: first multiply the unsigned 16-bit raw value by 35, truncate the product to 16 bits, then divide by 100 and round toward zero. Thus the result ranges from 0 to 655; for example, a raw value of 30000 yields 14, and 65535 yields 655. Retain the previous value between complete publications; receiving the low byte alone does not change the published value; before the first complete publication, the data meaning of the segment codes is undefined.",
-      "grade_anchors": {
-        "0": "Omitted, or an explicit contradiction exists under the same conditions/window",
-        "1": "Covers only part of the actual legal domain or lacks key timing/boundaries for this item",
-        "2": "The 0C byte is the low byte of the raw ALS value, and the 0D byte is the high byte. Publish the converted value 14 operation ticks after the STOP of the 0D transaction: first multiply the unsigned 16-bit raw value by 35, truncate the product to 16 bits, then divide by 100 and round toward zero. Thus the result ranges from 0 to 655; for example, a raw value of 30000 yields 14, and 65535 yields 655. Retain the previous value between complete publications; receiving the low byte alone does not change the published value; before the first complete publication, the data meaning of the segment codes is undefined."
-      }
-    },
-    {
-      "atom_id": "R-dv-014-ap3216c-sensor-008-behavior",
-      "requirement_ids": [
-        "R-dv-014-ap3216c-sensor-008"
-      ],
-      "description": "Display the decimal representation of the published converted ALS value, with the least significant digit at the lowest bit of sel; leave leading-zero positions in higher digits blank, and display the value 0 as a single 0. There is no minus sign, and all decimal points are off. The eight-bit active-low segment codes for 0 through 9 are, in order, C0, F9, A4, B0, 99, 92, 82, F8, 80, 90; blank is FF.",
-      "grade_anchors": {
-        "0": "Omitted, or an explicit contradiction exists under the same conditions/window",
-        "1": "Covers only part of the actual legal domain or lacks key timing/boundaries for this item",
-        "2": "Display the decimal representation of the published converted ALS value, with the least significant digit at the lowest bit of sel; leave leading-zero positions in higher digits blank, and display the value 0 as a single 0. There is no minus sign, and all decimal points are off. The eight-bit active-low segment codes for 0 through 9 are, in order, C0, F9, A4, B0, 99, 92, 82, F8, 80, 90; blank is FF."
-      }
-    },
-    {
-      "atom_id": "R-dv-014-ap3216c-sensor-009-behavior",
-      "requirement_ids": [
-        "R-dv-014-ap3216c-sensor-009"
-      ],
-      "description": "The display timebase is sys_clk divided by ten, with a high reset phase. The six digit-select signals cycle through 111110, 111101, 111011, 110111, 101111, and 011111; the scan position advances every 5000 display rising edges, and due to the register pipeline, the new digit selection occurs one additional display rising edge after the position advances. Decimal conversion, current-digit selection, and segment-code encoding each use the values registered on the previous display edge; after a new ALS value appears, allow this fixed pipeline to propagate. The scanning of sel is independent of whether the first ALS data is valid.",
-      "grade_anchors": {
-        "0": "Omitted, or an explicit contradiction exists under the same conditions/window",
-        "1": "Covers only part of the actual legal domain or lacks key timing/boundaries for this item",
-        "2": "The display timebase is sys_clk divided by ten, with a high reset phase. The six digit-select signals cycle through 111110, 111101, 111011, 110111, 101111, and 011111; the scan position advances every 5000 display rising edges, and due to the register pipeline, the new digit selection occurs one additional display rising edge after the position advances. Decimal conversion, current-digit selection, and segment-code encoding each use the values registered on the previous display edge; after a new ALS value appears, allow this fixed pipeline to propagate. The scanning of sel is independent of whether the first ALS data is valid."
-      }
+      "description": "After the final byte ACK, the completion window is entered, with s_done at 1, s_busy at 0, and SCL/SDA low; the completion window spans tick0 through 5, totaling 6 source clk cycles. In the subsequent STOP phase, SCL is high starting at tick6, SDA is released starting at tick9, and idle is re-entered after tick15. s_done is already deasserted before STOP, so a rising edge of done must not be treated as completion of STOP; o_data is retained during idle and subsequent writes.",
+      "anchors": {
+        "0": "Omitted or explicitly contradictory to this entry's object/condition/window; support must not be inferred from names or IDs.",
+        "1": "True local behavior, but missing an important boundary or window of this entry.",
+        "2": "After the last byte ACK, enter the termination window, with s_done at 1, s_busy at 0, and SCL/SDA low; the termination window spans tick0 through 5, a total of 6 source-clk cycles. In the subsequent STOP phase, SCL is high starting at tick6, SDA is released starting at tick9, and idle is resumed after tick15. s_done has already been deasserted before STOP, so a done rising edge must not be treated as indicating that STOP has completed; o_data is retained in idle and during subsequent writes. Count the done width and the STOP ordering in source-clk cycles, rather than merely waiting for busy to fall."
+      },
+      "legal_history": "Initiate a complete write, a single-byte read, and a two-byte read with ACKs, pulsing init only once."
     }
   ],
   "required_interfaces": {
-    "R-dv-014-ap3216c-sensor-001": [
-      "sys_clk",
-      "sys_rst_n",
-      "ap_scl",
-      "ap_sda",
-      "led",
-      "sel",
-      "seg_led"
+    "R-dv-015-001": [
+      "clk",
+      "rst_n",
+      "init",
+      "sda",
+      "scl",
+      "o_data",
+      "s_busy",
+      "s_done",
+      "sda_en"
     ],
-    "R-dv-014-ap3216c-sensor-002": [
-      "sys_clk",
-      "ap_scl",
-      "ap_sda"
+    "R-dv-015-002": [
+      "clk",
+      "init",
+      "addr",
+      "cmd",
+      "data",
+      "rd_wr",
+      "wr",
+      "sda",
+      "scl",
+      "s_busy",
+      "s_done"
     ],
-    "R-dv-014-ap3216c-sensor-003": [
-      "sys_clk",
-      "sys_rst_n",
-      "ap_scl",
-      "ap_sda"
+    "R-dv-015-003": [
+      "clk",
+      "cmd",
+      "rd_wr",
+      "sda",
+      "scl",
+      "o_data",
+      "sda_en",
+      "s_busy",
+      "s_done"
     ],
-    "R-dv-014-ap3216c-sensor-004": [
-      "sys_clk",
-      "ap_scl",
-      "ap_sda"
+    "R-dv-015-004": [
+      "clk",
+      "rst_n",
+      "sda",
+      "scl",
+      "s_busy",
+      "s_done"
     ],
-    "R-dv-014-ap3216c-sensor-005": [
-      "ap_scl",
-      "ap_sda"
+    "R-dv-015-005": [
+      "clk",
+      "sda",
+      "scl",
+      "sda_en",
+      "rd_wr",
+      "cmd",
+      "init"
     ],
-    "R-dv-014-ap3216c-sensor-006": [
-      "ap_scl",
-      "ap_sda",
-      "led"
-    ],
-    "R-dv-014-ap3216c-sensor-007": [
-      "ap_scl",
-      "ap_sda",
-      "seg_led"
-    ],
-    "R-dv-014-ap3216c-sensor-008": [
-      "sel",
-      "seg_led"
-    ],
-    "R-dv-014-ap3216c-sensor-009": [
-      "sys_clk",
-      "sys_rst_n",
-      "sel",
-      "seg_led"
+    "R-dv-015-006": [
+      "clk",
+      "s_done",
+      "s_busy",
+      "scl",
+      "sda",
+      "o_data",
+      "init"
     ]
   },
-  "native_ports": [
-    "ap_scl",
-    "ap_sda",
-    "led",
-    "seg_led",
-    "sel",
-    "sys_clk",
-    "sys_rst_n"
-  ],
-  "scope": "content semantics; IDs locate evidence only; MD cannot add omitted JSON facts"
+  "policy": "fixed denominator, semantic union and deduplication; MD/JSON conflict is one local incorrect claim"
 }

@@ -59,7 +59,7 @@ the approved license relay and benchmark workers. The relay must forward only th
 required license ports; it must not provide a general HTTP proxy or IP forwarding.
 Agent/API networking and HDL/license networking are separate boundaries.
 
-Fixed runtime inputs are also a mount boundary. dv-057 declares only the 16
+Fixed runtime inputs are also a mount boundary. dv-062 declares only the 16
 weight, bias and lookup-table files read by its RTL; historical sample predictions
 and oracle files remain outside native workers. The runtime-data allowlist is
 shared by golden feedback and final E/coverage evaluation. Verify it with

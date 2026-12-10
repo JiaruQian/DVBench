@@ -1,125 +1,83 @@
-## F-AP-001
+## F-1
 
-**requirement_ids**: ["R-dv-014-ap3216c-sensor-001"]
+requirement_ids: R-dv-015-001
 
-**module**: ap3216c_top
+module: i2c
 
-**definition**: sys_rst_n is asynchronous and active low. After reset, the I2C clock and the master's SDA drive are both high, led=0000, sel=111111, and seg_led=C0. Reset interrupts polling in progress, and initialization restarts after release; no data guarantee is made for the ALS display value before the first complete publication, and a legal design must not be rejected based on this undefined domain.
+definition: Low rst_n resets the state only on a rising edge of clk, sets o_data to 0, and sets s_busy/s_done/sda_en to 0; sda/scl are released in idle. Asserting reset between edges does not immediately clear registered state. With init=0, no automatic start occurs in idle. No queuing; wait for STOP to complete before issuing the next request.
 
-**interface**: ["sys_clk", "sys_rst_n", "ap_scl", "ap_sda", "led", "sel", "seg_led"]
+interface: clk, rst_n, init, sda, scl, o_data, s_busy, s_done, sda_en
 
-**timing**: Use the default 50MHz system clock and sample after the native outputs have stabilized; allow conversion/scanning waits to elapse naturally.
+timing: Sample after settling following assertion between edges and following the rising edge; check bus release while init remains 0.
 
-**boundary**: Keep the default parameters fixed, with no acceleration using force/internal probes; display data is not guaranteed before the first complete ALS publication.
+boundary: No parameters; fixed macro DVSR=16 (from backfill/package.svh), with 16 clk cycles per SCL bit period. Two-state master inputs avoid rising edges of clk; pulse init for one clk cycle only in idle after STOP completes, and hold addr/cmd/data/rd_wr/wr throughout, from initiation through STOP. The external slave may only pull sda low or release it, must not drive it high, and must not drive scl; the slave releases the line when sda_en=1 during DUT read finalization to avoid strong-drive contention. External pull-ups make released lines 1. No guarantees for multi-master arbitration, clock stretching, or analog metastability.
 
-## F-AP-002
+## F-2
 
-**requirement_ids**: ["R-dv-014-ap3216c-sensor-002"]
+requirement_ids: R-dv-015-002
 
-**module**: ap3216c_top
+module: i2c
 
-**definition**: Fix sys_clk=50MHz, CLK_FREQ=50000000, and I2C_FREQ=250000. I2C operations use a 1MHz internal time tick, and the master holds each data bit for four ticks, transmitting MSB first; SDA changes during the low phase of SCL and is stable during the high phase, except for START and STOP. SCL clock stretching and multi-master arbitration are not supported.
+definition: START is generated after init is sampled in idle. The address byte is {addr,rd_wr}, sent MSB first; in the write direction, cmd is sent next, followed by data when wr=1, or termination after cmd when wr=0. Each bit takes 16 clk cycles, and master fields remain stable throughout the frame; tx_data is refreshed internally on every edge, so do not assume that everything is latched at startup.
 
-**interface**: ["sys_clk", "ap_scl", "ap_sda"]
+interface: clk, init, addr, cmd, data, rd_wr, wr, sda, scl, s_busy, s_done
 
-**timing**: Use the default 50MHz system clock and sample after the native outputs have stabilized; allow conversion/scanning waits to elapse naturally.
+timing: Sample transmitted bytes during the stable high phase, compare the driven fields MSB→LSB, and check busy and ACK waiting at byte boundaries.
 
-**boundary**: Keep the default parameters fixed, with no acceleration using force/internal probes; display data is not guaranteed before the first complete ALS publication.
+boundary: No parameters; fixed macro DVSR=16 (from backfill/package.svh), with 16 clk cycles per SCL bit period. Two-state master inputs avoid rising edges of clk; pulse init for one clk cycle only in idle after STOP completes, and hold addr/cmd/data/rd_wr/wr throughout, from initiation through STOP. The external slave may only pull sda low or release it, must not drive it high, and must not drive scl; the slave releases the line when sda_en=1 during DUT read finalization to avoid strong-drive contention. External pull-ups make released lines 1. No guarantees for multi-master arbitration, clock stretching, or analog metastability.
 
-## F-AP-003
+## F-3
 
-**requirement_ids**: ["R-dv-014-ap3216c-sensor-003"]
+requirement_ids: R-dv-015-003
 
-**module**: ap3216c_top
+module: i2c
 
-**definition**: After each reset release, the master waits for the startup delay, then issues a write transaction to 7-bit address 1E, sending 8-bit register address 00 and data 03. The first START occurs on the 105th rising edge of the operation time tick after release; clock division restarts from the count cleared at reset. The configuration write occurs only once after reset.
+definition: When rd_wr=1, the read address is sent first, and bytes are received after ACK. If the low two bits of cmd are 00 or 11, two bytes are received: the first byte is written to the high 8 bits of o_data, and after the master ACK, the second byte is written to the low 8 bits, followed by NACK; for 01 or 10, only the first byte is received into the high 8 bits, while the low 8 bits retain their old value. Write frames do not modify o_data. The receiver samples the current bit every clk; the sample in the SCL low phase at the end of the bit, when the divider wraps around, determines the final value of that bit, rather than sampling only on the rising edge of SCL.
 
-**interface**: ["sys_clk", "sys_rst_n", "ap_scl", "ap_sda"]
+interface: clk, cmd, rd_wr, sda, scl, o_data, sda_en, s_busy, s_done
 
-**timing**: Use the default 50MHz system clock and sample after the native outputs have stabilized; allow conversion/scanning waits to elapse naturally.
+timing: The result updates on the next rising edge of clk after byte busy falls; observe the values after each byte and after STOP, assembling them independently from the slave drive history.
 
-**boundary**: Keep the default parameters fixed, with no acceleration using force/internal probes; display data is not guaranteed before the first complete ALS publication.
+boundary: No parameters; fixed macro DVSR=16 (from backfill/package.svh), with 16 clk cycles per SCL bit period. Two-state master inputs avoid rising edges of clk; pulse init for one clk cycle only in idle after STOP completes, and hold addr/cmd/data/rd_wr/wr throughout, from initiation through STOP. The external slave may only pull sda low or release it, must not drive it high, and must not drive scl; the slave releases the line when sda_en=1 during DUT read finalization to avoid strong-drive contention. External pull-ups make released lines 1. No guarantees for multi-master arbitration, clock stretching, or analog metastability.
 
-## F-AP-004
+## F-4
 
-**requirement_ids**: ["R-dv-014-ap3216c-sensor-004"]
+requirement_ids: R-dv-015-004
 
-**module**: ap3216c_top
+module: i2c
 
-**definition**: After initialization, loop indefinitely, reading one byte each in the order 0E, 0F, 0C, 0D. Each read first writes the device address and 8-bit register address, then issues a repeated START and the device read address, receives 8 bits, and then sends a high-level non-acknowledgment and STOP. The interval from the SDA rising edge of the preceding STOP to the next START is: 12519 operation ticks after the configuration write or a 0D read; 21 operation ticks after a 0E or 0C read; and 100019 operation ticks after a 0F read. The complete top level must not be reduced to a standalone display or I2C submodule.
+definition: At the end of a transmitted byte, busy becomes 0 and ACK is entered; sampling low during source clk phases 8 through 11 of each ACK bit can set the ACK memory, and advancement occurs only at the end of the 16-cycle divider period and only if ACK has been sampled. Without ACK, waiting continues and the ACK clock repeats; s_done does not occur. A subsequent valid ACK allows continuation; synchronous reset can cancel the wait and restore idle. s_busy is 0 during the ACK gap of every byte and does not indicate completion of the entire frame.
 
-**interface**: ["sys_clk", "ap_scl", "ap_sda"]
+interface: clk, rst_n, sda, scl, s_busy, s_done
 
-**timing**: Use the default 50MHz system clock and sample after the native outputs have stabilized; allow conversion/scanning waits to elapse naturally.
+timing: Sample separately during the valid ACK high phase and at the end of the divider period; wait at least two complete 16-cycle periods, and check recovery after reset.
 
-**boundary**: Keep the default parameters fixed, with no acceleration using force/internal probes; display data is not guaranteed before the first complete ALS publication.
+boundary: No parameters; fixed macro DVSR=16 (from backfill/package.svh), with 16 clk cycles per SCL bit period. Two-state master inputs avoid rising edges of clk; pulse init for one clk cycle only in idle after STOP completes, and hold addr/cmd/data/rd_wr/wr throughout, from initiation through STOP. The external slave may only pull sda low or release it, must not drive it high, and must not drive scl; the slave releases the line when sda_en=1 during DUT read finalization to avoid strong-drive contention. External pull-ups make released lines 1. No guarantees for multi-master arbitration, clock stretching, or analog metastability.
 
-## F-AP-005
+## F-5
 
-**requirement_ids**: ["R-dv-014-ap3216c-sensor-005"]
+requirement_ids: R-dv-015-005
 
-**module**: ap3216c_top
+module: i2c
 
-**definition**: The master actively drives 0 or 1 when transmitting bits and non-acknowledgments; when receiving slave ACKs and data, it releases SDA, with the external pull-up and slave pull-down forming the input. A high ACK level does not terminate subsequent bytes, STOP, or polling. The external sensor must drive only during receive windows in which the master releases the line, keeping data stable before sampling; a high level on the master's ap_sda is not synonymous with open-drain release.
+definition: SCL is released for high and pulled to 0 for low; when sda_en=0, the DUT only pulls SDA low or releases it during transmit and normal receive data phases. During the first source clk cycle of the ACK gap at the end of a received byte, the response selection is still Z, and digital combinational resolution makes SDA X (even when the slave releases it); this cycle must not be treated as a definite 1. When sda_en=1, ACK=0 or NACK=1 is driven directly (NACK is actively driven high, so operation is not strictly open-drain throughout). During the 16 cycles before START, SCL is high for the first 8 cycles and low for the last 8 cycles, and SDA is pulled low after the count>4; during data/ACK periods, SCL is high at tick4 through 11 and low otherwise. Read ACK/NACK is driven by the sda_en window; it is still disabled on the first clk of the first receive ACK gap and is enabled only on the next clk. ACK drive is retained for the first clk at the start of the second byte, then released.
 
-**interface**: ["ap_scl", "ap_sda"]
+interface: clk, sda, scl, sda_en, rd_wr, cmd, init
 
-**timing**: Use the default 50MHz system clock and sample after the native outputs have stabilized; allow conversion/scanning waits to elapse naturally.
+timing: Sample after settling after each clk and at phase midpoints; four-state bus resolution must not convert X/Z to bit in advance; compare only within the publicly specified legal, contention-free drive domain.
 
-**boundary**: Keep the default parameters fixed, with no acceleration using force/internal probes; display data is not guaranteed before the first complete ALS publication.
+boundary: No parameters; fixed macro DVSR=16 (from backfill/package.svh), with 16 clk cycles per SCL bit period. Two-state master inputs avoid rising edges of clk; pulse init for one clk cycle only in idle after STOP completes, and hold addr/cmd/data/rd_wr/wr throughout, from initiation through STOP. The external slave may only pull sda low or release it, must not drive it high, and must not drive scl; the slave releases the line when sda_en=1 during DUT read finalization to avoid strong-drive contention. External pull-ups make released lines 1. No guarantees for multi-master arbitration, clock stretching, or analog metastability.
 
-## F-AP-006
+## F-6
 
-**requirement_ids**: ["R-dv-014-ap3216c-sensor-006"]
+requirement_ids: R-dv-015-006
 
-**module**: ap3216c_top
+module: i2c
 
-**definition**: The lower 4 bits of the byte received from 0E become the lower 4 bits of the PS value, and the lower 6 bits of the byte received from 0F become the upper 6 bits. Bits 6 and 7 in the two bytes do not inhibit data publication. This 10-bit value is published 100015 operation ticks after the STOP of the 0F transaction, and the LED updates one operation tick later. The LED is 0001 when PS is less than 16, 0011 for 16 to 127, 0111 for 128 to 511, and 1111 for 512 to 1023; before the first PS publication, outside reset, display 0001 according to PS=0.
+definition: After the final byte ACK, the completion window is entered, with s_done at 1, s_busy at 0, and SCL/SDA low; the completion window spans tick0 through 5, totaling 6 source clk cycles. In the subsequent STOP phase, SCL is high starting at tick6, SDA is released starting at tick9, and idle is re-entered after tick15. s_done is already deasserted before STOP, so a rising edge of done must not be treated as completion of STOP; o_data is retained during idle and subsequent writes.
 
-**interface**: ["ap_scl", "ap_sda", "led"]
+interface: clk, s_done, s_busy, scl, sda, o_data, init
 
-**timing**: Use the default 50MHz system clock and sample after the native outputs have stabilized; allow conversion/scanning waits to elapse naturally.
+timing: Count the done width and the ordering relative to STOP in source clk cycles, rather than merely waiting for busy to fall.
 
-**boundary**: Keep the default parameters fixed, with no acceleration using force/internal probes; display data is not guaranteed before the first complete ALS publication.
-
-## F-AP-007
-
-**requirement_ids**: ["R-dv-014-ap3216c-sensor-007"]
-
-**module**: ap3216c_top
-
-**definition**: The 0C byte is the low byte of the raw ALS value, and the 0D byte is the high byte. Publish the converted value 14 operation ticks after the STOP of the 0D transaction: first multiply the unsigned 16-bit raw value by 35, truncate the product to 16 bits, then divide by 100 and round toward zero. Thus the result ranges from 0 to 655; for example, raw value 30000 yields 14, and 65535 yields 655. Retain the previous value between two complete publications; receiving only the low byte does not change the published value; the data meaning of the segment code is undefined before the first complete publication.
-
-**interface**: ["ap_scl", "ap_sda", "seg_led"]
-
-**timing**: Use the default 50MHz system clock and sample after the native outputs have stabilized; allow conversion/scanning waits to elapse naturally.
-
-**boundary**: Keep the default parameters fixed, with no acceleration using force/internal probes; display data is not guaranteed before the first complete ALS publication.
-
-## F-AP-008
-
-**requirement_ids**: ["R-dv-014-ap3216c-sensor-008"]
-
-**module**: ap3216c_top
-
-**definition**: Display the published ALS converted value as a decimal number, with the lowest digit at the lowest bit of sel; leave higher leading-zero positions blank, and display a single 0 for the value 0. There is no minus sign, and all decimal points are off. The eight-bit active-low segment codes for 0 through 9 are, in order, C0, F9, A4, B0, 99, 92, 82, F8, 80, 90; blank is FF.
-
-**interface**: ["sel", "seg_led"]
-
-**timing**: Use the default 50MHz system clock and sample after the native outputs have stabilized; allow conversion/scanning waits to elapse naturally.
-
-**boundary**: Keep the default parameters fixed, with no acceleration using force/internal probes; display data is not guaranteed before the first complete ALS publication.
-
-## F-AP-009
-
-**requirement_ids**: ["R-dv-014-ap3216c-sensor-009"]
-
-**module**: ap3216c_top
-
-**definition**: The display time tick is sys_clk divided by ten, with a high reset phase. The six digit-select patterns cycle through 111110, 111101, 111011, 110111, 101111, 011111; advance the scan position every 5000 display rising edges, with the new digit select occurring one additional display rising edge after the position advances due to the register pipeline. Decimal conversion, current-digit selection, and segment-code encoding each use the values registered on the preceding display edge; allow this fixed pipeline to propagate after a new ALS value appears. Scanning of sel is independent of whether the first ALS data is valid.
-
-**interface**: ["sys_clk", "sys_rst_n", "sel", "seg_led"]
-
-**timing**: Use the default 50MHz system clock and sample after the native outputs have stabilized; allow conversion/scanning waits to elapse naturally.
-
-**boundary**: Keep the default parameters fixed, with no acceleration using force/internal probes; display data is not guaranteed before the first complete ALS publication.
+boundary: No parameters; fixed macro DVSR=16 (from backfill/package.svh), with 16 clk cycles per SCL bit period. Two-state master inputs avoid rising edges of clk; pulse init for one clk cycle only in idle after STOP completes, and hold addr/cmd/data/rd_wr/wr throughout, from initiation through STOP. The external slave may only pull sda low or release it, must not drive it high, and must not drive scl; the slave releases the line when sda_en=1 during DUT read finalization to avoid strong-drive contention. External pull-ups make released lines 1. No guarantees for multi-master arbitration, clock stretching, or analog metastability.

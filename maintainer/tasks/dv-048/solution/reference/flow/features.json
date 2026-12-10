@@ -3,170 +3,162 @@
     {
       "feature_id": "F1",
       "requirement_ids": [
-        "R-dv-048-01"
+        "R-dv-027-001"
       ],
-      "module": "dpc_5x5",
-      "definition": "All input pixel and control values are binary. A rising clock edge samples the five unsigned 8-bit row inputs, threshold and synchronization bits. There is no ready/valid handshake and sampling continues during blanking. Number rising edges n; an input value indexed n is the value immediately before edge n, and an output indexed n is its settled value after that edge. Reset is asynchronous active low: it clears the five-column pixel history, synchronization history and both color-phase bits. Arithmetic history and o_data have no immediate reset-value guarantee. Data observations are in scope after at least sixteen consecutive released-reset edges, with binary inputs throughout; for a replacement decision using differences there must also have been at least one active difference-update edge as defined below. Prior to the first such update the data follows the bypass center history. After a later reset, the same settling rule applies. Synchronization outputs are defined during reset and clear to zero.",
+      "module": "sf_camera_reader",
+      "definition": "Pixel capture and counting operate on rising edges of i_pix_clk; FIFO reading and status synchronization operate on rising edges of clk. !i_camera_reset or !i_clk_locked clears capture, byte assembly, and pixel/row counts on a pixel rising edge. rst or !i_clk_locked synchronously resets the FIFO and cross-domain state, but rst does not directly reset pixel assembly/counting; resetting only the camera does not clear the FIFO either. After reset is deasserted on the FIFO write and read sides, each side must undergo 5 edges of its own clock domain before its internal reset wait ends. There is no asynchronous camera reset.",
       "interface": [
         "clk",
-        "reset_n",
-        "bayer_format",
-        "i_dpc_threshold",
-        "i_video_syn",
-        "i_data_r0",
-        "i_data_r1",
-        "i_data_r2",
-        "i_data_r3",
-        "i_data_r4",
-        "o_video_sync",
-        "o_data"
+        "i_pix_clk",
+        "rst",
+        "i_camera_reset",
+        "i_clk_locked"
       ],
-      "timing": "Use the pre-edge input and post-edge output convention stated in the behavior contract; no handshake stalls history.",
-      "boundary": "Binary native inputs, no parameter overrides; data comparisons obey the reset and difference-history domain."
+      "timing": "Follow the native clock domains, edges, and valid windows specified in this item.",
+      "boundary": "All boundaries and undefined domains fully listed in this item apply."
     },
     {
       "feature_id": "F2",
       "requirement_ids": [
-        "R-dv-048-02"
+        "R-dv-027-002"
       ],
-      "module": "dpc_5x5",
-      "definition": "For each row r=0..4, define five history columns c=0..4 ordered oldest to newest immediately before an edge. Reset fills them with zero. At every released-reset edge, discard column 0, move each remaining column one position toward 0 and append i_data_r[r] at column 4. Let S(n) be the ordered nine-pixel neighborhood selected from the pre-edge history and pre-edge pixel/line phase. When the phase bits are equal, its row-major coordinates are (0,0),(0,2),(0,4),(2,0),(2,2),(2,4),(4,0),(4,2),(4,4). Otherwise they are (1,1),(0,2),(1,3),(2,0),(2,2),(2,4),(3,1),(4,2),(3,3). S index 4 is always the center. Selection occurs every edge, including blanking.",
+      "module": "sf_camera_reader",
+      "definition": "When i_enable=1, capture is inactive, i_vsync=0, an empty bank has been allocated, and i_memory_ready=1, capture starts on the next pixel edge. i_vsync=0 and memory_ready=0 cancel capture; low i_enable only prevents starting and pixel reception and does not directly clear capture that has already started. High i_vsync sets busy to 1, regardless of enable; when vsync is low, busy is high, the FIFO is empty, and capture is still active, busy is cleared and a completion event is generated. The completion event becomes an o_captured pulse through a pixel-domain toggle and an XOR of a three-cycle shift in the clk domain. o_inactive is the clk-domain synchronized value of the FIFO all-empty state, updated after confirmation by two consecutive high/low history bits.",
       "interface": [
-        "clk",
-        "reset_n",
-        "bayer_format",
-        "i_dpc_threshold",
-        "i_video_syn",
-        "i_data_r0",
-        "i_data_r1",
-        "i_data_r2",
-        "i_data_r3",
-        "i_data_r4",
-        "o_video_sync",
-        "o_data"
+        "i_enable",
+        "i_memory_ready",
+        "i_vsync",
+        "i_hsync",
+        "o_busy",
+        "o_captured",
+        "o_inactive"
       ],
-      "timing": "Use the pre-edge input and post-edge output convention stated in the behavior contract; no handshake stalls history.",
-      "boundary": "Binary native inputs, no parameter overrides; data comparisons obey the reset and difference-history domain."
+      "timing": "Follow the native clock domains, edges, and valid windows specified in this item.",
+      "boundary": "All boundaries and undefined domains fully listed in this item apply."
     },
     {
       "feature_id": "F3",
       "requirement_ids": [
-        "R-dv-048-03"
+        "R-dv-027-003"
       ],
-      "module": "dpc_5x5",
-      "definition": "For an ordered neighborhood, subtract each of its eight neighbors from its center using a signed 9-bit mathematical difference in -255..255. Neighbor order is indices 0,1,2,3,5,6,7,8. The sign word places the first neighbor sign in bit 7 and the last in bit 0. A nonnegative difference has its ordinary magnitude; a negative difference d has magnitude -d-1. Thus -1 has magnitude zero and -255 has magnitude 254. The median is the fifth value in the ascending multiset of the nine unsigned pixel values; duplicates retain their multiplicity.",
+      "module": "sf_camera_reader",
+      "definition": "Bytes are received only on pixel edges when capture has started, enable is high, a bank has been allocated, and hsync/vsync are both high. Four bytes are assembled into a 32-bit word with the first arrival in the high bits; when a group is complete, a two-stage pixel-cycle write is scheduled. If fewer than four bytes have been assembled and there is not yet a complete word, low hsync does not release the bank or clear the residual bytes, and assembly continues on the next line; if the bank's current 24-bit complete-word count is nonzero and capture and enable remain active, the bank is released and trailing bytes totaling fewer than four are discarded only when the hsync/vsync condition is not met and both stages of the write pipeline are empty. A new bank starts at byte position 0. The complete-word count wraps modulo 2^24. If it is zero after a wrap, a low hsync/vsync condition does not release the bank or discard residual bytes merely because words were received earlier. Reception can resume in that same bank; after another complete word makes the count nonzero, the usual release rule applies.",
       "interface": [
-        "clk",
-        "reset_n",
-        "bayer_format",
-        "i_dpc_threshold",
-        "i_video_syn",
-        "i_data_r0",
-        "i_data_r1",
-        "i_data_r2",
-        "i_data_r3",
-        "i_data_r4",
-        "o_video_sync",
-        "o_data"
+        "i_enable",
+        "i_hsync",
+        "i_vsync",
+        "i_pix_data",
+        "o_rfifo_data",
+        "o_rfifo_size"
       ],
-      "timing": "Use the pre-edge input and post-edge output convention stated in the behavior contract; no handshake stalls history.",
-      "boundary": "Binary native inputs, no parameter overrides; data comparisons obey the reset and difference-history domain."
+      "timing": "Follow the native clock domains, edges, and valid windows specified in this item.",
+      "boundary": "All boundaries and undefined domains fully listed in this item apply."
     },
     {
       "feature_id": "F4",
       "requirement_ids": [
-        "R-dv-048-04"
+        "R-dv-027-004"
       ],
-      "module": "dpc_5x5",
-      "definition": "Write v(n),d(n),h(n) for i_video_syn bits 2,1,0 sampled at edge n. At edge n a difference-update is enabled by d(n-7)=1; it captures the eight differences for S(n-2). Without that enable the captured differences hold. For output edge n use the captured-difference state immediately after edge n-4, and threshold sampled at edge n-2 (a reset edge samples threshold zero). Replacement is enabled only when every one of the eight magnitudes is strictly greater than that threshold and the sign word is exactly hexadecimal 00 or 0f. Hexadecimal ff does not enable replacement. Neither output sync nor current input d additionally gates output data.",
+      "module": "sf_camera_reader",
+      "definition": "When debug is off, assembled pixels are output. When debug is on, a word whose pre-edge 24-bit complete-word count is zero in phase 1 is 001F001F and words with nonzero count are 07D007D0; in phase 0, a zero-count word is FFFFFFFF and nonzero-count words are F800F800. The phase toggles each time capture starts; when vsync is low and memory_ready is low, the phase toggles on every pixel edge. The phase is initially cleared to 0 by camera reset; the pattern's first word is determined by this bank's complete-word count being 0. The zero-count pattern repeats after a modulo-2^24 count wrap within the same bank.",
       "interface": [
-        "clk",
-        "reset_n",
-        "bayer_format",
-        "i_dpc_threshold",
-        "i_video_syn",
-        "i_data_r0",
-        "i_data_r1",
-        "i_data_r2",
-        "i_data_r3",
-        "i_data_r4",
-        "o_video_sync",
-        "o_data"
+        "i_image_debug_en",
+        "i_memory_ready",
+        "i_vsync",
+        "o_rfifo_data"
       ],
-      "timing": "Use the pre-edge input and post-edge output convention stated in the behavior contract; no handshake stalls history.",
-      "boundary": "Binary native inputs, no parameter overrides; data comparisons obey the reset and difference-history domain."
+      "timing": "Follow the native clock domains, edges, and valid windows specified in this item.",
+      "boundary": "All boundaries and undefined domains fully listed in this item apply."
     },
     {
       "feature_id": "F5",
       "requirement_ids": [
-        "R-dv-048-05"
+        "R-dv-027-005"
       ],
-      "module": "dpc_5x5",
-      "definition": "At output edge n, if the replacement condition holds, o_data is the median of S(n-6). Otherwise o_data is the center of S(n-7). This is a continuous output stream, including gaps. The two paths therefore use different source neighborhoods. A held difference history during blanking still participates in the decision, while the median and center histories continue advancing. These edge-index relations define latency; there is no implied alignment of threshold, sync and data beyond the relations stated here.",
+      "module": "sf_camera_reader",
+      "definition": "Fixed BUFFER_SIZE=12, with physically 4096 32-bit words per bank and two banks. Allocation of an empty bank gives priority to bank0. When both banks are occupied, no writable bank is available and pixels are ignored, but the pixel counter continues counting according to hsync. The capture unit does not truncate or split lines at 4096 words; for a sustained long line, the write address wraps modulo 4096, the 24-bit word count continues incrementing modulo 2^24, and, when a bank is released with a nonzero count, the published size is that count. A zero wrapped count retains the active bank as specified in R-dv-027-003; physical data remaining in RAM does not by itself trigger publication. The read address also wraps at 12 bits. Do not treat 4096 as an automatic backpressure boundary.",
       "interface": [
-        "clk",
-        "reset_n",
-        "bayer_format",
-        "i_dpc_threshold",
-        "i_video_syn",
-        "i_data_r0",
-        "i_data_r1",
-        "i_data_r2",
-        "i_data_r3",
-        "i_data_r4",
-        "o_video_sync",
-        "o_data"
+        "i_pix_data",
+        "i_hsync",
+        "i_vsync",
+        "o_rfifo_ready",
+        "o_rfifo_size",
+        "o_rfifo_data"
       ],
-      "timing": "Use the pre-edge input and post-edge output convention stated in the behavior contract; no handshake stalls history.",
-      "boundary": "Binary native inputs, no parameter overrides; data comparisons obey the reset and difference-history domain."
+      "timing": "Follow the native clock domains, edges, and valid windows specified in this item.",
+      "boundary": "All boundaries and undefined domains fully listed in this item apply."
     },
     {
       "feature_id": "F6",
       "requirement_ids": [
-        "R-dv-048-06"
+        "R-dv-027-006"
       ],
-      "module": "dpc_5x5",
-      "definition": "For every released-reset edge n the settled o_video_sync is the three-bit input sampled at edge n-11. Equivalently it is the twelfth stage of a shift history whose first stage receives the current sampled input. All three bits preserve order and polarity. These synchronization outputs are independent of the replacement path and do not form an output-valid guarantee for o_data.",
+      "module": "sf_camera_reader",
+      "definition": "After the capture unit releases a bank with a nonzero current 24-bit word count, it publishes its word count; publication and read completion each cross domains using a three-cycle shift and confirmation from consecutive high/low history. After the read side receives a publication, it records size, selects a bank in advance, and waits for RAM prefetch before asserting ready. When both banks are readable, selection alternates according to the next-bank preference; ambiguity when both first arrive simultaneously is resolved by a synchronized selection value that is 1 when only bank1 is published on the write side and 0 otherwise. After read activate is deasserted, the consumed bank becomes writable again through completion acknowledgment and cannot be reused before the handshake returns.",
       "interface": [
         "clk",
-        "reset_n",
-        "bayer_format",
-        "i_dpc_threshold",
-        "i_video_syn",
-        "i_data_r0",
-        "i_data_r1",
-        "i_data_r2",
-        "i_data_r3",
-        "i_data_r4",
-        "o_video_sync",
-        "o_data"
+        "i_pix_clk",
+        "o_rfifo_ready",
+        "o_rfifo_size",
+        "i_rfifo_activate",
+        "o_inactive"
       ],
-      "timing": "Use the pre-edge input and post-edge output convention stated in the behavior contract; no handshake stalls history.",
-      "boundary": "Binary native inputs, no parameter overrides; data comparisons obey the reset and difference-history domain."
+      "timing": "Follow the native clock domains, edges, and valid windows specified in this item.",
+      "boundary": "All boundaries and undefined domains fully listed in this item apply."
     },
     {
       "feature_id": "F7",
       "requirement_ids": [
-        "R-dv-048-07"
+        "R-dv-027-007"
       ],
-      "module": "dpc_5x5",
-      "definition": "Both color-phase bits start at zero on reset. At edge n, a line-start event means d(n-5)=0 and d(n-4)=1. On that event the pixel-phase next value becomes the complement of current bayer_format; otherwise it toggles when d(n-5)=1 and holds when zero. The line-phase next value clears to zero when v(n-5)=1 and v(n-4)=0, giving that event priority over a coincident line start; otherwise it toggles on line start and holds. Neighborhood S(n) uses phase values before these updates. bayer_format changes away from line start have no direct effect on the phase. Values 0 and 1 select this rule without assigning external named sensor layouts.",
+      "module": "sf_camera_reader",
+      "definition": "read_ready indicates a prefetched bank; after activate goes high, ready subsequently clears low. The read address increments after prefetching the first word; on each read_clock edge, the address advances when strobe is high and the address is less than size+1. The data output selects the synchronous RAM output when strobe was high in the preceding cycle, and otherwise selects the held value; the edge on which strobe changes from high to low latches the RAM output into the held value. Sustained high reads every cycle, and holding after low does not mean always returning the first word. size is provided when the bank is selected, rather than decremented with each strobe; do not determine that data is invalid from ready clearing low.",
       "interface": [
         "clk",
-        "reset_n",
-        "bayer_format",
-        "i_dpc_threshold",
-        "i_video_syn",
-        "i_data_r0",
-        "i_data_r1",
-        "i_data_r2",
-        "i_data_r3",
-        "i_data_r4",
-        "o_video_sync",
-        "o_data"
+        "i_rfifo_activate",
+        "i_rfifo_strobe",
+        "o_rfifo_data",
+        "o_rfifo_ready",
+        "o_rfifo_size"
       ],
-      "timing": "Use the pre-edge input and post-edge output convention stated in the behavior contract; no handshake stalls history.",
-      "boundary": "Binary native inputs, no parameter overrides; data comparisons obey the reset and difference-history domain."
+      "timing": "Follow the native clock domains, edges, and valid windows specified in this item.",
+      "boundary": "All boundaries and undefined domains fully listed in this item apply."
+    },
+    {
+      "feature_id": "F8",
+      "requirement_ids": [
+        "R-dv-027-008"
+      ],
+      "module": "sf_camera_reader",
+      "definition": "Every pixel edge with hsync high increments the current line's pixel count, without restriction by enable, memory_ready, or vsync. When hsync is low and the current pixel count is nonzero, that count is published to o_pixel_count and the frame row count is incremented, after which the current pixel count is cleared. When vsync is low, if the frame row count is >0 and greater than the existing o_row_count, the row count is published, and then the frame row count is cleared. i_reset_counts first clears both outputs, but end-of-line/end-of-frame publication on the same edge takes priority and overrides the clearing; the current internal pixel/row accumulations are not cleared by this. When low vsync and low hsync occur on the same edge, the increment for a nonzero end-of-line takes priority over clearing the internal frame row count. The 32-bit count is modulo 2^32.",
+      "interface": [
+        "i_pix_clk",
+        "i_hsync",
+        "i_vsync",
+        "i_reset_counts",
+        "o_pixel_count",
+        "o_row_count"
+      ],
+      "timing": "Follow the native clock domains, edges, and valid windows specified in this item.",
+      "boundary": "All boundaries and undefined domains fully listed in this item apply."
+    },
+    {
+      "feature_id": "F9",
+      "requirement_ids": [
+        "R-dv-027-009"
+      ],
+      "module": "sf_camera_reader",
+      "definition": "debug[0]=enable, [2:1] is the writable-bank bitmap, [4:3] is the pixel-side active bank, [5] is the current write strobe, [13:6]=pix_data, [14]=vsync, [15]=hsync, and [16]=busy; [31:17] is undriven and is Z in four-state simulation. The low-bit debug state follows the bank and pipeline contract above and does not grant the candidate permission to access internal state.",
+      "interface": [
+        "debug",
+        "i_enable",
+        "i_pix_data",
+        "i_vsync",
+        "i_hsync",
+        "o_busy"
+      ],
+      "timing": "Follow the native clock domains, edges, and valid windows specified in this item.",
+      "boundary": "All boundaries and undefined domains fully listed in this item apply."
     }
   ]
 }

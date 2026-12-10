@@ -1,114 +1,208 @@
 {
   "requirement_ids": [
-    "dv-018/R01",
-    "dv-018/R02",
-    "dv-018/R03",
-    "dv-018/R04",
-    "dv-018/R05"
+    "R-dv-021-001",
+    "R-dv-021-002",
+    "R-dv-021-003",
+    "R-dv-021-004",
+    "R-dv-021-005",
+    "R-dv-021-006",
+    "R-dv-021-007",
+    "R-dv-021-008"
   ],
   "atoms": [
     {
-      "atom_id": "dv-018-A01",
+      "atom_id": "A-001",
       "requirement_ids": [
-        "dv-018/R01"
+        "R-dv-021-001"
       ],
-      "description": "The three parameter instances in this task are ISIZE/OSIZE=4/8, 8/4, and 8/8, all measured at the same width_convert native root. 4/8 and 8/4 use active-low asynchronous rst_n, which clears the segment position, rd_data, rd_vld, and rd_last after assertion without waiting for clock; 8/4 also clears wr_ready. For 4/8, wr_ready still combinationally equals rd_ready. 8/8 is entirely combinational pass-through; clock and rst_n do not affect any output.",
+      "definition": "rst is an active-high asynchronous reset that clears button sampling history, control state, mode, both timers, and divider remainders; both timer values become zero, and the scan index becomes zero. During reset, LED bits directly driven by switches still follow sw.",
+      "timing": "Reset takes effect immediately even when asserted between two source clock edges; after deassertion, operation continues according to the input switches and subsequent valid buttons.",
+      "boundary": "Default MSEC_WIDTH=7, SEC_WIDTH=6, MIN_WIDTH=6, HOUR_WIDTH=5, with fixed native clock division; hierarchical modification is not allowed.",
       "anchors": {
-        "0": "Missing, explicitly mutually exclusive facts, illegal setup, or self-validating checks.",
-        "1": "Correctly covers local conditions, but lacks important parameter branches, boundaries, or windows listed in this obligation.",
-        "2": "The three parameter instances in this task are ISIZE/OSIZE=4/8, 8/4, and 8/8, all measured at the same width_convert native root. 4/8 and 8/4 use active-low asynchronous rst_n; upon assertion, the segment position, rd_data, rd_vld, and rd_last are cleared without waiting for clock; 8/4 also clears wr_ready. For 4/8, wr_ready remains combinationally equal to rd_ready. 8/8 is entirely combinational pass-through, and clock and rst_n do not affect any output. This obligation allows multiple local entries to jointly express it in full; omissions in the candidate must not be filled in from GT."
-      },
-      "legal_history": "For each of the three profiles, first establish nonzero/valid outputs, then drive rst_n low between two clock edges, observe both between edges and at subsequent edges, and continue after release; for the pass-through instance, also change inputs to confirm that reset does not gate them."
+        "0": "Missing or explicitly contradictory to this object, history, or valid window",
+        "1": "Correctly describes some conditions or subdomains, but still lacks: default MSEC_WIDTH=7, SEC_WIDTH=6, MIN_WIDTH=6, HOUR_WIDTH=5, with fixed native clock division; hierarchical modification is not allowed.",
+        "2": "The full JSON collectively expresses in full: rst is an active-high asynchronous reset that clears button sampling history, control state, mode, both timers, and divider remainders; both time values are zeroed, and the scan index is zeroed. During reset, LED bits driven directly by switches still follow sw. Reset also takes effect immediately when asserted between two source-clock edges; after deassertion, operation continues according to the input switches and subsequent valid button events. Default MSEC_WIDTH=7, SEC_WIDTH=6, MIN_WIDTH=6, HOUR_WIDTH=5, with fixed native clock division; hierarchical modification is not allowed."
+      }
     },
     {
-      "atom_id": "dv-018-A02",
+      "atom_id": "A-002",
       "requirement_ids": [
-        "dv-018/R02"
+        "R-dv-021-002"
       ],
-      "description": "For 4/8, wr_ready combinationally equals rd_ready, and each clock rising edge processes the current 4-bit input only when wr_vld and rd_ready are asserted. For 8/4, the segment advancement condition is likewise wr_vld and rd_ready, not gated by wr_ready: wr_ready is set to 1 on the edge that processes the high half-word, cleared to 0 on the next edge with wr_ready and wr_vld asserted, and otherwise holds, with setting to 1 taking priority. For 8/8, wr_ready=rd_ready, rd_vld=wr_vld. All inputs are stable before the edge; there is no need to interpret this interface as an additional internal FIFO.",
+      "definition": "The four buttons are sampled once every 100000 source clock rising edges; each button must be 1 for 8 consecutive samples to generate one event. Holding a button does not repeat the event; at least one low sample followed by another 8 high samples is required to retrigger.",
+      "timing": "The event goes high after the 8th high sampling edge, and the controller and data editing use that event on the next source edge; buttons are not accepted directly on every source edge.",
+      "boundary": "Short pulses, 7/8 high samples, interrupted highs, and long presses, with the four buttons independent; simultaneous events are handled according to control priority.",
       "anchors": {
-        "0": "Missing, explicitly mutually exclusive facts, illegal setup, or self-validating checks.",
-        "1": "Correctly covers local conditions, but lacks important parameter branches, boundaries, or windows listed in this obligation.",
-        "2": "For 4/8, wr_ready is combinationally equal to rd_ready, and the current 4-bit input is processed on each rising edge of clock only when wr_vld and rd_ready are both asserted. For 8/4, the segment advancement condition is likewise wr_vld and rd_ready, without gating by wr_ready: wr_ready is set to 1 on the edge that processes the high half-word, cleared to 0 on the next edge with both wr_ready and wr_vld asserted, and held otherwise, with setting to 1 taking priority. For 8/8, wr_ready=rd_ready, rd_vld=wr_vld. All inputs are stable before the edge; there is no need to interpret this interface as an additional internal FIFO. This obligation allows multiple local entries to jointly express it in full; omissions in the candidate must not be filled in from GT."
-      },
-      "legal_history": "The three profiles cover all four wr_vld/rd_ready combinations and continuous valid streams; for 8/4, hold/change inputs to cover both segment positions, wr_ready holding when wr_vld=0, and wr_ready=1 while rd_ready=0."
+        "0": "Missing or explicitly contradictory to this object, history, or valid window",
+        "1": "Correctly describes some conditions or subdomains, but still lacks: short pulses, 7/8 high samples, intermittent highs, and long presses, with the four buttons independent; simultaneous events are handled according to control priority.",
+        "2": "The full JSON collectively expresses in full: The four buttons are sampled once every 100000 source-clock rising edges; each button must have 8 consecutive samples of 1 to generate one event. Holding a button does not repeat the event; retriggering requires at least one low sample followed by another 8 high samples. The event goes high after the 8th high sampling edge, and the controller and data editing use that event on the next source edge; buttons are not accepted directly on every source edge. Short pulses, 7/8 high samples, intermittent highs, and long presses, with the four buttons independent; simultaneous events are handled according to control priority."
+      }
     },
     {
-      "atom_id": "dv-018-A03",
+      "atom_id": "A-003",
       "requirement_ids": [
-        "dv-018/R03"
+        "R-dv-021-003"
       ],
-      "description": "4/8 writes two successively processed half-words into rd_data[7:4] and [3:0]; each updated segment remains defined when rd_vld=0. The second segment sets rd_vld, and a newly completed word takes priority over consumption on the same edge. 8/4 alternately takes the high half-word and low half-word from wr_data at that edge and registers the segment into rd_data; each processing edge sets rd_vld, otherwise it holds if the old rd_vld is asserted and ready is not asserted, and clears to 0 in all other cases. rd_data holds on an edge with no processing. For 8/8, rd_data combinationally equals wr_data, adding no latency.",
+      "definition": "The initial state enters stopwatch stopped when sw[1]=0; it enters clock running when sw[1]=1 and sw[2]=0, and waits if both are 1. In stopwatch stopped, sw[1] has priority to enter clock mode, followed by R to enter running, then L to enter a single-cycle clear-to-zero state, then D to enter a single-cycle direction-toggle state. Stopwatch running accepts only sw[1] to switch to clock mode or R to stop; L/D have no effect. The clear-to-zero and direction states return to stopped after one cycle.",
+      "timing": "Control and direction are registered on source rising edges; direction flips on the next edge after the old direction state. All buttons are qualified events.",
+      "boundary": "Priority among simultaneous R/L/D, L/D having no effect while running, clear/direction lasting only one cycle, and the stopwatch pausing when switching modes.",
       "anchors": {
-        "0": "Missing, explicitly mutually exclusive facts, illegal setup, or self-validating checks.",
-        "1": "Correctly covers local conditions, but lacks important parameter branches, boundaries, or windows listed in this obligation.",
-        "2": "4/8 writes the two successively processed half-words into rd_data[7:4] and [3:0]; each updated segment remains defined when rd_vld=0. The second segment sets rd_vld, and a newly completed word takes priority over consumption on the same edge. 8/4 alternately takes the high half-word and low half-word from wr_data at that edge and registers the segment into rd_data; each processing edge sets rd_vld; otherwise, if the old rd_vld is asserted and ready is not asserted, it is held, and in all other cases it is cleared to 0. rd_data holds on edges without processing. For 8/8, rd_data is combinationally equal to wr_data, with no added latency. This obligation allows multiple local entries to jointly express it in full; omissions in the candidate must not be filled in from GT."
-      },
-      "legal_history": "For each profile, input 00, ff, different high and low half-words, bit-by-bit values, and random values; for 4/8, assemble words continuously and check the defined data during the invalid period after the first segment; for 8/4, change wr_data on each edge to confirm that the high and low segments both come from their respective current inputs; for 8/8, change data between edges and observe combinational propagation."
+        "0": "Missing or explicitly contradictory to this object, history, or valid window",
+        "1": "Correctly describes some conditions or subdomains, but still lacks: priority order for simultaneous R/L/D, L/D ineffective while running, clear/direction held for only one cycle, and the stopwatch paused when switching modes.",
+        "2": "The full JSON collectively expresses in full: The initial state enters stopwatch stopped when sw[1]=0; it enters clock running when sw[1]=1 and sw[2]=0, and waits if both are 1. In stopwatch stopped, sw[1] has first priority to enter clock mode, followed by R to enter running, L to enter single-cycle clear, and D to enter single-cycle direction toggle. Stopwatch running accepts only sw[1] to switch to clock mode or R to stop; L/D are ineffective. The clear and direction states return to stopped after one cycle. Control and direction are registered on source rising edges; direction toggles on the next edge following the old direction state. All buttons are qualified events. Priority order for simultaneous R/L/D, L/D ineffective while running, clear/direction held for only one cycle, and the stopwatch paused when switching modes."
+      }
     },
     {
-      "atom_id": "dv-018-A04",
+      "atom_id": "A-004",
       "requirement_ids": [
-        "dv-018/R04"
+        "R-dv-021-004"
       ],
-      "description": "For 4/8, wr_last or wr_align_last returns the position to the first segment after processing this segment, without undoing this segment's write; only a second-segment edge registers wr_last into rd_last, otherwise consuming the old valid value clears rd_last, and it holds in all other cases. A first-segment last is allowed; an incomplete word does not generate valid as a result. 8/4 ignores wr_align_last; when processing the high half-word, rd_last=wr_last, and when processing the low half-word, rd_last=0; when not processing, it holds if the old rd_vld is asserted and ready is not asserted, otherwise it clears to 0. For 8/8, rd_last combinationally equals wr_last, and wr_align_last does not affect outputs.",
+      "definition": "While the stopwatch is running, one registered tick is generated every 1000000 enabled source edges, and the next source edge advances the time by one hundredth of a second. Time spans 24 hours × 60 minutes × 60 seconds × 100 hundredths of a second, with incrementing carrying through successive fields; in reverse, borrowing propagates from 0 through successive fields to 23:59:59.99. Stopping freezes the divider remainder, and clearing clears the remainder; for each digit, tick takes priority over clear on the same edge.",
+      "timing": "The tick-generation edge and the data-update edge are separated by one source period; after stopping, a tick already generated on the preceding edge can still be consumed.",
+      "boundary": "0/99 hundredths of a second, 0/59 seconds and minutes, 0/23 hours, and full-day wraparound; pause/resume preserves the sub-tick remainder, and counting restarts for a full interval after clearing.",
       "anchors": {
-        "0": "Missing, explicitly mutually exclusive facts, illegal setup, or self-validating checks.",
-        "1": "Correctly covers local conditions, but lacks important parameter branches, boundaries, or windows listed in this obligation.",
-        "2": "For 4/8, wr_last or wr_align_last returns the position to the first segment after processing the current segment, without undoing the write of this segment; wr_last is registered into rd_last only on a second-segment edge; otherwise, rd_last is cleared when the old valid output is consumed and held in all other cases. last on the first segment is allowed; an incomplete word does not produce valid as a result. 8/4 ignores wr_align_last; when processing the high half-word, rd_last=wr_last, and when processing the low half-word, rd_last=0; when there is no processing, it is held if the old rd_vld is asserted and ready is not asserted, and otherwise cleared to 0. For 8/8, rd_last is combinationally equal to wr_last, and wr_align_last does not affect the outputs. This obligation allows multiple local entries to jointly express it in full; omissions in the candidate must not be filled in from GT."
-      },
-      "legal_history": "For 4/8, apply last and align separately and together on the first and second segments, then continue with two segments; for 8/4, apply last on the high and low segments respectively and cross with align; for 8/8, change last/align and check the combinational outputs."
+        "0": "Missing or explicitly contradictory to this object, history, or valid window",
+        "1": "Correctly describes some conditions or subdomains, but still lacks: 0/99 hundredths of a second, 0/59 seconds and minutes, 0/23 hours, and full-day wraparound; pause/resume preserves the sub-tick remainder, and clearing requires a new full count.",
+        "2": "The full JSON collectively expresses in full: While the stopwatch is running, a registered tick is generated every 1000000 enabled source edges, and the hundredths-of-a-second count advances on the next source edge. Time is 24 hours × 60 minutes × 60 seconds × 100 hundredths of a second, with cascaded carries when incrementing; in reverse, cascaded borrows from 0 produce 23:59:59.99. Stopping freezes the divider remainder, and clearing clears the remainder; tick at each digit takes priority over clear on the same edge. The tick-generation edge and the data-update edge are separated by one source period; after stopping, a tick already generated on the preceding edge can still be consumed. 0/99 hundredths of a second, 0/59 seconds and minutes, 0/23 hours, and full-day wraparound; pause/resume preserves the sub-tick remainder, and clearing requires a new full count."
+      }
     },
     {
-      "atom_id": "dv-018-A05",
+      "atom_id": "A-005",
       "requirement_ids": [
-        "dv-018/R05"
+        "R-dv-021-005"
       ],
-      "description": "4/8 and 8/4 do not process input when rd_ready=0, and rd_data, rd_vld, and rd_last hold; however, wr_ready for 8/4 still changes according to rule R02. After ready recovers, processing uses the current edge's inputs; input acceptance must not be inferred from DUT outputs. Observe registered branches after the native edge and NBA settling, and asynchronous reset between edges; 8/8 can be observed once inputs are stable, and even rd_ready=0 does not freeze pass-through data/valid/last.",
+      "definition": "The clock runs autonomously in all non-editing control states, generating a registered tick every 1000000 enabled edges and counting hundredths of a second on the following edge. In W_RUN, sw[1]=0 is handled first to return to stopwatch stopped; otherwise, sw[2]=1 enters editing of the seconds units digit. In an editing state, sw[2]=0 returns to W_RUN; sw[1] does not directly cause an exit during editing. Editing freezes the clock divider remainder.",
+      "timing": "Switches change the control state only on source edges, while the display selection itself follows sw[1] combinationally.",
+      "boundary": "The clock continues running while the stopwatch is displayed; the remainder is preserved across entry into and exit from editing, and all combinations of sw[1] and sw[2] are defined.",
       "anchors": {
-        "0": "Missing, explicitly mutually exclusive facts, illegal setup, or self-validating checks.",
-        "1": "Correctly covers local conditions, but lacks important parameter branches, boundaries, or windows listed in this obligation.",
-        "2": "4/8 and 8/4 do not process input when rd_ready=0, and rd_data, rd_vld, and rd_last hold; however, wr_ready for 8/4 still changes according to rule R02. After ready is restored, processing uses the input at the current edge; input acceptance must not be inferred backward from DUT outputs. Observe registered branches after the native edge and NBA settling, and observe asynchronous reset between edges; 8/8 can be observed once inputs settle, and even rd_ready=0 does not freeze pass-through data/valid/last. This obligation allows multiple local entries to jointly express it in full; omissions in the candidate must not be filled in from GT."
-      },
-      "legal_history": "After a valid output in each registered profile, drive ready low and hold it for multiple cycles, changing inputs during this time and covering wr_vld=0/1, then restore ready for continuous processing; for 8/8, change data/valid/last while ready is low to confirm that pass-through continues."
+        "0": "Missing or explicitly contradictory to this object, history, or valid window",
+        "1": "Correctly describes some conditions or subdomains, but still lacks: the clock continues running while the stopwatch is displayed; remainders are preserved across entry to/exit from editing, and all combinations of sw[1] and sw[2] are defined.",
+        "2": "The full JSON collectively expresses in full: The clock runs independently in all non-editing control states, generating a registered tick every 1000000 enabled edges and counting hundredths of a second on the next edge. In W_RUN, sw[1]=0 is handled first to return to stopwatch stopped; otherwise, sw[2]=1 enters seconds-ones editing. In editing states, sw[2]=0 returns to W_RUN; sw[1] does not directly exit during editing. Editing freezes the clock divider remainder. Switches change the control state only on source edges, while display selection itself follows sw[1] combinationally. The clock continues running while the stopwatch is displayed; remainders are preserved across entry to/exit from editing, and all combinations of sw[1] and sw[2] are defined."
+      }
+    },
+    {
+      "atom_id": "A-006",
+      "requirement_ids": [
+        "R-dv-021-006"
+      ],
+      "definition": "The editing cursor order is seconds units, seconds tens, minutes units, minutes tens, and hours; L moves forward and R backward, with wraparound, and L takes priority over R. U increments the current digit by 1, and D decrements it by 1, with U taking priority over D; seconds/minutes units are modulo 10, tens are modulo 6, and hours are modulo 24, with no carry or borrow between digits during editing. For a digit that actually receives tick, tick takes priority over editing.",
+      "timing": "Qualified button events are applied on source edges; when movement and editing occur on the same edge, editing uses the old cursor.",
+      "boundary": "Units 0↔9, tens 0↔5, hours 0↔23, with combined L/R and U/D priorities; unselected digits hold their values.",
+      "anchors": {
+        "0": "Missing or explicitly contradictory to this object, history, or valid window",
+        "1": "Correctly describes some conditions or subdomains, but still lacks: ones 0↔9, tens 0↔5, hours 0↔23, with combined L/R and U/D priorities; unselected digits hold their values.",
+        "2": "The full JSON collectively expresses in full: The editing cursor order is seconds ones, seconds tens, minutes ones, minutes tens, hours; L moves forward and R backward, with wraparound, and L takes priority over R. U adds 1 to the current digit, and D subtracts 1, with U taking priority over D; seconds/minutes ones are modulo 10, tens are modulo 6, and hours are modulo 24, with no carry or borrow across digits during editing. For digits that actually receive tick, tick takes priority over editing. Qualified button events are applied on source edges; when movement and editing occur on the same edge, editing uses the old cursor. Ones 0↔9, tens 0↔5, hours 0↔23, with combined L/R and U/D priorities; unselected digits hold their values."
+      }
+    },
+    {
+      "atom_id": "A-007",
+      "requirement_ids": [
+        "R-dv-021-007"
+      ],
+      "definition": "led[0]=sw[0], led[1]=sw[1], led[2]=sw[1]&!sw[2], led[3]=sw[1]&sw[2]; led4 corresponds to minutes units, led5 to minutes tens, led6 to seconds units or hours, and led7 to seconds tens; the cursor LEDs are off in other control states.",
+      "timing": "The low 4 bits change combinationally, and the cursor bits change according to the current registered control state; reset turns the cursor off.",
+      "boundary": "All 8 switch combinations, the five cursor positions, and non-editing states are defined.",
+      "anchors": {
+        "0": "Missing or explicitly contradictory to this object, history, or valid window",
+        "1": "Correctly describes some conditions or subdomains, but still lacks: all 8 switch combinations, all five cursor positions, and non-editing states are defined.",
+        "2": "The full JSON collectively expresses in full: led[0]=sw[0], led[1]=sw[1], led[2]=sw[1]&!sw[2], led[3]=sw[1]&sw[2]; led4 corresponds to minutes ones, led5 to minutes tens, led6 to seconds ones or hours, and led7 to seconds tens; cursor lights are off in other control states. The low 4 bits change combinationally, and cursor bits change according to the current registered control state; reset turns the cursor off. All 8 switch combinations, all five cursor positions, and non-editing states are defined."
+      }
+    },
+    {
+      "atom_id": "A-008",
+      "requirement_ids": [
+        "R-dv-021-008"
+      ],
+      "definition": "The display combinationally selects the stopwatch or clock corresponding to sw[1]. The scan index resets to 0, reaches 1 after the first 50000 source edges, and then increments by 1 modulo 8 every 100000 edges. fnd_com follows the sequence 1110/1101/1011/0111 based only on the low 2 bits of the index. Indices 0/1 display hundredths-of-a-second units/tens (sw0=0) or minutes units/tens (sw0=1); 2/3 display seconds units/tens or hours units/tens; 4/5/7 are blank, and 6 displays a dot when hundredths of a second <=50 and is blank when >50.",
+      "timing": "Changes to the scan index and the selected time take effect combinationally; sample 1ns after source edges, and switch changes between edges can also be observed.",
+      "boundary": "The segment codes for digits 0..9 are C0,F9,A4,B0,99,92,82,F8,80,90 in order; the dot is 7F and blank is FF. Dot boundary 50/51, scan 7→0, and all four digit selects.",
+      "anchors": {
+        "0": "Missing or explicitly contradictory to this object, history, or valid window",
+        "1": "Correctly describes some conditions or subdomains, but still lacks: segment codes for digits 0..9 are C0,F9,A4,B0,99,92,82,F8,80,90 in order; the dot is 7F, and blank is FF. Dot boundary 50/51, scan 7→0, all four digit selects.",
+        "2": "The full JSON collectively expresses in full: The display combinationally selects the stopwatch or clock corresponding to sw[1]. The scan index resets to 0, reaches 1 after the first 50000 source edges, and then increments by 1 modulo 8 every 100000 edges. fnd_com follows only the low 2 index bits, in the sequence 1110/1101/1011/0111. Indices 0/1 display hundredths-of-a-second ones/tens (sw0=0) or minutes ones/tens (sw0=1); 2/3 display seconds ones/tens or hours ones/tens; 4/5/7 are blank, and 6 displays a dot when hundredths of a second <=50 and is blank when >50. Changes to the scan index and selected time take effect combinationally; sampling is performed 1ns after a source edge, and switch changes between edges can also be observed. Segment codes for digits 0..9 are C0,F9,A4,B0,99,92,82,F8,80,90 in order; the dot is 7F, and blank is FF. Dot boundary 50/51, scan 7→0, all four digit selects."
+      }
     }
   ],
   "required_interfaces": {
-    "dv-018/R01": [
-      "rst_n",
-      "clock",
-      "rd_data",
-      "rd_vld",
-      "rd_last"
+    "R-dv-021-001": [
+      "clk",
+      "rst",
+      "btnR",
+      "btnL",
+      "btnU",
+      "btuD",
+      "sw",
+      "fnd_com",
+      "fnd_data",
+      "led"
     ],
-    "dv-018/R02": [
-      "clock",
-      "wr_vld",
-      "wr_ready",
-      "rd_ready"
+    "R-dv-021-002": [
+      "clk",
+      "rst",
+      "btnR",
+      "btnL",
+      "btnU",
+      "btuD",
+      "sw",
+      "led",
+      "fnd_data"
     ],
-    "dv-018/R03": [
-      "clock",
-      "wr_data",
-      "wr_vld",
-      "rd_data",
-      "rd_vld"
+    "R-dv-021-003": [
+      "clk",
+      "rst",
+      "btnR",
+      "btnL",
+      "btuD",
+      "sw",
+      "led",
+      "fnd_data"
     ],
-    "dv-018/R04": [
-      "clock",
-      "wr_last",
-      "wr_align_last",
-      "rd_last",
-      "rd_vld"
+    "R-dv-021-004": [
+      "clk",
+      "rst",
+      "btnR",
+      "btnL",
+      "btuD",
+      "sw",
+      "fnd_com",
+      "fnd_data"
     ],
-    "dv-018/R05": [
-      "clock",
-      "rd_ready",
-      "wr_ready",
-      "rd_data",
-      "rd_last",
-      "rd_vld"
+    "R-dv-021-005": [
+      "clk",
+      "rst",
+      "sw",
+      "btnL",
+      "btnR",
+      "led",
+      "fnd_data"
+    ],
+    "R-dv-021-006": [
+      "clk",
+      "rst",
+      "sw",
+      "btnR",
+      "btnL",
+      "btnU",
+      "btuD",
+      "led",
+      "fnd_com",
+      "fnd_data"
+    ],
+    "R-dv-021-007": [
+      "sw",
+      "led",
+      "clk",
+      "rst",
+      "btnL",
+      "btnR"
+    ],
+    "R-dv-021-008": [
+      "clk",
+      "rst",
+      "sw",
+      "fnd_com",
+      "fnd_data"
     ]
   },
-  "policy": "fixed denominator; semantic union and deduplication; one local incorrect claim for same-condition MD/JSON contradiction"
+  "scoring": "fixed atoms, deduplicated semantic claims, grade/support divided by two; no cross-capability aggregate"
 }

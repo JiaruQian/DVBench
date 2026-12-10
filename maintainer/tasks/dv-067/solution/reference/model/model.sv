@@ -1,139 +1,61 @@
 `timescale 1ns/1ps
-module dvbench_model(
-  input logic clock,
-  input logic [63:0] io_f1_req_ghist,
-  input logic [39:0] io_f1_req_pc,
-  input logic io_f1_req_valid,
-  output logic [2:0] io_f3_resp_0_bits_ctr,
-  output logic [1:0] io_f3_resp_0_bits_u,
-  output logic io_f3_resp_0_valid,
-  output logic [2:0] io_f3_resp_1_bits_ctr,
-  output logic [1:0] io_f3_resp_1_bits_u,
-  output logic io_f3_resp_1_valid,
-  output logic [2:0] io_f3_resp_2_bits_ctr,
-  output logic [1:0] io_f3_resp_2_bits_u,
-  output logic io_f3_resp_2_valid,
-  output logic [2:0] io_f3_resp_3_bits_ctr,
-  output logic [1:0] io_f3_resp_3_bits_u,
-  output logic io_f3_resp_3_valid,
-  input logic io_update_alloc_0,
-  input logic io_update_alloc_1,
-  input logic io_update_alloc_2,
-  input logic io_update_alloc_3,
-  input logic [63:0] io_update_hist,
-  input logic io_update_mask_0,
-  input logic io_update_mask_1,
-  input logic io_update_mask_2,
-  input logic io_update_mask_3,
-  input logic [2:0] io_update_old_ctr_0,
-  input logic [2:0] io_update_old_ctr_1,
-  input logic [2:0] io_update_old_ctr_2,
-  input logic [2:0] io_update_old_ctr_3,
-  input logic [39:0] io_update_pc,
-  input logic io_update_taken_0,
-  input logic io_update_taken_1,
-  input logic io_update_taken_2,
-  input logic io_update_taken_3,
-  input logic [1:0] io_update_u_0,
-  input logic [1:0] io_update_u_1,
-  input logic [1:0] io_update_u_2,
-  input logic [1:0] io_update_u_3,
-  input logic io_update_u_mask_0,
-  input logic io_update_u_mask_1,
-  input logic io_update_u_mask_2,
-  input logic io_update_u_mask_3,
-  input logic reset
-);
-  logic entry_valid[128][4];
-  logic [6:0] entry_tag[128][4];
-  logic [2:0] counter[128][4];
-  logic useful_hi[128][4];
-  logic useful_lo[128][4];
-  logic sweeping;
-  logic [6:0] sweep_index;
-  logic [18:0] age;
-  logic read_enabled;
-  logic [6:0] read_index,read_tag;
-  logic [6:0] bypass_index[2],bypass_tag[2];
-  logic [2:0] bypass_counter[2][4];
-  logic replacement;
-  logic [6:0] update_index,update_tag;
-  logic [3:0] masks,taken,alloc,u_masks;
-  logic [2:0] old_counter[4],next_counter[4];
-  logic [1:0] useful_value[4];
-  logic hit0,hit1,hit,any_update;
-  logic [2:0] base_counter[4];
-  function automatic logic [2:0] step_counter(input logic [2:0] value,input logic direction);
-    if(direction) step_counter=value==7 ? 7 : value+1;
-    else step_counter=value==0 ? 0 : value-1;
-  endfunction
-  always_comb begin
-    update_index=((io_update_pc>>4)&127) ^ (io_update_hist&3);
-    update_tag=((io_update_pc>>11)&127) ^ (io_update_hist&3);
-    masks={io_update_mask_3,io_update_mask_2,io_update_mask_1,io_update_mask_0};
-    taken={io_update_taken_3,io_update_taken_2,io_update_taken_1,io_update_taken_0};
-    alloc={io_update_alloc_3,io_update_alloc_2,io_update_alloc_1,io_update_alloc_0};
-    u_masks={io_update_u_mask_3,io_update_u_mask_2,io_update_u_mask_1,io_update_u_mask_0};
-    old_counter[0]=io_update_old_ctr_0; useful_value[0]=io_update_u_0;
-    old_counter[1]=io_update_old_ctr_1; useful_value[1]=io_update_u_1;
-    old_counter[2]=io_update_old_ctr_2; useful_value[2]=io_update_u_2;
-    old_counter[3]=io_update_old_ctr_3; useful_value[3]=io_update_u_3;
-    hit0=!sweeping && bypass_index[0]==update_index && bypass_tag[0]==update_tag;
-    hit1=!sweeping && bypass_index[1]==update_index && bypass_tag[1]==update_tag;
-    hit=hit0 || hit1; any_update=|masks;
-    for(int bank=0;bank<4;bank++) begin
-      base_counter[bank]=hit0 ? bypass_counter[0][bank] : bypass_counter[1][bank];
-      next_counter[bank]=alloc[bank] ? (taken[bank] ? 4 : 3) : hit ? step_counter(base_counter[bank],taken[bank]) : step_counter(old_counter[bank],taken[bank]);
-    end
-  end
-  always @(posedge clock) begin
-    io_f3_resp_0_valid <= (read_enabled ? entry_valid[read_index][0] && entry_tag[read_index][0]==read_tag : 1'bx) && !sweeping;
-    io_f3_resp_0_bits_ctr <= read_enabled ? counter[read_index][0] : 3'bx;
-    io_f3_resp_0_bits_u <= read_enabled ? {useful_hi[read_index][0],useful_lo[read_index][0]} : 2'bx;
-    io_f3_resp_1_valid <= (read_enabled ? entry_valid[read_index][1] && entry_tag[read_index][1]==read_tag : 1'bx) && !sweeping;
-    io_f3_resp_1_bits_ctr <= read_enabled ? counter[read_index][1] : 3'bx;
-    io_f3_resp_1_bits_u <= read_enabled ? {useful_hi[read_index][1],useful_lo[read_index][1]} : 2'bx;
-    io_f3_resp_2_valid <= (read_enabled ? entry_valid[read_index][2] && entry_tag[read_index][2]==read_tag : 1'bx) && !sweeping;
-    io_f3_resp_2_bits_ctr <= read_enabled ? counter[read_index][2] : 3'bx;
-    io_f3_resp_2_bits_u <= read_enabled ? {useful_hi[read_index][2],useful_lo[read_index][2]} : 2'bx;
-    io_f3_resp_3_valid <= (read_enabled ? entry_valid[read_index][3] && entry_tag[read_index][3]==read_tag : 1'bx) && !sweeping;
-    io_f3_resp_3_bits_ctr <= read_enabled ? counter[read_index][3] : 3'bx;
-    io_f3_resp_3_bits_u <= read_enabled ? {useful_hi[read_index][3],useful_lo[read_index][3]} : 2'bx;
-    read_enabled<=io_f1_req_valid;
-    read_index<=((io_f1_req_pc>>4)&127) ^ (io_f1_req_ghist&3);
-    read_tag<=((io_f1_req_pc>>11)&127) ^ (io_f1_req_ghist&3);
-    for(int bank=0;bank<4;bank++) begin
-      if(sweeping) begin entry_valid[sweep_index][bank]<=0; entry_tag[sweep_index][bank]<=0; counter[sweep_index][bank]<=0; end
-      else if(masks[bank]) begin entry_valid[update_index][bank]<=1; entry_tag[update_index][bank]<=update_tag; counter[update_index][bank]<=next_counter[bank]; end
-      if(sweeping) begin useful_hi[sweep_index][bank]<=0; useful_lo[sweep_index][bank]<=0; end
-      else begin
-        if(age[10:0]==0 && age[18]) useful_hi[age[17:11]][bank]<=0;
-        else if(u_masks[bank]) useful_hi[update_index][bank]<=useful_value[bank][1];
-        if(age[10:0]==0 && !age[18]) useful_lo[age[17:11]][bank]<=0;
-        else if(u_masks[bank]) useful_lo[update_index][bank]<=useful_value[bank][0];
-      end
-    end
-    if(any_update) begin
-      if(hit) begin
-        if(hit0) begin for(int bank=0;bank<4;bank++) bypass_counter[0][bank]<=next_counter[bank]; end
-        else begin for(int bank=0;bank<4;bank++) bypass_counter[1][bank]<=next_counter[bank]; end
-      end
-      else if(replacement) begin
-        bypass_index[1]<=update_index; bypass_tag[1]<=update_tag;
-        for(int bank=0;bank<4;bank++) bypass_counter[1][bank]<=next_counter[bank];
-      end
-      else begin
-        bypass_index[0]<=update_index; bypass_tag[0]<=update_tag;
-        for(int bank=0;bank<4;bank++) bypass_counter[0][bank]<=next_counter[bank];
-      end
-    end
-    if(reset) begin sweeping<=1; sweep_index<=0; age<=0; replacement<=0; end
-    else begin
-      if(sweeping) begin
-        sweeping<=sweep_index!=127; sweep_index<=sweep_index+1; age<=1;
-      end
-      else age<=age+1;
-      if(!any_update || hit) begin end else replacement<=!replacement;
-    end
-  end
+module dvbench_model(input logic clk,rst,load,start,input logic [127:0] key,iv,iBlock,output logic [127:0] oBlock,output logic idle);
+function automatic logic [7:0] mul(input logic [7:0] x,y);
+ logic [7:0] a,b,p; a=x;b=y;p=0;
+ for(int i=0;i<8;i++) begin if(b[0])p^=a; a={a[6:0],1'b0} ^ (a[7]?8'h1b:8'h00);b>>=1;end
+ return p;
+endfunction
+function automatic logic [7:0] sb(input logic [7:0] x);
+ logic [7:0] p,a,z;int n;p=1;a=x;n=254;
+ for(int i=0;i<8;i++)begin if(n&1)p=mul(p,a);a=mul(a,a);n>>=1;end
+ z=p ^ {p[6:0],p[7]} ^ {p[5:0],p[7:6]} ^ {p[4:0],p[7:5]} ^ {p[3:0],p[7:4]} ^ 8'h63;
+ return z;
+endfunction
+function automatic logic [127:0] transform(input logic [127:0] x,input bit mix_enable);
+ logic [7:0] a[0:15],b[0:15];logic [127:0] z;
+ for(int r=0;r<4;r++)for(int c=0;c<4;c++)a[4*c+r]=sb(x[127-8*(4*((c+r)%4)+r)-:8]);
+ for(int c=0;c<4;c++)for(int r=0;r<4;r++)begin
+  b[4*c+r]=a[4*c+r];
+  if(mix_enable) b[4*c+r]=mul(a[4*c+r],2)^mul(a[4*c+(r+1)%4],3)^a[4*c+(r+2)%4]^a[4*c+(r+3)%4];
+  z[127-8*(4*c+r)-:8]=b[4*c+r];
+ end
+ return z;
+endfunction
+
+function automatic logic [127:0] expand(input logic [127:0] k,input integer r);
+ logic [31:0] w[0:3],g;logic [7:0] rc;rc=1;
+ for(int n=1;n<r;n++)rc=mul(rc,2);
+ g={sb(k[23:16]),sb(k[15:8]),sb(k[7:0]),sb(k[31:24])}^{rc,24'b0};
+ for(int n=0;n<4;n++)begin w[n]=k[127-32*n-:32]^(n==0?g:w[n-1]);end
+ return {w[0],w[1],w[2],w[3]};
+endfunction
+logic [127:0] schedule[0:10],keywork,counter,plaintext,intermediate;
+integer key_age,cipher_age,core_job,outer_job;
+logic [127:0] old_counter;
+logic core_available;
+logic key_just_completed;
+assign oBlock=intermediate^plaintext;
+assign idle=(outer_job==0);
+always @(posedge clk or posedge rst) begin : history_step
+ logic ca,ka,ea;logic [127:0] rk;
+ if(rst)begin counter=0;plaintext=0;intermediate=0;keywork=0;key_age=-1;cipher_age=-1;core_job=0;outer_job=0;key_just_completed=0;end
+ else begin
+  old_counter=counter;
+  ca=(core_job==0);ka=(key_age<0);ea=(cipher_age<0);
+  rk=ka?schedule[(cipher_age<0)?0:cipher_age]:128'b0;
+  // outer accepted commands track their completion through independent input histories.
+  if(outer_job==0)begin if(load)begin counter=iv;outer_job=1;end else if(start)begin plaintext=iBlock;outer_job=2;end end
+  else if(ca)begin if(outer_job==2)counter=counter+1;outer_job=0;end
+  if(core_job==0)begin if(load)core_job=1;else if(start)core_job=2;end
+  else if((core_job==1&&ka)||(core_job==2&&ea))core_job=0;
+  // Cipher acceptance observes the counter value BEFORE this edge updates it.
+  // old_counter is supplied below from the nonblocking input-history snapshot.
+  if(cipher_age<0)begin if(start)begin intermediate=old_counter;cipher_age=0;end end
+  else begin intermediate=(cipher_age==0?intermediate:transform(intermediate,cipher_age<10))^rk;cipher_age++;if(cipher_age==11)cipher_age=-1;end
+  if(key_age<0)begin if(load)begin if(!key_just_completed)schedule[0]=key;keywork=key;key_age=1;end key_just_completed=0;end
+  else begin keywork=expand(keywork,key_age);schedule[key_age]=keywork;key_age++;if(key_age==11)begin key_age=-1;key_just_completed=1;end end
+ end
+end
+
+
 endmodule

@@ -1,14 +1,15 @@
 `timescale 1ns/1ps
 package native_types;
 typedef struct packed {
-    logic rst;
-    logic [31:0] addr;
-    logic [31:0] wdata;
-    logic we;
-    logic rd;
+    logic rst_n;
+    logic des_encipher_en;
+    logic des_decipher_en;
+    logic [63:0] des_data;
+    logic [63:0] des_key_in;
 } stimulus_t;
 typedef struct packed {
-    logic [31:0] rdata;
+    logic desc_ready;
+    logic [63:0] desc_result;
 } observation_t;
 endpackage
 interface native_bus;
@@ -40,41 +41,29 @@ package reference_pkg;
     endtask
     task body();
       stimulus_t pins;
-      pins='0; pins.rst=1;step(pins,3,1);pins.rst=0;step(pins,2,1);
-      for(integer operation=0;operation<24;operation++) begin
-        integer lane_total,byte_total;
-        if(operation==3) begin
-          pins.we=0;pins.rd=1;pins.addr=32'h94;step(pins,1,1);
-          pins.rst=1;step(pins,2,1);pins.rst=0;step(pins,2,1);
-        end
-        lane_total=(operation==0 || operation==2 || operation==3)?1:((operation==1)?17:((operation<12)?16+(operation%2):1+$urandom_range(0,16)));
-        byte_total=(operation==0 || operation==2 || operation==3)?3:1+(operation%8);
-        pins.we=1;pins.rd=1;pins.addr=32'h88;pins.wdata=lane_total;step(pins,1,1);
-        pins.addr=32'h8c;pins.wdata=byte_total;step(pins,1,1);
-        for(integer lane_index=0;lane_index<lane_total;lane_index++) begin
-          pins.addr=32'h100+8*lane_index+(operation%4);
-          pins.wdata=(operation==0 || operation==2 || operation==3 || operation==4)?0:((operation==5)?32'hffffffff:((operation==6)?32'haaaa5555:$urandom));step(pins,1,1);
-          pins.addr=32'h100+8*lane_index+4+(operation%4);
-          pins.wdata=(operation==0 || operation==2 || operation==3)?32'h61626300:((operation==4)?0:((operation==5)?32'hffffffff:((operation==6)?32'h5555aaaa:$urandom)));step(pins,1,1);
-        end
-        pins.addr=32'h90;pins.wdata=0;step(pins,2,1);
-        pins.addr=32'h90;pins.wdata=1;step(pins,1,1);pins.we=0;
-        pins.rd=1;pins.addr=32'h94;step(pins,5,1);
-        pins.we=1;pins.addr=32'h90;pins.wdata=1;step(pins,1,1);
-        pins.we=0;pins.addr=32'h94;step(pins,lane_total+35,1);
-        for(integer read_index=0;read_index<8;read_index++) begin pins.addr=32'ha0+4*read_index;step(pins,1,1);end
-        pins.addr=32'h194;step(pins,1,1);pins.rd=0;step(pins,1,1);
-        pins.addr=32'ha1;pins.rd=1;step(pins,1,1);
-        pins.addr=32'hff;pins.rd=1;step(pins,1,1);pins.rd=0;
-        if(operation%7==6) begin
-          pins.we=1;pins.addr=32'h90;pins.wdata=1;step(pins,1,1);
-          pins.we=0;pins.rd=1;pins.addr=32'ha0;step(pins,10,1);
-          pins.rst=1;step(pins,2,1);pins.rst=0;step(pins,2,1);
+
+      pins='0; pins.rst_n=0; step(pins,2); pins.rst_n=1; step(pins,2);
+      for(integer scenario=0;scenario<54;scenario++) begin
+        pins.des_data=(scenario==0)?64'h0123456789abcdef:(scenario==1)?64'h85e813540f0ab405:(scenario==2)?0:(scenario==3)?'1:(scenario==4)?64'haaaaaaaaaaaaaaaa:(scenario==5)?64'h5555555555555555:(scenario==6)?1:{$urandom,$urandom};
+        pins.des_key_in=(scenario<2)?64'h133457799bbcdff1:(scenario==2)?0:(scenario==3)?'1:{$urandom,$urandom};
+        pins.des_encipher_en=(scenario%2==0); pins.des_decipher_en=!pins.des_encipher_en;
+        step(pins,1,0); pins.des_encipher_en=0; pins.des_decipher_en=0;
+        step(pins,(scenario%2==0)?16:31,0); step(pins,1,1);
+        pins.des_data={$urandom,$urandom}; pins.des_key_in={$urandom,$urandom}; step(pins,3,1);
+        if(scenario%7==6) begin pins.rst_n=0; step(pins,1); pins.rst_n=1; step(pins,2); end
+      end
+      for(integer direction=0;direction<2;direction++) begin
+        for(integer parity=0;parity<2;parity++) begin
+          pins.des_data=64'h0123456789abcdef;
+          pins.des_key_in=64'h133457799bbcdff1 ^ (parity?64'h0101010101010101:0);
+          pins.des_encipher_en=!direction; pins.des_decipher_en=direction; step(pins);
+          pins.des_encipher_en=0; pins.des_decipher_en=0;
+          step(pins,direction?31:16); step(pins,1,1); step(pins,2,1);
         end
       end
-      pins.we=0;pins.rd=1;pins.addr=32'h94;step(pins,1,1);
-      pins.rst=1;step(pins,2,1);pins.rst=0;step(pins,2,1);
-
+      pins.des_encipher_en=1; step(pins); pins.des_encipher_en=0; step(pins,4); pins.rst_n=0; step(pins); pins.rst_n=1; step(pins,2);
+      pins.des_encipher_en=1; step(pins); pins.des_encipher_en=0; step(pins,16); step(pins,1,1); step(pins,2,1);
+    
     endtask
   endclass
   class native_driver extends uvm_driver #(native_transaction);
@@ -114,7 +103,7 @@ package reference_pkg;
         observation_t mask;
         @(bus.observe);
         snapshot=native_snapshot::type_id::create("snapshot"); mask='1;
-        
+        if(!(bus.check_result && bus.actual.desc_ready && bus.pins.rst_n)) mask.desc_result=0;
         snapshot.pins=bus.pins; snapshot.actual=bus.actual; snapshot.predicted=bus.predicted; snapshot.mask=mask;
         observed.write(snapshot);
       end
@@ -180,8 +169,8 @@ endpackage
 module dvbench_top;
   import uvm_pkg::*; import reference_pkg::*;
   native_bus bus();
-  sha3_mmio dut(.clk(bus.clock),.rst(bus.pins.rst),.addr(bus.pins.addr),.wdata(bus.pins.wdata),.we(bus.pins.we),.rd(bus.pins.rd),.rdata(bus.actual.rdata));
-  dvbench_model predictor(.clk(bus.clock),.rst(bus.pins.rst),.addr(bus.pins.addr),.wdata(bus.pins.wdata),.we(bus.pins.we),.rd(bus.pins.rd),.rdata(bus.predicted.rdata));
+  DES_core dut(.clk(bus.clock),.rst_n(bus.pins.rst_n),.des_encipher_en(bus.pins.des_encipher_en),.des_decipher_en(bus.pins.des_decipher_en),.des_data(bus.pins.des_data),.des_key_in(bus.pins.des_key_in),.desc_ready(bus.actual.desc_ready),.desc_result(bus.actual.desc_result));
+  dvbench_model predictor(.clk(bus.clock),.rst_n(bus.pins.rst_n),.des_encipher_en(bus.pins.des_encipher_en),.des_decipher_en(bus.pins.des_decipher_en),.des_data(bus.pins.des_data),.des_key_in(bus.pins.des_key_in),.desc_ready(bus.predicted.desc_ready),.desc_result(bus.predicted.desc_result));
   initial begin uvm_config_db#(virtual native_bus)::set(null,"*","bus",bus); run_test("dvbench_test"); end
   initial begin #5000000; `uvm_fatal("WATCHDOG","reference history did not terminate") end
 endmodule

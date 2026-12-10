@@ -1,4 +1,8 @@
-# DVBench
+# DVBench-v1.0
+
+This release updates the L3/L4 assignments and public task numbering, and fixes
+the C test-plan claim-impact policies. See the [v1.0 migration notes](docs/RELEASE_V1.md)
+and [old-to-new task ID map](task-id-map.json) before reusing an earlier task ID.
 
 Maintainers repeating previously repaired evaluations should use the
 [fresh retest entry and regression requirements](docs/EVALUATION_RETEST.md).

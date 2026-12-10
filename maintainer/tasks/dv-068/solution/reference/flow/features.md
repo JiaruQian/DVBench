@@ -1,266 +1,141 @@
 # Reference features
 
-{
-  "feature_id": "F1",
-  "module": "TLFragmenter",
-  "requirement_ids": [
-    "R-p8-tlfr-001"
-  ],
-  "definition": "All native outputs are defined combinationally from current inputs and the state described below, without reset gating or added output registers. Downstream A data always equals current upstream A data, including replay; it is never saved. Upstream D opcode/data equal downstream D opcode/data, and D source is downstream source bits9:4, even when valid is low. Header fields and all invalid-cycle outputs retain these stated expressions; invalid does not force zeros. There are no parameters or required defines.",
-  "interface": [
-    "auto_in_a_bits_address",
-    "auto_in_a_bits_corrupt",
-    "auto_in_a_bits_data",
-    "auto_in_a_bits_mask",
-    "auto_in_a_bits_opcode",
-    "auto_in_a_bits_param",
-    "auto_in_a_bits_size",
-    "auto_in_a_bits_source",
-    "auto_in_a_ready",
-    "auto_in_a_valid",
-    "auto_in_d_bits_data",
-    "auto_in_d_bits_opcode",
-    "auto_in_d_bits_size",
-    "auto_in_d_bits_source",
-    "auto_in_d_ready",
-    "auto_in_d_valid",
-    "auto_out_a_bits_address",
-    "auto_out_a_bits_corrupt",
-    "auto_out_a_bits_data",
-    "auto_out_a_bits_mask",
-    "auto_out_a_bits_opcode",
-    "auto_out_a_bits_param",
-    "auto_out_a_bits_size",
-    "auto_out_a_bits_source",
-    "auto_out_a_ready",
-    "auto_out_a_valid",
-    "auto_out_d_bits_data",
-    "auto_out_d_bits_opcode",
-    "auto_out_d_bits_size",
-    "auto_out_d_bits_source",
-    "auto_out_d_ready",
-    "auto_out_d_valid",
-    "clock",
-    "reset"
-  ],
-  "timing": "Combinational outputs and pre-edge state sampling at each rising edge; reset synchronous.",
-  "boundary": "Known binary inputs, complete observed legal-domain constraints, unreset state unspecified until captured."
-}
+## F-01
 
-{
-  "feature_id": "F2",
-  "module": "TLFragmenter",
-  "requirement_ids": [
-    "R-p8-tlfr-002"
-  ],
-  "definition": "Use a3-bit request-remaining count initialized0. The active header is the saved replay header when full, otherwise the current upstream A header. For active size0..3,4,5,6,7 the initial fragment number is respectively0,1,3,7,7. Current fragment number F is that initial value when remaining0, otherwise remaining minus1 modulo8. On each downstream A handshake load remaining=F. Downstream A size is the active size for0..3, otherwise3. Downstream address is active address OR ((initial_fragment AND bitwise-NOT F over3bits)<<3), preserving all other address bits. Downstream source is {active6-bit source,phase,F}; phase selection is specified in R006. Other A opcode/param/corrupt fields use the active header. A stalled downstream handshake does not advance remaining.",
-  "interface": [
-    "auto_in_a_bits_address",
-    "auto_in_a_bits_corrupt",
-    "auto_in_a_bits_data",
-    "auto_in_a_bits_mask",
-    "auto_in_a_bits_opcode",
-    "auto_in_a_bits_param",
-    "auto_in_a_bits_size",
-    "auto_in_a_bits_source",
-    "auto_in_a_ready",
-    "auto_in_a_valid",
-    "auto_out_a_bits_address",
-    "auto_out_a_bits_corrupt",
-    "auto_out_a_bits_data",
-    "auto_out_a_bits_mask",
-    "auto_out_a_bits_opcode",
-    "auto_out_a_bits_param",
-    "auto_out_a_bits_size",
-    "auto_out_a_bits_source",
-    "auto_out_a_ready",
-    "auto_out_a_valid",
-    "clock",
-    "reset"
-  ],
-  "timing": "Combinational outputs and pre-edge state sampling at each rising edge; reset synchronous.",
-  "boundary": "Known binary inputs, complete observed legal-domain constraints, unreset state unspecified until captured."
-}
+requirement_ids: R-p8-timer-001
 
-{
-  "feature_id": "F3",
-  "module": "TLFragmenter",
-  "requirement_ids": [
-    "R-p8-tlfr-003"
-  ],
-  "definition": "Maintain a full flag and saved opcode,param,size,source,address,mask,corrupt; data is not saved. Downstream A valid is upstream A valid OR full. Upstream A ready is downstream A ready AND NOT full. Repeat is active opcode bit2 AND F!=0. When upstream A ready AND upstream A valid AND repeat, capture the complete header, including on reset edges. Outside reset, full next is (old full OR that capture) AND NOT(downstream A ready AND downstream A valid AND NOT repeat). Reset clears full. Active header is saved when full. Downstream A mask is ff when full and otherwise the live upstream mask. A large legal Get therefore accepts one upstream beat and replays subsequent fragments; Put data beats remain live. A stalled final replay remains full until accepted; upstream ready stays low on that final acceptance edge and returns high afterward.",
-  "interface": [
-    "auto_in_a_bits_address",
-    "auto_in_a_bits_corrupt",
-    "auto_in_a_bits_data",
-    "auto_in_a_bits_mask",
-    "auto_in_a_bits_opcode",
-    "auto_in_a_bits_param",
-    "auto_in_a_bits_size",
-    "auto_in_a_bits_source",
-    "auto_in_a_ready",
-    "auto_in_a_valid",
-    "auto_out_a_bits_address",
-    "auto_out_a_bits_corrupt",
-    "auto_out_a_bits_data",
-    "auto_out_a_bits_mask",
-    "auto_out_a_bits_opcode",
-    "auto_out_a_bits_param",
-    "auto_out_a_bits_size",
-    "auto_out_a_bits_source",
-    "auto_out_a_ready",
-    "auto_out_a_valid",
-    "clock",
-    "reset"
-  ],
-  "timing": "Combinational outputs and pre-edge state sampling at each rising edge; reset synchronous.",
-  "boundary": "Known binary inputs, complete observed legal-domain constraints, unreset state unspecified until captured."
-}
+module: apb_timer_unit
 
-{
-  "feature_id": "F4",
-  "module": "TLFragmenter",
-  "requirement_ids": [
-    "R-p8-tlfr-004"
-  ],
-  "definition": "Suppress a downstream D beat exactly when opcode bit0 is0 and its source fragment bits2:0 are nonzero. Upstream D valid is downstream D valid AND NOT suppress. Downstream D ready is upstream D ready OR suppress, so suppressed beats can be consumed under upstream backpressure. Unsuppressed beats retain upstream backpressure. The suppress rule applies to current binary opcode/source values even when valid0 and is independent of response remaining state. Reset does not gate these paths.",
-  "interface": [
-    "auto_in_d_bits_data",
-    "auto_in_d_bits_opcode",
-    "auto_in_d_bits_size",
-    "auto_in_d_bits_source",
-    "auto_in_d_ready",
-    "auto_in_d_valid",
-    "auto_out_d_bits_data",
-    "auto_out_d_bits_opcode",
-    "auto_out_d_bits_size",
-    "auto_out_d_bits_source",
-    "auto_out_d_ready",
-    "auto_out_d_valid",
-    "clock",
-    "reset"
-  ],
-  "timing": "Combinational outputs and pre-edge state sampling at each rising edge; reset synchronous.",
-  "boundary": "Known binary inputs, complete observed legal-domain constraints, unreset state unspecified until captured."
-}
+definition: Use APB_ADDR_WIDTH=12. All sequential behavior is based on rising HCLK and asynchronous active-low HRESETn. Reset clears both configurations, compare words, counters, prescaler counts, compare-result pulses, compare pauses and reference-clock sample history to zero. Combinational APB outputs remain functions of the current bus pins during reset. timer_val_lo_o always exposes the low counter. Use known binary inputs stable before each rising HCLK; release reset away from its rising edge. ref_clk_i is an ordinary sampled input, not a second state-update clock. All32-bit data patterns and twelve-bit addresses are legal. The contract includes the supplied clock-gate behavior and parameter value only.
 
-{
-  "feature_id": "F5",
-  "module": "TLFragmenter",
-  "requirement_ids": [
-    "R-p8-tlfr-005"
-  ],
-  "definition": "Use a3-bit response-remaining count initialized0 and an unreset saved size. When remaining0, upstream size is the following lookup from current fragment F and downstream2-bit size S, with columns S0,1,2,3: F0=[0,1,2,3]; F1=[4,5,6,4]; F2=[5,5,7,7]; F3=[5,5,7,5]; F4=[6,7,6,7]; F5=[6,7,6,6]; F6=[6,7,6,7]; F7=[6,7,6,6]. Otherwise upstream size is the saved size. Each accepted first downstream D beat saves this lookup value, including suppressed beats and reset edges. Outside reset, a first accepted D beat loads remaining=F; later accepted beats decrement remaining modulo8 only when opcode bit0=1 OR downstream size=3; otherwise hold. Reset clears remaining. For ordinary ordered fragments, single-fragment sizes0..3 remain unchanged and first(F,S)=(1,3),(3,3),(7,3) reconstruct4,5,6. No ordering correction is performed for other histories; the exact lookup/count behavior still applies when the observed upstream protocol remains legal.",
-  "interface": [
-    "auto_in_d_bits_data",
-    "auto_in_d_bits_opcode",
-    "auto_in_d_bits_size",
-    "auto_in_d_bits_source",
-    "auto_in_d_ready",
-    "auto_in_d_valid",
-    "auto_out_d_bits_data",
-    "auto_out_d_bits_opcode",
-    "auto_out_d_bits_size",
-    "auto_out_d_bits_source",
-    "auto_out_d_ready",
-    "auto_out_d_valid",
-    "clock",
-    "reset"
-  ],
-  "timing": "Combinational outputs and pre-edge state sampling at each rising edge; reset synchronous.",
-  "boundary": "Known binary inputs, complete observed legal-domain constraints, unreset state unspecified until captured."
-}
+interface: HCLK, HRESETn, PADDR, PENABLE, PRDATA, PREADY, PSEL, PSLVERR, PWDATA, PWRITE, busy_o, dft_cg_enable_i, event_hi_i, event_lo_i, irq_hi_o, irq_lo_o, ref_clk_i, timer_val_lo_o
 
-{
-  "feature_id": "F6",
-  "module": "TLFragmenter",
-  "requirement_ids": [
-    "R-p8-tlfr-006"
-  ],
-  "definition": "Reset is synchronous active high and sets request remaining0,response remaining0,response phase0,full0. It does not reset saved request headers,saved response size or the captured request phase. Whenever pre-edge request remaining0, capture request phase=old response phase, including reset and idle edges. On an accepted first downstream D beat outside reset, set response phase=downstream source bit3; reset overrides this update. Downstream A phase is bitwise-NOT response phase when request remaining0, otherwise bitwise-NOT captured request phase. Thus every fragment of a normally sequenced request preserves its chosen phase while the next request can use a newly observed response phase. Saved header/size capture remains active under its own condition even on reset edges. Establish at least two reset edges before relying on initialized phase history. Other state starts unspecified.",
-  "interface": [
-    "auto_in_a_bits_address",
-    "auto_in_a_bits_corrupt",
-    "auto_in_a_bits_data",
-    "auto_in_a_bits_mask",
-    "auto_in_a_bits_opcode",
-    "auto_in_a_bits_param",
-    "auto_in_a_bits_size",
-    "auto_in_a_bits_source",
-    "auto_in_a_ready",
-    "auto_in_a_valid",
-    "auto_in_d_bits_data",
-    "auto_in_d_bits_opcode",
-    "auto_in_d_bits_size",
-    "auto_in_d_bits_source",
-    "auto_in_d_ready",
-    "auto_in_d_valid",
-    "auto_out_a_bits_address",
-    "auto_out_a_bits_corrupt",
-    "auto_out_a_bits_data",
-    "auto_out_a_bits_mask",
-    "auto_out_a_bits_opcode",
-    "auto_out_a_bits_param",
-    "auto_out_a_bits_size",
-    "auto_out_a_bits_source",
-    "auto_out_a_ready",
-    "auto_out_a_valid",
-    "auto_out_d_bits_data",
-    "auto_out_d_bits_opcode",
-    "auto_out_d_bits_size",
-    "auto_out_d_bits_source",
-    "auto_out_d_ready",
-    "auto_out_d_valid",
-    "clock",
-    "reset"
-  ],
-  "timing": "Combinational outputs and pre-edge state sampling at each rising edge; reset synchronous.",
-  "boundary": "Known binary inputs, complete observed legal-domain constraints, unreset state unspecified until captured."
-}
+timing: APB combinational observation plus rising HCLK transitions; old sampled/reached state controls each edge; asynchronous reset.
 
-{
-  "feature_id": "F7",
-  "module": "TLFragmenter",
-  "requirement_ids": [
-    "R-p8-tlfr-007"
-  ],
-  "definition": "Use known binary native inputs. At rising edges with reset0, the observed upstream A interface permits only opcode0 PutFull,1 PutPartial,4 Get, size0..6, param0, address1000..1fff hexadecimal aligned to2^size bytes, and source0..9,16,32..47. For sizes0..2 the expected8-bit byte mask is ((1<<(1<<size))-1)<<(address mod8); size>=3 uses ff. PutFull/Get require this exact mask; PutPartial permits any subset, including0. Get corrupt must0; Put corrupt is unrestricted. A data messages have max(1,2^(size-3)) accepted beats; Get has one upstream beat. Within an A multibeat message opcode,param,size,source,address remain stable; data,corrupt and legal masks can vary. An accepted first A beat reserves its source until an accepted first visible upstream D beat releases it. Visible D first responses must match the reserved A source,size and opcode (Put\u21920,Get\u21921); no unsolicited response/source reuse is allowed. D opcode,size,source remain stable across a visible multibeat response; Get response beats are max(1,2^(size-3)), Put responses one. Same-cycle first A/D is permitted when source,size,opcode match; if D is accepted the matching A must also be accepted. No minimum response latency is imposed. The monitor observes upstream reconstructed D, so suppressed downstream beats are not independently constrained by those visible-D rules. Raw downstream fields and ordering are otherwise governed by the exact filtering/count expressions, without an additional unstated ordering rule. At edges reset1 the protocol checks are inactive and inputs may be arbitrary binary; outputs still follow all stated expressions. Reset clears the protocol bookkeeping. While replay full outside reset its saved opcode bit2 must1 and saved mask mustff. The unchanged complete monitor and plusarg helper are included; timeout is disabled with the fixed default0 and no timeout plusarg is supplied.",
-  "interface": [
-    "auto_in_a_bits_address",
-    "auto_in_a_bits_corrupt",
-    "auto_in_a_bits_data",
-    "auto_in_a_bits_mask",
-    "auto_in_a_bits_opcode",
-    "auto_in_a_bits_param",
-    "auto_in_a_bits_size",
-    "auto_in_a_bits_source",
-    "auto_in_a_ready",
-    "auto_in_a_valid",
-    "auto_in_d_bits_data",
-    "auto_in_d_bits_opcode",
-    "auto_in_d_bits_size",
-    "auto_in_d_bits_source",
-    "auto_in_d_ready",
-    "auto_in_d_valid",
-    "auto_out_a_bits_address",
-    "auto_out_a_bits_corrupt",
-    "auto_out_a_bits_data",
-    "auto_out_a_bits_mask",
-    "auto_out_a_bits_opcode",
-    "auto_out_a_bits_param",
-    "auto_out_a_bits_size",
-    "auto_out_a_bits_source",
-    "auto_out_a_ready",
-    "auto_out_a_valid",
-    "auto_out_d_bits_data",
-    "auto_out_d_bits_opcode",
-    "auto_out_d_bits_size",
-    "auto_out_d_bits_source",
-    "auto_out_d_ready",
-    "auto_out_d_valid",
-    "clock",
-    "reset"
-  ],
-  "timing": "Combinational outputs and pre-edge state sampling at each rising edge; reset synchronous.",
-  "boundary": "Known binary inputs, complete observed legal-domain constraints, unreset state unspecified until captured."
-}
+boundary: Fixed12-bit address parameter; all binary payloads, addresses and configuration patterns legal with setup; clock gates are functional.
+
+## F-02
+
+requirement_ids: R-p8-timer-002
+
+module: apb_timer_unit
+
+definition: An access is active whenever PSEL and PENABLE are both one; PREADY is exactly their conjunction, independent of write/read, reset or address validity. Each active write is applied on its HCLK edge, with no requirement that a prior setup edge was recorded. Repeated access edges repeat the operation. The legal byte addresses are0x400,0x404,0x408,0x40c,0x410,0x414,0x418,0x41c,0x420 and0x424. Other addresses, including misalignment, produce PSLVERR during an active access. A legal read returns its register combinationally; legal writes and inactive accesses return PRDATA zero. Either an illegal read or illegal write returns PRDATA0xdeadbeef and PSLVERR one. Inactive accesses always have PSLVERR zero and PRDATA zero.
+
+interface: HCLK, HRESETn, PADDR, PENABLE, PRDATA, PREADY, PSEL, PSLVERR, PWDATA, PWRITE, busy_o, dft_cg_enable_i, event_hi_i, event_lo_i, irq_hi_o, irq_lo_o, ref_clk_i, timer_val_lo_o
+
+timing: APB combinational observation plus rising HCLK transitions; old sampled/reached state controls each edge; asynchronous reset.
+
+boundary: Fixed12-bit address parameter; all binary payloads, addresses and configuration patterns legal with setup; clock gates are functional.
+
+## F-03
+
+requirement_ids: R-p8-timer-003
+
+module: apb_timer_unit
+
+definition: Addresses0x400/404 are low/high configuration,408/40c are low/high elapsed values,410/414 are low/high compare values,418/41c are low/high start commands,420/424 are low/high reset commands. Configuration and compare registers are readable and writable full32-bit words. Command registers read zero and act on any write regardless of PWDATA. Configuration bit0 enables counting,1 requests counter/prescaler reset,2 enables IRQ,3 permits the input start event,4 enables compare-clear,5 enables one-shot,6 enables prescaling,7 selects sampled reference ticks,15:8 selects the divider threshold and31 is the cascade-mode bit. All other configuration bits remain stored/readable. Low configuration bit31 controls the global32/64-bit counting and IRQ mode; high bit31 separately influences the high one-shot rule. A written reset-request bit acts on a later edge using stored configuration and then clears itself when the corresponding counter reset condition is active.
+
+interface: HCLK, HRESETn, PADDR, PENABLE, PRDATA, PREADY, PSEL, PSLVERR, PWDATA, PWRITE, busy_o, dft_cg_enable_i, event_hi_i, event_lo_i, irq_hi_o, irq_lo_o, ref_clk_i, timer_val_lo_o
+
+timing: APB combinational observation plus rising HCLK transitions; old sampled/reached state controls each edge; asynchronous reset.
+
+boundary: Fixed12-bit address parameter; all binary payloads, addresses and configuration patterns legal with setup; clock gates are functional.
+
+## F-04
+
+requirement_ids: R-p8-timer-004
+
+module: apb_timer_unit
+
+definition: Each elapsed counter is32bits and wraps modulo2^32. On an active counter-clock edge form a proposed value with priority: counter reset gives zero; otherwise an elapsed-register write gives PWDATA; otherwise an enabled count tick gives old value plus one; otherwise retain the old value. A previously scheduled compare pause prevents this proposed value from replacing the counter for one enabled tick, except reset or explicit elapsed write overrides the pause. A qualifying compare is an enabled tick, no previous pause, and proposed value equal to the stored compare word. That event registers a reached pulse and schedules the one-tick pause. A previous pause clears on an enabled tick; reset or elapsed write also clears it. Compare detection still uses the proposed reset/write value when a count tick is enabled. Each active clock edge without a qualifying compare clears that channel reached pulse; a closed counter clock retains it. Counter reset has priority over an elapsed write on the same edge.
+
+interface: HCLK, HRESETn, PADDR, PENABLE, PRDATA, PREADY, PSEL, PSLVERR, PWDATA, PWRITE, busy_o, dft_cg_enable_i, event_hi_i, event_lo_i, irq_hi_o, irq_lo_o, ref_clk_i, timer_val_lo_o
+
+timing: APB combinational observation plus rising HCLK transitions; old sampled/reached state controls each edge; asynchronous reset.
+
+boundary: Fixed12-bit address parameter; all binary payloads, addresses and configuration patterns legal with setup; clock gates are functional.
+
+## F-05
+
+requirement_ids: R-p8-timer-005
+
+module: apb_timer_unit
+
+definition: When low configuration bit31 is zero, each channel uses its own configuration. An enabled channel without prescaling increments on every HCLK counter edge if reference selection is zero, or only on its sampled-reference rise pulse otherwise. With prescaling selected, elapsed-counter tick is the old registered prescaler-reached pulse; it is not additionally gated by the current reference pulse. irq_lo_o and irq_hi_o are each their own registered reached pulse AND stored IRQ-enable AND stored counting-enable. IRQs are transient level outputs, not sticky software status. busy_o is the OR of the two stored counting-enable bits, even when reference ticks are absent. Disabling one channel does not disable or clear the other.
+
+interface: HCLK, HRESETn, PADDR, PENABLE, PRDATA, PREADY, PSEL, PSLVERR, PWDATA, PWRITE, busy_o, dft_cg_enable_i, event_hi_i, event_lo_i, irq_hi_o, irq_lo_o, ref_clk_i, timer_val_lo_o
+
+timing: APB combinational observation plus rising HCLK transitions; old sampled/reached state controls each edge; asynchronous reset.
+
+boundary: Fixed12-bit address parameter; all binary payloads, addresses and configuration patterns legal with setup; clock gates are functional.
+
+## F-06
+
+requirement_ids: R-p8-timer-006
+
+module: apb_timer_unit
+
+definition: ref_clk_i passes through four HCLK samples reset to zero. For a counter edge the reference-rise pulse is true when the sample from two HCLK edges earlier was one and the sample from three edges earlier was zero; a delayed-rise pulse uses the samples from three and four edges earlier. Prescaler tick is channel-enable AND prescaler-enable AND either reference-rise or constant one according to reference selection. Its threshold is configuration bits15:8, plus one when reference mode is selected. On each active channel clock edge its proposed count is zero if explicit prescaler reset or its old reached pulse is true; otherwise add one for a prescaler tick, or hold. Its new reached pulse is true exactly when that proposed count is at least the threshold and a prescaler tick is enabled. Otherwise it clears. Explicit counter reset/reset-command requests reset the prescaler too, but if prescaling and old prescaler-reached are both one, the explicit prescaler-reset decision is replaced by reference-rise in reference mode or by one otherwise. Threshold zero,threshold255 and changing configurations are legal.
+
+interface: HCLK, HRESETn, PADDR, PENABLE, PRDATA, PREADY, PSEL, PSLVERR, PWDATA, PWRITE, busy_o, dft_cg_enable_i, event_hi_i, event_lo_i, irq_hi_o, irq_lo_o, ref_clk_i, timer_val_lo_o
+
+timing: APB combinational observation plus rising HCLK transitions; old sampled/reached state controls each edge; asynchronous reset.
+
+boundary: Fixed12-bit address parameter; all binary payloads, addresses and configuration patterns legal with setup; clock gates are functional.
+
+## F-07
+
+requirement_ids: R-p8-timer-007
+
+module: apb_timer_unit
+
+definition: Configuration writes first provide a candidate word. For each channel, a start-command write or its event input high with the candidate event-enable bit3 set forces candidate enable bit0 to one, taking priority over one-shot stop. Otherwise the low channel stops when candidate low one-shot is one and old low reached is one, additionally requiring old high reached when stored low cascade mode is one. The high channel stops if stored high bit31 is zero and candidate high one-shot and old high reached are one; otherwise it also stops when the candidate low one-shot and both old reached pulses are one. These rules apply to candidate configuration after a bus write, so events can override an attempted software disable on the same edge. Finally a counter-reset condition clears that channel candidate reset-request bit1. Start commands change enable but do not clear counter/prescaler state.
+
+interface: HCLK, HRESETn, PADDR, PENABLE, PRDATA, PREADY, PSEL, PSLVERR, PWDATA, PWRITE, busy_o, dft_cg_enable_i, event_hi_i, event_lo_i, irq_hi_o, irq_lo_o, ref_clk_i, timer_val_lo_o
+
+timing: APB combinational observation plus rising HCLK transitions; old sampled/reached state controls each edge; asynchronous reset.
+
+boundary: Fixed12-bit address parameter; all binary payloads, addresses and configuration patterns legal with setup; clock gates are functional.
+
+## F-08
+
+requirement_ids: R-p8-timer-008
+
+module: apb_timer_unit
+
+definition: A stored config reset-request bit1 or that channel reset-command write resets its counter and requests prescaler reset. Otherwise in32-bit global mode each channel resets its counter when its own stored compare-clear bit4 and old reached pulse are one. In64-bit mode both counters instead reset together when low stored compare-clear and both old reached pulses are one. Compare-clear does not itself reset the prescaler. Low/high reset commands are independent even in cascade mode, do not clear stored configuration or compare values, and do not disable counting. Configuration reset bits are cleared by any active corresponding counter-reset condition.
+
+interface: HCLK, HRESETn, PADDR, PENABLE, PRDATA, PREADY, PSEL, PSLVERR, PWDATA, PWRITE, busy_o, dft_cg_enable_i, event_hi_i, event_lo_i, irq_hi_o, irq_lo_o, ref_clk_i, timer_val_lo_o
+
+timing: APB combinational observation plus rising HCLK transitions; old sampled/reached state controls each edge; asynchronous reset.
+
+boundary: Fixed12-bit address parameter; all binary payloads, addresses and configuration patterns legal with setup; clock gates are functional.
+
+## F-09
+
+requirement_ids: R-p8-timer-009
+
+module: apb_timer_unit
+
+definition: When stored low enable and low bit31 are both one, low counting follows the low tick source. High elapsed tick is overridden: without low prescaling/reference it ticks when old low value is0xffffffff; with low prescaling require low old prescaler-reached too; with low reference selection require the delayed reference-rise pulse too. The high own counting-enable is not required for this overridden tick. If low cascade mode is one but low enable is zero, the high counter can still follow its own independent tick logic. In64-bit mode irq_hi_o is always zero and irq_lo_o requires both old/current registered reached pulses, low IRQ-enable and low enable simultaneously; equality of the concatenated elapsed value alone does not substitute for these pulses. busy still ORs both stored enables.
+
+interface: HCLK, HRESETn, PADDR, PENABLE, PRDATA, PREADY, PSEL, PSLVERR, PWDATA, PWRITE, busy_o, dft_cg_enable_i, event_hi_i, event_lo_i, irq_hi_o, irq_lo_o, ref_clk_i, timer_val_lo_o
+
+timing: APB combinational observation plus rising HCLK transitions; old sampled/reached state controls each edge; asynchronous reset.
+
+boundary: Fixed12-bit address parameter; all binary payloads, addresses and configuration patterns legal with setup; clock gates are functional.
+
+## F-10
+
+requirement_ids: R-p8-timer-010
+
+module: apb_timer_unit
+
+definition: The low counter clock opens for low counter reset,low elapsed write or stored low enable. The high opens for corresponding high reset/write/high enable, or enabled low cascade mode. These enables are latched while HCLK is low by the supplied gate; dft_cg_enable_i one forces both gates open. Configuration,compare registers and reference samples still update on every HCLK regardless of gates. Elapsed/prescaler counts,compare pauses and reached pulses update only on their channel clock, or asynchronous reset. Consequently an idle closed clock retains its pulse/history; DFT force may clear or change such retained histories according to the same tick/reset rules, rather than acting as an ignored input. Drive gate-affecting bus/control inputs with legal setup before rising HCLK.
+
+interface: HCLK, HRESETn, PADDR, PENABLE, PRDATA, PREADY, PSEL, PSLVERR, PWDATA, PWRITE, busy_o, dft_cg_enable_i, event_hi_i, event_lo_i, irq_hi_o, irq_lo_o, ref_clk_i, timer_val_lo_o
+
+timing: APB combinational observation plus rising HCLK transitions; old sampled/reached state controls each edge; asynchronous reset.
+
+boundary: Fixed12-bit address parameter; all binary payloads, addresses and configuration patterns legal with setup; clock gates are functional.

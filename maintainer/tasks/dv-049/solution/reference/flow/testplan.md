@@ -1,145 +1,145 @@
-# Test Plan
+# MemoryArbitrator testplan
 
-## T01
+## T-001
 
-feature_ids: F01
+feature_ids: F-001
 
-requirement_ids: R-2dbefb593c6f-001
+requirement_ids: R-dv-029-001
 
-stimulus: First run for more than 40 cycles, then assert nreset=0 on a falling edge and compare before the edge and after the next rising edge; release reset after holding it for 4 cycles, then run for 70 cycles. Also repeat reset near phases 31/32.
+stimulus: All requests low, ack low, saveBGBlock=0; first span 2 effective reset edges.; Change the active-low reset between edges to confirm that state is not cleared immediately, then cross an edge; perform operations after legally writing the cache/colors respectively, and observe Z on the undriven FIFO outputs.
 
-expected: nreset is an active-low synchronous reset. Only when it is 0 at a rising edge of clk are all 58 bits of scrambler history set to 1 and phase p set to 0; assertion between edges does not reset immediately. The fragment register contents are not cleared by reset; every rising edge (including reset edges) still captures a fragment according to the pre-edge phase and scrambled value. The initial state is defined only after at least one reset rising edge.
+expected: Synchronous control reset; do not assume unreset storage is cleared to 0, and do not check its data values before legal establishment.
 
-checker: Drive signals to be stable after the falling edge; sample 1ns before the next rising edge and 1ns after the rising-edge NBA, respectively. The UVM monitor samples #1step before the rising edge, and the model and actual use the same input history and the same phase window. The independent input-history model reads only reset and inputs, not DUT outputs; the monitor obtains actual from public ports. Compare ready at each point, and compare data bits bit by bit where the independent expected value is 0/1; X in actual must also be reported as UVM_ERROR. Count expected X bits separately. Any mismatch causes failure. Require at least 100 comparison cycles and 1000 valid data bits; otherwise the non-vacuity check fails. End after a fixed number of cycles.
+checker: Predict independently from protocol state and input history; compare actual/expected using four-state comparison in legal valid windows; report errors for X/Z valid data, and require both undriven FIFO outputs to be Z. Actual sampling windows for this test: Bus outputs are combinational functions of the current state/inputs and may be sampled before the edge after the inputs have been stable for 1ns; sequential state updates on the gpuClk edge.
 
-implementation_id: pcs-reset
+implementation_id: V-001
 
-source: tests/pcs10g_pkg.sv:pcs10g_sb.write; tests/tb_top.sv:expected_model
+source: reference_pkg.sv:reference_sequence.body;reference_scoreboard.write;reference_checker.write
 
-implementation_status: Input-history UVM plus separate 1200-cycle pre/post-edge replay; text scenarios may exceed directed UVM bins
+## T-002
 
-## T02
+feature_ids: F-002
 
-feature_ids: F02
+requirement_ids: R-dv-029-002
 
-requirement_ids: R-2dbefb593c6f-002
+stimulus: Apply synchronous reset and clear all requests, with ack low.; Assert the four request classes individually and simultaneously; with idle ack high/low, compare the first-beat address, cnt, and direction; hold the command, then clear it. Exercise low codes 0 through 7 with varied upper fields. Hold codes 5/6/7 across several ack-low edges, alternate ack, and compete with BG/CLUT/TEX requests; clear the command, then complete a real transaction or apply a reset edge. Test code zero with upper fields nonzero both alone and with a lower-priority request.
 
-stimulus: Establish a deterministic history from reset, iterate over c=0..255, and for each c drive a 64-bit word with distinct values by byte index. Separately change the byte selected by m to 07/fd/fe/other values; also place these values in unselected positions of the same byte as controls.
+expected: Use independent priority and byte-alignment calculations; do not assume BG write priority or FIFO queuing based on source-code comments. Select commands using only bits 2:0. Code zero with nonzero upper fields must permit ordinary arbitration. For each code 5/6/7, ack-low idle emits req=1, wrt=0, cnt=0 and command block address; the edge sets busy but remains idle. Check repeated requests, ack-high suppression, unchanged busy after code removal, priority over simultaneous BG/CLUT/TEX, and recovery through a real transaction or synchronous reset.
 
-expected: Byte j is xgmii_txd_i[8j+7:8j], with j=0 being the lowest byte. Let c be the 8-bit xgmii_txc_i, and m=(-c) modulo 256; if m=0, the selected byte b is 0; otherwise b is the input byte corresponding to the index of the highest set bit in m. The idle condition is c[7]=1 and b=07, and the term condition is c[7]=1 and b=fd. All 256 input c values and the full 64-bit data are within the fixed interface range; this is not a standard Ethernet protocol interpretation.
+checker: Predict independently from protocol state and input history; compare actual/expected using four-state comparison in legal valid windows; report errors for X/Z valid data, and require both undriven FIFO outputs to be Z. Actual sampling windows for this test: Request selection is a pre-edge combinational value, and the active transaction is latched on the rising edge; subsequent cnt defaults to 0.
 
-checker: Drive signals to be stable after the falling edge; sample 1ns before the next rising edge and 1ns after the rising-edge NBA, respectively. The UVM monitor samples #1step before the rising edge, and the model and actual use the same input history and the same phase window. The independent input-history model reads only reset and inputs, not DUT outputs; the monitor obtains actual from public ports. Compare ready at each point, and compare data bits bit by bit where the independent expected value is 0/1; X in actual must also be reported as UVM_ERROR. Count expected X bits separately. Any mismatch causes failure. Require at least 100 comparison cycles and 1000 valid data bits; otherwise the non-vacuity check fails. End after a fixed number of cycles.
+implementation_id: V-002
 
-implementation_id: pcs-decode
+source: reference_pkg.sv:reference_sequence.body;reference_scoreboard.write;reference_checker.write
 
-source: tests/pcs10g_pkg.sv:pcs10g_sb.write; tests/tb_top.sv:expected_model
+## T-003
 
-implementation_status: Input-history UVM plus separate 1200-cycle pre/post-edge replay; text scenarios may exceed directed UVM bins
+feature_ids: F-003
 
-## T03
+requirement_ids: R-dv-029-003
 
-feature_ids: F03
+stimulus: A transaction has been selected on the first beat with ack low, and an edge has been crossed to enter the active state.; Hold ack high for 1/2/8/9 consecutive beats, changing dat_i every beat, then cross an edge with ack low; verify early termination and index wraparound. Hold ack high for 1, 2, 8, 9 and 17 beats, then terminate; include stable-address and changed-address TEX transactions and repeated pixel-pair ack-high edges.
 
-requirement_ids: R-2dbefb593c6f-003
+expected: Predict req and termination from input ack history. Fill/command read/writeback/CLUT/BG offset=(beat%8)*4, TEX offset=(beat%2)*4, and pixel-pair address remains the latched pair address. Compare beyond beat 8 as well as early termination.
 
-stimulus: Set byte 0/4 to fb individually, both to fb, or neither to fb, combined with c=00/01/10/80/ff; hold each case for 35 cycles, independently encode and compare the serial output, covering the presence or absence of data control and high control-bit gating.
+checker: Predict independently from protocol state and input history; compare actual/expected using four-state comparison in legal valid windows; report errors for X/Z valid data, and require both undriven FIFO outputs to be Z. Actual sampling windows for this test: First stabilize ack during the low phase, check the current beat address before the edge, and check the advanced outputs after the edge; cnt has length meaning only on the first beat.
 
-expected: The effective start0 condition is c[7]=0, byte 0=fb, and byte 4 not equal to fb. Byte 4=fb suppresses start0; the byte-4 start indication is truncated in the top-level connection and cannot generate block type 33. Even when c[0]=0, the start0 condition is still determined only by the data described above and c[7].
+implementation_id: V-003
 
-checker: Drive signals to be stable after the falling edge; sample 1ns before the next rising edge and 1ns after the rising-edge NBA, respectively. The UVM monitor samples #1step before the rising edge, and the model and actual use the same input history and the same phase window. The independent input-history model reads only reset and inputs, not DUT outputs; the monitor obtains actual from public ports. Compare ready at each point, and compare data bits bit by bit where the independent expected value is 0/1; X in actual must also be reported as UVM_ERROR. Count expected X bits separately. Any mismatch causes failure. Require at least 100 comparison cycles and 1000 valid data bits; otherwise the non-vacuity check fails. End after a fixed number of cycles.
+source: reference_pkg.sv:reference_sequence.body;reference_scoreboard.write;reference_checker.write
 
-implementation_id: pcs-start
+## T-004
 
-source: tests/pcs10g_pkg.sv:pcs10g_sb.write; tests/tb_top.sv:expected_model
+feature_ids: F-004
 
-implementation_status: Input-history UVM plus separate 1200-cycle pre/post-edge replay; text scenarios may exceed directed UVM bins
+requirement_ids: R-dv-029-004
 
-## T04
+stimulus: Idle with ack low and other requests cleared.; Issue command 1 separately at each mask/pair boundary, and issue fill command 2; change command colors during activity and observe each beat with ack high. Hold ack high for 1, 2, 8, 9 and 17 beats, then terminate; include stable-address and changed-address TEX transactions and repeated pixel-pair ack-high edges.
 
-feature_ids: F04
+expected: Decode latched colors, mask, block and pair independently. On every active ack-high cycle, the pixel-pair address is block+pair*4 and must not advance; fill advances modulo 8 words.
 
-requirement_ids: R-2dbefb593c6f-004
+checker: Predict independently from protocol state and input history; compare actual/expected using four-state comparison in legal valid windows; report errors for X/Z valid data, and require both undriven FIFO outputs to be Z. Actual sampling windows for this test: Colors and masks are latched on the initiation edge, and wrt=1 when active with ack high; the first beat still uses the default read direction.
 
-stimulus: Drive idle, error, ordinary data, start, and term; combine term with all 64 low-6-bit k values and high-bit gating, distinguishing reachable codes from unknown codes. Use all-0/all-1/walking-bit words to cover retention of the upper 56 bits and clearing on idle.
+implementation_id: V-004
 
-expected: Let k be the low 6 bits of c zero-extended to 8 bits, and q=k+1; when q=1/2/4/8/16/32/64, the termination codes are respectively 87/99/aa/b4/cc/d2/e1; the termination code for other q values is unknown. With the fixed connection, q=128 is unreachable. The block type is the bitwise OR of the idle contribution 1e, the term contribution of the termination code, and the start0 contribution 78 (an inactive contribution is 0); err contributes nothing to the block type. When c is nonzero, the low 8 bits of the encoded word are the block type; when c=0, the original low 8 bits are retained. The upper 56 bits of the encoded word are 0 on idle; otherwise the upper 56 input bits are retained. The synchronization header is 01 when c=0 and 10 when c is nonzero; the header does not participate in scrambling.
+source: reference_pkg.sv:reference_sequence.body;reference_scoreboard.write;reference_checker.write
 
-checker: Drive signals to be stable after the falling edge; sample 1ns before the next rising edge and 1ns after the rising-edge NBA, respectively. The UVM monitor samples #1step before the rising edge, and the model and actual use the same input history and the same phase window. The independent input-history model reads only reset and inputs, not DUT outputs; the monitor obtains actual from public ports. Compare ready at each point, and compare data bits bit by bit where the independent expected value is 0/1; X in actual must also be reported as UVM_ERROR. Count expected X bits separately. Any mismatch causes failure. Require at least 100 comparison cycles and 1000 valid data bits; otherwise the non-vacuity check fails. End after a fixed number of cycles.
+## T-005
 
-implementation_id: pcs-encode
+feature_ids: F-005
 
-source: tests/pcs10g_pkg.sv:pcs10g_sb.write; tests/tb_top.sv:expected_model
+requirement_ids: R-dv-029-005
 
-implementation_status: Input-history UVM plus separate 1200-cycle pre/post-edge replay; text scenarios may exceed directed UVM bins
+stimulus: Clear other requests; after the first beat, hold the address requests until activity ends.; Test L/R/both requests separately, hold ack high for 2 beats with different data on each, then provide a third value on the low termination beat; check completion and writeback in their respective windows. Hold ack high for 1, 2, 8, 9 and 17 beats, then terminate; include stable-address and changed-address TEX transactions and repeated pixel-pair ack-high edges.
 
-## T05
+expected: Compute each active address from current L-first request/address inputs and (beat%2)*4. Capture the low data half on active edges with beat%8==0; otherwise assert the latched completion side. In termination check TexCacheWrite, current dat_i high half, latest captured low half, and the initiating writeback address.
 
-feature_ids: F05
+checker: Predict independently from protocol state and input history; compare actual/expected using four-state comparison in legal valid windows; report errors for X/Z valid data, and require both undriven FIFO outputs to be Z. Actual sampling windows for this test: The completion side and TexCacheWrite have different windows; the high half of the data follows dat_i directly and is sampled after 1ns in the termination cycle.
 
-requirement_ids: R-2dbefb593c6f-005
+implementation_id: V-005
 
-stimulus: After reset, continuously drive all-0, all-1, walking-1, and at least 100 random full words, spanning at least 3 phase wraps of 33 cycles; change the input at phase 32 and then hold it, calculate scrambling bit by bit from the input history, and check freezing/resumption.
+source: reference_pkg.sv:reference_sequence.body;reference_scoreboard.write;reference_checker.write
 
-expected: Process each encoded word from bit 0 through bit 63, with current output bit = current encoded bit XOR the 39th preceding scrambled bit XOR the 58th preceding scrambled bit. The 58-bit history is initially all 1s. After calculating each bit, shift that output bit into the temporary history for use in calculating subsequent bits of this word; commit the history after the entire word only on rising edges where the pre-edge phase p is not 32 and nreset=1. When p=32, the history holds, while the combinational scrambled result still changes with the current input.
+## T-006
 
-checker: Drive signals to be stable after the falling edge; sample 1ns before the next rising edge and 1ns after the rising-edge NBA, respectively. The UVM monitor samples #1step before the rising edge, and the model and actual use the same input history and the same phase window. The independent input-history model reads only reset and inputs, not DUT outputs; the monitor obtains actual from public ports. Compare ready at each point, and compare data bits bit by bit where the independent expected value is 0/1; X in actual must also be reported as UVM_ERROR. Count expected X bits separately. Any mismatch causes failure. Require at least 100 comparison cycles and 1000 valid data bits; otherwise the non-vacuity check fails. End after a fixed number of cycles.
+feature_ids: F-006
 
-implementation_id: pcs-scramble
+requirement_ids: R-dv-029-006
 
-source: tests/pcs10g_pkg.sv:pcs10g_sb.write; tests/tb_top.sv:expected_model
+stimulus: With no higher-priority requests, issue CLUT while idle with ack low.; Provide 8 distinct dat_i values, sample separately before and after edges, and confirm the pipeline-tail write flag after termination; test early termination after 1 beat.
 
-implementation_status: Input-history UVM plus separate 1200-cycle pre/post-edge replay; text scenarios may exceed directed UVM bins
+expected: Use an independent beat and one-beat write-index pipeline, with data passing directly from the current input.
 
-## T06
+checker: Predict independently from protocol state and input history; compare actual/expected using four-state comparison in legal valid windows; report errors for X/Z valid data, and require both undriven FIFO outputs to be Z. Actual sampling windows for this test: Check pre-edge address/completion separately from post-edge write flag/index; the data itself has no corresponding register.
 
-feature_ids: F06
+implementation_id: V-006
 
-requirement_ids: R-2dbefb593c6f-006
+source: reference_pkg.sv:reference_sequence.body;reference_scoreboard.write;reference_checker.write
 
-stimulus: Count clocks independently starting at reset release, run for at least 132 cycles, and check ready on every cycle; alternately hold and change the input at expected p=31/32/0, and also reset around p=32. Do not use DUT ready as the basis for the predictor's count.
+## T-007
 
-expected: The phase after reset is p=0. Every rising edge of clk with nreset=1 advances p cyclically through 0,1,...,32,0. ready_o is 0 when p=32 and 1 otherwise, independent of the input word and control value. Reset changes the phase only on rising edges; ready_o is not combinationally gated by nreset. Inputs may change when ready_o is low, but scrambler history is not committed; the upper layer may choose to hold the input, and data_o is not required to hold during backpressure cycles.
+feature_ids: F-007
 
-checker: Drive signals to be stable after the falling edge; sample 1ns before the next rising edge and 1ns after the rising-edge NBA, respectively. The UVM monitor samples #1step before the rising edge, and the model and actual use the same input history and the same phase window. The independent input-history model reads only reset and inputs, not DUT outputs; the monitor obtains actual from public ports. Compare ready at each point, and compare data bits bit by bit where the independent expected value is 0/1; X in actual must also be reported as UVM_ERROR. Count expected X bits separately. Any mismatch causes failure. Require at least 100 comparison cycles and 1000 valid data bits; otherwise the non-vacuity check fails. End after a fixed number of cycles.
+requirement_ids: R-dv-029-007
 
-implementation_id: pcs-ready
+stimulus: First hold saveBGBlock at 0 across an edge; establish usable data through a complete 8-beat background read.; Test all block/blending combinations separately, checking write masks and active addresses, write termination, and the subsequent read phase; after completion, hold nonzero, then return to 0 to retrigger.
 
-source: tests/pcs10g_pkg.sv:pcs10g_sb.write; tests/tb_top.sv:expected_model
+expected: Use independent edge history, a block queue, and an 8-word array; do not backfill from actual imported values.
 
-implementation_status: Input-history UVM plus separate 1200-cycle pre/post-edge replay; text scenarios may exceed directed UVM bins
+checker: Predict independently from protocol state and input history; compare actual/expected using four-state comparison in legal valid windows; report errors for X/Z valid data, and require both undriven FIFO outputs to be Z. Actual sampling windows for this test: The first beat sets busy, and the final termination edge clears busy; the background cache is valid only after a legal read history, and source-side save/load/export remain stable until completion.
 
-## T07
+implementation_id: V-007
 
-feature_ids: F07
+source: reference_pkg.sv:reference_sequence.body;reference_scoreboard.write;reference_checker.write
 
-requirement_ids: R-2dbefb593c6f-007
+## T-008
 
-stimulus: At every phase of at least two complete 0..32 phase wraps, change data and control after the falling edge, first take a stable sample before the next rising edge, then sample after the rising-edge NBA; specifically check header positions, complete fragments, and known bit widths at the p=0/1/31/32 transitions.
+feature_ids: F-008
 
-expected: Let s be the 64-bit scrambled word calculated from the current input and the pre-edge history. Every rising edge, without gating by ready or reset, captures the highest L bits of s into the low L bits of the fragment register, with the remaining upper bits unknown, where L=2*((pre-edge p) modulo 32)+2. When the current p=0, data_o combinationally outputs {s[61:0],synchronization header[1:0]}; when p=1..32, it outputs the entire captured fragment register. This is whole-word selection; current data and an old fragment must not be concatenated bit by bit. When p=0, an input change in the same cycle can combinationally change data_o; when p is nonzero, it changes only at the next capture edge.
+requirement_ids: R-dv-029-008
 
-checker: Drive signals to be stable after the falling edge; sample 1ns before the next rising edge and 1ns after the rising-edge NBA, respectively. The UVM monitor samples #1step before the rising edge, and the model and actual use the same input history and the same phase window. The independent input-history model reads only reset and inputs, not DUT outputs; the monitor obtains actual from public ports. Compare ready at each point, and compare data bits bit by bit where the independent expected value is 0/1; X in actual must also be reported as UVM_ERROR. Count expected X bits separately. Any mismatch causes failure. Require at least 100 comparison cycles and 1000 valid data bits; otherwise the non-vacuity check fails. End after a fixed number of cycles.
+stimulus: Apply synchronous reset; first perform an 8-beat read command 3 for each bank.; Load both banks word by word with different dat_i values, test mask patterns and clear-other separately, then observe using subsequent command 4.
 
-implementation_id: pcs-fragment
+expected: Use independent arrays of 16 halfwords for each of the two banks and pixel masks; the read cache itself has no public direct port and is verified through writeback.
 
-source: tests/pcs10g_pkg.sv:pcs10g_sb.write; tests/tb_top.sv:expected_model
+checker: Predict independently from protocol state and input history; compare actual/expected using four-state comparison in legal valid windows; report errors for X/Z valid data, and require both undriven FIFO outputs to be Z. Actual sampling windows for this test: The read-bank cache is written through a pipeline of active beats and their indices; use the writeback command only after termination.
 
-implementation_status: Input-history UVM plus separate 1200-cycle pre/post-edge replay; text scenarios may exceed directed UVM bins
+implementation_id: V-008
 
-## T08
+source: reference_pkg.sv:reference_sequence.body;reference_scoreboard.write;reference_checker.write
 
-feature_ids: F08
+## T-009
 
-requirement_ids: R-2dbefb593c6f-008
+feature_ids: F-009
 
-stimulus: After a clean random history, inject words with c=fe/fc/f8/f0/e0 and the selected byte equal to fd, and continuously observe the known-bit mask and subsequent contamination; then reset and send 70 known data words to resume comparison. Count comparison cycles and known bits, requiring at least 100 cycles and 1000 data bits.
+requirement_ids: R-dv-029-009
 
-expected: Inputs are required to be known 0/1, with fixed XGMII_DATA_W=64; outputs contain explicitly unknown bits: the unfilled upper bits of the fragment, and bits propagated from illegal termination codes through the scrambler history. Constrain only data_o bits whose independent expected values are known 0/1; no values are specified for bits expected to be unknown. Known expected values must not be skipped because actual is X. ready_o must have an exact known value after the first effective reset. Unknown termination codes may contaminate subsequent scrambler history; reset restores the all-1 history. Do not narrow the input control word or byte ranges to avoid this case.
+stimulus: Both banks have been fully read with legal, distinct data, and both masks have been established.; Iterate over VVIndex, bank, and force/check, with stencil alternating and all 0/1; after clearing a bank at termination, issue writeback again to observe mask clearing.
 
-checker: Drive signals to be stable after the falling edge; sample 1ns before the next rising edge and 1ns after the rising-edge NBA, respectively. The UVM monitor samples #1step before the rising edge, and the model and actual use the same input history and the same phase window. The independent input-history model reads only reset and inputs, not DUT outputs; the monitor obtains actual from public ports. Compare ready at each point, and compare data bits bit by bit where the independent expected value is 0/1; X in actual must also be reported as UVM_ERROR. Count expected X bits separately. Any mismatch causes failure. Require at least 100 comparison cycles and 1000 valid data bits; otherwise the non-vacuity check fails. End after a fixed number of cycles.
+expected: Use an independent circular array of 32 16-bit pixels, assembling words using arithmetic indices; use independent Boolean operations for mask and stencil.
 
-implementation_id: pcs-defined
+checker: Predict independently from protocol state and input history; compare actual/expected using four-state comparison in legal valid windows; report errors for X/Z valid data, and require both undriven FIFO outputs to be Z. Actual sampling windows for this test: bank, rotation, stencil, force/check, and bank-clear controls are latched on the first beat; observe each active beat with ack high.
 
-source: tests/pcs10g_pkg.sv:pcs10g_sb.write; tests/tb_top.sv:expected_model
+implementation_id: V-009
 
-implementation_status: Input-history UVM plus separate 1200-cycle pre/post-edge replay; text scenarios may exceed directed UVM bins
+source: reference_pkg.sv:reference_sequence.body;reference_scoreboard.write;reference_checker.write

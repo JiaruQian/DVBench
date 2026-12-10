@@ -1,69 +1,83 @@
-# Feature List
+## F-FIFO-001
 
-## F-1
+**requirement_ids**: ["R-dv-023-fifo-001"]
 
-The interface includes an independent UART, PS/2 keyboard reception, and ASCII conversion of the keyboard queue head. The two receivers share clk/rst_n; the keyboard queue head connects to the conversion input, while the UART transmit input remains externally driven, with no implicit automatic forwarding between them.
+**module**: fifo
 
-The clk period is 20ns; drive on falling edges and accept on the next rising edge; observe at 2ns and 8ns after the edge. The 16 acceptance edges after the last raw keyboard stop-bit falling edge constitute the filtering/write transition, after which every frame must be checked; an empty head has no data obligation, and a nonempty head must be checked.
+**definition**: rst is asynchronous and active high; upon assertion, full is 0, empty is 1, and both logical positions return to their starting points. After reset is released, operation follows subsequent clocks and requests. Reset empties the logical queue but does not clear storage contents; keep we and re at 0 during reset.
 
-Bounded by this item's conditions and the interface contract's valid input domain and observation windows.
+**interface**: ["rst", "w_clk", "r_clk", "full", "empty"]
 
-## F-2
+**timing**: Decisions on the relevant rising edges use pre-edge values; asynchronous reset assertion takes effect immediately; port behavior is evaluated after the status and combinational outputs of the corresponding event have settled.
 
-ps2c is filtered using an 8-bit history sampled by clk; only filtered falling edges advance the 11-bit frame. The 8 data bits are extracted by right shifting, without validating the start, parity, or stop bits; there is no timeout, and an incomplete frame can continue waiting.
+**boundary**: Fixed ADDR=16 and BIT_WIDTH=8; no valid-value guarantee is made for data in empty/uninitialized slots; the standalone UART is not included.
 
-The clk period is 20ns; drive on falling edges and accept on the next rising edge; observe at 2ns and 8ns after the edge. The 16 acceptance edges after the last raw keyboard stop-bit falling edge constitute the filtering/write transition, after which every frame must be checked; an empty head has no data obligation, and a nonempty head must be checked.
+## F-FIFO-002
 
-Bounded by this item's conditions and the interface contract's valid input domain and observation windows.
+**requirement_ids**: ["R-dv-023-fifo-002"]
 
-## F-3
+**module**: fifo
 
-After f0, the next completed byte is swallowed; 12 or 59 sets a single shift state, and releasing either shift clears it. Other completed bytes form queue write requests of {old shift,scan code}; e0/e1 receive no special parsing.
+**definition**: On each w_clk rising edge, evaluate the we request using the pre-edge full value; when we is 1 and full is 0, accept wdata and advance the logical write position; otherwise, do not write or advance. The capacity is 16 8-bit data items, and positions wrap modulo 16. After 16 consecutive accepted writes without any advance of the read position, full becomes 1; additional writes while full must not overwrite stored data.
 
-The clk period is 20ns; drive on falling edges and accept on the next rising edge; observe at 2ns and 8ns after the edge. The 16 acceptance edges after the last raw keyboard stop-bit falling edge constitute the filtering/write transition, after which every frame must be checked; an empty head has no data obligation, and a nonempty head must be checked.
+**interface**: ["w_clk", "we", "wdata", "full"]
 
-Bounded by this item's conditions and the interface contract's valid input domain and observation windows.
+**timing**: Decisions on the relevant rising edges use pre-edge values; asynchronous reset assertion takes effect immediately; port behavior is evaluated after the status and combinational outputs of the corresponding event have settled.
 
-## F-4
+**boundary**: Fixed ADDR=16 and BIT_WIDTH=8; no valid-value guarantee is made for data in empty/uninitialized slots; the standalone UART is not included.
 
-The keyboard queue has depth 4 and width 9; the two UART queues have depth 4 and width 8. A nonempty head is a combinational output. A read alone advances when nonempty, and a write alone advances when not full; simultaneous read and write advance only when neither empty nor full, with no empty bypass or full replacement. Reset clears only logical occupancy and does not erase storage.
+## F-FIFO-003
 
-The clk period is 20ns; drive on falling edges and accept on the next rising edge; observe at 2ns and 8ns after the edge. The 16 acceptance edges after the last raw keyboard stop-bit falling edge constitute the filtering/write transition, after which every frame must be checked; an empty head has no data obligation, and a nonempty head must be checked.
+**requirement_ids**: ["R-dv-023-fifo-003"]
 
-Bounded by this item's conditions and the interface contract's valid input domain and observation windows.
+**module**: fifo
 
-## F-5
+**definition**: On each r_clk rising edge, evaluate the re request using the pre-edge empty value; when re is 1 and empty is 0, advance the logical read position by one item; otherwise, hold it. rdata combinationally reflects the data at the current logical read position; it is not registered on the r_clk edge and is not gated by re. When empty is 0 and that slot has been written, its value must equal the data from the corresponding most recent accepted write; no valid-value guarantee is made for data in the empty state or in unwritten slots.
 
-Parameters are fixed at DBIT=8, SB_TICK=16, DVSR=4, DVSR_WIDTH=2, FIFO_W=2. A low level triggers start detection; the data phase begins after 8 visible ticks, after which one data bit is sampled every 16 ticks, LSB first, and completion occurs after 16 ticks in the stop phase. There is no stop-high detection or error port.
+**interface**: ["r_clk", "re", "rdata", "empty"]
 
-The clk period is 20ns; drive on falling edges and accept on the next rising edge; observe at 2ns and 8ns after the edge. The 16 acceptance edges after the last raw keyboard stop-bit falling edge constitute the filtering/write transition, after which every frame must be checked; an empty head has no data obligation, and a nonempty head must be checked.
+**timing**: Decisions on the relevant rising edges use pre-edge values; asynchronous reset assertion takes effect immediately; port behavior is evaluated after the status and combinational outputs of the corresponding event have settled.
 
-Bounded by this item's conditions and the interface contract's valid input domain and observation windows.
+**boundary**: Fixed ADDR=16 and BIT_WIDTH=8; no valid-value guarantee is made for data in empty/uninitialized slots; the standalone UART is not included.
 
-## F-6
+## F-FIFO-004
 
-A nonempty transmit FIFO triggers latching of the queue head; registered tx is 0 during reset and idle high after reset release. The start bit, 8 LSB-first data bits, and stop bit each advance according to 16 visible ticks, and the queue head is released only when transmission completes. There are no re-latching semantics during transmission.
+**requirement_ids**: ["R-dv-023-fifo-004"]
 
-The clk period is 20ns; drive on falling edges and accept on the next rising edge; observe at 2ns and 8ns after the edge. The 16 acceptance edges after the last raw keyboard stop-bit falling edge constitute the filtering/write transition, after which every frame must be checked; an empty head has no data obligation, and a nonempty head must be checked.
+**module**: fifo
 
-Bounded by this item's conditions and the interface contract's valid input domain and observation windows.
+**definition**: full and empty update only on w_clk rising edges or asynchronous reset; an r_clk edge alone does not directly update either flag. When we and re are both 0, the flags hold. When only we is 1, clear empty if the write is accepted; compare this edge's candidate write position with the current read position modulo 16, set full if they are equal, and otherwise retain the original full. When only re is 1, clear full if nonempty before the edge; compare the current write position with the candidate read position calculated from pre-edge empty and re modulo 16, set empty if they are equal, and otherwise retain the original empty. Here, the candidate read position anticipates one acceptable read request, even if there is no r_clk rising edge at this time; the actual read position still advances only on r_clk rising edges.
 
-## F-7
+**interface**: ["w_clk", "r_clk", "we", "re", "full", "empty"]
 
-rd_data[8:0] is the complete lookup key, and ascii[7:0] is the combinational result for the current key. There is no clock, reset, handshake, state, or fixed cycle latency; observe after the input is stable and combinational propagation has occurred. Consecutive inputs are independent of previous keys.
+**timing**: Decisions on the relevant rising edges use pre-edge values; asynchronous reset assertion takes effect immediately; port behavior is evaluated after the status and combinational outputs of the corresponding event have settled.
 
+**boundary**: Fixed ADDR=16 and BIT_WIDTH=8; no valid-value guarantee is made for data in empty/uninitialized slots; the standalone UART is not included.
 
+## F-FIFO-005
 
-The low 8-bit scan codes 1c 32 21 23 24 2b 34 33 43 3b 42 4b 3a 31 44 4d 15 2d 1b 2c 3c 2a 1d 22 35 1a represent a through z, respectively, in that order; bit8=0 outputs ASCII 61 through 7a, and bit8=1 outputs 41 through 5a. All values are hexadecimal.
+**requirement_ids**: ["R-dv-023-fifo-005"]
 
+**module**: fifo
 
+**definition**: When we and re are both 1: if full before the edge, only the read position is allowed to advance on the r_clk edge, the write is rejected, and full is cleared on the w_clk edge; if empty before the edge, only the write position is allowed to advance on the w_clk edge, the read is rejected, and empty is cleared on the w_clk edge; if neither full nor empty, each side advances on its own rising edge, while full and empty hold. If both clocks rise simultaneously, every decision uses the pre-edge status and logical positions at that same instant, not values newly updated by the other clock at that instant.
 
-When bit8=0, scan codes 45 16 1e 26 25 2e 36 3d 3e 46 output 30 through 39 in order; scan codes 0e 4e 55 54 5b 5d 4c 52 41 49 4a 29 5a 66 output 60 2d 3d 5b 5d 5c 3b 27 2c 2e 2f 20 0d 08 in order. bit8=1 defines no alternate characters for these special characters; the unmatched rule applies. All values are hexadecimal.
+**interface**: ["w_clk", "r_clk", "we", "re", "full", "empty"]
 
+**timing**: Decisions on the relevant rising edges use pre-edge values; asynchronous reset assertion takes effect immediately; port behavior is evaluated after the status and combinational outputs of the corresponding event have settled.
 
+**boundary**: Fixed ADDR=16 and BIT_WIDTH=8; no valid-value guarantee is made for data in empty/uninitialized slots; the standalone UART is not included.
 
-Any input that does not exactly match one of the complete 9-bit keys above outputs 2a, including keys containing X or Z; it neither retains the previous output nor outputs zero as the default.
+## F-FIFO-006
 
-The clk period is 20ns; drive on falling edges and accept on the next rising edge; observe at 2ns and 8ns after the edge. The 16 acceptance edges after the last raw keyboard stop-bit falling edge constitute the filtering/write transition, after which every frame must be checked; an empty head has no data obligation, and a nonempty head must be checked.
+**requirement_ids**: ["R-dv-023-fifo-006"]
 
-Bounded by this item's conditions and the interface contract's valid input domain and observation windows.
+**module**: fifo
+
+**definition**: w_clk and r_clk may operate independently; inputs are stable before and after the relevant sampling edges, and port comparisons are performed after the status and combinational outputs have settled within the same time step. The behavior specified here is ideal digital timing behavior; CDC synchronization, metastability tolerance, or latency guarantees of a standard asynchronous FIFO are not required. The above update rules for full and empty apply to different frequencies, phases, and coincident rising edges.
+
+**interface**: ["w_clk", "r_clk", "rst", "we", "re", "wdata", "rdata", "full", "empty"]
+
+**timing**: Decisions on the relevant rising edges use pre-edge values; asynchronous reset assertion takes effect immediately; port behavior is evaluated after the status and combinational outputs of the corresponding event have settled.
+
+**boundary**: Fixed ADDR=16 and BIT_WIDTH=8; no valid-value guarantee is made for data in empty/uninitialized slots; the standalone UART is not included.

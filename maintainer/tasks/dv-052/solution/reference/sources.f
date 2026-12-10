@@ -1,4 +1,5 @@
 model/model.sv
-tb/interface.sv
-tb/env.sv
-tb/top.sv
+native_if.sv
+native_pkg.sv
+maintenance_phy.sv
+top.sv

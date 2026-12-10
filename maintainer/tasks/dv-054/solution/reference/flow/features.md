@@ -1,101 +1,111 @@
-# Functional Description
+## F1
 
-## F-reset
+requirement_ids: R-bb12edf1-001
 
-Requirement: R-ETH7FBC-001; module: eth_rxethmac; interface: MRxClk, Reset, DlyCrcEn, MaxFL, HugEn, RxData, RxValid, RxStartFrm, RxEndFrm, ByteCnt, ByteCntEq0, ByteCntGreat2, ByteCntMaxFrame, CrcError, StateIdle, StatePreamble, StateSFD, StateData, RxAbort, AddressMiss.
+module: fpnew_fma
 
-Behavior advances on MRxClk rising edges, and Reset is active-high and asynchronous. Reset immediately clears RxData, RxValid, RxStartFrm, RxEndFrm, internal byte count n, IFG count g, delay count d, byte and flag pipelines, broadcast/multicast candidates, unicast/multicast acceptance, RxAbort, and AddressMiss to 0; the CRC state is set to ffffffff. Reception is in Drop, so StateIdle/StatePreamble/StateSFD/StateData are all 0. Only the hash index h is cleared to 0 on a rising edge when Reset or Idle is asserted; the hash-valid memory takes the pre-edge condition Data0 and n=6 on every rising edge and is not directly cleared by asynchronous Reset.
+definition: A=operands_i[0], B=operands_i[1], C=operands_i[2], all binary32. op_i=0(FMADD) computes A*B+C, 1(FNMSUB) computes -A*B+C, 2(ADD) computes B+C, and 3(MUL) computes A*B; op_mod_i inverts the sign of C in the first three operations, and MUL ignores it. ADD completely ignores A and its boxed state, and MUL completely ignores C and its boxed state. Finite multiply-add performs exact multiplication and addition first, then rounds only once.
 
-All synchronous formulas read pre-edge values and update simultaneously after the edge; asynchronous outputs are observed after Reset propagation has settled.
+interface: operands_i、is_boxed_i、op_i、op_mod_i、result_o
 
-ByteCnt is still offset by the live DlyCrcEn during reset, MaxFrame is still affected by the MaxFL/HugEn combination, and the reset value of CrcError is 1; not all outputs can be generalized as 0.
+timing: Zero-register configuration: observe in the combinational settling window after input changes, with no cycle-by-cycle latency; compare data only when valid is asserted, and always compare control and extension.
 
-## F-state
+boundary: Legal op values are 0..3; arithmetic results for other encodings are unspecified. This applies to positive and negative values and cancellation; rounding the intermediate product first is not allowed.
 
-Requirement: R-ETH7FBC-002; module: eth_rxethmac; interface: MRxClk, Reset, MRxDV, MRxD, Transmitting, StateIdle, StatePreamble, StateSFD, StateData, RxAbort, CrcError.
+## F2
 
-The abstract states are Drop, Idle, Preamble, SFD, Data0, and Data1. Drop enters Idle when DV is low and otherwise remains unchanged; Idle remains unchanged when DV is low, enters Drop when DV is high and Transmitting=1, and otherwise enters SFD if MRxD=5 or Preamble for other values. Preamble returns to Idle when DV is low, enters SFD when DV is high and the data is 5, and otherwise remains unchanged; SFD returns to Idle when DV is low, enters Data0 or Drop according to IFG qualification when DV is high and the data is d, and otherwise remains unchanged. Data0 returns to Idle when DV is low; otherwise it enters Drop if the limit is reached, or Data1 if the limit is not reached. Data1 returns to Idle when DV is low and otherwise enters Data0. StateData[0]/[1] correspond to Data0/Data1; other exported states correspond to their names.
+requirement_ids: R-bb12edf1-002
 
-IFG and limit-reached decisions use values from before the same rising edge; Transmitting determines Drop only when starting from Idle.
+module: fpnew_fma
 
-No fixed number of preamble 5s is required; continuously high DV cannot leave Drop; Abort and CRC errors do not trigger a state transition to Drop, and changes in Transmitting after entering Data do not cancel the frame.
+definition: rnd_mode_i=0 is round to nearest, ties to even RNE, 1 is round toward zero RTZ, 2 is round toward negative infinity RDN, 3 is round toward positive infinity RUP, 4 is round to nearest, ties away from zero RMM, and 5 is ROD, which truncates and then sets the least significant bit of an inexact result to make it odd. Exact results do not change with the rounding mode. When effective addition of opposite signs cancels exactly to zero, RDN returns -0 and the other modes return +0; same-sign zeros retain their sign. The zero addend for MUL is +0 under RDN and -0 under the other modes, after which the rules above determine the zero sign.
 
-## F-gap
+interface: operands_i、rnd_mode_i、op_i、op_mod_i、result_o
 
-Requirement: R-ETH7FBC-003; module: eth_rxethmac; interface: MRxClk, Reset, MRxDV, MRxD, r_IFG, StateIdle, StatePreamble, StateSFD, StateData.
+timing: Zero-register configuration: observe in the combinational settling window after input changes, with no cycle-by-cycle latency; compare data only when valid is asserted, and always compare control and extension.
 
-g is a 5-bit counter, reset to 0. An edge in Drop, or in SFD with DV high and MRxD=d, clears g to 0; otherwise, g increments by 1 when in Idle/Preamble/SFD and IFG is not qualified; otherwise it holds. IFG is qualified when g=24 or r_IFG=1. Setting bypass to 1 also stops incrementing without changing the existing g.
+boundary: Numerical values for modes 6/7 are unspecified. Includes both sides of a midpoint, retained-bit parity, signs, and rounding carry.
 
-When SFD recognizes d, acceptance is determined using g before it is cleared.
+## F3
 
-Compare short intervals, exactly 24, and long intervals; bypass switching takes effect in real time. The counting unit is clock edges, not a fixed physical time.
+requirement_ids: R-bb12edf1-003
 
-## F-count
+module: fpnew_fma
 
-Requirement: R-ETH7FBC-004; module: eth_rxethmac; interface: MRxClk, Reset, MRxDV, MRxD, Transmitting, MaxFL, HugEn, DlyCrcEn, ByteCnt, ByteCntEq0, ByteCntGreat2, ByteCntMaxFrame, StateData.
+definition: Used operands are classified by sign, 8-bit exponent, and 23-bit fraction as normal, subnormal, zero, infinity, quiet NaN, or signalling NaN. When the corresponding bit of is_boxed_i is 0, the operand is treated as quiet NaN, and its bit pattern is not treated as sNaN or infinity. Operands ignored by ADD/MUL do not affect classification results.
 
-n is a 16-bit unsigned counter. Clearing to 0 takes priority when DV is high and either the state is SFD and d is received, or the state is Data0 and the limit is reached. Otherwise, increment by 1 when DV is high and in Preamble/SFD/non-transmitting Idle; or increment by 1 when DV is high and in Data1, n is not ffff, and DlyCrcEn and nonzero d do not both hold; otherwise hold. Addition on the preamble path is modulo 65536, and Data1 saturates at ffff. Limit reached is defined as n=MaxFL and HugEn=0. ByteCnt is n when DlyCrcEn=0, or (n+4) modulo 65536 when it is 1; ByteCntEq0 indicates n=0, ByteCntGreat2 indicates n>2, and ByteCntMaxFrame indicates limit reached.
+interface: operands_i、is_boxed_i、op_i、result_o、status_o
 
-Counter state updates after the edge, and exported comparisons use current values; the count is cleared only when Data0 at the limit and high DV both hold.
+timing: Zero-register configuration: observe in the combinational settling window after input changes, with no cycle-by-cycle latency; compare data only when valid is asserted, and always compare control and extension.
 
-MaxFL may be 0, 1, 2, through ffff; HugEn only masks the upper-limit comparison and does not remove saturation at ffff. The count holds when leaving Data with DV low.
+boundary: An all-1 exponent and nonzero fraction indicate NaN; a most significant fraction bit of 0 indicates sNaN, and 1 indicates qNaN; an exponent of 0 and nonzero fraction indicate subnormal, with gradual underflow and no flushing to zero.
 
-## F-delay
+## F4
 
-Requirement: R-ETH7FBC-005; module: eth_rxethmac; interface: MRxClk, Reset, DlyCrcEn, ByteCnt, RxValid, RxStartFrm, CrcError, MAC, r_HASH0, r_HASH1, r_Pro, r_Bro, PassAll, ControlFrmAddressOK.
+requirement_ids: R-bb12edf1-004
 
-d is a 4-bit counter, reset to 0; on every edge, old d=9 takes priority and returns it to 0; otherwise DlyCrcEn and SFD set it to 1; otherwise DlyCrcEn and nonzero d increment it by 1; otherwise it holds. Idle does not directly clear d; nonzero d suspends increments of n in delayed-mode Data1 and affects valid/Start, CRC initialization, and the ByteCnt offset. All configuration inputs are live, with no latching at frame start.
+module: fpnew_fma
 
-Configuration is stable before the sampling edge; DlyCrcEn and filtering configuration may be updated in different cycles, and each edge evaluates their values at that time.
+definition: When the used A/B form infinity*zero or zero*infinity, return canonical qNaN 0x7fc00000 with NV=1, even if the addend is qNaN. Otherwise, if any used operand is NaN, return this canonical qNaN, with NV determined only by used sNaNs. Otherwise, adding an infinite product to an infinite addend of the opposite effective sign returns canonical qNaN with NV=1; other infinite results use the effective sign of the product or addend, with NV=0. DZ/OF/UF/NX are all 0 on the special path.
 
-Disabling DlyCrcEn may leave d nonzero; old d=9 still takes priority in clearing it to 0. X/Z inputs and values before reset are undefined.
+interface: operands_i、is_boxed_i、op_i、op_mod_i、result_o、status_o
 
-## F-data
+timing: Zero-register configuration: observe in the combinational settling window after input changes, with no cycle-by-cycle latency; compare data only when valid is asserted, and always compare control and extension.
 
-Requirement: R-ETH7FBC-006; module: eth_rxethmac; interface: MRxClk, Reset, MRxDV, MRxD, DlyCrcEn, RxData, RxValid, RxStartFrm, StateData, RxAbort, CrcError.
+boundary: Classification and signs are based on the effective operation after op and mod adjustments; NaNs do not propagate payloads and always use the positive canonical encoding.
 
-Use input-history memory L: on every edge, regardless of DV, it takes {current MRxD, old upper 4 bits of L}. When pre-edge Data0 and (n is nonzero or d>=3) hold, generate a byte event and store old L into pending output byte P; otherwise, if the previous cycle was not Data0, clear P to 0; otherwise hold. RxData takes old P on every edge. A byte event passes through pending output-valid memory and becomes RxValid on the next edge. A Start event is Data0 and (n=1 in normal mode, or d=3 in delayed mode), and likewise becomes RxStartFrm on the next edge.
+## F5
 
-When the event conditions hold before edge E, the pending output is saved at edge E and appears at the output after edge E+1; when comparing valid output, it must be paired with RxData from the same cycle.
+requirement_ids: R-bb12edf1-005
 
-There is no ready/backpressure; events are not directly gated by DV, Abort, or CRC, and the exit edge that deasserts DV in Data0 can still produce pipeline output; when RxData is invalid, it still changes according to the clearing/holding pipeline rules above.
+module: fpnew_fma
 
-## F-end
+definition: status_o[4:0]={NV,DZ,OF,UF,NX}. On the ordinary finite path, NV=DZ=0; discarding nonzero precision or overflow sets NX=1. Exceeding the finite exponent range or a rounding carry to infinity sets OF=1, and OF always accompanies NX; the result is selected as the maximum finite value or infinity according to the rounding direction. UF is 1 only when NX=1 and the result is tiny; exact subnormals do not set UF. tiny is determined by whether the exact result, rounded to 24-bit significand precision with an unbounded exponent, is below the minimum normal; UF=1 is still possible when the final encoding is the minimum normal.
 
-Requirement: R-ETH7FBC-007; module: eth_rxethmac; interface: MRxClk, Reset, MRxDV, MaxFL, HugEn, RxEndFrm, ByteCnt, ByteCntGreat2, ByteCntMaxFrame, StateData.
+interface: operands_i、rnd_mode_i、op_i、result_o、status_o
 
-A normal End event is Data0 and ((DV is low and n>2) or limit reached); it passes through pending output-End memory and becomes RxEndFrm on the next edge. A dribble event is Data1 and DV low and n>2; it is directly ORed into RxEndFrm after the current edge, and old pending output End is also ORed in.
+timing: Zero-register configuration: observe in the combinational settling window after input changes, with no cycle-by-cycle latency; compare data only when valid is asserted, and always compare control and extension.
 
-A normal event triggers at E and outputs at E+1; dribble outputs at E.
+boundary: Minimum normal=2^-126, subnormal step=2^-149. Near the minimum normal, the tiny boundary distance for RNE/RMM is 1/4 of a subnormal step, and only distances greater than this value are tiny; when directed rounding produces the minimum normal, the distance must reach 1/2 of a step to be tiny. The final exponent alone must not be used.
 
-DV termination for short frames with n<=2 does not generate a new End, but the Data0 limit-reached branch has no such restriction and does not require DV low; the old End pipeline can still output. In Data0 at the limit, high DV causes a transition to Drop and clears n; low DV causes a transition to Idle and holds n.
+## F6
 
-## F-crc
+requirement_ids: R-bb12edf1-006
 
-Requirement: R-ETH7FBC-008; module: eth_rxethmac; interface: MRxClk, Reset, MRxDV, MRxD, DlyCrcEn, MaxFL, HugEn, StateData, StateSFD, CrcError, RxValid, RxEndFrm.
+module: fpnew_fma
 
-CRC is a 32-bit history value c. Asynchronous reset, being in SFD at a rising edge, or DlyCrcEn and 1<=d<9 initialize it to ffffffff, with initialization taking priority. On every other edge, process MRxD bit0, bit1, bit2, and bit3 sequentially in four steps: each step shifts left by 1 bit, filling the low bit with 0; only when DV is high, in any Data phase, and the limit is not reached, XOR the pre-shift highest bit with that input bit to obtain feedback, and XOR with 04c11db7 if feedback is 1. When not enabled, feedback is fixed at 0, and it still shifts left by a total of 4 bits, rather than holding. CrcError continuously equals the condition c not equal to c704dd7b.
+definition: Fixed NumPipeRegs=0: in_ready_o combinationally equals out_ready_i, and out_valid_o and busy_o combinationally equal in_valid_i. There is no clock-cycle latency; observe in the combinational settling window in the same cycle after inputs stabilize. When out_valid_o=1, result/status/tag/mask/aux are valid regardless of out_ready_i; a transfer occurs only when valid and ready are both 1. Numerical data is not required when out_valid_o=0. extension_bit_o is always 1.
 
-Observe after combinational logic has settled following each edge, including during reception, on the ending edge, and in subsequent idle cycles; the frame-end result is not latched.
+interface: in_valid_i、out_ready_i、in_ready_o、out_valid_o、busy_o、extension_bit_o、result_o、status_o
 
-CRC errors do not suppress Valid/Start/End; the error state may continue to change after the end.
+timing: Zero-register configuration: observe in the combinational settling window after input changes, with no cycle-by-cycle latency; compare data only when valid is asserted, and always compare control and extension.
 
-## F-classify
+boundary: This configuration does not store transactions; ready=0 does not buffer the output, and the output still changes combinationally when inputs change. A normal upstream source holds the valid request and data stable across sampling edges during backpressure.
 
-Requirement: R-ETH7FBC-009; module: eth_rxethmac; interface: MRxClk, Reset, MRxDV, MRxD, r_Bro, r_HASH0, r_HASH1, RxAbort, RxEndFrm, StateData, StateIdle.
+## F7
 
-The broadcast candidate is cleared to 0 with priority when Data0 and n<7 and old L is not ff; otherwise it is set to 1 when Data0 and n=1 and old L=ff; otherwise it is cleared to 0 on old RxAbort or old RxEndFrm; otherwise it holds. Broadcast acceptance is the candidate and r_Bro=0. The multicast candidate is set to 1 with priority when Data0 and n=1 and the lowest bit of old L is 1; otherwise old Abort/End clears it to 0; otherwise it holds. When Data0 and n=6, h latches old CRC[31:26], and hash-valid memory is simultaneously set to 1; on other edges, valid memory is 0. Multicast acceptance is cleared to 0 with priority on old End/Abort; otherwise, when old hash-valid and old multicast candidate hold, it takes bit old h of the 64-bit {r_HASH1,r_HASH0}; otherwise it holds.
+requirement_ids: R-bb12edf1-007
 
-Classification, hash, and acceptance all read pre-edge history; the hash index is cleared to 0 with priority on a rising edge with Reset or Idle.
+module: fpnew_fma
 
-Idle does not uniformly clear classification/acceptance, so they may remain for short frames without End; r_Bro=1 disables broadcast acceptance, and hash bits cover 0..63.
+definition: tag_o=tag_i, mask_o=mask_i, aux_o=aux_i, all one bit. mask_i=0 does not suppress arithmetic or valid. The zero-register configuration has no resettable state; rst_ni, flush_i, and reg_ena_i do not change combinational computation, handshaking, or sidebands; reset or flush must not be assumed to force out_valid_o=0. The clock introduces no state.
 
-## F-address
+interface: clk_i、rst_ni、flush_i、reg_ena_i、tag_i、tag_o、mask_i、mask_o、aux_i、aux_o、in_valid_i、out_valid_o
 
-Requirement: R-ETH7FBC-010; module: eth_rxethmac; interface: MRxClk, Reset, MAC, r_Pro, r_Bro, r_HASH0, r_HASH1, PassAll, ControlFrmAddressOK, RxData, RxValid, RxAbort, AddressMiss, RxEndFrm, StateData.
+timing: Zero-register configuration: observe in the combinational settling window after input changes, with no cycle-by-cycle latency; compare data only when valid is asserted, and always compare control and extension.
 
-In any Data phase with n=2, unicast acceptance takes the equality of old RxData and MAC[47:40]; for n=3..7, it is ANDed with old acceptance while sequentially comparing MAC[39:32] through [7:0]; these comparisons take priority over clearing to 0 on old End/Abort; otherwise it holds. On every edge, RxAbort takes (pre-edge n=7 and any Data phase and no unicast/broadcast/multicast acceptance and r_Pro=0), and is 0 if this does not hold. AddressMiss is cleared to 0 with priority when n=0; otherwise, when n=7 and in Data, it takes no acceptance of any of the three classes and not (PassAll and ControlFrmAddressOK); otherwise it holds.
+boundary: Initialization first asserts reset low and then releases it. rst_ni is the native active-low asynchronous register reset control, but the fixed configuration instantiates no pipeline registers. For invalid data, compare only the handshake and extension.
 
-Rejection uses old acceptance, so the first evaluation at n=7 may reflect only the first five unicast comparisons, and subsequent edges may evaluate it again; it does not read the final-byte result just completed on this edge.
+## F8
 
-r_Pro exempts Abort but not Miss; PassAll and ControlFrmAddressOK exempt only Miss. Abort may last multiple cycles and does not automatically truncate output; comparisons do not require RxValid and are associated according to the actual count/phase and pipeline.
+requirement_ids: R-bb12edf1-008
+
+module: fpnew_fma
+
+definition: This task verifies both the native zero-stage and two-stage distributed pipeline configurations of the complete fpnew_fma. original_comb: FP32, NumPipeRegs=0, BEFORE, TagType=logic[3:0], AuxType=logic[1:0]; original_pipe2: FP32, NumPipeRegs=2, DISTRIBUTED, with the same 4-bit tag and 2-bit aux. default_logic is the native default zero-stage configuration with one-bit sidebands. The combinational control conclusions in zero-stage R6/R7 apply only to zero stages; input data in the two-stage configuration is accepted on a rising edge and appears at the output after two advances, allowing throughput of one item per cycle. In the two stages, a stage can advance when valid is a bubble, and holds when valid and downstream is not ready; in_ready is derived recursively from each stage being empty or downstream being ready. busy equals input valid OR the valid of any storage stage; extension is always 1. The two-stage configuration has a source-RTL-specific boundary: when the final finite result is inexact and encodes exactly as the minimum normal, if the distance by which the exact absolute value is below the minimum normal is strictly between 1/4 and 1/2 of a subnormal step, UF depends on whether the external rnd_mode_i at that time is RNE or RMM, rather than on the rm saved for that transaction; when the distance reaches 1/2 of a step, UF=1, and when the distance is no greater than 1/4 of a step, UF=0. For other results, the value and flags are still determined by the transaction's rm. This boundary is observed in the stable window of the intermediate computation output; this two-stage configuration has no output register.
+
+interface: clk_i、rst_ni、operands_i、rnd_mode_i、tag_i、tag_o、aux_i、aux_o、mask_i、mask_o、in_valid_i、in_ready_o、out_valid_o、out_ready_i、busy_o、extension_bit_o、flush_i、reg_ena_i
+
+timing: Inputs are accepted on rising edges; outputs are observed in the combinational settling window after the edge and the settling window after asynchronous reset; latency is calculated according to actual two-stage advancement and backpressure.
+
+boundary: Each two-stage configuration has one input register stage and one intermediate register stage. A falling edge of rst_ni asynchronously clears all stored valid bits and data; flush_i clears all stored valid bits with priority on the rising edge but does not clear data, and does not remove the contribution of combinational input valid to busy. Data registers update when ready and the source is valid; reg_ena_i[0]/[1] additionally force data updates in the corresponding stages without changing the valid handshake. tag/mask/aux propagate with the corresponding data under the same enables; mask does not suppress computation. Under backpressure and without an external override, valid data in the last stage holds. Compare data only when valid is asserted; items canceled after reset/flush must not be treated as new transactions.

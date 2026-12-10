@@ -1,53 +1,102 @@
 `timescale 1ns/1ps
-module dvbench_model(input logic[0:4][63:0]state_i,input logic[127:0]key_i,input logic[63:0]data_i,input logic resetb_i,start_i,clock_i,data_valid_i,output logic end_o,cipher_valid_o,output logic[63:0]cipher_o,output logic[127:0]tag_o);
-typedef logic[0:4][63:0] image_t;
-// Mathematical bitsliced ASCON S-box, independent of source RTL's 32-entry table.
-function automatic logic[63:0]rr(input logic[63:0]x,input int n);return(x>>n)|(x<<(64-n));endfunction
-function automatic image_t round_math(input image_t s,input int n);
- image_t x,t,y;
- if(n<0||n>11)return 'x;
- x=s;x[2]^=((15-n)<<4)|n;
- x[0]^=x[4];x[4]^=x[3];x[2]^=x[1];
- for(int j=0;j<5;j++)t[j]=~x[j]&x[(j+1)%5];
- for(int j=0;j<5;j++)y[j]=x[j]^t[(j+1)%5];
- y[1]^=y[0];y[0]^=y[4];y[3]^=y[2];y[2]=~y[2];
- y[0]^=rr(y[0],19)^rr(y[0],28);y[1]^=rr(y[1],61)^rr(y[1],39);y[2]^=rr(y[2],1)^rr(y[2],6);y[3]^=rr(y[3],10)^rr(y[3],17);y[4]^=rr(y[4],7)^rr(y[4],41);return y;
+module dvbench_model(
+input logic MRxClk,MRxDV, input logic[3:0] MRxD,
+input logic Reset,Transmitting,input logic[15:0] MaxFL,
+input logic r_IFG,HugEn,DlyCrcEn,
+output wire[7:0] RxData,output wire RxValid,RxStartFrm,RxEndFrm,
+output wire[15:0] ByteCnt,output wire ByteCntEq0,ByteCntGreat2,ByteCntMaxFrame,CrcError,StateIdle,StatePreamble,StateSFD,
+output wire[1:0] StateData,input logic[47:0] MAC,
+input logic r_Pro,r_Bro,input logic[31:0] r_HASH0,r_HASH1,
+output wire RxAbort,AddressMiss,input logic PassAll,ControlFrmAddressOK);
+typedef enum logic[2:0] {DISCARD,WAIT_FRAME,WAIT_FIVE,WAIT_DELIMITER,FRAME_PHASE0,FRAME_PHASE1} receive_phase_t;
+receive_phase_t phase;
+logic[15:0] count;
+logic[4:0] gap;
+logic[3:0] delay_phase;
+logic[7:0] history,pending_byte,predicted_byte;
+logic previous_phase0,pending_valid,predicted_valid,pending_start,predicted_start,pending_end,predicted_end;
+logic[31:0] crc;
+logic[5:0] hash;
+logic hash_valid,broadcast_candidate,multicast_candidate,unicast_match,multicast_match,predicted_abort,predicted_miss;
+wire p0=phase==FRAME_PHASE0,p1=phase==FRAME_PHASE1;
+wire in_frame=p0||p1;
+wire at_limit=count==MaxFL&&!HugEn;
+wire gap_ready=gap==24||r_IFG;
+wire[63:0] hash_table={r_HASH1,r_HASH0};
+wire byte_event=p0&&(count!=0||delay_phase>=3);
+wire start_event=p0&&((!DlyCrcEn&&count==1)||(DlyCrcEn&&delay_phase==3));
+wire end_event=p0&&((!MRxDV&&count>2)||at_limit);
+wire dribble=p1&&!MRxDV&&count>2;
+wire address_window=in_frame&&count==7;
+function automatic logic[31:0] advance(input logic[31:0] old_crc,input logic[3:0] nibble,input logic active);
+logic[31:0] v;logic f;
+v=old_crc;
+for(int i=0;i<4;i++)begin f=active&(v[31]^nibble[i]);v={v[30:0],1'b0}^({32{f}}&32'h04c11db7);end
+return v;
 endfunction
-// Abstract input-history interpreter: idle, setup, initial permutation, AD, message, final permutation.
-int phase=0,round_number=0,blocks=0,next_round;bit counter_started=0;logic init6,init12,external_select;image_t image;
-logic sticky_end,sticky_cipher;image_t before_round,after_round;
-always_comb begin
- before_round=external_select?state_i:image;
- if((phase==4||phase==6)&&round_number==6)before_round[0]^=data_i;
- if(phase==8&&round_number==0)begin before_round[0]^=data_i;before_round[1]^=key_i[127:64];before_round[2]^=key_i[63:0];end
- after_round=round_math(before_round,round_number);
- if((phase==2||phase==8)&&round_number==11)begin after_round[3]^=key_i[127:64];after_round[4]^=key_i[63:0];end
- if(phase==4&&round_number==11)after_round[4]^=64'd1;
- cipher_o=before_round[0];end_o=sticky_end;cipher_valid_o=sticky_cipher;
- if(sticky_end===1'b1)tag_o={image[3],image[4]};
-end
-always @(posedge clock_i or negedge resetb_i)begin
- if(!resetb_i)begin
-  if(phase inside {1,2,4,6,8})image<=after_round;else image<=0;
-  phase=0;round_number=0;blocks=0;
+assign RxData=predicted_byte;
+assign RxValid=predicted_valid;
+assign RxStartFrm=predicted_start;
+assign RxEndFrm=predicted_end;
+assign RxAbort=predicted_abort;
+assign AddressMiss=predicted_miss;
+assign ByteCnt=count+(DlyCrcEn?16'd4:16'd0);
+assign ByteCntEq0=count==0;
+assign ByteCntGreat2=count>2;
+assign ByteCntMaxFrame=at_limit;
+assign CrcError=crc!=32'hc704dd7b;
+assign StateIdle=phase==WAIT_FRAME;
+assign StatePreamble=phase==WAIT_FIVE;
+assign StateSFD=phase==WAIT_DELIMITER;
+assign StateData={p1,p0};
+always @(posedge MRxClk or posedge Reset)begin
+ if(Reset)begin
+ phase<=DISCARD;count<=0;gap<=0;delay_phase<=0;
+ history<=0;pending_byte<=0;predicted_byte<=0;previous_phase0<=0;
+ pending_valid<=0;predicted_valid<=0;pending_start<=0;predicted_start<=0;pending_end<=0;predicted_end<=0;
+ crc<=32'hffffffff;broadcast_candidate<=0;multicast_candidate<=0;unicast_match<=0;multicast_match<=0;predicted_abort<=0;predicted_miss<=0;
  end else begin
-  next_round=counter_started?(init6===1?6:init12===1?0:(round_number+1)%16):round_number;
-  if(phase inside {1,2,4,6,8})image<=after_round;
-  if(phase==4&&round_number==11)blocks=0;
-  else if(phase==5)blocks=(blocks+1)%4;
-  case(phase)
-   0:if(start_i)begin phase=1;counter_started=1;init12=1;end
-   1:begin phase=2;external_select=1;init12=0;end
-   2:if(round_number==11)begin phase=3;init6=1;end else if(round_number==0)external_select=0;
-   3:if(data_valid_i)begin phase=4;init6=0;end
-   4:if(round_number==11)begin phase=5;init6=1;end
-   5:if(data_valid_i)begin phase=6;init6=0;sticky_cipher=1;end
-   6:if(round_number==11)begin if(blocks==3)begin phase=7;init12=1;end else begin phase=5;init6=1;end end else if(round_number==6)sticky_cipher=0;
-   7:if(data_valid_i)begin phase=8;init12=0;sticky_cipher=1;end
-   8:if(round_number==11)begin phase=9;sticky_end=1;end else if(round_number==0)sticky_cipher=0;
-   9:phase=0;
-  endcase
-  round_number=next_round;
+ case(phase)
+ DISCARD:if(!MRxDV)phase<=WAIT_FRAME;
+ WAIT_FRAME:if(MRxDV)begin if(Transmitting)phase<=DISCARD;else if(MRxD==5)phase<=WAIT_DELIMITER;else phase<=WAIT_FIVE;end
+ WAIT_FIVE:if(!MRxDV)phase<=WAIT_FRAME;else if(MRxD==5)phase<=WAIT_DELIMITER;
+ WAIT_DELIMITER:if(!MRxDV)phase<=WAIT_FRAME;else if(MRxD==13)phase<=gap_ready?FRAME_PHASE0:DISCARD;
+ FRAME_PHASE0:if(!MRxDV)phase<=WAIT_FRAME;else if(at_limit)phase<=DISCARD;else phase<=FRAME_PHASE1;
+ FRAME_PHASE1:if(!MRxDV)phase<=WAIT_FRAME;else phase<=FRAME_PHASE0;
+ default:phase<=DISCARD;
+ endcase
+ if(MRxDV&&((phase==WAIT_DELIMITER&&MRxD==13)||(p0&&at_limit)))count<=0;
+ else if(MRxDV&&(phase==WAIT_FIVE||phase==WAIT_DELIMITER||(phase==WAIT_FRAME&&!Transmitting)||(p1&&count!=16'hffff&&!(DlyCrcEn&&delay_phase!=0))))count<=count+16'd1;
+ if(phase==DISCARD||(phase==WAIT_DELIMITER&&MRxDV&&MRxD==13))gap<=0;
+ else if((phase==WAIT_FRAME||phase==WAIT_FIVE||phase==WAIT_DELIMITER)&&!gap_ready)gap<=gap+5'd1;
+ if(delay_phase==9)delay_phase<=0;
+ else if(DlyCrcEn&&phase==WAIT_DELIMITER)delay_phase<=1;
+ else if(DlyCrcEn&&delay_phase!=0)delay_phase<=delay_phase+4'd1;
+ history<={MRxD,history[7:4]};previous_phase0<=p0;
+ if(byte_event)pending_byte<=history;else if(!previous_phase0)pending_byte<=0;
+ predicted_byte<=pending_byte;pending_valid<=byte_event;predicted_valid<=pending_valid;
+ pending_start<=start_event;predicted_start<=pending_start;pending_end<=end_event;predicted_end<=pending_end||dribble;
+ if(phase==WAIT_DELIMITER||(DlyCrcEn&&delay_phase!=0&&delay_phase<9))crc<=32'hffffffff;
+ else crc<=advance(crc,MRxD,MRxDV&&in_frame&&!at_limit);
+ if(p0&&count<7&&history!=8'hff)broadcast_candidate<=0;
+ else if(p0&&count==1&&history==8'hff)broadcast_candidate<=1;
+ else if(predicted_abort||predicted_end)broadcast_candidate<=0;
+ if(p0&&count==1&&history[0])multicast_candidate<=1;
+ else if(predicted_abort||predicted_end)multicast_candidate<=0;
+ if(in_frame&&count>=2&&count<=7)begin
+ if(count==2)unicast_match<=predicted_byte==MAC[47:40];
+ else unicast_match<=unicast_match&&(predicted_byte==MAC[(7-count)*8+:8]);
+ end else if(predicted_end||predicted_abort)unicast_match<=0;
+ if(predicted_end||predicted_abort)multicast_match<=0;
+ else if(hash_valid&&multicast_candidate)multicast_match<=hash_table[hash];
+ predicted_abort<=address_window&&!(unicast_match||(broadcast_candidate&&!r_Bro)||multicast_match||r_Pro);
+ if(count==0)predicted_miss<=0;
+ else if(address_window)predicted_miss<=!(unicast_match||(broadcast_candidate&&!r_Bro)||multicast_match||(PassAll&&ControlFrmAddressOK));
  end
+end
+always @(posedge MRxClk)begin
+hash_valid<=p0&&count==6;
+if(Reset||phase==WAIT_FRAME)hash<=0;
+else if(p0&&count==6)hash<=crc[31:26];
 end
 endmodule

@@ -1,860 +1,290 @@
 {
   "ports": [
     {
-      "name": "clock",
+      "name": "SPI_CLK",
       "direction": "In",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "io_f0_pc",
+      "name": "SPI_MISO",
+      "direction": "Out",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "SPI_MOSI",
       "direction": "In",
-      "width": 40,
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "SPI_SS_IO",
+      "direction": "In",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "buttons",
+      "direction": "Out",
+      "width": 2,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 39,
+          "left": 1,
           "right": 0
         }
       ]
     },
     {
-      "name": "io_f0_valid",
+      "name": "clk_sd",
       "direction": "In",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "io_f3_meta",
+      "name": "clk_sys",
+      "direction": "In",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "conf_addr",
       "direction": "Out",
-      "width": 120,
+      "width": 10,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 119,
+          "left": 9,
           "right": 0
         }
       ]
     },
     {
-      "name": "io_resp_f1_0_is_br",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_f1_0_is_jal",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_f1_0_predicted_pc_bits",
-      "direction": "Out",
-      "width": 40,
+      "name": "conf_chr",
+      "direction": "In",
+      "width": 8,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 39,
+          "left": 7,
           "right": 0
         }
       ]
     },
     {
-      "name": "io_resp_f1_0_predicted_pc_valid",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_f1_0_taken",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_f1_1_is_br",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_f1_1_is_jal",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_f1_1_predicted_pc_bits",
-      "direction": "Out",
-      "width": 40,
+      "name": "conf_str",
+      "direction": "In",
+      "width": 2,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 39,
+          "left": -1,
           "right": 0
         }
       ]
     },
     {
-      "name": "io_resp_f1_1_predicted_pc_valid",
+      "name": "core_mod",
       "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_f1_1_taken",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_f1_2_is_br",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_f1_2_is_jal",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_f1_2_predicted_pc_bits",
-      "direction": "Out",
-      "width": 40,
+      "width": 7,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 39,
+          "left": 6,
           "right": 0
         }
       ]
     },
     {
-      "name": "io_resp_f1_2_predicted_pc_valid",
+      "name": "img_mounted",
       "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_f1_2_taken",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_f1_3_is_br",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_f1_3_is_jal",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_f1_3_predicted_pc_bits",
-      "direction": "Out",
-      "width": 40,
+      "width": 2,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 39,
+          "left": 1,
           "right": 0
         }
       ]
     },
     {
-      "name": "io_resp_f1_3_predicted_pc_valid",
+      "name": "img_size",
       "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_f1_3_taken",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_f2_0_is_br",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_f2_0_is_jal",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_f2_0_predicted_pc_bits",
-      "direction": "Out",
-      "width": 40,
+      "width": 32,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 39,
+          "left": 31,
           "right": 0
         }
       ]
     },
     {
-      "name": "io_resp_f2_0_predicted_pc_valid",
+      "name": "joystick_0",
       "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_f2_0_taken",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_f2_1_is_br",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_f2_1_is_jal",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_f2_1_predicted_pc_bits",
-      "direction": "Out",
-      "width": 40,
+      "width": 32,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 39,
+          "left": 31,
           "right": 0
         }
       ]
     },
     {
-      "name": "io_resp_f2_1_predicted_pc_valid",
+      "name": "joystick_1",
       "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_f2_1_taken",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_f2_2_is_br",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_f2_2_is_jal",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_f2_2_predicted_pc_bits",
-      "direction": "Out",
-      "width": 40,
+      "width": 32,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 39,
+          "left": 31,
           "right": 0
         }
       ]
     },
     {
-      "name": "io_resp_f2_2_predicted_pc_valid",
+      "name": "joystick_2",
       "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_f2_2_taken",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_f2_3_is_br",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_f2_3_is_jal",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_f2_3_predicted_pc_bits",
-      "direction": "Out",
-      "width": 40,
+      "width": 32,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 39,
+          "left": 31,
           "right": 0
         }
       ]
     },
     {
-      "name": "io_resp_f2_3_predicted_pc_valid",
+      "name": "joystick_3",
       "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_f2_3_taken",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_f3_0_is_br",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_f3_0_is_jal",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_f3_0_predicted_pc_bits",
-      "direction": "Out",
-      "width": 40,
+      "width": 32,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 39,
+          "left": 31,
           "right": 0
         }
       ]
     },
     {
-      "name": "io_resp_f3_0_predicted_pc_valid",
+      "name": "joystick_4",
       "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_f3_0_taken",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_f3_1_is_br",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_f3_1_is_jal",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_f3_1_predicted_pc_bits",
-      "direction": "Out",
-      "width": 40,
+      "width": 32,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 39,
+          "left": 31,
           "right": 0
         }
       ]
     },
     {
-      "name": "io_resp_f3_1_predicted_pc_valid",
+      "name": "joystick_analog_0",
+      "direction": "Out",
+      "width": 16,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 15,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "name": "joystick_analog_1",
+      "direction": "Out",
+      "width": 16,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 15,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "name": "key_code",
+      "direction": "Out",
+      "width": 8,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 7,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "name": "key_extended",
       "direction": "Out",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "io_resp_f3_1_taken",
+      "name": "key_pressed",
       "direction": "Out",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "io_resp_f3_2_is_br",
+      "name": "key_strobe",
       "direction": "Out",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "io_resp_f3_2_is_jal",
+      "name": "mouse_flags",
+      "direction": "Out",
+      "width": 8,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 7,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "name": "mouse_idx",
       "direction": "Out",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "io_resp_f3_2_predicted_pc_bits",
-      "direction": "Out",
-      "width": 40,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 39,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "io_resp_f3_2_predicted_pc_valid",
+      "name": "mouse_strobe",
       "direction": "Out",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "io_resp_f3_2_taken",
+      "name": "mouse_x",
       "direction": "Out",
-      "width": 1,
-      "dimensions": []
+      "width": 9,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 8,
+          "right": 0
+        }
+      ]
     },
     {
-      "name": "io_resp_f3_3_is_br",
+      "name": "mouse_y",
       "direction": "Out",
-      "width": 1,
-      "dimensions": []
+      "width": 9,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 8,
+          "right": 0
+        }
+      ]
     },
     {
-      "name": "io_resp_f3_3_is_jal",
+      "name": "mouse_z",
       "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_f3_3_predicted_pc_bits",
-      "direction": "Out",
-      "width": 40,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 39,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "io_resp_f3_3_predicted_pc_valid",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_f3_3_taken",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_in_0_f1_0_is_br",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_in_0_f1_0_is_jal",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_in_0_f1_0_predicted_pc_bits",
-      "direction": "In",
-      "width": 40,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 39,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "io_resp_in_0_f1_0_predicted_pc_valid",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_in_0_f1_0_taken",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_in_0_f1_1_is_br",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_in_0_f1_1_is_jal",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_in_0_f1_1_predicted_pc_bits",
-      "direction": "In",
-      "width": 40,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 39,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "io_resp_in_0_f1_1_predicted_pc_valid",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_in_0_f1_1_taken",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_in_0_f1_2_is_br",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_in_0_f1_2_is_jal",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_in_0_f1_2_predicted_pc_bits",
-      "direction": "In",
-      "width": 40,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 39,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "io_resp_in_0_f1_2_predicted_pc_valid",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_in_0_f1_2_taken",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_in_0_f1_3_is_br",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_in_0_f1_3_is_jal",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_in_0_f1_3_predicted_pc_bits",
-      "direction": "In",
-      "width": 40,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 39,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "io_resp_in_0_f1_3_predicted_pc_valid",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_in_0_f1_3_taken",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_in_0_f2_0_is_br",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_in_0_f2_0_is_jal",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_in_0_f2_0_predicted_pc_bits",
-      "direction": "In",
-      "width": 40,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 39,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "io_resp_in_0_f2_0_predicted_pc_valid",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_in_0_f2_1_is_br",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_in_0_f2_1_is_jal",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_in_0_f2_1_predicted_pc_bits",
-      "direction": "In",
-      "width": 40,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 39,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "io_resp_in_0_f2_1_predicted_pc_valid",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_in_0_f2_2_is_br",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_in_0_f2_2_is_jal",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_in_0_f2_2_predicted_pc_bits",
-      "direction": "In",
-      "width": 40,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 39,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "io_resp_in_0_f2_2_predicted_pc_valid",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_in_0_f2_3_is_br",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_in_0_f2_3_is_jal",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_in_0_f2_3_predicted_pc_bits",
-      "direction": "In",
-      "width": 40,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 39,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "io_resp_in_0_f2_3_predicted_pc_valid",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_in_0_f3_0_is_br",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_in_0_f3_0_is_jal",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_in_0_f3_0_predicted_pc_bits",
-      "direction": "In",
-      "width": 40,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 39,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "io_resp_in_0_f3_0_predicted_pc_valid",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_in_0_f3_1_is_br",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_in_0_f3_1_is_jal",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_in_0_f3_1_predicted_pc_bits",
-      "direction": "In",
-      "width": 40,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 39,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "io_resp_in_0_f3_1_predicted_pc_valid",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_in_0_f3_2_is_br",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_in_0_f3_2_is_jal",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_in_0_f3_2_predicted_pc_bits",
-      "direction": "In",
-      "width": 40,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 39,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "io_resp_in_0_f3_2_predicted_pc_valid",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_in_0_f3_3_is_br",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_in_0_f3_3_is_jal",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_resp_in_0_f3_3_predicted_pc_bits",
-      "direction": "In",
-      "width": 40,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 39,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "io_resp_in_0_f3_3_predicted_pc_valid",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_update_bits_br_mask",
-      "direction": "In",
       "width": 4,
       "dimensions": [
         {
@@ -865,19 +295,133 @@
       ]
     },
     {
-      "name": "io_update_bits_btb_mispredicts",
-      "direction": "In",
-      "width": 4,
+      "name": "no_csync",
+      "direction": "Out",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "ps2_kbd_clk",
+      "direction": "Out",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "ps2_kbd_data",
+      "direction": "Out",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "ps2_mouse_clk",
+      "direction": "Out",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "ps2_mouse_data",
+      "direction": "Out",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "rtc",
+      "direction": "Out",
+      "width": 64,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 3,
+          "left": 63,
           "right": 0
         }
       ]
     },
     {
-      "name": "io_update_bits_cfi_idx_bits",
+      "name": "scandoubler_disable",
+      "direction": "Out",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "sd_ack",
+      "direction": "Out",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "sd_ack_conf",
+      "direction": "Out",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "sd_buff_addr",
+      "direction": "Out",
+      "width": 9,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 8,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "name": "sd_conf",
+      "direction": "In",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "sd_din",
+      "direction": "In",
+      "width": 8,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 7,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "name": "sd_din_strobe",
+      "direction": "Out",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "sd_dout",
+      "direction": "Out",
+      "width": 8,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 7,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "name": "sd_dout_strobe",
+      "direction": "Out",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "sd_lba",
+      "direction": "In",
+      "width": 32,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 31,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "name": "sd_rd",
       "direction": "In",
       "width": 2,
       "dimensions": [
@@ -889,77 +433,76 @@
       ]
     },
     {
-      "name": "io_update_bits_cfi_idx_valid",
+      "name": "sd_sdhc",
       "direction": "In",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "io_update_bits_cfi_is_br",
+      "name": "sd_wr",
       "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_update_bits_cfi_is_jal",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_update_bits_cfi_taken",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_update_bits_is_mispredict_update",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_update_bits_is_repair_update",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "io_update_bits_meta",
-      "direction": "In",
-      "width": 120,
+      "width": 2,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 119,
+          "left": 1,
           "right": 0
         }
       ]
     },
     {
-      "name": "io_update_bits_pc",
+      "name": "serial_data",
       "direction": "In",
-      "width": 40,
+      "width": 8,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 39,
+          "left": 7,
           "right": 0
         }
       ]
     },
     {
-      "name": "io_update_valid",
+      "name": "serial_strobe",
       "direction": "In",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "reset",
-      "direction": "In",
+      "name": "status",
+      "direction": "Out",
+      "width": 32,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 31,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "name": "switches",
+      "direction": "Out",
+      "width": 2,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 1,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "name": "ypbpr",
+      "direction": "Out",
       "width": 1,
       "dimensions": []
     }
   ],
-  "parameters": {}
+  "parameters": {
+    "STRLEN": "0",
+    "PS2DIV": "100",
+    "ROM_DIRECT_UPLOAD": "0"
+  },
+  "parser": "pyslang 9.1.0"
 }

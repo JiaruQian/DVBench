@@ -118,7 +118,7 @@ def flatten(value, prefix=''):
 def rpc(config, operation, payload):
     if operation not in OPERATIONS:
         raise ValueError('Unsupported operation')
-    request = {'protocol': 'dvbench-rpc-1', 'request_id': uuid.uuid4().hex, 'operation': operation, 'payload': payload}
+    request = {'catalog_version': 'v1.0', 'protocol': 'dvbench-rpc-1', 'request_id': uuid.uuid4().hex, 'operation': operation, 'payload': payload}
     backend = config.get('backend', {})
     timeout = config.get('transport_timeout_seconds', 120)
     data = json.dumps(request, ensure_ascii=False).encode()
@@ -143,6 +143,8 @@ def rpc(config, operation, payload):
         raise ValueError('Configure backend.type as hosted or ssh')
     if not isinstance(result, dict) or result.get('request_id') != request['request_id']:
         raise ValueError('Unbound or malformed backend response')
+    if result.get('catalog_version') != 'v1.0':
+        raise ValueError('Backend catalog version mismatch; deploy the matching v1.0 catalog before running tasks')
     if result.get('error'):
         raise RuntimeError(str(result['error']))
     return result.get('result', {})

@@ -1,393 +1,57 @@
-# Reference features
+## F-001
 
-{
-  "feature_id": "F1",
-  "module": "TageTable",
-  "requirement_ids": [
-    "R-p8-tage-001"
-  ],
-  "definition": "There are128 rows and4 independent ways. Read index is {request_pc[10:6],request_pc[5:4] XOR request_ghist[1:0]}; read tag is {request_pc[17:13],request_pc[12:11] XOR request_ghist[1:0]}. Update index/tag use the identical functions of update_pc/update_hist. Only these PC slices and history bits1:0 affect addressing. Every field is unsigned; all other PC/history bits are ignored. There are no parameters, ready signals or external protocol restrictions.",
-  "interface": [
-    "clock",
-    "io_f1_req_ghist",
-    "io_f1_req_pc",
-    "io_f1_req_valid",
-    "io_f3_resp_0_bits_ctr",
-    "io_f3_resp_0_bits_u",
-    "io_f3_resp_0_valid",
-    "io_f3_resp_1_bits_ctr",
-    "io_f3_resp_1_bits_u",
-    "io_f3_resp_1_valid",
-    "io_f3_resp_2_bits_ctr",
-    "io_f3_resp_2_bits_u",
-    "io_f3_resp_2_valid",
-    "io_f3_resp_3_bits_ctr",
-    "io_f3_resp_3_bits_u",
-    "io_f3_resp_3_valid",
-    "io_update_alloc_0",
-    "io_update_alloc_1",
-    "io_update_alloc_2",
-    "io_update_alloc_3",
-    "io_update_hist",
-    "io_update_mask_0",
-    "io_update_mask_1",
-    "io_update_mask_2",
-    "io_update_mask_3",
-    "io_update_old_ctr_0",
-    "io_update_old_ctr_1",
-    "io_update_old_ctr_2",
-    "io_update_old_ctr_3",
-    "io_update_pc",
-    "io_update_taken_0",
-    "io_update_taken_1",
-    "io_update_taken_2",
-    "io_update_taken_3",
-    "io_update_u_0",
-    "io_update_u_1",
-    "io_update_u_2",
-    "io_update_u_3",
-    "io_update_u_mask_0",
-    "io_update_u_mask_1",
-    "io_update_u_mask_2",
-    "io_update_u_mask_3",
-    "reset"
-  ],
-  "timing": "All state and output registers sample pre-edge values at the sole rising edge; response belongs to prior-edge request with specified memory collision timing.",
-  "boundary": "Known-binary inputs; initialize with reset and full sweep. Respect unspecified pre-initialization/disabled-read bits, preserve defined payload on miss, independent masks and all four ways."
-}
+requirement_ids: ["R-e1a3b2bbb3ae-001"]
 
-{
-  "feature_id": "F2",
-  "module": "TageTable",
-  "requirement_ids": [
-    "R-p8-tage-002"
-  ],
-  "definition": "At a rising edge E, latch read enable, index and tag unconditionally from current f1 inputs. At edge E+1 register each way response from the row selected by the latched index, using row state immediately before E+1 writes. Thus a row write at E is visible to that read, while a write at E+1 is not. With the latched read enable high, response valid is stored entry valid AND matching7-bit tag AND not sweeping at E+1; counter is the row3-bit counter and usefulness is {high,low}, even on a tag miss or invalid entry. With latched enable low, counter/usefulness are unknown and valid is unknown unless sweeping forces it low; do not assume zero or held response. Response registers and read pipeline are not synchronously cleared by reset itself. Every cycle can launch a new read.",
-  "interface": [
-    "clock",
-    "io_f1_req_ghist",
-    "io_f1_req_pc",
-    "io_f1_req_valid",
-    "io_f3_resp_0_bits_ctr",
-    "io_f3_resp_0_bits_u",
-    "io_f3_resp_0_valid",
-    "io_f3_resp_1_bits_ctr",
-    "io_f3_resp_1_bits_u",
-    "io_f3_resp_1_valid",
-    "io_f3_resp_2_bits_ctr",
-    "io_f3_resp_2_bits_u",
-    "io_f3_resp_2_valid",
-    "io_f3_resp_3_bits_ctr",
-    "io_f3_resp_3_bits_u",
-    "io_f3_resp_3_valid",
-    "io_update_alloc_0",
-    "io_update_alloc_1",
-    "io_update_alloc_2",
-    "io_update_alloc_3",
-    "io_update_hist",
-    "io_update_mask_0",
-    "io_update_mask_1",
-    "io_update_mask_2",
-    "io_update_mask_3",
-    "io_update_old_ctr_0",
-    "io_update_old_ctr_1",
-    "io_update_old_ctr_2",
-    "io_update_old_ctr_3",
-    "io_update_pc",
-    "io_update_taken_0",
-    "io_update_taken_1",
-    "io_update_taken_2",
-    "io_update_taken_3",
-    "io_update_u_0",
-    "io_update_u_1",
-    "io_update_u_2",
-    "io_update_u_3",
-    "io_update_u_mask_0",
-    "io_update_u_mask_1",
-    "io_update_u_mask_2",
-    "io_update_u_mask_3",
-    "reset"
-  ],
-  "timing": "All state and output registers sample pre-edge values at the sole rising edge; response belongs to prior-edge request with specified memory collision timing.",
-  "boundary": "Known-binary inputs; initialize with reset and full sweep. Respect unspecified pre-initialization/disabled-read bits, preserve defined payload on miss, independent masks and all four ways."
-}
+module: AesCTR
 
-{
-  "feature_id": "F3",
-  "module": "TageTable",
-  "requirement_ids": [
-    "R-p8-tage-003"
-  ],
-  "definition": "Each normal clock independently writes every way whose update_mask is high at the hashed update row; it sets entry valid1, shared new tag and computed3-bit counter. Unmasked ways preserve entry fields. For each way allocation overrides the old counter and initializes4 if taken,3 if not taken. Otherwise saturating increment/decrement uses a matching bypass counter if available, or that way external update_old_ctr if no match. Taken increments up to7; not-taken decrements down to0. Current table storage is not an implicit substitute for external old_ctr on a bypass miss. Normal writes occur every masked edge without a global update-valid signal.",
-  "interface": [
-    "clock",
-    "io_f1_req_ghist",
-    "io_f1_req_pc",
-    "io_f1_req_valid",
-    "io_f3_resp_0_bits_ctr",
-    "io_f3_resp_0_bits_u",
-    "io_f3_resp_0_valid",
-    "io_f3_resp_1_bits_ctr",
-    "io_f3_resp_1_bits_u",
-    "io_f3_resp_1_valid",
-    "io_f3_resp_2_bits_ctr",
-    "io_f3_resp_2_bits_u",
-    "io_f3_resp_2_valid",
-    "io_f3_resp_3_bits_ctr",
-    "io_f3_resp_3_bits_u",
-    "io_f3_resp_3_valid",
-    "io_update_alloc_0",
-    "io_update_alloc_1",
-    "io_update_alloc_2",
-    "io_update_alloc_3",
-    "io_update_hist",
-    "io_update_mask_0",
-    "io_update_mask_1",
-    "io_update_mask_2",
-    "io_update_mask_3",
-    "io_update_old_ctr_0",
-    "io_update_old_ctr_1",
-    "io_update_old_ctr_2",
-    "io_update_old_ctr_3",
-    "io_update_pc",
-    "io_update_taken_0",
-    "io_update_taken_1",
-    "io_update_taken_2",
-    "io_update_taken_3",
-    "io_update_u_0",
-    "io_update_u_1",
-    "io_update_u_2",
-    "io_update_u_3",
-    "io_update_u_mask_0",
-    "io_update_u_mask_1",
-    "io_update_u_mask_2",
-    "io_update_u_mask_3",
-    "reset"
-  ],
-  "timing": "All state and output registers sample pre-edge values at the sole rising edge; response belongs to prior-edge request with specified memory collision timing.",
-  "boundary": "Known-binary inputs; initialize with reset and full sweep. Respect unspecified pre-initialization/disabled-read bits, preserve defined payload on miss, independent masks and all four ways."
-}
+definition: rst is an active-high asynchronous reset; after assertion, idle=1 and oBlock=0, the counter and captured plaintext are cleared, and current work is canceled. The generated round-key table is not cleared; encryption data is undefined when starting before a load has completed after power-up, and one load must complete before data is evaluated.
 
-{
-  "feature_id": "F4",
-  "module": "TageTable",
-  "requirement_ids": [
-    "R-p8-tage-004"
-  ],
-  "definition": "Maintain two recency slots with row index, tag and4 counters. A slot matches only outside the reset sweep, by both index and tag; slot0 wins if both match. Any nonzero update_mask updates all4 computed bypass counters in the chosen slot, including ways whose table mask is zero. On a hit update its counters without changing replacement selection. On a miss put index/tag and all4 computed counters into the replacement slot, then alternate replacement for the next miss. Replacement initializes to slot0 on reset. Slot indices,tags and counters are not cleared by reset. Sweep disables matches but masked updates may still modify bypass data; the reset branch independently controls replacement. Before slots have known records, uninitialized comparisons/data are unspecified; initialize with allocated writes to two distinct index/tag pairs when relying on deterministic nonallocation behavior.",
-  "interface": [
-    "clock",
-    "io_f1_req_ghist",
-    "io_f1_req_pc",
-    "io_f1_req_valid",
-    "io_f3_resp_0_bits_ctr",
-    "io_f3_resp_0_bits_u",
-    "io_f3_resp_0_valid",
-    "io_f3_resp_1_bits_ctr",
-    "io_f3_resp_1_bits_u",
-    "io_f3_resp_1_valid",
-    "io_f3_resp_2_bits_ctr",
-    "io_f3_resp_2_bits_u",
-    "io_f3_resp_2_valid",
-    "io_f3_resp_3_bits_ctr",
-    "io_f3_resp_3_bits_u",
-    "io_f3_resp_3_valid",
-    "io_update_alloc_0",
-    "io_update_alloc_1",
-    "io_update_alloc_2",
-    "io_update_alloc_3",
-    "io_update_hist",
-    "io_update_mask_0",
-    "io_update_mask_1",
-    "io_update_mask_2",
-    "io_update_mask_3",
-    "io_update_old_ctr_0",
-    "io_update_old_ctr_1",
-    "io_update_old_ctr_2",
-    "io_update_old_ctr_3",
-    "io_update_pc",
-    "io_update_taken_0",
-    "io_update_taken_1",
-    "io_update_taken_2",
-    "io_update_taken_3",
-    "io_update_u_0",
-    "io_update_u_1",
-    "io_update_u_2",
-    "io_update_u_3",
-    "io_update_u_mask_0",
-    "io_update_u_mask_1",
-    "io_update_u_mask_2",
-    "io_update_u_mask_3",
-    "reset"
-  ],
-  "timing": "All state and output registers sample pre-edge values at the sole rising edge; response belongs to prior-edge request with specified memory collision timing.",
-  "boundary": "Known-binary inputs; initialize with reset and full sweep. Respect unspecified pre-initialization/disabled-read bits, preserve defined payload on miss, independent masks and all four ways."
-}
+interface: ["clk", "rst", "load", "start", "key", "iv", "iBlock", "oBlock", "idle"]
 
-{
-  "feature_id": "F5",
-  "module": "TageTable",
-  "requirement_ids": [
-    "R-p8-tage-005"
-  ],
-  "definition": "Each way has two useful bits in independent high/low arrays. A normal update_u_mask writes both bits from update_u at the hashed update row, independently of table update_mask, allocation and entry validity. Table writes alone do not alter usefulness. If a periodic clear affects one array on that edge, it overrides that entire array write address, all4 way masks and data with its aging clear; the other array still accepts its ordinary masked update. Sweep has priority over both arrays and clears all4 ways at its current row.",
-  "interface": [
-    "clock",
-    "io_f1_req_ghist",
-    "io_f1_req_pc",
-    "io_f1_req_valid",
-    "io_f3_resp_0_bits_ctr",
-    "io_f3_resp_0_bits_u",
-    "io_f3_resp_0_valid",
-    "io_f3_resp_1_bits_ctr",
-    "io_f3_resp_1_bits_u",
-    "io_f3_resp_1_valid",
-    "io_f3_resp_2_bits_ctr",
-    "io_f3_resp_2_bits_u",
-    "io_f3_resp_2_valid",
-    "io_f3_resp_3_bits_ctr",
-    "io_f3_resp_3_bits_u",
-    "io_f3_resp_3_valid",
-    "io_update_alloc_0",
-    "io_update_alloc_1",
-    "io_update_alloc_2",
-    "io_update_alloc_3",
-    "io_update_hist",
-    "io_update_mask_0",
-    "io_update_mask_1",
-    "io_update_mask_2",
-    "io_update_mask_3",
-    "io_update_old_ctr_0",
-    "io_update_old_ctr_1",
-    "io_update_old_ctr_2",
-    "io_update_old_ctr_3",
-    "io_update_pc",
-    "io_update_taken_0",
-    "io_update_taken_1",
-    "io_update_taken_2",
-    "io_update_taken_3",
-    "io_update_u_0",
-    "io_update_u_1",
-    "io_update_u_2",
-    "io_update_u_3",
-    "io_update_u_mask_0",
-    "io_update_u_mask_1",
-    "io_update_u_mask_2",
-    "io_update_u_mask_3",
-    "reset"
-  ],
-  "timing": "All state and output registers sample pre-edge values at the sole rising edge; response belongs to prior-edge request with specified memory collision timing.",
-  "boundary": "Known-binary inputs; initialize with reset and full sweep. Respect unspecified pre-initialization/disabled-read bits, preserve defined payload on miss, independent masks and all four ways."
-}
+timing: The edges and stable windows specified in this clause.
 
-{
-  "feature_id": "F6",
-  "module": "TageTable",
-  "requirement_ids": [
-    "R-p8-tage-006"
-  ],
-  "definition": "Reset is synchronous active high. At a reset edge set sweeping1, sweep_index0,19-bit age0 and replacement slot0. It does not immediately clear memory, read pipeline, response registers or bypass data. Every edge with pre-edge sweeping1 clears all4 table entries and both useful arrays at sweep_index, overriding normal table/useful writes. With reset low advance sweep_index modulo128, keep sweeping until the row127 write, then stop; while sweeping set age1 each edge. Holding reset high repeatedly writes row0 once sweeping is active and holds its index0. A full reset followed by128 deasserted edges completes all row clears. Response-valid suppression uses pre-edge sweeping, so the row127-clearing edge remains suppressed. Bypass updates and pipeline sampling remain governed by their separate input conditions, including reset edges. Memory and other unreset registers start unspecified. At a reset edge, memory writes still use pre-edge sweeping/age and native masks, so an ordinary or aging write may occur before the newly reset sweep state takes effect.",
-  "interface": [
-    "clock",
-    "io_f1_req_ghist",
-    "io_f1_req_pc",
-    "io_f1_req_valid",
-    "io_f3_resp_0_bits_ctr",
-    "io_f3_resp_0_bits_u",
-    "io_f3_resp_0_valid",
-    "io_f3_resp_1_bits_ctr",
-    "io_f3_resp_1_bits_u",
-    "io_f3_resp_1_valid",
-    "io_f3_resp_2_bits_ctr",
-    "io_f3_resp_2_bits_u",
-    "io_f3_resp_2_valid",
-    "io_f3_resp_3_bits_ctr",
-    "io_f3_resp_3_bits_u",
-    "io_f3_resp_3_valid",
-    "io_update_alloc_0",
-    "io_update_alloc_1",
-    "io_update_alloc_2",
-    "io_update_alloc_3",
-    "io_update_hist",
-    "io_update_mask_0",
-    "io_update_mask_1",
-    "io_update_mask_2",
-    "io_update_mask_3",
-    "io_update_old_ctr_0",
-    "io_update_old_ctr_1",
-    "io_update_old_ctr_2",
-    "io_update_old_ctr_3",
-    "io_update_pc",
-    "io_update_taken_0",
-    "io_update_taken_1",
-    "io_update_taken_2",
-    "io_update_taken_3",
-    "io_update_u_0",
-    "io_update_u_1",
-    "io_update_u_2",
-    "io_update_u_3",
-    "io_update_u_mask_0",
-    "io_update_u_mask_1",
-    "io_update_u_mask_2",
-    "io_update_u_mask_3",
-    "reset"
-  ],
-  "timing": "All state and output registers sample pre-edge values at the sole rising edge; response belongs to prior-edge request with specified memory collision timing.",
-  "boundary": "Known-binary inputs; initialize with reset and full sweep. Respect unspecified pre-initialization/disabled-read bits, preserve defined payload on miss, independent masks and all four ways."
-}
+boundary: Deterministic binary inputs, native fixed port ranges; no additional guarantees are made for domains undefined by this clause.
 
-{
-  "feature_id": "F7",
-  "module": "TageTable",
-  "requirement_ids": [
-    "R-p8-tage-007"
-  ],
-  "definition": "After sweep, increment the unsigned19-bit age each clock modulo2^19. When pre-edge age bits10:0 are zero, clear all4 ways of one usefulness array at row age[17:11]. Clear low when age[18]=0 and high when age[18]=1. This happens once per2048 normal clocks, alternates arrays every2^18 age increments, and wraps after2^19. Aging never alters table valid/tag/counter. Sweep has higher priority; normal masked usefulness writes to the array being cleared lose that edge, while the other array may still update.",
-  "interface": [
-    "clock",
-    "io_f1_req_ghist",
-    "io_f1_req_pc",
-    "io_f1_req_valid",
-    "io_f3_resp_0_bits_ctr",
-    "io_f3_resp_0_bits_u",
-    "io_f3_resp_0_valid",
-    "io_f3_resp_1_bits_ctr",
-    "io_f3_resp_1_bits_u",
-    "io_f3_resp_1_valid",
-    "io_f3_resp_2_bits_ctr",
-    "io_f3_resp_2_bits_u",
-    "io_f3_resp_2_valid",
-    "io_f3_resp_3_bits_ctr",
-    "io_f3_resp_3_bits_u",
-    "io_f3_resp_3_valid",
-    "io_update_alloc_0",
-    "io_update_alloc_1",
-    "io_update_alloc_2",
-    "io_update_alloc_3",
-    "io_update_hist",
-    "io_update_mask_0",
-    "io_update_mask_1",
-    "io_update_mask_2",
-    "io_update_mask_3",
-    "io_update_old_ctr_0",
-    "io_update_old_ctr_1",
-    "io_update_old_ctr_2",
-    "io_update_old_ctr_3",
-    "io_update_pc",
-    "io_update_taken_0",
-    "io_update_taken_1",
-    "io_update_taken_2",
-    "io_update_taken_3",
-    "io_update_u_0",
-    "io_update_u_1",
-    "io_update_u_2",
-    "io_update_u_3",
-    "io_update_u_mask_0",
-    "io_update_u_mask_1",
-    "io_update_u_mask_2",
-    "io_update_u_mask_3",
-    "reset"
-  ],
-  "timing": "All state and output registers sample pre-edge values at the sole rising edge; response belongs to prior-edge request with specified memory collision timing.",
-  "boundary": "Known-binary inputs; initialize with reset and full sweep. Respect unspecified pre-initialization/disabled-read bits, preserve defined payload on miss, independent masks and all four ways."
-}
+## F-002
+
+requirement_ids: ["R-e1a3b2bbb3ae-002"]
+
+module: AesCTR
+
+definition: A top-level load is accepted on a rising edge with idle=1 and load=1, sampling iv as the 128-bit counter; load takes priority over simultaneous start, and iBlock is not captured on this edge. Key expansion receives load independently of top-level idle. Following a normal single-cycle load from an idle key generator, idle returns to 1 on the 12th rising edge after acceptance. While busy the top level does not reload iv, but the key generator can accept load whenever it is not expanding; a top-level load does not itself guarantee that the key generator accepts that edge.
+
+After reset the key generator is idle. An accepted key-generator load samples key as its working key and starts expansion; the next ten rising edges write round keys 1 through 10, one per edge, ignoring load on those ten edges. On the immediately following edge the generator is idle and can accept another load, but that particular acceptance preserves the previous round key 0. It still samples the new working key and generates round keys 1 through 10 from that new key. If this first idle edge instead has load=0, any later idle acceptance writes round key 0 from key as usual. Reset restores this usual acceptance behavior without clearing already written round keys. Consequently continuously asserted load can create a mixed table: the retained round key 0 and newly expanded round keys 1 through 10. These busy and sustained-load histories are legal.
+
+interface: ["clk", "rst", "load", "start", "key", "iv", "iBlock", "oBlock", "idle"]
+
+timing: The edges and stable windows specified in this clause.
+
+boundary: Deterministic binary inputs, native fixed port ranges; no additional guarantees are made for domains undefined by this clause.
+
+## F-003
+
+requirement_ids: ["R-e1a3b2bbb3ae-003"]
+
+module: AesCTR
+
+definition: A normal start pulse is accepted on a rising edge with idle=1 and captures iBlock, using the counter value before that edge and the round-key table selected on each AES round. After a normal completed key load without intervening pass-through loads, this is standard AES-128 and ultimately oBlock=captured plaintext XOR AES(key,counter); after overlapping or sustained loads, use the table-update rules in R-e1a3b2bbb3ae-002 and R-e1a3b2bbb3ae-004 instead of assuming a single fresh AES key. The AES final-round result is formed on the 11th edge after acceptance; on the 13th edge, idle returns to 1 and the entire 128-bit counter is incremented by 1, with overflow wrapping modulo 2^128. The completed result is retained until a new operation or reset. Bytes are arranged in AES column-major order starting from [127:120]; the standard AES S-box, GF(2^8) modulo 0x11b, ShiftRows and MixColumns, and the standard 11 round keys are used.
+
+interface: ["clk", "rst", "load", "start", "key", "iv", "iBlock", "oBlock", "idle"]
+
+timing: The edges and stable windows specified in this clause.
+
+boundary: Deterministic binary inputs, native fixed port ranges; no additional guarantees are made for domains undefined by this clause.
+
+## F-004
+
+requirement_ids: ["R-e1a3b2bbb3ae-004"]
+
+module: AesCTR
+
+definition: oBlock is always the current AES intermediate block XOR the plaintext captured by the top level, not just at the completion edge; the acceptance edge that starts AES first exposes the counter block, the 1st edge performs the initial key XOR, the 2nd through 10th edges perform 9 full rounds, and the 11th edge performs the final round omitting MixColumns. When the AES engine is idle, start starts it directly, independently of top-level idle, so busy-state/long start can restart AES before the top level returns to idle; the top level captures plaintext only when it is itself idle and load=0. During key expansion, the keys used for AES rounds are all 0; otherwise, written table entries are selected according to the current round number; when expansion is canceled by reset, unwritten table entries retain their old values.
+
+interface: ["clk", "rst", "load", "start", "key", "iv", "iBlock", "oBlock", "idle"]
+
+timing: The edges and stable windows specified in this clause.
+
+boundary: Deterministic binary inputs, native fixed port ranges; no additional guarantees are made for domains undefined by this clause.

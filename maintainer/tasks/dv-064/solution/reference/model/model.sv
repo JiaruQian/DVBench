@@ -1,137 +1,53 @@
-module dvbench_model #(
-    parameter APB_ADDR_WIDTH=12
-)(
-    input logic HCLK,HRESETn,
-    input logic [APB_ADDR_WIDTH-1:0] PADDR,
-    input logic [31:0] PWDATA,
-    input logic PWRITE,PSEL,PENABLE,
-    output logic [31:0] PRDATA,
-    output logic PREADY,PSLVERR,
-    input logic dft_cg_enable_i,ref_clk_i,event_lo_i,event_hi_i,
-    output logic [31:0] timer_val_lo_o,
-    output logic irq_lo_o,irq_hi_o,busy_o
-);
-    logic [31:0] configuration[0:1];
-    logic [31:0] comparison[0:1];
-    logic [31:0] elapsed[0:1];
-    logic [31:0] divider_count[0:1];
-    logic [1:0] reached,divider_reached,pause_after_match;
-    logic [3:0] reference_samples;
-    logic [31:0] updated_configuration[0:1];
-    logic [31:0] updated_comparison[0:1];
-    logic [1:0] clear_counter,clear_divider,write_counter,start_timer,reset_timer;
-    logic [1:0] counter_tick,divider_tick,clock_active;
-    logic [31:0] divider_limit[0:1];
-    logic access,write_access,legal_address,reference_rise,delayed_reference_rise;
-    logic [5:0] offset;
-
-    assign access=PSEL && PENABLE;
-    assign write_access=access && PWRITE;
-    assign offset=PADDR[5:0];
-    assign reference_rise=reference_samples[1] && !reference_samples[2];
-    assign delayed_reference_rise=reference_samples[2] && !reference_samples[3];
-    assign timer_val_lo_o=elapsed[0];
-    assign busy_o=configuration[0][0] || configuration[1][0];
-    assign PREADY=access;
-
-    always_comb begin
-        legal_address=PADDR[APB_ADDR_WIDTH-1:6]=='h10;
-        case(offset)
-            0,4,8,12,16,20,24,28,32,36:begin end
-            default:legal_address=0;
-        endcase
-        PRDATA=0;
-        PSLVERR=access && !legal_address;
-        if(access && !legal_address)PRDATA=32'hdeadbeef;
-        else if(access && !PWRITE)begin
-            case(offset)
-                0:PRDATA=configuration[0];
-                4:PRDATA=configuration[1];
-                8:PRDATA=elapsed[0];
-                12:PRDATA=elapsed[1];
-                16:PRDATA=comparison[0];
-                20:PRDATA=comparison[1];
-                default:PRDATA=0;
-            endcase
-        end
-        write_counter=0;start_timer=0;reset_timer=0;
-        for(integer channel=0;channel<2;channel=channel+1)begin
-            updated_configuration[channel]=configuration[channel];
-            updated_comparison[channel]=comparison[channel];
-        end
-        if(write_access && legal_address)begin
-            case(offset)
-                0:updated_configuration[0]=PWDATA;
-                4:updated_configuration[1]=PWDATA;
-                8:write_counter[0]=1;
-                12:write_counter[1]=1;
-                16:updated_comparison[0]=PWDATA;
-                20:updated_comparison[1]=PWDATA;
-                24:start_timer[0]=1;
-                28:start_timer[1]=1;
-                32:reset_timer[0]=1;
-                36:reset_timer[1]=1;
-                default:begin end
-            endcase
-        end
-        for(integer channel=0;channel<2;channel=channel+1)begin
-            clear_counter[channel]=configuration[channel][1] || reset_timer[channel];
-            clear_divider[channel]=clear_counter[channel];
-            if(!clear_counter[channel])begin
-                if(configuration[0][31])clear_counter[channel]=configuration[0][4] && (&reached);
-                else clear_counter[channel]=configuration[channel][4] && reached[channel];
-            end
-            if(configuration[channel][6] && divider_reached[channel])
-                clear_divider[channel]=!configuration[channel][7] || reference_rise;
-            divider_limit[channel]={24'b0,configuration[channel][15:8]}+(configuration[channel][7]?1:0);
-            divider_tick[channel]=configuration[channel][0] && configuration[channel][6] && (!configuration[channel][7] || reference_rise);
-            counter_tick[channel]=configuration[channel][0] && (configuration[channel][6]?divider_reached[channel]:(!configuration[channel][7] || reference_rise));
-        end
-        if(configuration[0][0] && configuration[0][31])begin
-            counter_tick[1]=(elapsed[0]==32'hffffffff) &&
-                (configuration[0][6]?divider_reached[0]:1'b1) &&
-                (!configuration[0][7] || delayed_reference_rise);
-        end
-        clock_active[0]=dft_cg_enable_i || clear_counter[0] || write_counter[0] || configuration[0][0];
-        clock_active[1]=dft_cg_enable_i || clear_counter[1] || write_counter[1] || configuration[1][0] || (configuration[0][0] && configuration[0][31]);
-        if((event_lo_i && updated_configuration[0][3]) || start_timer[0])updated_configuration[0][0]=1;
-        else if(updated_configuration[0][5] && reached[0] && (!configuration[0][31] || reached[1]))updated_configuration[0][0]=0;
-        if((event_hi_i && updated_configuration[1][3]) || start_timer[1])updated_configuration[1][0]=1;
-        else if((!configuration[1][31] && updated_configuration[1][5] && reached[1]) || (updated_configuration[0][5] && (&reached)))updated_configuration[1][0]=0;
-        for(integer channel=0;channel<2;channel=channel+1)
-            if(clear_counter[channel])updated_configuration[channel][1]=0;
-        irq_lo_o=reached[0] && configuration[0][2] && configuration[0][0] && (!configuration[0][31] || reached[1]);
-        irq_hi_o=!configuration[0][31] && reached[1] && configuration[1][2] && configuration[1][0];
-    end
-
-    always @(posedge HCLK or negedge HRESETn)begin
-        if(!HRESETn)begin
-            reference_samples<=0;
-            reached<=0;divider_reached<=0;pause_after_match<=0;
-            for(integer channel=0;channel<2;channel=channel+1)begin
-                configuration[channel]<=0;comparison[channel]<=0;
-                elapsed[channel]<=0;divider_count[channel]<=0;
-            end
-        end else begin
-            reference_samples<={reference_samples[2:0],ref_clk_i};
-            for(integer channel=0;channel<2;channel=channel+1)begin
-                logic [31:0] proposed_value,proposed_divider;
-                configuration[channel]<=updated_configuration[channel];
-                comparison[channel]<=updated_comparison[channel];
-                if(clock_active[channel])begin
-                    if(clear_counter[channel])proposed_value=0;
-                    else if(write_counter[channel])proposed_value=PWDATA;
-                    else proposed_value=elapsed[channel]+(counter_tick[channel]?1:0);
-                    reached[channel]<=counter_tick[channel] && !pause_after_match[channel] && proposed_value==comparison[channel];
-                    if(!pause_after_match[channel] || clear_counter[channel] || write_counter[channel])elapsed[channel]<=proposed_value;
-                    if(clear_counter[channel] || write_counter[channel] || (pause_after_match[channel] && counter_tick[channel]))pause_after_match[channel]<=0;
-                    else if(counter_tick[channel] && proposed_value==comparison[channel])pause_after_match[channel]<=1;
-                    if(clear_divider[channel] || divider_reached[channel])proposed_divider=0;
-                    else proposed_divider=divider_count[channel]+(divider_tick[channel]?1:0);
-                    divider_count[channel]<=proposed_divider;
-                    divider_reached[channel]<=divider_tick[channel] && proposed_divider>=divider_limit[channel];
-                end
-            end
-        end
-    end
+`timescale 1ns/1ps
+module dvbench_model(input logic[0:4][63:0]state_i,input logic[127:0]key_i,input logic[63:0]data_i,input logic resetb_i,start_i,clock_i,data_valid_i,output logic end_o,cipher_valid_o,output logic[63:0]cipher_o,output logic[127:0]tag_o);
+typedef logic[0:4][63:0] image_t;
+// Mathematical bitsliced ASCON S-box, independent of source RTL's 32-entry table.
+function automatic logic[63:0]rr(input logic[63:0]x,input int n);return(x>>n)|(x<<(64-n));endfunction
+function automatic image_t round_math(input image_t s,input int n);
+ image_t x,t,y;
+ if(n<0||n>11)return 'x;
+ x=s;x[2]^=((15-n)<<4)|n;
+ x[0]^=x[4];x[4]^=x[3];x[2]^=x[1];
+ for(int j=0;j<5;j++)t[j]=~x[j]&x[(j+1)%5];
+ for(int j=0;j<5;j++)y[j]=x[j]^t[(j+1)%5];
+ y[1]^=y[0];y[0]^=y[4];y[3]^=y[2];y[2]=~y[2];
+ y[0]^=rr(y[0],19)^rr(y[0],28);y[1]^=rr(y[1],61)^rr(y[1],39);y[2]^=rr(y[2],1)^rr(y[2],6);y[3]^=rr(y[3],10)^rr(y[3],17);y[4]^=rr(y[4],7)^rr(y[4],41);return y;
+endfunction
+// Abstract input-history interpreter: idle, setup, initial permutation, AD, message, final permutation.
+int phase=0,round_number=0,blocks=0,next_round;bit counter_started=0;logic init6,init12,external_select;image_t image;
+logic sticky_end,sticky_cipher;image_t before_round,after_round;
+always_comb begin
+ before_round=external_select?state_i:image;
+ if((phase==4||phase==6)&&round_number==6)before_round[0]^=data_i;
+ if(phase==8&&round_number==0)begin before_round[0]^=data_i;before_round[1]^=key_i[127:64];before_round[2]^=key_i[63:0];end
+ after_round=round_math(before_round,round_number);
+ if((phase==2||phase==8)&&round_number==11)begin after_round[3]^=key_i[127:64];after_round[4]^=key_i[63:0];end
+ if(phase==4&&round_number==11)after_round[4]^=64'd1;
+ cipher_o=before_round[0];end_o=sticky_end;cipher_valid_o=sticky_cipher;
+ if(sticky_end===1'b1)tag_o={image[3],image[4]};
+end
+always @(posedge clock_i or negedge resetb_i)begin
+ if(!resetb_i)begin
+  if(phase inside {1,2,4,6,8})image<=after_round;else image<=0;
+  phase=0;round_number=0;blocks=0;
+ end else begin
+  next_round=counter_started?(init6===1?6:init12===1?0:(round_number+1)%16):round_number;
+  if(phase inside {1,2,4,6,8})image<=after_round;
+  if(phase==4&&round_number==11)blocks=0;
+  else if(phase==5)blocks=(blocks+1)%4;
+  case(phase)
+   0:if(start_i)begin phase=1;counter_started=1;init12=1;end
+   1:begin phase=2;external_select=1;init12=0;end
+   2:if(round_number==11)begin phase=3;init6=1;end else if(round_number==0)external_select=0;
+   3:if(data_valid_i)begin phase=4;init6=0;end
+   4:if(round_number==11)begin phase=5;init6=1;end
+   5:if(data_valid_i)begin phase=6;init6=0;sticky_cipher=1;end
+   6:if(round_number==11)begin if(blocks==3)begin phase=7;init12=1;end else begin phase=5;init6=1;end end else if(round_number==6)sticky_cipher=0;
+   7:if(data_valid_i)begin phase=8;init12=0;sticky_cipher=1;end
+   8:if(round_number==11)begin phase=9;sticky_end=1;end else if(round_number==0)sticky_cipher=0;
+   9:phase=0;
+  endcase
+  round_number=next_round;
+ end
+end
 endmodule

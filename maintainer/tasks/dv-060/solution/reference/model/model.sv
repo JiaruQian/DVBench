@@ -1,163 +1,129 @@
-module dvbench_model #(parameter TILE_ID=0,TILE_MEMORY_ID=0)(input logic clk,
-input logic reset,
-input logic ni_forwarded_request_network_available,
-input logic instr_request_pending,
-input logic [31:0] instr_request_address,
-input logic dc2_message_valid,
-input logic [4:0] dc2_message_type,
-input logic [31:0] dc2_message_address,
-input logic [511:0] dc2_message_data,
-input logic [3:0] dc2_message_source,
-input logic [2:0] dc2_replacement_state,
-input logic [15:0] dc2_replacement_sharers_list,
-input logic [3:0] dc2_replacement_owner,
-input logic dc2_message_tshr_hit,
-input logic [3:0] dc2_message_tshr_index,
-input logic [55:0] dc2_message_tshr_entry_info,
-input logic dc2_message_cache_hit,
-input logic dc2_message_cache_valid,
-input logic [2:0] dc2_message_cache_state,
-input logic [15:0] dc2_message_cache_sharers_list,
-input logic [3:0] dc2_message_cache_owner,
-input logic [18:0] dc2_message_cache_tag,
-input logic [511:0] dc2_message_cache_data,
-input logic [2:0] dc2_message_cache_way,
-input logic [3:0] tshr_empty_index,
-output logic dc3_instr_request_dequeue,
-output logic dc3_pending,
-output logic [31:0] dc3_pending_address,
-output logic dc3_update_cache_enable,
-output logic dc3_update_cache_validity_bit,
-output logic [6:0] dc3_update_cache_set,
-output logic [2:0] dc3_update_cache_way,
-output logic [18:0] dc3_update_cache_tag,
-output logic [2:0] dc3_update_cache_state,
-output logic [15:0] dc3_update_cache_sharers_list,
-output logic [3:0] dc3_update_cache_owner,
-output logic [511:0] dc3_update_cache_data,
-output logic dc3_update_plru_en,
-output logic [6:0] dc3_update_plru_set,
-output logic [2:0] dc3_update_plru_way,
-output logic dc3_update_tshr_enable,
-output logic [3:0] dc3_update_tshr_index,
-output logic [55:0] dc3_update_tshr_entry_info,
-output logic dc3_replacement_enqueue,
-output logic [570:0] dc3_replacement_request,
-output logic dc3_wb_enable,
-output logic [511:0] dc3_wb_data,
-output logic [31:0] dc3_wb_addr,
-output logic [42:0] dc3_forwarded_request,
-output logic dc3_forwarded_request_valid,
-output logic [15:0] dc3_forwarded_request_destinations,
-output logic [623:0] dc3_response,
-output logic dc3_response_valid,
-output logic dc3_response_has_data,
-output logic [15:0] dc3_response_destinations);
+`timescale 1ns/1ps
 
-localparam N=0,M=1,S=2,I=3,SD=4,MA=5,ND=6,SA=7;
-typedef enum logic[2:0] {NONE,CACHE,ALLOC,EDIT,RETIRE,DISCARD} storage_t;
-storage_t store;
-logic[2:0] state,next_state;
-logic[15:0] sharers,new_sharers,requester,owner_bit,memory_bit;
-logic[3:0] owner,new_owner,count;
-logic[511:0] new_data;
-logic[3:0] response_type,forward_type;
-logic[15:0] response_dest,forward_dest;
-logic invalidate,recycle,is_owner;
-always_comb begin
- state=N;sharers=0;owner=TILE_MEMORY_ID;
- if(dc2_message_tshr_hit)begin
-  state=dc2_message_tshr_entry_info[54:52];sharers=dc2_message_tshr_entry_info[19:4];owner=dc2_message_tshr_entry_info[3:0];
- end else if(dc2_message_cache_hit)begin
-  state=dc2_message_cache_state;sharers=dc2_message_cache_sharers_list;owner=dc2_message_cache_owner;
- end else if(dc2_message_type==12)begin
-  state=dc2_replacement_state;sharers=dc2_replacement_sharers_list;owner=dc2_replacement_owner;
- end
- requester=16'h1<<dc2_message_source;owner_bit=16'h1<<owner;memory_bit=16'h1<<TILE_MEMORY_ID;
- count=$countones(sharers);is_owner=owner==dc2_message_source;
- next_state=state;new_sharers=sharers;new_owner=owner;new_data=dc2_message_cache_data;
- store=NONE;response_type=0;forward_type=0;response_dest=sharers;forward_dest=sharers;invalidate=0;recycle=0;
- case(dc2_message_type)
- 0:case(state)
-  N:begin next_state=ND;new_sharers=sharers|requester;store=ALLOC;forward_type=4;forward_dest=memory_bit;end
-  M:begin next_state=SD;new_sharers=sharers|requester|owner_bit;new_owner=TILE_ID;store=ALLOC;invalidate=1;forward_type=4;forward_dest=owner_bit;end
-  S,I:begin next_state=S;new_sharers=sharers|requester;store=CACHE;response_type=9;response_dest=requester;end
-  default:begin end
- endcase
- 1:case(state)
-  N:begin next_state=M;new_owner=dc2_message_source;store=CACHE;forward_type=5;forward_dest=memory_bit;end
-  M:begin new_owner=dc2_message_source;store=CACHE;forward_type=5;forward_dest=owner_bit;end
-  S:begin next_state=M;new_owner=dc2_message_source;new_sharers=0;store=CACHE;response_type=9;response_dest=requester;forward_type=6;forward_dest=sharers;end
-  I:begin next_state=M;new_owner=dc2_message_source;store=CACHE;response_type=9;response_dest=requester;end
-  default:begin end
- endcase
- 2:case(state)
-  N,M,I,ND:begin response_type=7;response_dest=requester;end
-  S:begin response_type=7;response_dest=requester;new_sharers=sharers&~requester;if(count==1)next_state=I;store=CACHE;end
-  SD,SA:begin response_type=7;response_dest=requester;new_sharers=sharers&~requester;store=EDIT;end
-  default:begin end
- endcase
- 3:case(state)
-  N,I,ND:begin response_type=7;response_dest=requester;end
-  M:begin response_type=7;response_dest=requester;if(is_owner)begin next_state=I;new_owner=TILE_ID;new_data=dc2_message_data;store=CACHE;end end
-  S:if(!is_owner)begin response_type=7;response_dest=requester;new_sharers=sharers&~requester;store=CACHE;end
-  SD:begin response_type=7;response_dest=requester;if(!is_owner)begin new_sharers=sharers&~requester;store=RETIRE;end end
-  MA:begin response_type=7;response_dest=requester;recycle=is_owner;end
-  default:begin end
- endcase
- 9:if(state==SD||state==ND)begin next_state=S;new_data=dc2_message_data;store=RETIRE;end
- 12:case(state)
-  I:begin next_state=MA;store=ALLOC;response_type=11;response_dest=memory_bit;end
-  S:begin next_state=SA;store=ALLOC;response_type=11;response_dest=memory_bit;forward_type=8;forward_dest=sharers;end
-  M:begin next_state=MA;store=ALLOC;forward_type=8;forward_dest=owner_bit;end
-  default:begin end
- endcase
- 13:case(state)
-  I:begin response_type=11;response_dest=memory_bit;end
-  S:begin next_state=I;store=CACHE;response_type=11;response_dest=memory_bit;end
-  M:begin forward_type=15;forward_dest=owner_bit;end
-  default:begin end
- endcase
- 14:if(state==MA||state==SA)begin next_state=N;store=DISCARD;invalidate=1;end
- 16:begin response_type=11;response_dest=memory_bit;end
- default:begin end
- endcase
-end
-always_comb begin
- dc3_pending=dc2_message_valid||instr_request_pending;
- dc3_pending_address=dc2_message_valid?dc2_message_address:instr_request_address;
- dc3_update_cache_enable=0;dc3_update_tshr_enable=0;dc3_update_tshr_index=dc2_message_tshr_index;dc3_replacement_enqueue=0;
- case(store)
- CACHE,RETIRE:begin
-  dc3_update_cache_enable=dc2_message_valid&&(dc2_message_type!=12);
-  dc3_replacement_enqueue=dc3_update_cache_enable&&!dc2_message_cache_hit&&dc2_message_cache_valid;
-  if(store==RETIRE)dc3_update_tshr_enable=dc2_message_valid;
- end
- ALLOC:begin
-  dc3_update_tshr_enable=dc2_message_valid;dc3_update_tshr_index=tshr_empty_index;
-  dc3_update_cache_enable=dc2_message_valid&&(dc2_message_type!=12)&&dc2_message_cache_hit;
- end
- EDIT,DISCARD:dc3_update_tshr_enable=dc2_message_valid;
- default:begin end
- endcase
- dc3_update_tshr_entry_info={(store==ALLOC||store==EDIT),next_state,dc2_message_address,new_sharers,new_owner};
- dc3_update_cache_validity_bit=!invalidate;
- dc3_update_cache_set=dc2_message_address[12:6];dc3_update_cache_way=dc2_message_cache_way;dc3_update_cache_tag=dc2_message_address[31:13];
- dc3_update_cache_state=next_state;dc3_update_cache_sharers_list=new_sharers;dc3_update_cache_owner=new_owner;dc3_update_cache_data=new_data;
- dc3_update_plru_en=dc2_message_valid;dc3_update_plru_set=dc2_message_address[12:6];dc3_update_plru_way=dc2_message_cache_way;
- dc3_replacement_request={dc2_message_cache_data,dc2_message_source,dc2_message_cache_tag,dc2_message_address[12:6],6'b0,dc2_message_cache_state,dc2_message_cache_sharers_list,dc2_message_cache_owner};
- dc3_forwarded_request=0;dc3_forwarded_request_valid=0;dc3_forwarded_request_destinations=0;dc3_instr_request_dequeue=0;
- if(dc2_message_valid&&forward_type!=0)begin
-  dc3_forwarded_request_valid=1;dc3_forwarded_request={dc2_message_source,forward_type,dc2_message_address,1'b0,2'b0};dc3_forwarded_request_destinations=forward_dest;
- end else if(instr_request_pending&&ni_forwarded_request_network_available)begin
-  dc3_forwarded_request_valid=1;dc3_forwarded_request={4'(TILE_ID),4'd4,instr_request_address,1'b1,2'd1};dc3_forwarded_request_destinations=memory_bit;dc3_instr_request_dequeue=1;
- end
- dc3_response_valid=dc2_message_valid&&(response_type!=0);dc3_response_has_data=response_type==9||response_type==11;
- dc3_response={(dc2_message_cache_hit&&dc2_message_type!=12)?dc2_message_cache_data:dc2_message_data,64'hffffffffffffffff,dc2_message_source,response_type,dc2_message_address,count,1'b1,1'b0,2'b0};
- dc3_response_destinations=response_dest;
-end
-always @(posedge clk or posedge reset)begin
- if(reset)dc3_wb_enable<=0;else dc3_wb_enable<=recycle;
-end
-always @(posedge clk)begin dc3_wb_data<=dc2_message_data;dc3_wb_addr<=dc2_message_address;end
+module dvbench_model (
+  input  logic        clk,
+  input  logic        rst,
+  input  logic [4:0]  m_addr,
+  input  logic [15:0] m_data,
+  input  logic        m_we,
+  input  logic [4:0]  s_addr,
+  input  logic        s_re,
+  output logic [31:0] s_data
+);
+
+  localparam logic [15:0] TR [0:15] = '{16'h0100,16'h00FB,16'h00EC,16'h00D4,
+    16'h00B4,16'h008E,16'h0062,16'h0031,16'h0000,16'hFFCF,16'hFF9E,
+    16'hFF72,16'hFF4C,16'hFF2C,16'hFF14,16'hFF05};
+  localparam logic [15:0] TI [0:15] = '{16'h0000,16'h0031,16'h0062,16'h008E,
+    16'h00B4,16'h00D4,16'h00EC,16'h00FB,16'h0100,16'h00FB,16'h00EC,
+    16'h00D4,16'h00B4,16'h008E,16'h0062,16'h0031};
+  logic [15:0] input_words [0:31];
+  logic [31:0] output_words [0:31];
+  logic [31:0] pending_words [0:31];
+  logic [31:0] frame_seen;
+  logic        frame_pending;
+  logic [4:0]  settle_count;
+
+  function automatic logic [15:0] qmul(input logic [15:0] a, input logic [15:0] b);
+    logic [15:0] ma, mb, magnitude;
+    logic [31:0] product;
+    begin
+      ma = a[15] ? (~a + 16'h0001) : a;
+      mb = b[15] ? (~b + 16'h0001) : b;
+      product = ma * mb;
+      magnitude = product[23:8];
+      qmul = (a[15] ^ b[15]) ? (~magnitude + 16'h0001) : magnitude;
+    end
+  endfunction
+
+  function automatic logic [15:0] neg16(input logic [15:0] value);
+    neg16 = ~value + 16'h0001;
+  endfunction
+
+  task automatic compute_frame(input logic [4:0] final_addr,
+                               input logic [15:0] final_data);
+    logic [15:0] sr [0:31], si [0:31], nr [0:31], ni [0:31];
+    logic [15:0] xin [0:31];
+    logic [15:0] ar, ai, br, bi, wr, wi;
+    integer i, stage, span, half_span, base, j, left_index, right_index;
+    integer twiddle;
+    logic [4:0] reversed;
+    begin
+      for (i = 0; i < 32; i = i + 1) begin
+        reversed = {i[0], i[1], i[2], i[3], i[4]};
+        xin[i] = (reversed == final_addr) ? final_data : input_words[reversed];
+        sr[i] = 16'h0000;
+        si[i] = 16'h0000;
+      end
+      for (stage = 0; stage < 5; stage = stage + 1) begin
+        span = 1 << (stage + 1);
+        half_span = span >> 1;
+        for (base = 0; base < 32; base = base + span) begin
+          for (j = 0; j < half_span; j = j + 1) begin
+            left_index = base + j;
+            right_index = left_index + half_span;
+            if (stage == 0) begin
+              ar = xin[left_index]; ai = 16'h0000;
+              br = xin[right_index]; bi = 16'h0000;
+            end else begin
+              ar = sr[left_index]; ai = si[left_index];
+              br = sr[right_index]; bi = si[right_index];
+            end
+            twiddle = j * (32 / span);
+            wr = TR[twiddle];
+            wi = TI[twiddle];
+            nr[left_index] = ar + qmul(br, wr) + qmul(bi, wi);
+            ni[left_index] = ai + neg16(qmul(br, wi)) + qmul(bi, wr);
+            nr[right_index] = ar + neg16(qmul(br, wr)) + neg16(qmul(bi, wi));
+            ni[right_index] = ai + neg16(qmul(bi, wr)) + qmul(br, wi);
+          end
+        end
+        for (i = 0; i < 32; i = i + 1) begin
+          sr[i] = nr[i];
+          si[i] = ni[i];
+        end
+      end
+      for (i = 0; i < 32; i = i + 1)
+        pending_words[i] = {sr[i], si[i]};
+    end
+  endtask
+
+  always @(posedge clk or posedge rst) begin
+    if (rst) begin
+      frame_seen   <= 32'b0;
+      frame_pending <= 1'b0;
+      settle_count <= 5'b0;
+    end else begin
+      if (frame_pending) begin
+        if (settle_count == 5'd19) begin
+          for (integer k = 0; k < 32; k = k + 1)
+            output_words[k] <= pending_words[k];
+          frame_pending <= 1'b0;
+        end else begin
+          settle_count <= settle_count + 1'b1;
+        end
+      end
+
+      if (m_we) begin
+        input_words[m_addr] <= m_data;
+        if (&frame_seen)
+          frame_seen <= (32'b1 << m_addr);
+        else
+          frame_seen[m_addr] <= 1'b1;
+
+        if (!( &frame_seen) &&
+            ((frame_seen | (32'b1 << m_addr)) == 32'hffff_ffff)) begin
+          compute_frame(m_addr, m_data);
+          frame_pending <= 1'b1;
+          settle_count <= 5'b0;
+        end
+      end
+    end
+  end
+
+  always @(posedge clk) begin
+    if (s_re)
+      s_data <= output_words[s_addr];
+  end
+
 endmodule

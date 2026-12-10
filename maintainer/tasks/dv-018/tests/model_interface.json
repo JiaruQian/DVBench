@@ -1,13 +1,49 @@
 {
   "ports": [
     {
-      "name": "clock",
+      "name": "btnL",
       "direction": "In",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "rd_data",
+      "name": "btnR",
+      "direction": "In",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "btnU",
+      "direction": "In",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "btuD",
+      "direction": "In",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "clk",
+      "direction": "In",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "fnd_com",
+      "direction": "Out",
+      "width": 4,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 3,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "name": "fnd_data",
       "direction": "Out",
       "width": 8,
       "dimensions": [
@@ -19,69 +55,35 @@
       ]
     },
     {
-      "name": "rd_last",
+      "name": "led",
       "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "rd_ready",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "rd_vld",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "rst_n",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "wr_align_last",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "wr_data",
-      "direction": "In",
-      "width": 4,
+      "width": 8,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 3,
+          "left": 7,
           "right": 0
         }
       ]
     },
     {
-      "name": "wr_last",
+      "name": "rst",
       "direction": "In",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "wr_ready",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "wr_vld",
+      "name": "sw",
       "direction": "In",
-      "width": 1,
-      "dimensions": []
+      "width": 3,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 2,
+          "right": 0
+        }
+      ]
     }
   ],
-  "parameters": {
-    "ISIZE": "4",
-    "OSIZE": "8"
-  },
-  "parser": "pyslang 12.1.0"
+  "parameters": {}
 }

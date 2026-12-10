@@ -1,109 +1,145 @@
 {
-  "task_id": "dv-036",
-  "source_version": "d036-v1",
-  "source_index_sha256": "c0d2ab5a2afa6303087e6f75172797ebd42994d459da0f83c92c05e344b37be8",
+  "task_id": "dv-047",
+  "source_version": "d047-v1",
+  "source_index_sha256": "e958c92d865f67596dbf4adc32bb419a361ae88850d0a681b9eb78e638a213ad",
   "task_files": {
-    "mutant-names.json": "fc0299b9a748241e7e08097b167cfff9d4935f5210bf3ee6debfde7b45b91379",
-    "mutants/m1/mdio/mdio_controller_sim_model.sv": "1c3181555c3e9ebfb9a13b4a6c5f429cd88e3ab41b6dd44b47ffee99a2d5b3ba",
-    "mutants/m1/mdio/open_eth_mdio_master.sv": "fb34a264ebc23575350ef6aa985adcd8f3467a80ff1ec323f0a6dff5685af2ea",
-    "mutants/m1/mdio/phy_init_seq.sv": "963656691870a70996f4ee9341e6c54cb7f9dd630a34c87895c9ef990574d77f",
-    "mutants/m10/mdio/mdio_controller_sim_model.sv": "32216c9d6e3b93ed2aac125541fae287adc9a245e58dd97b78da210c71d9c060",
-    "mutants/m10/mdio/open_eth_mdio_master.sv": "fb34a264ebc23575350ef6aa985adcd8f3467a80ff1ec323f0a6dff5685af2ea",
-    "mutants/m10/mdio/phy_init_seq.sv": "9c9cd29cd34c85974b619de5fb7cd90a6e94b27945f6f07455ac45405361597b",
-    "mutants/m2/mdio/mdio_controller_sim_model.sv": "32216c9d6e3b93ed2aac125541fae287adc9a245e58dd97b78da210c71d9c060",
-    "mutants/m2/mdio/open_eth_mdio_master.sv": "2bf5f6dc3252ff14e9cf17d89d178e55db584cf398d9587a277bf6f037ba0152",
-    "mutants/m2/mdio/phy_init_seq.sv": "963656691870a70996f4ee9341e6c54cb7f9dd630a34c87895c9ef990574d77f",
-    "mutants/m3/mdio/mdio_controller_sim_model.sv": "29956e0293f4e5d59efefe5daccc2effa518555c3f4375848556becfa70e6771",
-    "mutants/m3/mdio/open_eth_mdio_master.sv": "fb34a264ebc23575350ef6aa985adcd8f3467a80ff1ec323f0a6dff5685af2ea",
-    "mutants/m3/mdio/phy_init_seq.sv": "963656691870a70996f4ee9341e6c54cb7f9dd630a34c87895c9ef990574d77f",
-    "mutants/m4/mdio/mdio_controller_sim_model.sv": "32216c9d6e3b93ed2aac125541fae287adc9a245e58dd97b78da210c71d9c060",
-    "mutants/m4/mdio/open_eth_mdio_master.sv": "c76ca7784b493b4aa867c117218423b21d5414efc4bc4ad2b0e3300d131dff93",
-    "mutants/m4/mdio/phy_init_seq.sv": "963656691870a70996f4ee9341e6c54cb7f9dd630a34c87895c9ef990574d77f",
-    "mutants/m5/mdio/mdio_controller_sim_model.sv": "7355d6b07b943f72f5466b01d79402b970ac708013f3919260a7d615121c3f2f",
-    "mutants/m5/mdio/open_eth_mdio_master.sv": "fb34a264ebc23575350ef6aa985adcd8f3467a80ff1ec323f0a6dff5685af2ea",
-    "mutants/m5/mdio/phy_init_seq.sv": "963656691870a70996f4ee9341e6c54cb7f9dd630a34c87895c9ef990574d77f",
-    "mutants/m6/mdio/mdio_controller_sim_model.sv": "ba3e25360da4ed418e72f605df6a3133064d107236def3b77c3d57f0ccf34e38",
-    "mutants/m6/mdio/open_eth_mdio_master.sv": "fb34a264ebc23575350ef6aa985adcd8f3467a80ff1ec323f0a6dff5685af2ea",
-    "mutants/m6/mdio/phy_init_seq.sv": "963656691870a70996f4ee9341e6c54cb7f9dd630a34c87895c9ef990574d77f",
-    "mutants/m7/mdio/mdio_controller_sim_model.sv": "32216c9d6e3b93ed2aac125541fae287adc9a245e58dd97b78da210c71d9c060",
-    "mutants/m7/mdio/open_eth_mdio_master.sv": "f4d6d28622dddda2d082947f537a84facb57d80a8d8ee7407c4c651a403ac464",
-    "mutants/m7/mdio/phy_init_seq.sv": "963656691870a70996f4ee9341e6c54cb7f9dd630a34c87895c9ef990574d77f",
-    "mutants/m8/mdio/mdio_controller_sim_model.sv": "618b410276e02795b0ccc8e249530c03d00320bd0d14e2fcf2b7cc565ed61c33",
-    "mutants/m8/mdio/open_eth_mdio_master.sv": "fb34a264ebc23575350ef6aa985adcd8f3467a80ff1ec323f0a6dff5685af2ea",
-    "mutants/m8/mdio/phy_init_seq.sv": "963656691870a70996f4ee9341e6c54cb7f9dd630a34c87895c9ef990574d77f",
-    "mutants/m9/mdio/mdio_controller_sim_model.sv": "32216c9d6e3b93ed2aac125541fae287adc9a245e58dd97b78da210c71d9c060",
-    "mutants/m9/mdio/open_eth_mdio_master.sv": "fb34a264ebc23575350ef6aa985adcd8f3467a80ff1ec323f0a6dff5685af2ea",
-    "mutants/m9/mdio/phy_init_seq.sv": "dec3098c50ac444aef6e240628d609e97367f7cd3749763262d193f9bedf4b38",
-    "rtl/mdio/mdio_controller_sim_model.sv": "32216c9d6e3b93ed2aac125541fae287adc9a245e58dd97b78da210c71d9c060",
-    "rtl/mdio/open_eth_mdio_master.sv": "fb34a264ebc23575350ef6aa985adcd8f3467a80ff1ec323f0a6dff5685af2ea",
-    "rtl/mdio/phy_init_seq.sv": "963656691870a70996f4ee9341e6c54cb7f9dd630a34c87895c9ef990574d77f",
+    "mutants/m1/AddRoundKey.v": "31634428d3f67419d51bfd90f4c1ad17703690ac803ae74e8ce852d9576f992e",
+    "mutants/m1/Decryption.v": "4ad4d4a5af461b6b5e9e80a496b56df64b1ae06f107f71c2ee4430148b5d2ecc",
+    "mutants/m1/InvShiftRows.v": "e3fdb84229dd8fb882759e44b280aa500018b07445cd0fb0d98defe0b80ae085",
+    "mutants/m1/InvSubBytes.v": "28ff2bf40984512af7bd872f5fd59de4961fc8b7d5edada720fc137d25cd234b",
+    "mutants/m1/Inv_MixColumns.v": "ec0c8b4fde9099e83c5dc624a3f6c73390de11307af0fce75ac4805e6c1b103d",
+    "mutants/m1/KeyExpansion.v": "8d8cdb620e756e59d26dcc8b664cdf6e2654ff8c6e4c3dd7dbc2ba031fb1184c",
+    "mutants/m10/AddRoundKey.v": "31634428d3f67419d51bfd90f4c1ad17703690ac803ae74e8ce852d9576f992e",
+    "mutants/m10/Decryption.v": "41e40ae27b97f420a1f55078157cba3e89157082ce61d9ef582fd3caa78f2d84",
+    "mutants/m10/InvShiftRows.v": "e3fdb84229dd8fb882759e44b280aa500018b07445cd0fb0d98defe0b80ae085",
+    "mutants/m10/InvSubBytes.v": "28ff2bf40984512af7bd872f5fd59de4961fc8b7d5edada720fc137d25cd234b",
+    "mutants/m10/Inv_MixColumns.v": "ec0c8b4fde9099e83c5dc624a3f6c73390de11307af0fce75ac4805e6c1b103d",
+    "mutants/m10/KeyExpansion.v": "ad8098474c10bb7d0187332bab71aa67e3f9c9b2398274422d06a5703bf83f80",
+    "mutants/m2/AddRoundKey.v": "31634428d3f67419d51bfd90f4c1ad17703690ac803ae74e8ce852d9576f992e",
+    "mutants/m2/Decryption.v": "71c8a344a531ee1f36c5dbc12345bf0d4273760e852cd907622bc40b1bd5cf54",
+    "mutants/m2/InvShiftRows.v": "e3fdb84229dd8fb882759e44b280aa500018b07445cd0fb0d98defe0b80ae085",
+    "mutants/m2/InvSubBytes.v": "28ff2bf40984512af7bd872f5fd59de4961fc8b7d5edada720fc137d25cd234b",
+    "mutants/m2/Inv_MixColumns.v": "ec0c8b4fde9099e83c5dc624a3f6c73390de11307af0fce75ac4805e6c1b103d",
+    "mutants/m2/KeyExpansion.v": "8d8cdb620e756e59d26dcc8b664cdf6e2654ff8c6e4c3dd7dbc2ba031fb1184c",
+    "mutants/m3/AddRoundKey.v": "31634428d3f67419d51bfd90f4c1ad17703690ac803ae74e8ce852d9576f992e",
+    "mutants/m3/Decryption.v": "d367b6d587d909a711c16144629e62c1535db812eec44f4285fa1cf6618d536e",
+    "mutants/m3/InvShiftRows.v": "e3fdb84229dd8fb882759e44b280aa500018b07445cd0fb0d98defe0b80ae085",
+    "mutants/m3/InvSubBytes.v": "28ff2bf40984512af7bd872f5fd59de4961fc8b7d5edada720fc137d25cd234b",
+    "mutants/m3/Inv_MixColumns.v": "ec0c8b4fde9099e83c5dc624a3f6c73390de11307af0fce75ac4805e6c1b103d",
+    "mutants/m3/KeyExpansion.v": "8d8cdb620e756e59d26dcc8b664cdf6e2654ff8c6e4c3dd7dbc2ba031fb1184c",
+    "mutants/m4/AddRoundKey.v": "31634428d3f67419d51bfd90f4c1ad17703690ac803ae74e8ce852d9576f992e",
+    "mutants/m4/Decryption.v": "41e40ae27b97f420a1f55078157cba3e89157082ce61d9ef582fd3caa78f2d84",
+    "mutants/m4/InvShiftRows.v": "e3fdb84229dd8fb882759e44b280aa500018b07445cd0fb0d98defe0b80ae085",
+    "mutants/m4/InvSubBytes.v": "28ff2bf40984512af7bd872f5fd59de4961fc8b7d5edada720fc137d25cd234b",
+    "mutants/m4/Inv_MixColumns.v": "ec0c8b4fde9099e83c5dc624a3f6c73390de11307af0fce75ac4805e6c1b103d",
+    "mutants/m4/KeyExpansion.v": "43716d8d8d32fa61ea803e3d1efe2f68997a105dbb4cf95976a19f2ffcb7d53b",
+    "mutants/m5/AddRoundKey.v": "31634428d3f67419d51bfd90f4c1ad17703690ac803ae74e8ce852d9576f992e",
+    "mutants/m5/Decryption.v": "0b41847b07ab3cf84741a4c902f10e83cd42e7bda81203ef9edd2ca2316d6c64",
+    "mutants/m5/InvShiftRows.v": "e3fdb84229dd8fb882759e44b280aa500018b07445cd0fb0d98defe0b80ae085",
+    "mutants/m5/InvSubBytes.v": "28ff2bf40984512af7bd872f5fd59de4961fc8b7d5edada720fc137d25cd234b",
+    "mutants/m5/Inv_MixColumns.v": "ec0c8b4fde9099e83c5dc624a3f6c73390de11307af0fce75ac4805e6c1b103d",
+    "mutants/m5/KeyExpansion.v": "8d8cdb620e756e59d26dcc8b664cdf6e2654ff8c6e4c3dd7dbc2ba031fb1184c",
+    "mutants/m6/AddRoundKey.v": "31634428d3f67419d51bfd90f4c1ad17703690ac803ae74e8ce852d9576f992e",
+    "mutants/m6/Decryption.v": "41e40ae27b97f420a1f55078157cba3e89157082ce61d9ef582fd3caa78f2d84",
+    "mutants/m6/InvShiftRows.v": "e3fdb84229dd8fb882759e44b280aa500018b07445cd0fb0d98defe0b80ae085",
+    "mutants/m6/InvSubBytes.v": "28ff2bf40984512af7bd872f5fd59de4961fc8b7d5edada720fc137d25cd234b",
+    "mutants/m6/Inv_MixColumns.v": "ec0c8b4fde9099e83c5dc624a3f6c73390de11307af0fce75ac4805e6c1b103d",
+    "mutants/m6/KeyExpansion.v": "b653bed9eb2f09cf7430ed6ce1a09422523c67edca3ab9956cda024d701ff322",
+    "mutants/m7/AddRoundKey.v": "566df7be95caabd1d9cd3d615e21886e83dc6af4a23090e02e6515a7449abf41",
+    "mutants/m7/Decryption.v": "41e40ae27b97f420a1f55078157cba3e89157082ce61d9ef582fd3caa78f2d84",
+    "mutants/m7/InvShiftRows.v": "e3fdb84229dd8fb882759e44b280aa500018b07445cd0fb0d98defe0b80ae085",
+    "mutants/m7/InvSubBytes.v": "28ff2bf40984512af7bd872f5fd59de4961fc8b7d5edada720fc137d25cd234b",
+    "mutants/m7/Inv_MixColumns.v": "ec0c8b4fde9099e83c5dc624a3f6c73390de11307af0fce75ac4805e6c1b103d",
+    "mutants/m7/KeyExpansion.v": "8d8cdb620e756e59d26dcc8b664cdf6e2654ff8c6e4c3dd7dbc2ba031fb1184c",
+    "mutants/m8/AddRoundKey.v": "31634428d3f67419d51bfd90f4c1ad17703690ac803ae74e8ce852d9576f992e",
+    "mutants/m8/Decryption.v": "3c121784b27ef22288e44a80115d9698a6204b4dc64e7e3e8a0917488e7b500f",
+    "mutants/m8/InvShiftRows.v": "e3fdb84229dd8fb882759e44b280aa500018b07445cd0fb0d98defe0b80ae085",
+    "mutants/m8/InvSubBytes.v": "28ff2bf40984512af7bd872f5fd59de4961fc8b7d5edada720fc137d25cd234b",
+    "mutants/m8/Inv_MixColumns.v": "ec0c8b4fde9099e83c5dc624a3f6c73390de11307af0fce75ac4805e6c1b103d",
+    "mutants/m8/KeyExpansion.v": "8d8cdb620e756e59d26dcc8b664cdf6e2654ff8c6e4c3dd7dbc2ba031fb1184c",
+    "mutants/m9/AddRoundKey.v": "31634428d3f67419d51bfd90f4c1ad17703690ac803ae74e8ce852d9576f992e",
+    "mutants/m9/Decryption.v": "511e723fb818e2262e225f440be691c35f4a7b9ab8e77b8c09a523454ac05bdf",
+    "mutants/m9/InvShiftRows.v": "e3fdb84229dd8fb882759e44b280aa500018b07445cd0fb0d98defe0b80ae085",
+    "mutants/m9/InvSubBytes.v": "28ff2bf40984512af7bd872f5fd59de4961fc8b7d5edada720fc137d25cd234b",
+    "mutants/m9/Inv_MixColumns.v": "ec0c8b4fde9099e83c5dc624a3f6c73390de11307af0fce75ac4805e6c1b103d",
+    "mutants/m9/KeyExpansion.v": "8d8cdb620e756e59d26dcc8b664cdf6e2654ff8c6e4c3dd7dbc2ba031fb1184c",
+    "rtl/AddRoundKey.v": "31634428d3f67419d51bfd90f4c1ad17703690ac803ae74e8ce852d9576f992e",
+    "rtl/Decryption.v": "41e40ae27b97f420a1f55078157cba3e89157082ce61d9ef582fd3caa78f2d84",
+    "rtl/InvShiftRows.v": "e3fdb84229dd8fb882759e44b280aa500018b07445cd0fb0d98defe0b80ae085",
+    "rtl/InvSubBytes.v": "28ff2bf40984512af7bd872f5fd59de4961fc8b7d5edada720fc137d25cd234b",
+    "rtl/Inv_MixColumns.v": "ec0c8b4fde9099e83c5dc624a3f6c73390de11307af0fce75ac4805e6c1b103d",
+    "rtl/KeyExpansion.v": "8d8cdb620e756e59d26dcc8b664cdf6e2654ff8c6e4c3dd7dbc2ba031fb1184c",
     "runtime-evaluation.json": "b050e89d943ee773acde90d441a5713fb3717d217f08e1aabc2195213a04e1e7",
-    "solution/reference/concurrent_witnesses.svh": "a06b35169dbcdee785f994d13e06b038f2aae63b67b63b86e4853174b4135386",
-    "solution/reference/flow/features.json": "2c2832cc96f216d6c594a804a7adc64cdcfcb33d8763da4a53958daf7c472ae4",
-    "solution/reference/flow/features.md": "364c85d604e2c681329fb0a8f096b376c42cbb6d044d0f560e6e501f30e68443",
-    "solution/reference/flow/testplan.json": "c3bb97f7e721b1be08d1f15a2f823ca81e18f8613fe19c0c67890ef4ea12aadf",
-    "solution/reference/flow/testplan.md": "6c4a8361e7ae823932c6fb001a5a91a5bb7a8101c4cca2f0fcf06671d3360248",
-    "solution/reference/maintenance_phy.sv": "cb1fc1bb702db8b069735b1b2915c6d9dcbd4c1030afc8354ed45b199716ea15",
-    "solution/reference/model/model.sv": "d7545bd5ef8d6703c30b5862e715c112f1ad20066a7620d78dcbae0c865afca6",
-    "solution/reference/native_if.sv": "170f53ca63b6ee5a5627f7f3e6eef58d3a3cf86ff0f134bcdc76cf3690823c3c",
-    "solution/reference/native_pkg.sv": "e0bad74f1a0699958104664c1e56e3010805f42b8de48945b5b63903e0bf8ce2",
-    "solution/reference/sources.f": "e7b57d3db353310eb97829a05eac6e380758274f48960287e325d13d8cfa1378",
-    "solution/reference/stimulus.svh": "318997e7681e10f5eeb5fe81561eb6eb15cd06bd07443258fd87353e96d404ef",
-    "solution/reference/top.sv": "a425f39223fb3dac76066b305e9182ecb25dba2a0d9740bbcae467566102b105",
-    "task.json": "9e5cda7fab2da6e7659463844a536f175412a461c6c8fbd34f7b943ae37de745",
-    "tests/feature_rubric.json": "04fe732ed17da200890d701519c4da5e6dea5417ecaa2e30f8b6fa4f2a290ecf",
-    "tests/grading_policy.json": "eaf8a3b2f11fef4c93e66624aefdf813f8b0c09bf75151038e1e93d806664b6a",
-    "tests/model_interface.json": "e860e49a6289d48688853a4d613aa02ac46c967343749381bf56cf98c5090132",
-    "tests/requirements.json": "727ae952d16dbc8fd53a15750ba49da2461aa674e61b6583819cc2d874d6026d",
-    "tests/testplan_rubric.json": "42e02c6df6f485c565a7ce3f1e366f5c68d58992fb10de7ed2435b6c4d7576d8"
+    "solution/reference/driver_tasks.svh": "b020f80fb66e7b4e1e80dc2993b2f8582ce9cfd54f240e52591a104b09d270b7",
+    "solution/reference/flow/features.json": "008e5e6f7b78061fb67944ae6210910a8acf1f95bbbb1ad80b024bbc502ef25c",
+    "solution/reference/flow/features.md": "a5ca4ef983cdc5b7eb7384d9cec09bb63bc38c94231c357f71ee8fca71584111",
+    "solution/reference/flow/testplan.json": "68b62edd32cccc0b88bfbcd8137bf453905845dadc93f7640d451be0117160ba",
+    "solution/reference/flow/testplan.md": "d8deda6baf39fe2b6635d8ec1abf1075dd78c3c8ce3c819cb96c08263abbca8d",
+    "solution/reference/model/model.sv": "d4078bc69a472c4dd7c302b3fafc19f891dd24841f38175e92630393adcfc72a",
+    "solution/reference/sources.f": "a9812aac6cb59a131af14c9c0dda6eb772aa6172fd80970ad1dfc0bd174da384",
+    "solution/reference/tb/aes_if.sv": "e4817c45beef4bc047b8f96ee5b1c096bb6cd436dffb3c1746eb365333485aef",
+    "solution/reference/tb/driver_tasks.svh": "b020f80fb66e7b4e1e80dc2993b2f8582ce9cfd54f240e52591a104b09d270b7",
+    "solution/reference/tb/stimulus_tasks.svh": "1ee68ae1d96fab44a612791ce72eb512b469fec915a46f0d67b53401d184e2da",
+    "solution/reference/tb/test_pkg.sv": "80f2f2a9d49e028cc8b3a247097777a9be2247cd4e4b975d21d25b0de728b709",
+    "solution/reference/tb/top.sv": "b7e920dcdd56c74008343e8e79343039f61b4ac27f997ace8511eec0571d6ef7",
+    "task.json": "ff6e7bbc585a6d0c5dc0cd8abe509b5f8af62f67bc4f3001914c4d20fe92444c",
+    "tests/feature_rubric.json": "db35f0adbac9f7cd621062b1db8838ddbc95783942d0bf3af452917da0027f96",
+    "tests/model_interface.json": "5a42cd8956c766ac0026622e62710598fbbb2ac4b9d361595ad55834def2be7d",
+    "tests/replay/controls.sv": "5d9222175b7d56f0b24ba81ca2d830fc139b1fc74136832187613c18a446ed6d",
+    "tests/replay/replay.sv": "4b2e081e23aacd9ea68caa3ab0b4dccc2094c1f93607182c17d91a51d67ff9ec",
+    "tests/replay/vectors-1.txt": "5ce42e7465affa7b38633bd1380d3bda44a0178c8f1774c32ef9a36bf0a4ace1",
+    "tests/replay/vectors-42.txt": "0f05244d68c364085d392e8651f0e48b24521ca996529249a2273e95f0a2b037",
+    "tests/replay/vectors-7.txt": "d5bfe1cdb2e246b39c26b08a2e2cbee017c28f7b552ca9fb9a6469b99cd44c87",
+    "tests/requirements.json": "9256773d780f5b60467fa9e636c0868c1b47f854d798c8bc811fe535d4942435",
+    "tests/testplan_rubric.json": "6452ef5894ac9254ed0c9a7ee1e70a1d95db559943f1c2aa45c7319ae4512e60"
   },
-  "scope": "Full133866927 half-cycle groups; MDIO input contains only external peer drive (0/1/Z), never resolved DUT MDIO. All output groups counted using trusted reset/response-valid masks. Native default three seeds.",
+  "scope": "3 original full native histories,10218 raw observations;only first-round bypass or valid-key-index after established state count in denominator. Every sample required;input-derived definedness only,no candidate masking.",
   "rows": [
     {
       "name": "seed1",
       "seed": 1,
       "profile": null,
       "runtime": {
-        "history.txt": {
-          "file": "seed1/runtime/history.txt.gz",
+        "inputs.txt": {
+          "file": "seed1/runtime/inputs.txt.gz",
           "gzip": true,
-          "sha256": "1117597af50832bbe2edde8453693f563cd01c51da4ec258ed1216cd88acb268",
-          "content_sha256": "6e25b0ee7cc8ac90bb7a5a5938788cd0740564f9c44009b870116107504ef697"
+          "sha256": "1405a366b6f778ac69ba73e15d15783eefc60b5fbfa8edf1341aac4f136ea7c9",
+          "content_sha256": "84c14139307f2d0ce13609fbb088159e126898028dbab6a3befc69c0c0e71d11"
+        },
+        "samples.txt": {
+          "file": "seed1/runtime/samples.txt.gz",
+          "gzip": true,
+          "sha256": "3dc423cf547af05025c5492271b70ed38877d0981b87ea1d4ddbaebaa67ebc48",
+          "content_sha256": "e29339f18c35ad5aa2d0e31377e56b4ee311d36ecf58e7e943fdd5d4c31c2906"
         }
       },
       "trusted": {
-        "build/outputs.txt": {
-          "file": "seed1/trusted/build/outputs.txt.gz",
+        "oracle.txt": {
+          "file": "seed1/trusted/oracle.txt.gz",
           "gzip": true,
-          "sha256": "851d99e7db098344b9d8c118974a5e26a59749ad83e5fd0b5ecbc5273b6db661",
-          "content_sha256": "1226588132f403477f8ab008fbb68690e19646396b5d8747519a50b6bd939aeb"
+          "sha256": "b7deea5c60c982c74646ca8a1981635b351454147d6274ad36bb6c3f26dcd0ba",
+          "content_sha256": "d75d15549d7b20eb861c8d8e6ae51310c00e1452071a63b7ab8802c1d6b53d67"
         },
-        "build/history.txt": {
-          "file": "seed1/trusted/build/history.txt.gz",
+        "samples.txt": {
+          "file": "seed1/trusted/samples.txt.gz",
           "gzip": true,
-          "sha256": "1117597af50832bbe2edde8453693f563cd01c51da4ec258ed1216cd88acb268",
-          "content_sha256": "6e25b0ee7cc8ac90bb7a5a5938788cd0740564f9c44009b870116107504ef697"
+          "sha256": "3dc423cf547af05025c5492271b70ed38877d0981b87ea1d4ddbaebaa67ebc48",
+          "content_sha256": "e29339f18c35ad5aa2d0e31377e56b4ee311d36ecf58e7e943fdd5d4c31c2906"
         },
-        "build/observed-inputs.txt": {
-          "file": "seed1/trusted/build/observed-inputs.txt.gz",
+        "masks.txt": {
+          "file": "seed1/trusted/masks.txt.gz",
           "gzip": true,
-          "sha256": "1117597af50832bbe2edde8453693f563cd01c51da4ec258ed1216cd88acb268",
-          "content_sha256": "6e25b0ee7cc8ac90bb7a5a5938788cd0740564f9c44009b870116107504ef697"
-        },
-        "simulation-console.log": {
-          "file": "seed1/trusted/simulation-console.log.gz",
-          "gzip": true,
-          "sha256": "785fda1aea633c0efeefb7d4e8dd2df612035227562ad5be08dfe6ac725ac8ef",
-          "content_sha256": "9bbdaa432ccd0280cf541ac49408929a419fe522803e5f8bbb95863171723e7c"
+          "sha256": "f74c8bf3f09836a347e8c91d1475aa5ed114906a421a63324d909a19f0e2090e",
+          "content_sha256": "010f91ae98fbd5ebb76b5e33684ba931c4c60613007189537a5b95bb6e1f7363"
         }
       },
-      "top": "dvbench_top",
-      "total_points": 44622309,
+      "top": "replay_top",
+      "total_points": 3406,
       "replay": {
         "file": "seed1/replay.sv.gz",
         "gzip": true,
-        "sha256": "e411c58b1ba9163ddd4cb36ef8c689ac72c1bd6643243bb2e3e6aac948200aef",
-        "content_sha256": "859e07102735ec6d5c9631d9a8bf87c57371ff0953034fe75cf415d6a75d037e"
+        "sha256": "0b5b14f89f2c6e21d2dc2fd8f9dee5b64ca5865cc2f4e04539a28b542874729c",
+        "content_sha256": "fa76f3c444061d458e38b15e85391d74ae461e2ba3e99320ab389f187dabd735"
       }
     },
     {
@@ -111,46 +147,46 @@
       "seed": 7,
       "profile": null,
       "runtime": {
-        "history.txt": {
-          "file": "seed7/runtime/history.txt.gz",
+        "inputs.txt": {
+          "file": "seed7/runtime/inputs.txt.gz",
           "gzip": true,
-          "sha256": "1260f3163ec45da1e0f32bc93b92d6918a928ded0ac8297389281db564a07677",
-          "content_sha256": "b8f42d2d41a9a03b5ea09f6856eda2c2500d9d10315584587c27840fedacb7fd"
+          "sha256": "9f7450a952ec5e57b942eb25d446a8348a04970c6c1700e88925193c44929eda",
+          "content_sha256": "f502147c7b3f02a100fe2517e244c3d5d98d2e633ef3cb85b4b6faea6d4c5ece"
+        },
+        "samples.txt": {
+          "file": "seed7/runtime/samples.txt.gz",
+          "gzip": true,
+          "sha256": "3dc423cf547af05025c5492271b70ed38877d0981b87ea1d4ddbaebaa67ebc48",
+          "content_sha256": "e29339f18c35ad5aa2d0e31377e56b4ee311d36ecf58e7e943fdd5d4c31c2906"
         }
       },
       "trusted": {
-        "build/outputs.txt": {
-          "file": "seed7/trusted/build/outputs.txt.gz",
+        "oracle.txt": {
+          "file": "seed7/trusted/oracle.txt.gz",
           "gzip": true,
-          "sha256": "e795773b7f380f2251a02e661338e9be4888999245ea8ea44922662e09b567ec",
-          "content_sha256": "b9d03df6d00177cbea110332b1e17e6f78b39271171c01a9693a9f9ea306984c"
+          "sha256": "ecab9bbc5436bedc47bad00ae79915d542eda418539ab22f8b9d16343e56dbf1",
+          "content_sha256": "bce32cbe48ce76e431e4ba9a2be3a46902bd4fb7a4404ef2c6f999415172f535"
         },
-        "build/history.txt": {
-          "file": "seed7/trusted/build/history.txt.gz",
+        "samples.txt": {
+          "file": "seed7/trusted/samples.txt.gz",
           "gzip": true,
-          "sha256": "1260f3163ec45da1e0f32bc93b92d6918a928ded0ac8297389281db564a07677",
-          "content_sha256": "b8f42d2d41a9a03b5ea09f6856eda2c2500d9d10315584587c27840fedacb7fd"
+          "sha256": "3dc423cf547af05025c5492271b70ed38877d0981b87ea1d4ddbaebaa67ebc48",
+          "content_sha256": "e29339f18c35ad5aa2d0e31377e56b4ee311d36ecf58e7e943fdd5d4c31c2906"
         },
-        "build/observed-inputs.txt": {
-          "file": "seed7/trusted/build/observed-inputs.txt.gz",
+        "masks.txt": {
+          "file": "seed7/trusted/masks.txt.gz",
           "gzip": true,
-          "sha256": "1260f3163ec45da1e0f32bc93b92d6918a928ded0ac8297389281db564a07677",
-          "content_sha256": "b8f42d2d41a9a03b5ea09f6856eda2c2500d9d10315584587c27840fedacb7fd"
-        },
-        "simulation-console.log": {
-          "file": "seed7/trusted/simulation-console.log.gz",
-          "gzip": true,
-          "sha256": "071146e28f9b2935275a4408e592455f4bb59b61f127b75d5243f04c1e799626",
-          "content_sha256": "fe916b577eec02b127e257b4a60a479434d2a5577f1efdd057c7c3bfbe8b749c"
+          "sha256": "f74c8bf3f09836a347e8c91d1475aa5ed114906a421a63324d909a19f0e2090e",
+          "content_sha256": "010f91ae98fbd5ebb76b5e33684ba931c4c60613007189537a5b95bb6e1f7363"
         }
       },
-      "top": "dvbench_top",
-      "total_points": 44622309,
+      "top": "replay_top",
+      "total_points": 3406,
       "replay": {
         "file": "seed7/replay.sv.gz",
         "gzip": true,
-        "sha256": "e411c58b1ba9163ddd4cb36ef8c689ac72c1bd6643243bb2e3e6aac948200aef",
-        "content_sha256": "859e07102735ec6d5c9631d9a8bf87c57371ff0953034fe75cf415d6a75d037e"
+        "sha256": "0b5b14f89f2c6e21d2dc2fd8f9dee5b64ca5865cc2f4e04539a28b542874729c",
+        "content_sha256": "fa76f3c444061d458e38b15e85391d74ae461e2ba3e99320ab389f187dabd735"
       }
     },
     {
@@ -158,63 +194,62 @@
       "seed": 42,
       "profile": null,
       "runtime": {
-        "history.txt": {
-          "file": "seed42/runtime/history.txt.gz",
+        "inputs.txt": {
+          "file": "seed42/runtime/inputs.txt.gz",
           "gzip": true,
-          "sha256": "b8d48ee7718c95d7f1d5b8aece46948477e384a8d0e564febe79901343e53b73",
-          "content_sha256": "bc49237ffe06a721d424885384fbc1b5852091169c22b3503f2dafe8864afafc"
+          "sha256": "a3df794421cd8591ccd8d7562d0063955cd458b47ede0cab66f8c55502193290",
+          "content_sha256": "a59b17d82e72ef2e234b1a263722407789ef4f44b2a5ef5f88cc999f79d195f3"
+        },
+        "samples.txt": {
+          "file": "seed42/runtime/samples.txt.gz",
+          "gzip": true,
+          "sha256": "3dc423cf547af05025c5492271b70ed38877d0981b87ea1d4ddbaebaa67ebc48",
+          "content_sha256": "e29339f18c35ad5aa2d0e31377e56b4ee311d36ecf58e7e943fdd5d4c31c2906"
         }
       },
       "trusted": {
-        "build/outputs.txt": {
-          "file": "seed42/trusted/build/outputs.txt.gz",
+        "oracle.txt": {
+          "file": "seed42/trusted/oracle.txt.gz",
           "gzip": true,
-          "sha256": "015ef024a465fe982b7256c62c434fcf1b5856820c034a9bf39ddcae28fca894",
-          "content_sha256": "56e86c128d99bce106c4075c27c6fc4fcb6549b5aeaba4feb47477f3c0ea48db"
+          "sha256": "eba415e6a098cbc9f29a081133597f8f1d49127478a042fc5fdfef5d7371c5c6",
+          "content_sha256": "63273c3d9f22ea2b68201c557d01395fe0cc05f94259182d1bdd87e3b0f0c0ad"
         },
-        "build/history.txt": {
-          "file": "seed42/trusted/build/history.txt.gz",
+        "samples.txt": {
+          "file": "seed42/trusted/samples.txt.gz",
           "gzip": true,
-          "sha256": "b8d48ee7718c95d7f1d5b8aece46948477e384a8d0e564febe79901343e53b73",
-          "content_sha256": "bc49237ffe06a721d424885384fbc1b5852091169c22b3503f2dafe8864afafc"
+          "sha256": "3dc423cf547af05025c5492271b70ed38877d0981b87ea1d4ddbaebaa67ebc48",
+          "content_sha256": "e29339f18c35ad5aa2d0e31377e56b4ee311d36ecf58e7e943fdd5d4c31c2906"
         },
-        "build/observed-inputs.txt": {
-          "file": "seed42/trusted/build/observed-inputs.txt.gz",
+        "masks.txt": {
+          "file": "seed42/trusted/masks.txt.gz",
           "gzip": true,
-          "sha256": "b8d48ee7718c95d7f1d5b8aece46948477e384a8d0e564febe79901343e53b73",
-          "content_sha256": "bc49237ffe06a721d424885384fbc1b5852091169c22b3503f2dafe8864afafc"
-        },
-        "simulation-console.log": {
-          "file": "seed42/trusted/simulation-console.log.gz",
-          "gzip": true,
-          "sha256": "53ab7f037a2d8ab3af058415e9d06a2322e485becd3281b61ff6b69e135ed282",
-          "content_sha256": "ebfcc6ae99daff5afaf07734e55d3ab8120e60fedf946c70d897ddb7eec3fb5c"
+          "sha256": "f74c8bf3f09836a347e8c91d1475aa5ed114906a421a63324d909a19f0e2090e",
+          "content_sha256": "010f91ae98fbd5ebb76b5e33684ba931c4c60613007189537a5b95bb6e1f7363"
         }
       },
-      "top": "dvbench_top",
-      "total_points": 44622309,
+      "top": "replay_top",
+      "total_points": 3406,
       "replay": {
         "file": "seed42/replay.sv.gz",
         "gzip": true,
-        "sha256": "e411c58b1ba9163ddd4cb36ef8c689ac72c1bd6643243bb2e3e6aac948200aef",
-        "content_sha256": "859e07102735ec6d5c9631d9a8bf87c57371ff0953034fe75cf415d6a75d037e"
+        "sha256": "0b5b14f89f2c6e21d2dc2fd8f9dee5b64ca5865cc2f4e04539a28b542874729c",
+        "content_sha256": "fa76f3c444061d458e38b15e85391d74ae461e2ba3e99320ab389f187dabd735"
       }
     }
   ],
   "comparators": {
-    "native_compare.py": {
-      "file": "comparators/native_compare.py",
+    "trusted_stream.py": {
+      "file": "comparators/trusted_stream.py",
       "gzip": false,
-      "sha256": "36968212b8f622531beceaa1eb05f1e1c3bd1558b63efc1070003b84d1b78143",
-      "content_sha256": "36968212b8f622531beceaa1eb05f1e1c3bd1558b63efc1070003b84d1b78143"
+      "sha256": "eb0c63237f6f75ccf42039102049ecee9e73eaacfef0f4b38af17f36ac906bd9",
+      "content_sha256": "eb0c63237f6f75ccf42039102049ecee9e73eaacfef0f4b38af17f36ac906bd9"
     },
     "compare.py": {
       "file": "comparators/compare.py",
       "gzip": false,
-      "sha256": "86c00c086ba9085440064950835862b95fcb8d56d45ad1e725c2354f4c398388",
-      "content_sha256": "86c00c086ba9085440064950835862b95fcb8d56d45ad1e725c2354f4c398388"
+      "sha256": "f9d3cd617cf0c952f2257cf2a3f58357eb28e9ba126db57b1a96990c89d547ea",
+      "content_sha256": "f9d3cd617cf0c952f2257cf2a3f58357eb28e9ba126db57b1a96990c89d547ea"
     }
   },
-  "qualification": "MIGRATED_PENDING_FRESH_POSITIVE_AND_NEGATIVE_CONTROLS",
-  "binding_migrations": []
+  "qualification": "MIGRATED_PENDING_FRESH_POSITIVE_AND_NEGATIVE_CONTROLS"
 }

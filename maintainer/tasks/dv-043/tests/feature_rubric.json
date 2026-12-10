@@ -1,21 +1,22 @@
 {
   "requirement_ids": [
-    "R-N110-001",
-    "R-N110-002",
-    "R-N110-003",
-    "R-N110-004",
-    "R-N110-005",
-    "R-N110-006",
-    "R-N110-007"
+    "R-N113-001",
+    "R-N113-002",
+    "R-N113-003",
+    "R-N113-004",
+    "R-N113-005",
+    "R-N113-006",
+    "R-N113-007",
+    "R-N113-008"
   ],
   "atoms": [
     {
-      "atom_id": "dispatch",
+      "atom_id": "boundary",
       "requirement_ids": [
-        "R-N110-001"
+        "R-N113-001"
       ],
-      "definition": "Fix FPU=0 and ZFINX=0. Purely combinational module, with no clock, reset, handshake, or state; observe after ensuring that the input combination has settled. When the low 2 bits of instr_i=11, instr_o equals all 32 bits of instr_i bit for bit, is_compressed=0, and illegal=0; the legality of the 32-bit instruction is not checked. For other low 2-bit values, is_compressed=1; only the low 16 bits participate in decoding, and the high 16 bits have no effect. When illegal=1, instr_o is outside the checking contract.",
-      "title": "Combinational Dispatch and 32-bit Pass-through",
+      "definition": "This module is a pre-normalization significand datapath for square root, not a complete IEEE754 square root: it has no sign handling, NaN/Inf handling, or final rounding; it is fixed and has no parameters. sig/exp/uf are required to be checked only in stable windows where sqrt_done=1; sqrt_done is checked every cycle.",
+      "title": "Operational boundaries",
       "anchors": {
         "0": "Omitted or explicitly contradicts the object/condition/window of this item",
         "1": "Correctly expresses the local domain but lacks the substantive condition or result of this item",
@@ -23,12 +24,12 @@
       }
     },
     {
-      "atom_id": "q0",
+      "atom_id": "reset",
       "requirement_ids": [
-        "R-N110-002"
+        "R-N113-002"
       ],
-      "definition": "A prime on a compressed register denotes x8..x15. Q0=00, funct3=000: C.ADDI4SPN expands to ADDI rd',x2,imm, with imm[9:6]=c[10:7], [5:4]=c[12:11], [3]=c[5], [2]=c[6], and the low 2 bits zero; imm=0 is illegal. funct3=010/110 is LW/SW, with rs1'=c[9:7]+8, rd'/rs2'=c[4:2]+8, and offset [6]=c[5], [5:3]=c[12:10], [2]=c[6], and the low 2 bits zero. funct3=100 is reserved and illegal.",
-      "title": "C0 Integer Memory Accesses and ADDI4SPN",
+      "definition": "A falling edge of reset immediately cancels the operation and sets sqrt_done=0; start is not accepted while reset is held, and a new operation can be initiated after release. Result data is required to be checked only in the window where done is asserted.",
+      "title": "Active-low asynchronous reset",
       "anchors": {
         "0": "Omitted or explicitly contradicts the object/condition/window of this item",
         "1": "Correctly expresses the local domain but lacks the substantive condition or result of this item",
@@ -36,12 +37,12 @@
       }
     },
     {
-      "atom_id": "q1_imm",
+      "atom_id": "accept",
       "requirement_ids": [
-        "R-N110-003"
+        "R-N113-003"
       ],
-      "definition": "Q1=01. funct3=000 is ADDI rd,rd,sext(c12,c6:2); 010 is ADDI rd,x0,sext(c12,c6:2), namely LI. 011 with all 6 immediate bits zero is illegal; otherwise, rd=x2 is ADDI16SP, with imm[9]=c12, [8:7]=c4:3, [6]=c5, [5]=c2, [4]=c6, and the low 4 bits zero, sign-extended; other rd values give LUI, whose U immediate is sext(c12,c6:2)<<12. ADDI/LI/LUI with rd=0 and zero ADDI are legal hints.",
-      "title": "C1 Immediates and Stack Adjustment",
+      "definition": "After start=1 is sampled on an idle rising edge, the module enters the load phase; in_sig and the scaling determined by is_subnormal and in_exp0 are sampled only on the next rising edge. start is not queued while busy; if start remains high after returning to idle, it restarts on the next edge.",
+      "title": "Start and capture timing",
       "anchors": {
         "0": "Omitted or explicitly contradicts the object/condition/window of this item",
         "1": "Correctly expresses the local domain but lacks the substantive condition or result of this item",
@@ -49,12 +50,12 @@
       }
     },
     {
-      "atom_id": "q1_alu",
+      "atom_id": "latency",
       "requirement_ids": [
-        "R-N110-004"
+        "R-N113-004"
       ],
-      "definition": "For Q1 funct3=100, c11:10=00/01 is SRLI/SRAI, operating on c9:7+8 with shift amount c6:2; c12=1 is illegal, and a zero shift is legal; 10 is ANDI using a signed 6-bit immediate; for 11 and c12=0, expand to SUB/XOR/OR/AND according to c6:5=00/01/10/11, with rs2=c4:2+8. 11 with c12=1 is reserved for RV64; all are illegal.",
-      "title": "C1 Arithmetic Group",
+      "definition": "The edge that accepts start is edge 0, edge 1 loads, and 44 iteration edges follow. At edge 46, sqrt_done=1 and the complete result is valid; done lasts one cycle and is cleared on the next edge, at which a continuously high start can be accepted.",
+      "title": "Fixed completion latency",
       "anchors": {
         "0": "Omitted or explicitly contradicts the object/condition/window of this item",
         "1": "Correctly expresses the local domain but lacks the substantive condition or result of this item",
@@ -62,12 +63,12 @@
       }
     },
     {
-      "atom_id": "branches",
+      "atom_id": "root",
       "requirement_ids": [
-        "R-N110-005"
+        "R-N113-005"
       ],
-      "definition": "Q1 funct3=001/101 is JAL x1/x0, with CJ offset [11]=c12, [10]=c8, [9:8]=c10:9, [7]=c6, [6]=c7, [5]=c2, [4]=c11, [3:1]=c5:3, and bit0=0, sign-extended. 110/111 is BEQ/BNE rs1',x0, with CB offset [8]=c12, [7:6]=c6:5, [5]=c2, [4:3]=c11:10, [2:1]=c4:3, and bit0=0, sign-extended into B format.",
-      "title": "Jumps and Conditional Branches",
+      "definition": "At load time, A is an 88-bit unsigned number: when is_subnormal=0 and in_exp0=0, A=in_sig multiplied by 2^64; otherwise, A=in_sig multiplied by 2^63. The completed 44-bit R=floor(sqrt(A)); it must not be inferred from actual DUT outputs.",
+      "title": "Integer square root and scaling",
       "anchors": {
         "0": "Omitted or explicitly contradicts the object/condition/window of this item",
         "1": "Correctly expresses the local domain but lacks the substantive condition or result of this item",
@@ -75,12 +76,12 @@
       }
     },
     {
-      "atom_id": "q2",
+      "atom_id": "normal",
       "requirement_ids": [
-        "R-N110-006"
+        "R-N113-006"
       ],
-      "definition": "Q2=10. funct3=000 is SLLI rd,rd,c6:2; c12=1 is illegal, and rd0/zero shift are legal hints. 010 is LW rd,imm(x2), with offset [7:6]=c3:2, [5]=c12, [4:2]=c6:4, and the low 2 bits zero; rd0 is illegal. 110 is SW rs2,imm(x2), with rs2=c6:2, offset [7:6]=c8:7, [5:2]=c12:9, and the low 2 bits zero. Group 100: when c12=0 and rs2=0, JR=JALR x0,rd,0, and rd0 is illegal; when c12=0 and rs2 is nonzero, MV=ADD rd,x0,rs2; when c12=1, rs2=0, and rd0, it is EBREAK=00100073, otherwise JALR x1,rd,0; when c12=1 and rs2 is nonzero, it is ADD rd,rd,rs2. rd0 for MV/ADD is a legal hint.",
-      "title": "C2 Stack Memory Accesses and Register Operations",
+      "definition": "In the completion window, when the current is_subnormal=0, sqrt_proNorm_sig={R[43:18],OR(R[17:0])}, exp=current exp_half, and uf=0. This includes all in_sig values; the implicit bit is not assumed to be 1.",
+      "title": "Normal-number projection",
       "anchors": {
         "0": "Omitted or explicitly contradicts the object/condition/window of this item",
         "1": "Correctly expresses the local domain but lacks the substantive condition or result of this item",
@@ -88,12 +89,25 @@
       }
     },
     {
-      "atom_id": "fp_illegal",
+      "atom_id": "subnormal",
       "requirement_ids": [
-        "R-N110-007"
+        "R-N113-007"
       ],
-      "definition": "Under the default parameters, funct3=001/011/101/111 in Q0 and Q2 are all illegal, with no expansion of floating-point memory accesses; the same funct3 values in Q1 still follow their integer definitions. Illegal compressed encodings still have is_compressed=1. There is no reset or dependence on the previous input; rapid alternation between legal/illegal inputs should yield the respective results after settling.",
-      "title": "Floating-point Reservations and Stability",
+      "definition": "When the current is_subnormal=1, L is the 44-bit leading-zero count of R (L=44 when R=0), N=(R<<L) truncated to 44 bits, exp=(current exp_half-L) modulo 256, and uf=!N[43]. When rounding_mode!=3, sig={N[43:18],OR(N[17:0])}.",
+      "title": "Subnormal normalization",
+      "anchors": {
+        "0": "Omitted or explicitly contradicts the object/condition/window of this item",
+        "1": "Correctly expresses the local domain but lacks the substantive condition or result of this item",
+        "2": "Collectively and fully expresses the disclosed facts of this item; no single entry is required to reproduce the entire interface"
+      }
+    },
+    {
+      "atom_id": "rup",
+      "requirement_ids": [
+        "R-N113-008"
+      ],
+      "definition": "When currently subnormal and rounding_mode=3, sig={N[43:20],R[19:18],OR(R[17:0])}; the low three bits are taken from unnormalized R. The mode encoding only selects the projection here and does not perform increment rounding. Output classification, exponent, and mode are combinational values of the current inputs and must be sampled after stabilization in the done window.",
+      "title": "Original-value low bits in mode 3",
       "anchors": {
         "0": "Omitted or explicitly contradicts the object/condition/window of this item",
         "1": "Correctly expresses the local domain but lacks the substantive condition or result of this item",
@@ -102,42 +116,60 @@
     }
   ],
   "required_interfaces": {
-    "R-N110-001": [
-      "instr_i",
-      "instr_o",
-      "is_compressed_o",
-      "illegal_instr_o"
+    "R-N113-001": [
+      "sqrt_done",
+      "sqrt_proNorm_sig",
+      "sqrt_proNorm_exp",
+      "uf"
     ],
-    "R-N110-002": [
-      "instr_i",
-      "instr_o",
-      "illegal_instr_o"
+    "R-N113-002": [
+      "clk",
+      "reset",
+      "start",
+      "sqrt_done"
     ],
-    "R-N110-003": [
-      "instr_i",
-      "instr_o",
-      "illegal_instr_o"
+    "R-N113-003": [
+      "clk",
+      "reset",
+      "start",
+      "in_sig",
+      "is_subnormal",
+      "in_exp0",
+      "sqrt_done"
     ],
-    "R-N110-004": [
-      "instr_i",
-      "instr_o",
-      "illegal_instr_o"
+    "R-N113-004": [
+      "clk",
+      "start",
+      "sqrt_done"
     ],
-    "R-N110-005": [
-      "instr_i",
-      "instr_o",
-      "illegal_instr_o"
+    "R-N113-005": [
+      "is_subnormal",
+      "in_exp0",
+      "in_sig",
+      "sqrt_done",
+      "sqrt_proNorm_sig"
     ],
-    "R-N110-006": [
-      "instr_i",
-      "instr_o",
-      "illegal_instr_o"
+    "R-N113-006": [
+      "is_subnormal",
+      "exp_half",
+      "sqrt_proNorm_sig",
+      "sqrt_proNorm_exp",
+      "uf"
     ],
-    "R-N110-007": [
-      "instr_i",
-      "instr_o",
-      "is_compressed_o",
-      "illegal_instr_o"
+    "R-N113-007": [
+      "is_subnormal",
+      "exp_half",
+      "rounding_mode",
+      "sqrt_proNorm_sig",
+      "sqrt_proNorm_exp",
+      "uf"
+    ],
+    "R-N113-008": [
+      "is_subnormal",
+      "rounding_mode",
+      "exp_half",
+      "sqrt_proNorm_sig",
+      "sqrt_proNorm_exp"
     ]
   },
   "scope": "fixed public behavior, jointly supported JSON facts; MD errors retained; no reference grouping requirement"

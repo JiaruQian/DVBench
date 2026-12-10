@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 from common import REPOSITORY, load, relative, sha
+from testplan_claim_impacts import validate_claim_impact_policy
 
 
 def descriptors(value):
@@ -28,8 +29,14 @@ def check(repository):
             rows.append(dict(task_id=entry['task_id'], status='NOT_AVAILABLE'))
             continue
         try:
+            for rubric_path in task.rglob('testplan_rubric.json'):
+                rubric = load(rubric_path)
+                try:
+                    validate_claim_impact_policy(rubric.get('claim_impact_components'), rubric['issue_codes'])
+                except ValueError as error:
+                    raise ValueError(str(rubric_path.relative_to(task)) + ': ' + str(error)) from error
             manifest = load(path)
-            if manifest['task_id'] != task.name:
+            if manifest['task_id'] != entry.get('runtime_id', entry['task_id']) or load(task / 'task.json')['task_id'] != manifest['task_id']:
                 raise ValueError('Task identity mismatch')
             for name, expected in manifest['task_files'].items():
                 if sha(task / relative(name)) != expected:

@@ -1,140 +1,107 @@
 {
   "ports": [
     {
-      "name": "HCLK",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "HRESETn",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "PADDR",
-      "direction": "In",
-      "width": 12,
+      "name": "cipher_o",
+      "direction": "Out",
+      "width": 64,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 11,
+          "left": 63,
           "right": 0
         }
       ]
     },
     {
-      "name": "PENABLE",
+      "name": "cipher_valid_o",
+      "direction": "Out",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "clock_i",
       "direction": "In",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "PRDATA",
-      "direction": "Out",
-      "width": 32,
+      "name": "data_i",
+      "direction": "In",
+      "width": 64,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 31,
+          "left": 63,
           "right": 0
         }
       ]
     },
     {
-      "name": "PREADY",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "PSEL",
+      "name": "data_valid_i",
       "direction": "In",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "PSLVERR",
+      "name": "end_o",
       "direction": "Out",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "PWDATA",
+      "name": "key_i",
       "direction": "In",
-      "width": 32,
+      "width": 128,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 31,
+          "left": 127,
           "right": 0
         }
       ]
     },
     {
-      "name": "PWRITE",
+      "name": "resetb_i",
       "direction": "In",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "busy_o",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "dft_cg_enable_i",
+      "name": "start_i",
       "direction": "In",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "event_hi_i",
+      "name": "state_i",
       "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "event_lo_i",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "irq_hi_o",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "irq_lo_o",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "ref_clk_i",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "timer_val_lo_o",
-      "direction": "Out",
-      "width": 32,
+      "width": 320,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 31,
+          "left": 0,
+          "right": 4
+        },
+        {
+          "kind": "packed",
+          "left": 63,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "name": "tag_o",
+      "direction": "Out",
+      "width": 128,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 127,
           "right": 0
         }
       ]
     }
   ],
-  "parameters": {
-    "APB_ADDR_WIDTH": "12"
-  },
-  "parser": "Native declarations and backfilled package manually audited; pyslang sorted port/string parameter contract"
+  "parameters": {},
+  "parser": "pyslang 11.0.0"
 }

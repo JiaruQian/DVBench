@@ -1,86 +1,69 @@
-# Functional Reference
+# Feature List
 
-## F1
+## F-1
 
-Requirement: R-dv-017-sram-arbiter-001; module: prim_sram_arbiter.
+The interface includes an independent UART, PS/2 keyboard reception, and ASCII conversion of the keyboard queue head. The two receivers share clk/rst_n; the keyboard queue head connects to the conversion input, while the UART transmit input remains externally driven, with no implicit automatic forwarding between them.
 
-Interface: clk_i, rst_ni, req_i, req_write_i, gnt_o, sram_req_o.
+The clk period is 20ns; drive on falling edges and accept on the next rising edge; observe at 2ns and 8ns after the edge. The 16 acceptance edges after the last raw keyboard stop-bit falling edge constitute the filtering/write transition, after which every frame must be checked; an empty head has no data obligation, and a nonempty head must be checked.
 
-Definition: sram_req_o combinationally equals the OR of all bits of req_i. When there are no requests, gnt_o is all zeros; when there are requests, exactly one bit is set and its corresponding request is valid. After reset, the lowest index has priority. After each rising edge of clk_i with a request present, the next selection first considers requests at higher indices following the current winner; if there are none, it wraps around to the lowest index. Idle edges retain the next priority. The read/write type does not change arbitration priority. There is no SRAM ready or backpressure; one command is issued on every rising edge with a request present. Requests may change between acceptance edges, and remaining high allows commands to be formed repeatedly on subsequent edges.
+Bounded by this item's conditions and the interface contract's valid input domain and observation windows.
 
-Timing: Combinational relationships are visible after stable inputs have propagated; rising edges of clk_i update the next priority and owners, and a low rst_ni asynchronously clears history; the returned valid uses the current queue head before the edge.
+## F-2
 
-Boundaries: Only the three fixed configurations and two-state inputs; the command payload is valid only when request is valid, while broadcasts are always valid; the first edge after deassertion drops the owner, and the full check uses pre-edge occupancy.
+ps2c is filtered using an 8-bit history sampled by clk; only filtered falling edges advance the 11-bit frame. The 8 data bits are extracted by right shifting, without validating the start, parity, or stop bits; there is no timeout, and an incomplete frame can continue waiting.
 
-## F2
+The clk period is 20ns; drive on falling edges and accept on the next rising edge; observe at 2ns and 8ns after the edge. The 16 acceptance edges after the last raw keyboard stop-bit falling edge constitute the filtering/write transition, after which every frame must be checked; an empty head has no data obligation, and a nonempty head must be checked.
 
-Requirement: R-dv-017-sram-arbiter-002; module: prim_sram_arbiter.
+Bounded by this item's conditions and the interface contract's valid input domain and observation windows.
 
-Interface: req_i, req_addr_i, req_write_i, req_wdata_i, req_wmask_i, gnt_o, sram_req_o, sram_addr_o, sram_write_o, sram_wdata_o, sram_wmask_o.
+## F-3
 
-Definition: During a valid command window in which sram_req_o is 1, sram_addr_o, sram_write_o, and sram_wdata_o equal the granted port's req_addr_i, req_write_i, and req_wdata_i, respectively. When EnMask=1, sram_wmask_o equals the granted port's req_wmask_i; when EnMask=0, sram_wmask_o for a valid command is all ones. When there is no request, the command payload does not belong to a valid command, and no functional requirements apply to these payload fields.
+After f0, the next completed byte is swallowed; 12 or 59 sets a single shift state, and releasing either shift clears it. Other completed bytes form queue write requests of {old shift,scan code}; e0/e1 receive no special parsing.
 
-Timing: Combinational relationships are visible after stable inputs have propagated; rising edges of clk_i update the next priority and owners, and a low rst_ni asynchronously clears history; the returned valid uses the current queue head before the edge.
+The clk period is 20ns; drive on falling edges and accept on the next rising edge; observe at 2ns and 8ns after the edge. The 16 acceptance edges after the last raw keyboard stop-bit falling edge constitute the filtering/write transition, after which every frame must be checked; an empty head has no data obligation, and a nonempty head must be checked.
 
-Boundaries: Only the three fixed configurations and two-state inputs; the command payload is valid only when request is valid, while broadcasts are always valid; the first edge after deassertion drops the owner, and the full check uses pre-edge occupancy.
+Bounded by this item's conditions and the interface contract's valid input domain and observation windows.
 
-## F3
+## F-4
 
-Requirement: R-dv-017-sram-arbiter-003; module: prim_sram_arbiter.
+The keyboard queue has depth 4 and width 9; the two UART queues have depth 4 and width 8. A nonempty head is a combinational output. A read alone advances when nonempty, and a write alone advances when not full; simultaneous read and write advance only when neither empty nor full, with no empty bypass or full replacement. Reset clears only logical occupancy and does not erase storage.
 
-Interface: clk_i, rst_ni, req_i, req_write_i, gnt_o, sram_req_o, sram_write_o, sram_rvalid_i, rsp_rvalid_o.
+The clk period is 20ns; drive on falling edges and accept on the next rising edge; observe at 2ns and 8ns after the edge. The 16 acceptance edges after the last raw keyboard stop-bit falling edge constitute the filtering/write transition, after which every frame must be checked; an empty head has no data obligation, and a nonempty head must be checked.
 
-Definition: Only read commands retain the granted port as an outstanding read owner; write commands do not retain an owner. Except for the first edge after reset deassertion and windows in which capacity is full, read owners are added to an ordered queue on the rising edge of clk_i. When the queue is nonempty and sram_rvalid_i is 1, rsp_rvalid_o combinationally equals the one-hot vector of the oldest owner, and that owner is removed on that rising edge; when sram_rvalid_i is 0, rsp_rvalid_o is all zeros. An empty queue does not produce a port valid even if sram_rvalid_i is 1. Issuing a new read and receiving a return in the same cycle with an empty queue does not bypass the new owner; the new owner can become the queue head only after the acceptance edge.
+Bounded by this item's conditions and the interface contract's valid input domain and observation windows.
 
-Timing: Combinational relationships are visible after stable inputs have propagated; rising edges of clk_i update the next priority and owners, and a low rst_ni asynchronously clears history; the returned valid uses the current queue head before the edge.
+## F-5
 
-Boundaries: Only the three fixed configurations and two-state inputs; the command payload is valid only when request is valid, while broadcasts are always valid; the first edge after deassertion drops the owner, and the full check uses pre-edge occupancy.
+Parameters are fixed at DBIT=8, SB_TICK=16, DVSR=4, DVSR_WIDTH=2, FIFO_W=2. A low level triggers start detection; the data phase begins after 8 visible ticks, after which one data bit is sampled every 16 ticks, LSB first, and completion occurs after 16 ticks in the stop phase. There is no stop-high detection or error port.
 
-## F4
+The clk period is 20ns; drive on falling edges and accept on the next rising edge; observe at 2ns and 8ns after the edge. The 16 acceptance edges after the last raw keyboard stop-bit falling edge constitute the filtering/write transition, after which every frame must be checked; an empty head has no data obligation, and a nonempty head must be checked.
 
-Requirement: R-dv-017-sram-arbiter-004; module: prim_sram_arbiter.
+Bounded by this item's conditions and the interface contract's valid input domain and observation windows.
 
-Interface: clk_i, req_i, req_write_i, gnt_o, sram_req_o, sram_write_o, sram_rvalid_i, rsp_rvalid_o.
+## F-6
 
-Definition: At most four outstanding read owners are retained. Read commands issued when four entries are already present still receive a grant and an SRAM request, but the new owner is discarded, with neither backpressure nor a dedicated error signal. Acceptance capacity is determined from the occupancy before the rising edge: if the queue was full and an old read returns in the same cycle as a new read is issued, the old owner is removed but the new owner is still discarded; if the queue was neither full nor empty, a simultaneous return and new read preserve occupancy, appending the new owner to the tail.
+A nonempty transmit FIFO triggers latching of the queue head; registered tx is 0 during reset and idle high after reset release. The start bit, 8 LSB-first data bits, and stop bit each advance according to 16 visible ticks, and the queue head is released only when transmission completes. There are no re-latching semantics during transmission.
 
-Timing: Combinational relationships are visible after stable inputs have propagated; rising edges of clk_i update the next priority and owners, and a low rst_ni asynchronously clears history; the returned valid uses the current queue head before the edge.
+The clk period is 20ns; drive on falling edges and accept on the next rising edge; observe at 2ns and 8ns after the edge. The 16 acceptance edges after the last raw keyboard stop-bit falling edge constitute the filtering/write transition, after which every frame must be checked; an empty head has no data obligation, and a nonempty head must be checked.
 
-Boundaries: Only the three fixed configurations and two-state inputs; the command payload is valid only when request is valid, while broadcasts are always valid; the first edge after deassertion drops the owner, and the full check uses pre-edge occupancy.
+Bounded by this item's conditions and the interface contract's valid input domain and observation windows.
 
-## F5
+## F-7
 
-Requirement: R-dv-017-sram-arbiter-005; module: prim_sram_arbiter.
+rd_data[8:0] is the complete lookup key, and ascii[7:0] is the combinational result for the current key. There is no clock, reset, handshake, state, or fixed cycle latency; observe after the input is stable and combinational propagation has occurred. Consecutive inputs are independent of previous keys.
 
-Interface: sram_rdata_i, sram_rerror_i, sram_rvalid_i, rsp_rdata_o, rsp_error_o.
 
-Definition: rsp_rdata_o of every port always combinationally equals sram_rdata_i, and rsp_error_o of every port always combinationally equals sram_rerror_i; all four two-bit error codes propagate unchanged. This broadcast relationship holds regardless of which owner is valid, whether any reads are outstanding, whether the returned valid is high or low, or whether reset is asserted. This module does not implement SRAM storage contents or correct error codes.
 
-Timing: Combinational relationships are visible after stable inputs have propagated; rising edges of clk_i update the next priority and owners, and a low rst_ni asynchronously clears history; the returned valid uses the current queue head before the edge.
+The low 8-bit scan codes 1c 32 21 23 24 2b 34 33 43 3b 42 4b 3a 31 44 4d 15 2d 1b 2c 3c 2a 1d 22 35 1a represent a through z, respectively, in that order; bit8=0 outputs ASCII 61 through 7a, and bit8=1 outputs 41 through 5a. All values are hexadecimal.
 
-Boundaries: Only the three fixed configurations and two-state inputs; the command payload is valid only when request is valid, while broadcasts are always valid; the first edge after deassertion drops the owner, and the full check uses pre-edge occupancy.
 
-## F6
 
-Requirement: R-dv-017-sram-arbiter-006; module: prim_sram_arbiter.
+When bit8=0, scan codes 45 16 1e 26 25 2e 36 3d 3e 46 output 30 through 39 in order; scan codes 0e 4e 55 54 5b 5d 4c 52 41 49 4a 29 5a 66 output 60 2d 3d 5b 5d 5c 3b 27 2c 2e 2f 20 0d 08 in order. bit8=1 defines no alternate characters for these special characters; the unmatched rule applies. All values are hexadecimal.
 
-Interface: clk_i, rst_ni, req_i, req_write_i, gnt_o, sram_req_o, sram_rvalid_i, rsp_rvalid_o.
 
-Definition: A low rst_ni asserts asynchronous reset, clearing all read owners and restoring the next priority to the lowest index. Reset does not mask combinational requests or grant; a nonzero req_i during reset still produces sram_req_o and a one-hot gnt_o, but no read owner is retained. The first rising edge of clk_i after deassertion performs arbitration and advances priority, but does not accept a read owner; normal owner retention starts only at the second rising edge. Reset discards previously outstanding reads, and a return to an empty queue after reset does not produce a port valid.
 
-Timing: Combinational relationships are visible after stable inputs have propagated; rising edges of clk_i update the next priority and owners, and a low rst_ni asynchronously clears history; the returned valid uses the current queue head before the edge.
+Any input that does not exactly match one of the complete 9-bit keys above outputs 2a, including keys containing X or Z; it neither retains the previous output nor outputs zero as the default.
 
-Boundaries: Only the three fixed configurations and two-state inputs; the command payload is valid only when request is valid, while broadcasts are always valid; the first edge after deassertion drops the owner, and the full check uses pre-edge occupancy.
+The clk period is 20ns; drive on falling edges and accept on the next rising edge; observe at 2ns and 8ns after the edge. The 16 acceptance edges after the last raw keyboard stop-bit falling edge constitute the filtering/write transition, after which every frame must be checked; an empty head has no data obligation, and a nonempty head must be checked.
 
-## F7
-
-Requirement: R-dv-017-sram-arbiter-007; module: prim_sram_arbiter.
-
-Interface: clk_i, rst_ni, req_i, req_addr_i, req_write_i, req_wdata_i, req_wmask_i, gnt_o, rsp_rvalid_o, rsp_rdata_o, rsp_error_o, sram_req_o, sram_addr_o, sram_write_o, sram_wdata_o, sram_wmask_o, sram_rvalid_i, sram_rdata_i, sram_rerror_i.
-
-Definition: This problem includes three configurations: N=4, SramAw=12, SramDw=32, ArbiterImpl set to PPC, EnMask=0 (default); the same widths with N=4, PPC, EnMask=1; and N=2, the same address and data widths, BINTREE, EnMask=1. Both arbitration implementations follow the same round-robin and response contract, with masks handled according to EnMask. Other parameter points are outside the domain of this problem. Inputs are known two-state values and are stable around the accepting rising edge; combinational relationships are observable after stable inputs have propagated. The return stream is consumed in retained-owner order, without identifying the source from the data.
-
-Timing: Combinational relationships are visible after stable inputs have propagated; rising edges of clk_i update the next priority and owners, and a low rst_ni asynchronously clears history; the returned valid uses the current queue head before the edge.
-
-Boundaries: Only the three fixed configurations and two-state inputs; the command payload is valid only when request is valid, while broadcasts are always valid; the first edge after deassertion drops the owner, and the full check uses pre-edge occupancy.
-
+Bounded by this item's conditions and the interface contract's valid input domain and observation windows.

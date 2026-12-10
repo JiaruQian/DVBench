@@ -1,14 +1,202 @@
 {
-  "task_id": "dv-048",
-  "dut_top": "dpc_5x5",
+  "task_id": "dv-027",
+  "dut_top": "sf_camera_reader",
   "rtl_root": "rtl",
   "rtl_files": [
-    "dpc_core/delta_3x3.v",
-    "dpc_core/dpc_5x5.v",
-    "dpc_core/dpc_judge.v",
-    "dpc_core/mid_3x3.v"
+    "cross_clock_enable.v",
+    "cross_clock_strobe.v",
+    "ppfifo.v",
+    "sf_camera_reader.v"
   ],
   "mutant_root": "mutants/{variant}",
+  "submission_top": "dvbench_top",
+  "uvm_test": "dvbench_test",
+  "reference_top": "dvbench_top",
+  "reference_test": "dvbench_test",
+  "model_contract_policy": "native-module-v1",
+  "model_interface": {
+    "ports": [
+      {
+        "name": "clk",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "debug",
+        "direction": "Out",
+        "width": 32,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 31,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "i_camera_reset",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "i_clk_locked",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "i_enable",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "i_hsync",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "i_image_debug_en",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "i_memory_ready",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "i_pix_clk",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "i_pix_data",
+        "direction": "In",
+        "width": 8,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 7,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "i_reset_counts",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "i_rfifo_activate",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "i_rfifo_strobe",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "i_vsync",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "o_busy",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "o_captured",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "o_inactive",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "o_pixel_count",
+        "direction": "Out",
+        "width": 32,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 31,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "o_rfifo_data",
+        "direction": "Out",
+        "width": 32,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 31,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "o_rfifo_ready",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "o_rfifo_size",
+        "direction": "Out",
+        "width": 24,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 23,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "o_row_count",
+        "direction": "Out",
+        "width": 32,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 31,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "rst",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      }
+    ],
+    "parameters": {
+      "BUFFER_SIZE": "12"
+    },
+    "parser": "pyslang 9.1.0"
+  },
+  "reference_submission": "solution/reference",
   "mutants": [
     "m1",
     "m2",
@@ -21,155 +209,12 @@
     "m9",
     "m10"
   ],
-  "compile_files": [
-    "dpc_core/delta_3x3.v",
-    "dpc_core/dpc_5x5.v",
-    "dpc_core/dpc_judge.v",
-    "dpc_core/mid_3x3.v"
-  ],
-  "auxiliary_dependency_files": [],
-  "reference_top": "dvbench_top",
-  "reference_test": "dvbench_test",
-  "submission_top": "dvbench_top",
-  "uvm_test": "dvbench_test",
   "rtl_sources": [
-    "dpc_core/delta_3x3.v",
-    "dpc_core/dpc_5x5.v",
-    "dpc_core/dpc_judge.v",
-    "dpc_core/mid_3x3.v"
+    "cross_clock_enable.v",
+    "cross_clock_strobe.v",
+    "ppfifo.v",
+    "sf_camera_reader.v"
   ],
-  "model_interface": {
-    "selected_top": "dpc_5x5",
-    "ports": [
-      {
-        "name": "bayer_format",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "clk",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "i_data_r0",
-        "direction": "In",
-        "width": 8,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 7,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "i_data_r1",
-        "direction": "In",
-        "width": 8,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 7,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "i_data_r2",
-        "direction": "In",
-        "width": 8,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 7,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "i_data_r3",
-        "direction": "In",
-        "width": 8,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 7,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "i_data_r4",
-        "direction": "In",
-        "width": 8,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 7,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "i_dpc_threshold",
-        "direction": "In",
-        "width": 8,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 7,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "i_video_syn",
-        "direction": "In",
-        "width": 3,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 2,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "o_data",
-        "direction": "Out",
-        "width": 8,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 7,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "o_video_sync",
-        "direction": "Out",
-        "width": 3,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 2,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "reset_n",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      }
-    ],
-    "typed_struct_ports_require_package_layout_review": false
-  },
   "seeds": [
     1,
     7,
@@ -179,9 +224,9 @@
   "simulation_timeout_seconds": 600,
   "mutant_simulation_timeout_seconds": 1800,
   "rtl_compile_files": [
-    "dpc_core/delta_3x3.v",
-    "dpc_core/dpc_5x5.v",
-    "dpc_core/dpc_judge.v",
-    "dpc_core/mid_3x3.v"
+    "cross_clock_enable.v",
+    "cross_clock_strobe.v",
+    "ppfifo.v",
+    "sf_camera_reader.v"
   ]
 }

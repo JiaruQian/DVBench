@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from common import inventory, load
+from common import inventory, load, task_for_state, CATALOG_VERSION
 
 
 def export(config, run):
@@ -28,5 +28,7 @@ def export(config, run):
             pending.append(node)
         if node == 'E+coverage' and result.get('coverage', {}).get('status') not in ('MEASURED', 'MEASURED_WITH_EMPTY_METRICS'):
             pending.append('coverage')
+    public_task = task_for_state(state)
+    runtime_id = load(public_task / 'task.json')['task_id']
     return dict(status='PARTIAL' if pending else 'EVALUATED', run=run, pending=pending,
-                aggregate_score=None, tasks=[dict(task_id=state['task_id'], **nodes)])
+                aggregate_score=None, tasks=[dict(task_id=public_task.name, runtime_id=runtime_id, catalog_version=CATALOG_VERSION, **nodes)])

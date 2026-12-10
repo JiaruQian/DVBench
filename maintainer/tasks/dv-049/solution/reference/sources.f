@@ -1,4 +1,4 @@
 model/model.sv
-tests/pcs10g_if.sv
-tests/pcs10g_pkg.sv
-tests/tb_top.sv
+reference_if.sv
+reference_pkg.sv
+top.sv

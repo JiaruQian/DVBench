@@ -2,25 +2,14 @@ import json, gzip, re, shutil, sys
 from pathlib import Path
 def load(path):
     return json.loads(Path(path).read_text())
-from trusted_compare import compare
-def predictions(path):
- text=path.read_text()
- if 'D_REPLAY_COMPLETED' not in text or '$finish' not in text:
-  raise ValueError('Incomplete model simulation')
- values={}
- for line in text.splitlines():
-  m=re.fullmatch(r'D_OUT\s+(\d+)\s+([01xXzZ]+)',line.strip())
-  if m:
-   stamp=int(m[1])
-   if stamp in values:raise ValueError('Duplicate model sample time')
-   values[stamp]=m[2].lower()
- return values
+def assess(config,oracle,log,points):
+ from native_compare import read_trace,compare
+ golden=oracle.parent.parent;target=log.parent;history=(target/'build/history.txt').read_bytes()
+ assert history==(golden/'build/history.txt').read_bytes(),'External drive history changed'
+ g=read_trace(golden,history);m=read_trace(target,history);assert g[0]==m[0]==points,'Fixed complete native denominator changed'
+ return dict(status='EVALUATED',**compare(g,m,config,history),candidate_cannot_control_mask=True)
 request = json.loads(Path(sys.argv[1]).read_text())
 execution = Path(request['execution'])
 trusted = Path(request['trusted'])
-with gzip.open(execution / 'simulation-console.log.gz', 'rb') as compressed, (execution / 'simulation-console.log').open('wb') as plain:
-    shutil.copyfileobj(compressed, plain)
-history = load(trusted / 'history.json')
-candidate = predictions(execution / 'simulation-console.log')
-result = compare(history, candidate)
+result = assess(request['task_config'], trusted / 'build/outputs.txt', execution / 'simulation-console.log.gz', request['history']['total_points'])
 print(json.dumps(result))

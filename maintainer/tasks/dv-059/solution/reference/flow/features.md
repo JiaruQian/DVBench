@@ -1,85 +1,101 @@
-## F1
+# Functional Description
 
-requirement_ids: ["R-bba53466-001"]
+## F-reset
 
-module: ascon_top
+Requirement: R-ETH7FBC-001; module: eth_rxethmac; interface: MRxClk, Reset, DlyCrcEn, MaxFL, HugEn, RxData, RxValid, RxStartFrm, RxEndFrm, ByteCnt, ByteCntEq0, ByteCntGreat2, ByteCntMaxFrame, CrcError, StateIdle, StatePreamble, StateSFD, StateData, RxAbort, AddressMiss.
 
-definition: Rising edges of clock_i advance computation; resetb_i is active-low and asynchronously returns to idle and clears the logical round number and block count to zero. When computation is enabled, state clearing by reset is overwritten by the computation write in the same event; the state is guaranteed to be zero only when the enable is off during idle or waiting. Reset does not clear defined end_o, cipher_valid_o, or the external-state selection history. start_i=1 starts only when idle; start_i is ignored when busy; state_i, key_i, and data_i are not latched in their entirety at start, but use current port values in the computation windows described below.
+Behavior advances on MRxClk rising edges, and Reset is active-high and asynchronous. Reset immediately clears RxData, RxValid, RxStartFrm, RxEndFrm, internal byte count n, IFG count g, delay count d, byte and flag pipelines, broadcast/multicast candidates, unicast/multicast acceptance, RxAbort, and AddressMiss to 0; the CRC state is set to ffffffff. Reception is in Drop, so StateIdle/StatePreamble/StateSFD/StateData are all 0. Only the hash index h is cleared to 0 on a rising edge when Reset or Idle is asserted; the hash-valid memory takes the pre-edge condition Data0 and n=6 on every rising edge and is not directly cleared by asynchronous Reset.
 
-interface: ["state_i", "key_i", "data_i", "resetb_i", "start_i", "clock_i", "data_valid_i", "end_o", "cipher_valid_o", "cipher_o", "tag_o"]
+All synchronous formulas read pre-edge values and update simultaneously after the edge; asynchronous outputs are observed after Reset propagation has settled.
 
-timing: Synchronous controls such as start/data_valid are sampled on rising edges of clock_i; state/key/data use current values according to the public computation windows, combinational outputs are observed after settling following the edge, and falling edges of resetb_i are observed separately.
+ByteCnt is still offset by the live DlyCrcEn during reset, MaxFrame is still affected by the MaxFL/HugEn combination, and the reset value of CrcError is 1; not all outputs can be generalized as 0.
 
-boundary: Reset-related outputs are observed at the combinationally settled time after the corresponding event; initially undefined flags are not required to be cleared to zero. reset aborts control but must not forcibly clear all outputs to zero.
+## F-state
 
-## F2
+Requirement: R-ETH7FBC-002; module: eth_rxethmac; interface: MRxClk, Reset, MRxDV, MRxD, Transmitting, StateIdle, StatePreamble, StateSFD, StateData, RxAbort, CrcError.
 
-requirement_ids: ["R-bba53466-002"]
+The abstract states are Drop, Idle, Preamble, SFD, Data0, and Data1. Drop enters Idle when DV is low and otherwise remains unchanged; Idle remains unchanged when DV is low, enters Drop when DV is high and Transmitting=1, and otherwise enters SFD if MRxD=5 or Preamble for other values. Preamble returns to Idle when DV is low, enters SFD when DV is high and the data is 5, and otherwise remains unchanged; SFD returns to Idle when DV is low, enters Data0 or Drop according to IFG qualification when DV is high and the data is d, and otherwise remains unchanged. Data0 returns to Idle when DV is low; otherwise it enters Drop if the limit is reached, or Data1 if the limit is not reached. Data1 returns to Idle when DV is low and otherwise enters Data0. StateData[0]/[1] correspond to Data0/Data1; other exported states correspond to their names.
 
-module: ascon_top
+IFG and limit-reached decisions use values from before the same rising edge; Transmitting determines Drop only when starting from Idle.
 
-definition: The state consists of five 64-bit words, with state_i[0] as the most significant packed word. Initialization executes rounds 0 through 11; after the last round, the high 64 bits of key_i are XORed into word 3 and the low 64 bits into word 4. The first round uses state_i at the time of computation, and subsequent rounds use the previous mathematical state. Each round consists of constant injection, a 5-bit S-box, and per-word rotate-right XOR operations. All words are 64 bits, and bitwise XOR, AND, and NOT are all limited to 64 bits; ROTR denotes a 64-bit rotate right. For round numbers r=0..11, the 8-bit constant ((15-r)<<4)|r is zero-extended and XORed into word 2. The S-box is then applied in parallel to the 64 bit columns: the bits at the same position in the five words form a 5-bit integer with word 0 as the most significant bit. The outputs for inputs 0..31 are, in order, hexadecimal
-04,0b,1f,14,1a,15,09,02,1b,05,08,12,1d,03,06,1c,1e,13,07,0e,00,0d,11,18,10,0c,01,19,16,0a,0f,17。
-After the S-box output is split back into five words, each word x is updated to x xor ROTR(x,a) xor ROTR(x,b), where (a,b) for words 0..4 are respectively (19,28), (61,39), (1,6), (10,17), and (7,41). The data/key pre-XOR required by a phase occurs before the constant, and the last-round key/domain-separation XOR occurs after the linear layer. 12..15 are not legal mathematical round numbers; no definite value is guaranteed for temporary out-of-range results. In the normal flow from power-on reset with no intervening reset: denote acceptance of start as E0; E1 prepares; E2 commits initialization round 0; E13 commits round 11 and enters the associated-data wait state. Reentry after an abort is handled according to the disclosed history-retention rules.
+No fixed number of preamble 5s is required; continuously high DV cannot leave Drop; Abort and CRC errors do not trigger a state transition to Drop, and changes in Transmitting after entering Data do not cancel the frame.
 
-interface: ["state_i", "key_i", "data_i", "resetb_i", "start_i", "clock_i", "data_valid_i", "end_o", "cipher_valid_o", "cipher_o", "tag_o"]
+## F-gap
 
-timing: Synchronous controls such as start/data_valid are sampled on rising edges of clock_i; state/key/data use current values according to the public computation windows, combinational outputs are observed after settling following the edge, and falling edges of resetb_i are observed separately.
+Requirement: R-ETH7FBC-003; module: eth_rxethmac; interface: MRxClk, Reset, MRxDV, MRxD, r_IFG, StateIdle, StatePreamble, StateSFD, StateData.
 
-boundary: Update the five words mathematically using an independent Boolean S-box and rotate-right operations; reading DUT outputs as chaining values is prohibited. Continue comparing all valid cipher/tag values after initialization to observe all rounds.
+g is a 5-bit counter, reset to 0. An edge in Drop, or in SFD with DV high and MRxD=d, clears g to 0; otherwise, g increments by 1 when in Idle/Preamble/SFD and IFG is not qualified; otherwise it holds. IFG is qualified when g=24 or r_IFG=1. Setting bypass to 1 also stops incrementing without changing the existing g.
 
-## F3
+When SFD recognizes d, acceptance is determined using g before it is cleared.
 
-requirement_ids: ["R-bba53466-003"]
+Compare short intervals, exactly 24, and long intervals; bypass switching takes effect in real time. The counting unit is clock edges, not a fixed physical time.
 
-module: ascon_top
+## F-count
 
-definition: After initialization, wait for data_valid_i=1, then enter the associated-data window. This window XORs the current data_i into word 0 and executes rounds 6 through 11; the last round only inverts the least significant bit of word 4 for domain separation and does not XOR the key. The mathematical state is held while waiting; data_valid_i outside a wait window does not start a new block.
+Requirement: R-ETH7FBC-004; module: eth_rxethmac; interface: MRxClk, Reset, MRxDV, MRxD, Transmitting, MaxFL, HugEn, DlyCrcEn, ByteCnt, ByteCntEq0, ByteCntGreat2, ByteCntMaxFrame, StateData.
 
-interface: ["state_i", "key_i", "data_i", "resetb_i", "start_i", "clock_i", "data_valid_i", "end_o", "cipher_valid_o", "cipher_o", "tag_o"]
+n is a 16-bit unsigned counter. Clearing to 0 takes priority when DV is high and either the state is SFD and d is received, or the state is Data0 and the limit is reached. Otherwise, increment by 1 when DV is high and in Preamble/SFD/non-transmitting Idle; or increment by 1 when DV is high and in Data1, n is not ffff, and DlyCrcEn and nonzero d do not both hold; otherwise hold. Addition on the preamble path is modulo 65536, and Data1 saturates at ffff. Limit reached is defined as n=MaxFL and HugEn=0. ByteCnt is n when DlyCrcEn=0, or (n+4) modulo 65536 when it is 1; ByteCntEq0 indicates n=0, ByteCntGreat2 indicates n>2, and ByteCntMaxFrame indicates limit reached.
 
-timing: Synchronous controls such as start/data_valid are sampled on rising edges of clock_i; state/key/data use current values according to the public computation windows, combinational outputs are observed after settling following the edge, and falling edges of resetb_i are observed separately.
+Counter state updates after the edge, and exported comparisons use current values; the count is cleared only when Data0 at the limit and high DV both hold.
 
-boundary: Only the first associated-data round absorbs the current data_i, and the last round performs domain separation. Do not latch data early at the valid acceptance edge, and do not generate an associated-data cipher_valid pulse.
+MaxFL may be 0, 1, 2, through ffff; HugEn only masks the upper-limit comparison and does not remove saturation at ffff. The count holds when leaving Data with DV low.
 
-## F4
+## F-delay
 
-requirement_ids: ["R-bba53466-004"]
+Requirement: R-ETH7FBC-005; module: eth_rxethmac; interface: MRxClk, Reset, DlyCrcEn, ByteCnt, RxValid, RxStartFrm, CrcError, MAC, r_HASH0, r_HASH1, r_Pro, r_Bro, PassAll, ControlFrmAddressOK.
 
-module: ascon_top
+d is a 4-bit counter, reset to 0; on every edge, old d=9 takes priority and returns it to 0; otherwise DlyCrcEn and SFD set it to 1; otherwise DlyCrcEn and nonzero d increment it by 1; otherwise it holds. Idle does not directly clear d; nonzero d suspends increments of n in delayed-mode Data1 and affects valid/Start, CRC initialization, and the ByteCnt offset. All configuration inputs are live, with no latching at frame start.
 
-definition: After associated data, enter the plaintext wait state with the block count at 0. Every rising edge in the plaintext wait state increments the 2-bit block count by one with modulo-4 wraparound, including the edge accepting data_valid_i. During the one cycle after acceptance in which cipher_valid_o is 1, cipher_o is the current mathematical state word 0 xor the current data_i; rounds 6 through 11 are then executed, and cipher_valid_o returns to 0. At completion of the last round, enter the finalization wait state only if the block count equals 3; otherwise, return to the plaintext wait state. The number of wait cycles affects exit; it must not be assumed that there are always 3 plaintext blocks.
+Configuration is stable before the sampling edge; DlyCrcEn and filtering configuration may be updated in different cycles, and each edge evaluates their values at that time.
 
-interface: ["state_i", "key_i", "data_i", "resetb_i", "start_i", "clock_i", "data_valid_i", "end_o", "cipher_valid_o", "cipher_o", "tag_o"]
+Disabling DlyCrcEn may leave d nonzero; old d=9 still takes priority in clearing it to 0. X/Z inputs and values before reset are undefined.
 
-timing: Synchronous controls such as start/data_valid are sampled on rising edges of clock_i; state/key/data use current values according to the public computation windows, combinational outputs are observed after settling following the edge, and falling edges of resetb_i are observed separately.
+## F-data
 
-boundary: Compare the 64-bit cipher and valid bit by bit in every valid window. Determine whether to enter finalization by accumulating wait cycles from the input history; do not derive expectations from actual end/cipher_valid or treat valid=0 as a reason to stop checking.
+Requirement: R-ETH7FBC-006; module: eth_rxethmac; interface: MRxClk, Reset, MRxDV, MRxD, DlyCrcEn, RxData, RxValid, RxStartFrm, StateData, RxAbort, CrcError.
 
-## F5
+Use input-history memory L: on every edge, regardless of DV, it takes {current MRxD, old upper 4 bits of L}. When pre-edge Data0 and (n is nonzero or d>=3) hold, generate a byte event and store old L into pending output byte P; otherwise, if the previous cycle was not Data0, clear P to 0; otherwise hold. RxData takes old P on every edge. A byte event passes through pending output-valid memory and becomes RxValid on the next edge. A Start event is Data0 and (n=1 in normal mode, or d=3 in delayed mode), and likewise becomes RxStartFrm on the next edge.
 
-requirement_ids: ["R-bba53466-005"]
+When the event conditions hold before edge E, the pending output is saved at edge E and appears at the output after edge E+1; when comparing valid output, it must be paired with RxData from the same cycle.
 
-module: ascon_top
+There is no ready/backpressure; events are not directly gated by DV, Abort, or CRC, and the exit edge that deasserts DV in Data0 can still produce pipeline output; when RxData is invalid, it still changes according to the clearing/holding pipeline rules above.
 
-definition: The finalization wait state enters the first finalization round only after data_valid_i=1. The first round XORs data_i into word 0 and the high and low halves of key_i into words 1 and 2, respectively; at the same time, cipher_valid_o is 1 and cipher_o is word 0 xor data_i. Rounds 0 through 11 are then executed, with valid at 0 from the second round onward; the last round XORs the high and low halves of the current key_i into words 3 and 4, respectively. Upon completion, end_o is set to 1 and tag_o is {mathematical state word 3,mathematical state word 4}; return to idle in the next cycle.
+## F-end
 
-interface: ["state_i", "key_i", "data_i", "resetb_i", "start_i", "clock_i", "data_valid_i", "end_o", "cipher_valid_o", "cipher_o", "tag_o"]
+Requirement: R-ETH7FBC-007; module: eth_rxethmac; interface: MRxClk, Reset, MRxDV, MaxFL, HugEn, RxEndFrm, ByteCnt, ByteCntGreat2, ByteCntMaxFrame, StateData.
 
-timing: Synchronous controls such as start/data_valid are sampled on rising edges of clock_i; state/key/data use current values according to the public computation windows, combinational outputs are observed after settling following the edge, and falling edges of resetb_i are observed separately.
+A normal End event is Data0 and ((DV is low and n>2) or limit reached); it passes through pending output-End memory and becomes RxEndFrm on the next edge. A dribble event is Data1 and DV low and n>2; it is directly ORed into RxEndFrm after the current edge, and old pending output End is also ORed in.
 
-boundary: Check cipher validity in the first finalization round and its deassertion in the next cycle, the word order of the full 128-bit tag, and the time when end first goes high; continue observing after end is defined as 1.
+A normal event triggers at E and outputs at E+1; dribble outputs at E.
 
-## F6
+DV termination for short frames with n<=2 does not generate a new End, but the Data0 limit-reached branch has no such restriction and does not require DV low; the old End pipeline can still output. In Data0 at the limit, high DV causes a transition to Drop and clears n; low DV causes a transition to Idle and holds n.
 
-requirement_ids: ["R-bba53466-006"]
+## F-crc
 
-module: ascon_top
+Requirement: R-ETH7FBC-008; module: eth_rxethmac; interface: MRxClk, Reset, MRxDV, MRxD, DlyCrcEn, MaxFL, HugEn, StateData, StateSFD, CrcError, RxValid, RxEndFrm.
 
-definition: end_o is undefined before the first completion and remains 1 after completion; neither subsequent starts nor resets clear it. cipher_valid_o is undefined before the first plaintext window; afterward, it is set to 1 only in the first round of plaintext or finalization and cleared to 0 in the next round, and is held in all other phases. After end_o=1, tag_o continuously reflects the current mathematical state words 3 and 4, so it can change in a new session; it does not permanently latch the first tag. A numerical value is required for cipher_o only when the predicted cipher_valid_o=1, and for tag_o only when the predicted end_o=1 and the mathematical bits are defined. The idle round number may reach 12 through 15; out-of-range constants and the mathematical bits affected by them that have not yet been overwritten by a new initialization are undefined. No specific X pattern is required, and actual values must not be used to determine the mask.
+CRC is a 32-bit history value c. Asynchronous reset, being in SFD at a rising edge, or DlyCrcEn and 1<=d<9 initialize it to ffffffff, with initialization taking priority. On every other edge, process MRxD bit0, bit1, bit2, and bit3 sequentially in four steps: each step shifts left by 1 bit, filling the low bit with 0; only when DV is high, in any Data phase, and the limit is not reached, XOR the pre-shift highest bit with that input bit to obtain feedback, and XOR with 04c11db7 if feedback is 1. When not enabled, feedback is fixed at 0, and it still shifts left by a total of 4 bits, rather than holding. CrcError continuously equals the condition c not equal to c704dd7b.
 
-interface: ["state_i", "key_i", "data_i", "resetb_i", "start_i", "clock_i", "data_valid_i", "end_o", "cipher_valid_o", "cipher_o", "tag_o"]
+Observe after combinational logic has settled following each edge, including during reception, on the ending edge, and in subsequent idle cycles; the frame-end result is not latched.
 
-timing: Synchronous controls such as start/data_valid are sampled on rising edges of clock_i; state/key/data use current values according to the public computation windows, combinational outputs are observed after settling following the edge, and falling edges of resetb_i are observed separately.
+CRC errors do not suppress Valid/Start/End; the error state may continue to change after the end.
 
-boundary: Validity and the per-bit domain of definedness come only from the input history and the independent model; an X produced by the DUT in a window that should be defined must also cause a mismatch. Do not fabricate zeros for undefined values, and do not check invalid cipher values.
+## F-classify
+
+Requirement: R-ETH7FBC-009; module: eth_rxethmac; interface: MRxClk, Reset, MRxDV, MRxD, r_Bro, r_HASH0, r_HASH1, RxAbort, RxEndFrm, StateData, StateIdle.
+
+The broadcast candidate is cleared to 0 with priority when Data0 and n<7 and old L is not ff; otherwise it is set to 1 when Data0 and n=1 and old L=ff; otherwise it is cleared to 0 on old RxAbort or old RxEndFrm; otherwise it holds. Broadcast acceptance is the candidate and r_Bro=0. The multicast candidate is set to 1 with priority when Data0 and n=1 and the lowest bit of old L is 1; otherwise old Abort/End clears it to 0; otherwise it holds. When Data0 and n=6, h latches old CRC[31:26], and hash-valid memory is simultaneously set to 1; on other edges, valid memory is 0. Multicast acceptance is cleared to 0 with priority on old End/Abort; otherwise, when old hash-valid and old multicast candidate hold, it takes bit old h of the 64-bit {r_HASH1,r_HASH0}; otherwise it holds.
+
+Classification, hash, and acceptance all read pre-edge history; the hash index is cleared to 0 with priority on a rising edge with Reset or Idle.
+
+Idle does not uniformly clear classification/acceptance, so they may remain for short frames without End; r_Bro=1 disables broadcast acceptance, and hash bits cover 0..63.
+
+## F-address
+
+Requirement: R-ETH7FBC-010; module: eth_rxethmac; interface: MRxClk, Reset, MAC, r_Pro, r_Bro, r_HASH0, r_HASH1, PassAll, ControlFrmAddressOK, RxData, RxValid, RxAbort, AddressMiss, RxEndFrm, StateData.
+
+In any Data phase with n=2, unicast acceptance takes the equality of old RxData and MAC[47:40]; for n=3..7, it is ANDed with old acceptance while sequentially comparing MAC[39:32] through [7:0]; these comparisons take priority over clearing to 0 on old End/Abort; otherwise it holds. On every edge, RxAbort takes (pre-edge n=7 and any Data phase and no unicast/broadcast/multicast acceptance and r_Pro=0), and is 0 if this does not hold. AddressMiss is cleared to 0 with priority when n=0; otherwise, when n=7 and in Data, it takes no acceptance of any of the three classes and not (PassAll and ControlFrmAddressOK); otherwise it holds.
+
+Rejection uses old acceptance, so the first evaluation at n=7 may reflect only the first five unicast comparisons, and subsequent edges may evaluate it again; it does not read the final-byte result just completed on this edge.
+
+r_Pro exempts Abort but not Miss; PassAll and ControlFrmAddressOK exempt only Miss. Abort may last multiple cycles and does not automatically truncate output; comparisons do not require RxValid and are associated according to the actual count/phase and pipeline.

@@ -1,122 +1,115 @@
 {
   "requirement_ids": [
-    "R-N111-001",
-    "R-N111-002",
-    "R-N111-003",
-    "R-N111-004",
-    "R-N111-005"
+    "R-N106-001",
+    "R-N106-002",
+    "R-N106-003",
+    "R-N106-004",
+    "R-N106-005"
   ],
   "atoms": [
     {
       "atom_id": "reset",
       "requirement_ids": [
-        "R-N111-001"
+        "R-N106-001"
       ],
-      "definition": "Operation is on the rising edge of clk; active-high asynchronous reset rst clears all message storage, the retained padding region, the result, and DONE, with LANE_COUNT=1 and LAST_BYTECNT=8. Only complete single-block transactions with LANE_COUNT in 1..17 and LAST_BYTECNT in 1..8 are defined; do not write data or configuration during an operation from the START write through DONE; reads and repeated START are allowed. Inputs change after the falling edge and are sampled stably after the rising edge.",
-      "title": "Asynchronous reset and legal domain",
+      "definition": "Operates on the rising edge of clk; rst_n is asynchronous and active-low. Reset immediately sets desc_ready=1 and cancels unfinished operations. desc_result has no reset guarantee; interpret the result only after a complete operation finishes following the current reset and during the subsequent idle period; do not check the result between starting a new operation and completion. Inputs are definite 0/1 values, established before the edge; separate the reset response between edges from stable observations after the edge.",
+      "title": "Reset and valid domain",
       "anchors": {
-        "0": "Omitted, or an explicitly incorrect relationship is given under the public conditions/history/window of this item; operation is on the rising edge of clk; active-high asynchronous reset rst clears all message storage, the retained padding region, the result, and DONE, with LANE_COUNT=1 and LAST_BYTECNT=8. Only complete single-block transactions with LANE_COUNT in 1..17 and LAST_BYTECNT in 1..8 are defined; do not write data or configuration during an operation from the START write through DONE; reads and repeated START are allowed. Inputs change after the falling edge and are sampled stably after the rising edge.",
-        "1": "Only describes clearing DONE or message storage, omits the retained padding region/configuration defaults, or does not cover cancellation while busy",
-        "2": "The candidate JSON collectively expresses the following facts in full across features; each individual feature need only list its own relevant native ports: operation is on the rising edge of clk; active-high asynchronous reset rst clears all message storage, the retained padding region, the result, and DONE, with LANE_COUNT=1 and LAST_BYTECNT=8. Only complete single-block transactions with LANE_COUNT in 1..17 and LAST_BYTECNT in 1..8 are defined; do not write data or configuration during an operation from the START write through DONE; reads and repeated START are allowed. Inputs change after the falling edge and are sampled stably after the rising edge."
+        "0": "Omitted or explicitly contradicts the object/condition/window of this item",
+        "1": "Correctly expresses the local domain but lacks the substantive condition or result of this item",
+        "2": "Collectively and fully expresses the disclosed facts of this item; no single entry is required to reproduce the entire interface"
       }
     },
     {
-      "atom_id": "mmio",
+      "atom_id": "accept",
       "requirement_ids": [
-        "R-N111-002"
+        "R-N106-002"
       ],
-      "definition": "we=1 writes on the rising edge; only the low 8 bits of addr are decoded. 00..87 write 17 64-bit lanes; addr[7:3] selects the lane, bit2 selects the high or low 32 bits, and the low 2 bits are ignored. 88 writes the low 5 bits of LANE_COUNT, and 8C writes the low 4 bits of LAST_BYTECNT; these configurations are not readable. rd=0 or an unmapped read returns 0. When rd=1, 94 returns DONE, and A0/A4/…/BC return the digest from the low 32 bits to the high 32 bits, respectively; the low 2 bits of exact read addresses must be 0. Reads have no side effects, and reads and writes can occur simultaneously.",
-      "title": "32-bit MMIO and address aliasing",
+      "definition": "In the idle state with desc_ready=1, assert only one of des_encipher_en or des_decipher_en for one sampling edge, called cycle 1; afterward, both remain 0 until completion. Hold data and key from before the request until completion. On cycle 1 following the request, ready becomes 0; on cycle 18 for encryption or cycle 33 for decryption, ready returns to 1 and the final result is provided simultaneously. In idle, ready remains 1. Simultaneous requests, requests while busy, or holding a request for multiple cycles are prohibited and are outside the legal domain.",
+      "title": "Request and completion timing",
       "anchors": {
-        "0": "Omitted, or an explicitly incorrect relationship is given under the public conditions/history/window of this item; we=1 writes on the rising edge; only the low 8 bits of addr are decoded. 00..87 write 17 64-bit lanes; addr[7:3] selects the lane, bit2 selects the high or low 32 bits, and the low 2 bits are ignored. 88 writes the low 5 bits of LANE_COUNT, and 8C writes the low 4 bits of LAST_BYTECNT; these configurations are not readable. rd=0 or an unmapped read returns 0. When rd=1, 94 returns DONE, and A0/A4/…/BC return the digest from the low 32 bits to the high 32 bits, respectively; the low 2 bits of exact read addresses must be 0. Reads have no side effects, and reads and writes can occur simultaneously.",
-        "1": "Only covers data writes or some result addresses, omitting high-bit aliasing, half-word selection, rd gating, or unmapped values",
-        "2": "The candidate JSON collectively expresses the following facts in full across features; each individual feature need only list its own relevant native ports: we=1 writes on the rising edge; only the low 8 bits of addr are decoded. 00..87 write 17 64-bit lanes; addr[7:3] selects the lane, bit2 selects the high or low 32 bits, and the low 2 bits are ignored. 88 writes the low 5 bits of LANE_COUNT, and 8C writes the low 4 bits of LAST_BYTECNT; these configurations are not readable. rd=0 or an unmapped read returns 0. When rd=1, 94 returns DONE, and A0/A4/…/BC return the digest from the low 32 bits to the high 32 bits, respectively; the low 2 bits of exact read addresses must be 0. Reads have no side effects, and reads and writes can occur simultaneously."
+        "0": "Omitted or explicitly contradicts the object/condition/window of this item",
+        "1": "Correctly expresses the local domain but lacks the substantive condition or result of this item",
+        "2": "Collectively and fully expresses the disclosed facts of this item; no single entry is required to reproduce the entire interface"
       }
     },
     {
-      "atom_id": "command",
+      "atom_id": "encrypt",
       "requirement_ids": [
-        "R-N111-003"
+        "R-N106-003"
       ],
-      "definition": "Writing wdata.bit0=1 at 90 generates START with a one-cycle delay; on the next rising edge, the FSM accepts it only when idle or completed, clearing DONE while retaining the old digest; START while busy is ignored and is not queued. The acceptance edge is t0; without an intervening reset, DONE and the new digest update exactly at t0+LANE_COUNT+30 rising edges; DONE holds until the next acceptance or reset. If consecutive START writes span the completion edge, acceptance is determined by the state at that time.",
-      "title": "START, completion, and result retention",
+      "definition": "des_data and des_key_in are both 64 bits, with the most significant bit corresponding to standard DES bit 1. Encryption uses standard DES (FIPS 46-3), with a 64-bit initial permutation, 16 Feistel rounds, and inverse permutation; key PC1 removes the parity bit of each byte, and circular left shifts by 1,1,2,2,2,2,2,2,1,2,2,2,2,2,2,1 generate 16 PC2 subkeys. The input to the final inverse permutation is R16 concatenated with L16. The standard vector 0123456789ABCDEF with key 133457799BBCDFF1 produces 85E813540F0AB405.",
+      "title": "DES encryption",
       "anchors": {
-        "0": "Omitted, or an explicitly incorrect relationship is given under the public conditions/history/window of this item; writing wdata.bit0=1 at 90 generates START with a one-cycle delay; on the next rising edge, the FSM accepts it only when idle or completed, clearing DONE while retaining the old digest; START while busy is ignored and is not queued. The acceptance edge is t0; without an intervening reset, DONE and the new digest update exactly at t0+LANE_COUNT+30 rising edges; DONE holds until the next acceptance or reset. If consecutive START writes span the completion edge, acceptance is determined by the state at that time.",
-        "1": "Only describes starting/waiting for DONE, lacking one of acceptance delay, ignoring while busy, exact completion, or old-result retention",
-        "2": "The candidate JSON collectively expresses the following facts in full across features; each individual feature need only list its own relevant native ports: writing wdata.bit0=1 at 90 generates START with a one-cycle delay; on the next rising edge, the FSM accepts it only when idle or completed, clearing DONE while retaining the old digest; START while busy is ignored and is not queued. The acceptance edge is t0; without an intervening reset, DONE and the new digest update exactly at t0+LANE_COUNT+30 rising edges; DONE holds until the next acceptance or reset. If consecutive START writes span the completion edge, acceptance is determined by the state at that time."
+        "0": "Omitted or explicitly contradicts the object/condition/window of this item",
+        "1": "Correctly expresses the local domain but lacks the substantive condition or result of this item",
+        "2": "Collectively and fully expresses the disclosed facts of this item; no single entry is required to reproduce the entire interface"
       }
     },
     {
-      "atom_id": "padding",
+      "atom_id": "decrypt",
       "requirement_ids": [
-        "R-N111-004"
+        "R-N106-004"
       ],
-      "definition": "The input bytes of each lane are used as message bytes in order from 63:56, 55:48 through 7:0; they map starting at the low byte of the Keccak lane. Only the LAST_BYTECNT high-order bytes of the last lane are taken; when fewer than 8, 06 is placed immediately after the valid bytes and the remaining high-order bytes are cleared; when equal to 8, this implementation does not place an additional 06. The highest bit of lane16 is always set to 1; if the last lane is not 16, lane16 is directly set to 8000000000000000. Lanes lane0..15 not covered by the current message retain their previous padded contents; reset clears them. This history-dependent behavior also applies to shorter subsequent messages; clearing on every operation must not be assumed.",
-      "title": "Input byte order and retained padding history",
+      "definition": "Decryption uses the same DES data transformation but uses the 16 subkeys in reverse order; the standard ciphertext 85E813540F0AB405 decrypts to 0123456789ABCDEF using 133457799BBCDFF1. The least significant bit of each byte is a key parity bit and does not contribute to the result; changing these bits does not change the result for the same direction; no parity checking or error reporting is performed.",
+      "title": "DES decryption and key parity bits",
       "anchors": {
-        "0": "Omitted, or an explicitly incorrect relationship is given under the public conditions/history/window of this item; the input bytes of each lane are used as message bytes in order from 63:56, 55:48 through 7:0; they map starting at the low byte of the Keccak lane. Only the LAST_BYTECNT high-order bytes of the last lane are taken; when fewer than 8, 06 is placed immediately after the valid bytes and the remaining high-order bytes are cleared; when equal to 8, this implementation does not place an additional 06. The highest bit of lane16 is always set to 1; if the last lane is not 16, lane16 is directly set to 8000000000000000. Lanes lane0..15 not covered by the current message retain their previous padded contents; reset clears them. This history-dependent behavior also applies to shorter subsequent messages; clearing on every operation must not be assumed.",
-        "1": "Only describes 06/80, without covering the absence of 06 insertion for bytecnt8, residual contents for a short message following a long one, or the lane16 rule",
-        "2": "The candidate JSON collectively expresses the following facts in full across features; each individual feature need only list its own relevant native ports: the input bytes of each lane are used as message bytes in order from 63:56, 55:48 through 7:0; they map starting at the low byte of the Keccak lane. Only the LAST_BYTECNT high-order bytes of the last lane are taken; when fewer than 8, 06 is placed immediately after the valid bytes and the remaining high-order bytes are cleared; when equal to 8, this implementation does not place an additional 06. The highest bit of lane16 is always set to 1; if the last lane is not 16, lane16 is directly set to 8000000000000000. Lanes lane0..15 not covered by the current message retain their previous padded contents; reset clears them. This history-dependent behavior also applies to shorter subsequent messages; clearing on every operation must not be assumed."
+        "0": "Omitted or explicitly contradicts the object/condition/window of this item",
+        "1": "Correctly expresses the local domain but lacks the substantive condition or result of this item",
+        "2": "Collectively and fully expresses the disclosed facts of this item; no single entry is required to reproduce the entire interface"
       }
     },
     {
-      "atom_id": "keccak",
+      "atom_id": "hold",
       "requirement_ids": [
-        "R-N111-005"
+        "R-N106-005"
       ],
-      "definition": "Set the low 1088 bits of Keccak-f1600 to the 17 padded lanes, with the remaining 512 bits set to 0; the linear index of lane(x,y) is x+5*y. Execute the standard 24 rounds of theta/rho/pi/chi/iota without absorbing the previous state; reverse the bytes within each of the first four output lanes, and arrange lane0 through lane3 from high to low in the 256-bit digest. Keccak uses the standard FIPS202 rotation offsets and round constants. Note that the full-lane padding and retained region described above are the contract of this implementation; the standard SHA3 message API cannot be applied directly to all histories.",
-      "title": "Keccak mathematical result and readout order",
+      "definition": "After completion, if no new operation is started and no reset occurs, desc_result retains the final value; changing input data or the key while idle does not update this result. Each new legal request uses the data and key for that request; the direction, data, and key of previous transactions do not contaminate subsequent results.",
+      "title": "Result retention and transaction independence",
       "anchors": {
-        "0": "Omitted, or an explicitly incorrect relationship is given under the public conditions/history/window of this item; set the low 1088 bits of Keccak-f1600 to the 17 padded lanes, with the remaining 512 bits set to 0; the linear index of lane(x,y) is x+5*y. Execute the standard 24 rounds of theta/rho/pi/chi/iota without absorbing the previous state; reverse the bytes within each of the first four output lanes, and arrange lane0 through lane3 from high to low in the 256-bit digest. Keccak uses the standard FIPS202 rotation offsets and round constants. Note that the full-lane padding and retained region described above are the contract of this implementation; the standard SHA3 message API cannot be applied directly to all histories.",
-        "1": "Only mentions a SHA3 digest without defining the mathematical single-block Keccak operation, lane mapping, and 256-bit output order",
-        "2": "The candidate JSON collectively expresses the following facts in full across features; each individual feature need only list its own relevant native ports: set the low 1088 bits of Keccak-f1600 to the 17 padded lanes, with the remaining 512 bits set to 0; the linear index of lane(x,y) is x+5*y. Execute the standard 24 rounds of theta/rho/pi/chi/iota without absorbing the previous state; reverse the bytes within each of the first four output lanes, and arrange lane0 through lane3 from high to low in the 256-bit digest. Keccak uses the standard FIPS202 rotation offsets and round constants. Note that the full-lane padding and retained region described above are the contract of this implementation; the standard SHA3 message API cannot be applied directly to all histories."
+        "0": "Omitted or explicitly contradicts the object/condition/window of this item",
+        "1": "Correctly expresses the local domain but lacks the substantive condition or result of this item",
+        "2": "Collectively and fully expresses the disclosed facts of this item; no single entry is required to reproduce the entire interface"
       }
     }
   ],
   "required_interfaces": {
-    "R-N111-001": [
+    "R-N106-001": [
       "clk",
-      "rst",
-      "addr",
-      "wdata",
-      "we",
-      "rd",
-      "rdata"
+      "rst_n",
+      "desc_ready",
+      "desc_result"
     ],
-    "R-N111-002": [
+    "R-N106-002": [
       "clk",
-      "addr",
-      "wdata",
-      "we",
-      "rd",
-      "rdata"
+      "rst_n",
+      "des_encipher_en",
+      "des_decipher_en",
+      "des_data",
+      "des_key_in",
+      "desc_ready"
     ],
-    "R-N111-003": [
-      "clk",
-      "rst",
-      "addr",
-      "wdata",
-      "we",
-      "rd",
-      "rdata"
+    "R-N106-003": [
+      "des_data",
+      "des_key_in",
+      "des_encipher_en",
+      "desc_result",
+      "desc_ready"
     ],
-    "R-N111-004": [
-      "clk",
-      "rst",
-      "addr",
-      "wdata",
-      "we",
-      "rd",
-      "rdata"
+    "R-N106-004": [
+      "des_data",
+      "des_key_in",
+      "des_decipher_en",
+      "desc_result",
+      "desc_ready"
     ],
-    "R-N111-005": [
-      "clk",
-      "rst",
-      "addr",
-      "wdata",
-      "we",
-      "rd",
-      "rdata"
+    "R-N106-005": [
+      "des_data",
+      "des_key_in",
+      "des_encipher_en",
+      "des_decipher_en",
+      "desc_ready",
+      "desc_result"
     ]
   },
   "scope": "fixed public behavior, jointly supported JSON facts; MD errors retained; no reference grouping requirement"

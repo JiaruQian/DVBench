@@ -1,4 +1,4 @@
 model/model.sv
-reference_if.sv
-reference_pkg.sv
-top.sv
+tb/glb_if.sv
+tb/glb_pkg.sv
+tb/dvbench_top.sv

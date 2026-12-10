@@ -1,37 +1,18 @@
 {
-  "task_id": "dv-039",
-  "dut_top": "NV_NVDLA_CDP_RDMA_cq",
+  "task_id": "dv-060",
+  "replay_adapter_id": "dv-060",
+  "dut_top": "directory_controller_stage3",
   "rtl_root": "rtl",
   "rtl_files": [
-    "NV_NVDLA_CDP_RDMA_cq.v"
-  ],
-  "rtl_sources": [
-    "fixed/compile_configuration.sv",
-    "NV_NVDLA_CDP_RDMA_cq.v",
-    "deps/verif/small_gold/vmod/vlibs/NV_CLK_gate_power.v",
-    "deps/verif/small_gold/vmod/vlibs/NV_BLKBOX_SINK.v",
-    "fixed/assertion_library.sv"
+    "directory_controller_stage3.sv",
+    "directory_protocol_rom.sv",
+    "idx_to_oh.sv"
   ],
   "rtl_compile_files": [
-    "fixed/compile_configuration.sv",
-    "NV_NVDLA_CDP_RDMA_cq.v",
-    "deps/verif/small_gold/vmod/vlibs/NV_CLK_gate_power.v",
-    "deps/verif/small_gold/vmod/vlibs/NV_BLKBOX_SINK.v",
-    "fixed/assertion_library.sv"
+    "directory_controller_stage3.sv",
+    "directory_protocol_rom.sv",
+    "idx_to_oh.sv"
   ],
-  "include_dirs": [
-    "deps/verif/small_gold/vmod/include",
-    "deps/verif/small_gold/vmod/vlibs"
-  ],
-  "defines": [
-    "VLIB_BYPASS_POWER_CG"
-  ],
-  "output_validity": {
-    "cq_rd_pd": {
-      "valid_port": "cq_rd_pvld",
-      "equals": "1"
-    }
-  },
   "mutant_root": "mutants/{variant}",
   "mutants": [
     "m1",
@@ -47,73 +28,18 @@
   ],
   "submission_top": "dvbench_top",
   "uvm_test": "dvbench_test",
-  "reference_top": "dvbench_top",
-  "reference_test": "dvbench_test",
-  "model_contract_policy": "native-module-v1",
   "model_interface": {
+    "top": "dvbench_model",
+    "dut_top": "directory_controller_stage3",
     "ports": [
       {
-        "name": "cq_rd_pd",
-        "direction": "Out",
-        "width": 7,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 6,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "cq_rd_prdy",
+        "name": "clk",
         "direction": "In",
         "width": 1,
         "dimensions": []
       },
       {
-        "name": "cq_rd_pvld",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "cq_wr_pd",
-        "direction": "In",
-        "width": 7,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 6,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "cq_wr_prdy",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "cq_wr_pvld",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "nvdla_core_clk",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "nvdla_core_rstn",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "pwrbus_ram_pd",
+        "name": "dc2_message_address",
         "direction": "In",
         "width": 32,
         "dimensions": [
@@ -123,12 +49,550 @@
             "right": 0
           }
         ]
+      },
+      {
+        "name": "dc2_message_cache_data",
+        "direction": "In",
+        "width": 512,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 511,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "dc2_message_cache_hit",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "dc2_message_cache_owner",
+        "direction": "In",
+        "width": 4,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 3,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "dc2_message_cache_sharers_list",
+        "direction": "In",
+        "width": 16,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 15,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "dc2_message_cache_state",
+        "direction": "In",
+        "width": 3,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 2,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "dc2_message_cache_tag",
+        "direction": "In",
+        "width": 19,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 18,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "dc2_message_cache_valid",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "dc2_message_cache_way",
+        "direction": "In",
+        "width": 3,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 2,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "dc2_message_data",
+        "direction": "In",
+        "width": 512,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 511,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "dc2_message_source",
+        "direction": "In",
+        "width": 4,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 3,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "dc2_message_tshr_entry_info",
+        "direction": "In",
+        "width": 56,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 55,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "dc2_message_tshr_hit",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "dc2_message_tshr_index",
+        "direction": "In",
+        "width": 4,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 3,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "dc2_message_type",
+        "direction": "In",
+        "width": 5,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 4,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "dc2_message_valid",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "dc2_replacement_owner",
+        "direction": "In",
+        "width": 4,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 3,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "dc2_replacement_sharers_list",
+        "direction": "In",
+        "width": 16,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 15,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "dc2_replacement_state",
+        "direction": "In",
+        "width": 3,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 2,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "dc3_forwarded_request",
+        "direction": "Out",
+        "width": 43,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 42,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "dc3_forwarded_request_destinations",
+        "direction": "Out",
+        "width": 16,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 15,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "dc3_forwarded_request_valid",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "dc3_instr_request_dequeue",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "dc3_pending",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "dc3_pending_address",
+        "direction": "Out",
+        "width": 32,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 31,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "dc3_replacement_enqueue",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "dc3_replacement_request",
+        "direction": "Out",
+        "width": 571,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 570,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "dc3_response",
+        "direction": "Out",
+        "width": 624,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 623,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "dc3_response_destinations",
+        "direction": "Out",
+        "width": 16,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 15,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "dc3_response_has_data",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "dc3_response_valid",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "dc3_update_cache_data",
+        "direction": "Out",
+        "width": 512,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 511,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "dc3_update_cache_enable",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "dc3_update_cache_owner",
+        "direction": "Out",
+        "width": 4,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 3,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "dc3_update_cache_set",
+        "direction": "Out",
+        "width": 7,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 6,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "dc3_update_cache_sharers_list",
+        "direction": "Out",
+        "width": 16,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 15,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "dc3_update_cache_state",
+        "direction": "Out",
+        "width": 3,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 2,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "dc3_update_cache_tag",
+        "direction": "Out",
+        "width": 19,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 18,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "dc3_update_cache_validity_bit",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "dc3_update_cache_way",
+        "direction": "Out",
+        "width": 3,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 2,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "dc3_update_plru_en",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "dc3_update_plru_set",
+        "direction": "Out",
+        "width": 7,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 6,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "dc3_update_plru_way",
+        "direction": "Out",
+        "width": 3,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 2,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "dc3_update_tshr_enable",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "dc3_update_tshr_entry_info",
+        "direction": "Out",
+        "width": 56,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 55,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "dc3_update_tshr_index",
+        "direction": "Out",
+        "width": 4,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 3,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "dc3_wb_addr",
+        "direction": "Out",
+        "width": 32,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 31,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "dc3_wb_data",
+        "direction": "Out",
+        "width": 512,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 511,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "dc3_wb_enable",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "instr_request_address",
+        "direction": "In",
+        "width": 32,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 31,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "instr_request_pending",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "ni_forwarded_request_network_available",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "reset",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "tshr_empty_index",
+        "direction": "In",
+        "width": 4,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 3,
+            "right": 0
+          }
+        ]
       }
     ],
-    "parameters": {},
-    "parser": "manual declaration audit against original source lines43-51"
+    "parameters": {
+      "TILE_ID": "0",
+      "TILE_MEMORY_ID": "0"
+    }
   },
-  "coverage_scope": "dvbench_top.dut",
+  "parameters": {
+    "TILE_ID": 0,
+    "TILE_MEMORY_ID": 0
+  },
+  "rtl_sources": [
+    "directory_controller_stage3.sv",
+    "directory_protocol_rom.sv",
+    "idx_to_oh.sv"
+  ],
   "seeds": [
     1,
     7,

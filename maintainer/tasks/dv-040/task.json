@@ -1,38 +1,285 @@
 {
-  "task_id": "dv-040",
-  "dut_top": "NV_NVDLA_glb",
+  "task_id": "dv-069",
+  "dut_top": "vmul_top",
   "rtl_root": "rtl",
   "rtl_files": [
-    "NV_NVDLA_GLB_CSB_reg.v",
-    "NV_NVDLA_GLB_csb.v",
-    "NV_NVDLA_GLB_ic.v",
-    "NV_NVDLA_glb.v"
+    "full_adder.v",
+    "wallace_adder_18.v",
+    "booth.v",
+    "mult_32.v",
+    "array_multiplier.v",
+    "vmul.v",
+    "vmul_top.v",
+    "stream_fifo_pipe_true.v",
+    "fifo.v",
+    "define.v"
   ],
   "rtl_sources": [
-    "fixed/configuration.sv",
-    "NV_NVDLA_GLB_CSB_reg.v",
-    "NV_NVDLA_GLB_csb.v",
-    "NV_NVDLA_GLB_ic.v",
-    "NV_NVDLA_glb.v",
-    "deps/verif/small_gold/vmod/nvdla/car/NV_NVDLA_sync3d_c.v",
-    "deps/verif/small_gold/vmod/vlibs/MUX2HDD2.v",
-    "deps/verif/small_gold/vmod/vlibs/NV_BLKBOX_SRC0.v",
-    "deps/verif/small_gold/vmod/vlibs/p_SSYNC3DO_C_PPP.v",
-    "deps/verif/small_gold/vmod/vlibs/sync3d_c_ppp.v"
+    "full_adder.v",
+    "wallace_adder_18.v",
+    "booth.v",
+    "mult_32.v",
+    "array_multiplier.v",
+    "vmul.v",
+    "vmul_top.v",
+    "stream_fifo_pipe_true.v",
+    "fifo.v"
   ],
-  "rtl_compile_files": [
-    "fixed/configuration.sv",
-    "NV_NVDLA_GLB_CSB_reg.v",
-    "NV_NVDLA_GLB_csb.v",
-    "NV_NVDLA_GLB_ic.v",
-    "NV_NVDLA_glb.v",
-    "deps/verif/small_gold/vmod/nvdla/car/NV_NVDLA_sync3d_c.v",
-    "deps/verif/small_gold/vmod/vlibs/MUX2HDD2.v",
-    "deps/verif/small_gold/vmod/vlibs/NV_BLKBOX_SRC0.v",
-    "deps/verif/small_gold/vmod/vlibs/p_SSYNC3DO_C_PPP.v",
-    "deps/verif/small_gold/vmod/vlibs/sync3d_c_ppp.v"
-  ],
-  "include_dirs": [],
+  "model_interface": {
+    "ports": [
+      {
+        "name": "clk",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "ctrl_alu_fn_i",
+        "direction": "In",
+        "width": 6,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 5,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "ctrl_reg_idxw_i",
+        "direction": "In",
+        "width": 8,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 7,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "ctrl_reverse_i",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "ctrl_wid_i",
+        "direction": "In",
+        "width": 3,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 2,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "ctrl_wvd_i",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "ctrl_wxd_i",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "in1_i",
+        "direction": "In",
+        "width": 128,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 127,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "in2_i",
+        "direction": "In",
+        "width": 128,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 127,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "in3_i",
+        "direction": "In",
+        "width": 128,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 127,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "in_ready_o",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "in_valid_i",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "mask_i",
+        "direction": "In",
+        "width": 4,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 3,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "outv_ready_i",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "outv_reg_idxw_o",
+        "direction": "Out",
+        "width": 8,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 7,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "outv_valid_o",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "outv_warp_id_o",
+        "direction": "Out",
+        "width": 3,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 2,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "outv_wb_wxd_rd_o",
+        "direction": "Out",
+        "width": 128,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 127,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "outv_wvd_mask_o",
+        "direction": "Out",
+        "width": 4,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 3,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "outv_wvd_o",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "outx_ready_i",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "outx_reg_idwx_o",
+        "direction": "Out",
+        "width": 8,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 7,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "outx_valid_o",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "outx_warp_id_o",
+        "direction": "Out",
+        "width": 3,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 2,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "outx_wb_wxd_rd_o",
+        "direction": "Out",
+        "width": 32,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 31,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "outx_wxd_o",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "rst_n",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      }
+    ],
+    "parameters": {}
+  },
+  "model_contract_policy": "native-module-v1",
+  "reference_submission": "solution/reference",
+  "submission_top": "dvbench_top",
+  "uvm_test": "dvbench_test",
   "mutant_root": "mutants/{variant}",
   "mutants": [
     "m1",
@@ -46,174 +293,8 @@
     "m9",
     "m10"
   ],
-  "submission_top": "dvbench_top",
-  "uvm_test": "dvbench_test",
   "reference_top": "dvbench_top",
   "reference_test": "dvbench_test",
-  "model_contract_policy": "native-module-v1",
-  "model_interface": {
-    "ports": [
-      {
-        "name": "cacc2glb_done_intr_pd",
-        "direction": "In",
-        "width": 2,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 1,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "cdma_dat2glb_done_intr_pd",
-        "direction": "In",
-        "width": 2,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 1,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "cdma_wt2glb_done_intr_pd",
-        "direction": "In",
-        "width": 2,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 1,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "cdp2glb_done_intr_pd",
-        "direction": "In",
-        "width": 2,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 1,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "core_intr",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "csb2glb_req_pd",
-        "direction": "In",
-        "width": 63,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 62,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "csb2glb_req_prdy",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "csb2glb_req_pvld",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "direct_reset_",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "glb2csb_resp_pd",
-        "direction": "Out",
-        "width": 34,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 33,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "glb2csb_resp_valid",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "nvdla_core_clk",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "nvdla_core_rstn",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "nvdla_falcon_clk",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "nvdla_falcon_rstn",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "pdp2glb_done_intr_pd",
-        "direction": "In",
-        "width": 2,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 1,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "sdp2glb_done_intr_pd",
-        "direction": "In",
-        "width": 2,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 1,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "test_mode",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      }
-    ],
-    "parameters": {},
-    "parser": "manual native declaration audit; sorted for native-module-v1 preflight"
-  },
-  "coverage_scope": "dvbench_top.dut",
   "seeds": [
     1,
     7,
@@ -221,5 +302,16 @@
   ],
   "compile_timeout_seconds": 900,
   "simulation_timeout_seconds": 600,
-  "mutant_simulation_timeout_seconds": 1800
+  "mutant_simulation_timeout_seconds": 1800,
+  "rtl_compile_files": [
+    "full_adder.v",
+    "wallace_adder_18.v",
+    "booth.v",
+    "mult_32.v",
+    "array_multiplier.v",
+    "vmul.v",
+    "vmul_top.v",
+    "stream_fifo_pipe_true.v",
+    "fifo.v"
+  ]
 }

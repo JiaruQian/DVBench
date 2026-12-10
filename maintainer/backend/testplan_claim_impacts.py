@@ -1,4 +1,29 @@
+CLAIM_IMPACT_COMPONENTS = frozenset({"setup", "expected", "sampling", "checker"})
+
+
+def validate_claim_impact_policy(policy, issue_codes=None):
+    """Validate issue-to-component rules before requesting a semantic review.
+
+    Stimulus coverage is computed from checked criteria, never from claim caps.
+    A flat component list or obligation-keyed mapping has no issue semantics and
+    must be repaired in the rubric, not silently treated as an empty policy.
+    """
+    if not isinstance(policy, dict):
+        raise ValueError("claim_impact_components must be an object mapping issue codes to component arrays")
+    for issue, components in policy.items():
+        if not isinstance(issue, str) or not issue.strip():
+            raise ValueError("claim_impact_components requires nonempty issue-code keys")
+        if issue_codes is not None and issue not in issue_codes:
+            raise ValueError("claim_impact_components contains unknown issue code: " + issue)
+        if (not isinstance(components, list)
+                or any(not isinstance(component, str) or component not in CLAIM_IMPACT_COMPONENTS
+                       for component in components)
+                or len(set(components)) != len(components)):
+            raise ValueError("claim_impact_components[" + issue + "] must contain distinct setup/expected/sampling/checker components")
+
+
 def apply_claim_impacts(recall, claims, policy):
+    validate_claim_impact_policy(policy)
     obligations = {row["obligation_id"]: row for row in recall}
     for claim in claims:
         impacts = claim.get("impacts")

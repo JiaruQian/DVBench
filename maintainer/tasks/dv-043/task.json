@@ -1,15 +1,19 @@
 {
-  "task_id": "dv-043",
-  "replay_adapter_id": "dv-043-rvc-decoder",
-  "dut_top": "cv32e40p_compressed_decoder",
+  "task_id": "dv-074",
+  "replay_adapter_id": "dv-074-fpu-sqrt",
+  "dut_top": "fpu_sqrt",
   "rtl_root": "rtl",
   "rtl_files": [
-    "backfill/cv32e40p_pkg.sv",
-    "cv32e40p_compressed_decoder.sv"
+    "fpu_add_sub.v",
+    "fpu_add_sub_fast.v",
+    "fpu_add_sub_rounder.v",
+    "fpu_sqrt.v",
+    "sqrt_24.v"
   ],
   "rtl_compile_files": [
-    "backfill/cv32e40p_pkg.sv",
-    "cv32e40p_compressed_decoder.sv"
+    "fpu_add_sub.v",
+    "sqrt_24.v",
+    "fpu_sqrt.v"
   ],
   "mutant_root": "mutants/{variant}",
   "mutants": [
@@ -29,53 +33,117 @@
   "model_interface": {
     "ports": [
       {
-        "name": "illegal_instr_o",
+        "name": "clk",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "exp_half",
+        "direction": "In",
+        "width": 8,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 7,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "in_exp0",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "in_sig",
+        "direction": "In",
+        "width": 24,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 23,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "is_subnormal",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "reset",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "rounding_mode",
+        "direction": "In",
+        "width": 3,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 2,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "sqrt_done",
         "direction": "Out",
         "width": 1,
         "dimensions": []
       },
       {
-        "name": "instr_i",
-        "direction": "In",
-        "width": 32,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 31,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "instr_o",
+        "name": "sqrt_proNorm_exp",
         "direction": "Out",
-        "width": 32,
+        "width": 8,
         "dimensions": [
           {
             "kind": "packed",
-            "left": 31,
+            "left": 7,
             "right": 0
           }
         ]
       },
       {
-        "name": "is_compressed_o",
+        "name": "sqrt_proNorm_sig",
+        "direction": "Out",
+        "width": 27,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 26,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "start",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "uf",
         "direction": "Out",
         "width": 1,
         "dimensions": []
       }
     ],
-    "parameters": {
-      "FPU": "0",
-      "ZFINX": "0"
-    },
+    "parameters": {},
     "parser": "pyslang 11.0.0"
   },
   "model_contract_policy": "native-module-v1",
   "reference_submission": "solution/reference",
   "rtl_sources": [
-    "backfill/cv32e40p_pkg.sv",
-    "cv32e40p_compressed_decoder.sv"
+    "fpu_add_sub.v",
+    "sqrt_24.v",
+    "fpu_sqrt.v"
   ],
   "seeds": [
     1,

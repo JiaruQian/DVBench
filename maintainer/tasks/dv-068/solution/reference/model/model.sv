@@ -1,113 +1,137 @@
-`timescale 1ns/1ps
-module dvbench_model(
-  input logic [12:0] auto_in_a_bits_address,
-  input logic auto_in_a_bits_corrupt,
-  input logic [63:0] auto_in_a_bits_data,
-  input logic [7:0] auto_in_a_bits_mask,
-  input logic [2:0] auto_in_a_bits_opcode,
-  input logic [2:0] auto_in_a_bits_param,
-  input logic [2:0] auto_in_a_bits_size,
-  input logic [5:0] auto_in_a_bits_source,
-  output logic auto_in_a_ready,
-  input logic auto_in_a_valid,
-  output logic [63:0] auto_in_d_bits_data,
-  output logic [2:0] auto_in_d_bits_opcode,
-  output logic [2:0] auto_in_d_bits_size,
-  output logic [5:0] auto_in_d_bits_source,
-  input logic auto_in_d_ready,
-  output logic auto_in_d_valid,
-  output logic [12:0] auto_out_a_bits_address,
-  output logic auto_out_a_bits_corrupt,
-  output logic [63:0] auto_out_a_bits_data,
-  output logic [7:0] auto_out_a_bits_mask,
-  output logic [2:0] auto_out_a_bits_opcode,
-  output logic [2:0] auto_out_a_bits_param,
-  output logic [1:0] auto_out_a_bits_size,
-  output logic [9:0] auto_out_a_bits_source,
-  input logic auto_out_a_ready,
-  output logic auto_out_a_valid,
-  input logic [63:0] auto_out_d_bits_data,
-  input logic [2:0] auto_out_d_bits_opcode,
-  input logic [1:0] auto_out_d_bits_size,
-  input logic [9:0] auto_out_d_bits_source,
-  output logic auto_out_d_ready,
-  input logic auto_out_d_valid,
-  input logic clock,
-  input logic reset
+module dvbench_model #(
+    parameter APB_ADDR_WIDTH=12
+)(
+    input logic HCLK,HRESETn,
+    input logic [APB_ADDR_WIDTH-1:0] PADDR,
+    input logic [31:0] PWDATA,
+    input logic PWRITE,PSEL,PENABLE,
+    output logic [31:0] PRDATA,
+    output logic PREADY,PSLVERR,
+    input logic dft_cg_enable_i,ref_clk_i,event_lo_i,event_hi_i,
+    output logic [31:0] timer_val_lo_o,
+    output logic irq_lo_o,irq_hi_o,busy_o
 );
+    logic [31:0] configuration[0:1];
+    logic [31:0] comparison[0:1];
+    logic [31:0] elapsed[0:1];
+    logic [31:0] divider_count[0:1];
+    logic [1:0] reached,divider_reached,pause_after_match;
+    logic [3:0] reference_samples;
+    logic [31:0] updated_configuration[0:1];
+    logic [31:0] updated_comparison[0:1];
+    logic [1:0] clear_counter,clear_divider,write_counter,start_timer,reset_timer;
+    logic [1:0] counter_tick,divider_tick,clock_active;
+    logic [31:0] divider_limit[0:1];
+    logic access,write_access,legal_address,reference_rise,delayed_reference_rise;
+    logic [5:0] offset;
 
-  typedef struct packed {
-    logic [2:0] opcode,param,size;
-    logic [5:0] source;
-    logic [12:0] address;
-    logic [7:0] mask;
-    logic corrupt;
-  } request_header;
-  request_header held,active;
-  logic buffered,response_phase,request_phase;
-  logic [2:0] request_remaining,response_remaining,response_size;
-  logic [2:0] fragment,initial_remaining,first_response_size;
-  logic suppress_response,repeat_request,save_request,request_valid;
-  function automatic logic [2:0] reconstruct_size(input logic [2:0] number,input logic [1:0] size);
-    case(number)
-      0: reconstruct_size={1'b0,size};
-      1: case(size) 0:reconstruct_size=4;1:reconstruct_size=5;2:reconstruct_size=6;3:reconstruct_size=4;endcase
-      2: case(size) 0,1:reconstruct_size=5;2,3:reconstruct_size=7;endcase
-      3: case(size) 0,1,3:reconstruct_size=5;2:reconstruct_size=7;endcase
-      4,6: case(size) 0,2:reconstruct_size=6;1,3:reconstruct_size=7;endcase
-      5,7: case(size) 1:reconstruct_size=7;default:reconstruct_size=6;endcase
-      default: reconstruct_size=3'bx;
-    endcase
-  endfunction
-  always_comb begin
-    active=buffered ? held : {auto_in_a_bits_opcode,auto_in_a_bits_param,auto_in_a_bits_size,auto_in_a_bits_source,auto_in_a_bits_address,auto_in_a_bits_mask,auto_in_a_bits_corrupt};
-    case(active.size)
-      0,1,2,3:initial_remaining=0;
-      4:initial_remaining=1;
-      5:initial_remaining=3;
-      default:initial_remaining=7;
-    endcase
-    fragment=request_remaining==0 ? initial_remaining : request_remaining-1'b1;
-    request_valid=auto_in_a_valid|buffered;
-    repeat_request=active.opcode[2] && fragment!=0;
-    auto_in_a_ready=auto_out_a_ready && !buffered;
-    save_request=auto_in_a_ready && auto_in_a_valid && repeat_request;
-    auto_out_a_valid=request_valid;
-    auto_out_a_bits_opcode=active.opcode;
-    auto_out_a_bits_param=active.param;
-    auto_out_a_bits_size=active.size>=4 ? 3 : active.size[1:0];
-    auto_out_a_bits_source={active.source,~(request_remaining==0 ? response_phase : request_phase),fragment};
-    auto_out_a_bits_address=active.address | ((initial_remaining & ~fragment)<<3);
-    auto_out_a_bits_mask=buffered ? 8'hff : auto_in_a_bits_mask;
-    auto_out_a_bits_data=auto_in_a_bits_data;
-    auto_out_a_bits_corrupt=active.corrupt;
-    suppress_response=!auto_out_d_bits_opcode[0] && auto_out_d_bits_source[2:0]!=0;
-    auto_out_d_ready=auto_in_d_ready || suppress_response;
-    auto_in_d_valid=auto_out_d_valid && !suppress_response;
-    auto_in_d_bits_opcode=auto_out_d_bits_opcode;
-    first_response_size=reconstruct_size(auto_out_d_bits_source[2:0],auto_out_d_bits_size);
-    auto_in_d_bits_size=response_remaining==0 ? first_response_size : response_size;
-    auto_in_d_bits_source=auto_out_d_bits_source[9:4];
-    auto_in_d_bits_data=auto_out_d_bits_data;
-  end
-  always @(posedge clock) begin
-    if(save_request) held<={auto_in_a_bits_opcode,auto_in_a_bits_param,auto_in_a_bits_size,auto_in_a_bits_source,auto_in_a_bits_address,auto_in_a_bits_mask,auto_in_a_bits_corrupt};
-    if(request_remaining==0) request_phase<=response_phase;
-    if(auto_out_d_valid && auto_out_d_ready && response_remaining==0) response_size<=first_response_size;
-    if(reset) begin
-      buffered<=0; request_remaining<=0; response_remaining<=0; response_phase<=0;
-    end
-    else begin
-      if(auto_out_a_ready && request_valid && !repeat_request) buffered<=0;
-      else if(save_request) buffered<=1;
-      if(auto_out_a_ready && request_valid) request_remaining<=fragment;
-      if(auto_out_d_valid && auto_out_d_ready) begin
-        if(response_remaining==0) begin
-          response_remaining<=auto_out_d_bits_source[2:0];
-          response_phase<=auto_out_d_bits_source[3];
+    assign access=PSEL && PENABLE;
+    assign write_access=access && PWRITE;
+    assign offset=PADDR[5:0];
+    assign reference_rise=reference_samples[1] && !reference_samples[2];
+    assign delayed_reference_rise=reference_samples[2] && !reference_samples[3];
+    assign timer_val_lo_o=elapsed[0];
+    assign busy_o=configuration[0][0] || configuration[1][0];
+    assign PREADY=access;
+
+    always_comb begin
+        legal_address=PADDR[APB_ADDR_WIDTH-1:6]=='h10;
+        case(offset)
+            0,4,8,12,16,20,24,28,32,36:begin end
+            default:legal_address=0;
+        endcase
+        PRDATA=0;
+        PSLVERR=access && !legal_address;
+        if(access && !legal_address)PRDATA=32'hdeadbeef;
+        else if(access && !PWRITE)begin
+            case(offset)
+                0:PRDATA=configuration[0];
+                4:PRDATA=configuration[1];
+                8:PRDATA=elapsed[0];
+                12:PRDATA=elapsed[1];
+                16:PRDATA=comparison[0];
+                20:PRDATA=comparison[1];
+                default:PRDATA=0;
+            endcase
         end
-        else if(auto_out_d_bits_opcode[0] || auto_out_d_bits_size==3) response_remaining<=response_remaining-1'b1;
-      end
+        write_counter=0;start_timer=0;reset_timer=0;
+        for(integer channel=0;channel<2;channel=channel+1)begin
+            updated_configuration[channel]=configuration[channel];
+            updated_comparison[channel]=comparison[channel];
+        end
+        if(write_access && legal_address)begin
+            case(offset)
+                0:updated_configuration[0]=PWDATA;
+                4:updated_configuration[1]=PWDATA;
+                8:write_counter[0]=1;
+                12:write_counter[1]=1;
+                16:updated_comparison[0]=PWDATA;
+                20:updated_comparison[1]=PWDATA;
+                24:start_timer[0]=1;
+                28:start_timer[1]=1;
+                32:reset_timer[0]=1;
+                36:reset_timer[1]=1;
+                default:begin end
+            endcase
+        end
+        for(integer channel=0;channel<2;channel=channel+1)begin
+            clear_counter[channel]=configuration[channel][1] || reset_timer[channel];
+            clear_divider[channel]=clear_counter[channel];
+            if(!clear_counter[channel])begin
+                if(configuration[0][31])clear_counter[channel]=configuration[0][4] && (&reached);
+                else clear_counter[channel]=configuration[channel][4] && reached[channel];
+            end
+            if(configuration[channel][6] && divider_reached[channel])
+                clear_divider[channel]=!configuration[channel][7] || reference_rise;
+            divider_limit[channel]={24'b0,configuration[channel][15:8]}+(configuration[channel][7]?1:0);
+            divider_tick[channel]=configuration[channel][0] && configuration[channel][6] && (!configuration[channel][7] || reference_rise);
+            counter_tick[channel]=configuration[channel][0] && (configuration[channel][6]?divider_reached[channel]:(!configuration[channel][7] || reference_rise));
+        end
+        if(configuration[0][0] && configuration[0][31])begin
+            counter_tick[1]=(elapsed[0]==32'hffffffff) &&
+                (configuration[0][6]?divider_reached[0]:1'b1) &&
+                (!configuration[0][7] || delayed_reference_rise);
+        end
+        clock_active[0]=dft_cg_enable_i || clear_counter[0] || write_counter[0] || configuration[0][0];
+        clock_active[1]=dft_cg_enable_i || clear_counter[1] || write_counter[1] || configuration[1][0] || (configuration[0][0] && configuration[0][31]);
+        if((event_lo_i && updated_configuration[0][3]) || start_timer[0])updated_configuration[0][0]=1;
+        else if(updated_configuration[0][5] && reached[0] && (!configuration[0][31] || reached[1]))updated_configuration[0][0]=0;
+        if((event_hi_i && updated_configuration[1][3]) || start_timer[1])updated_configuration[1][0]=1;
+        else if((!configuration[1][31] && updated_configuration[1][5] && reached[1]) || (updated_configuration[0][5] && (&reached)))updated_configuration[1][0]=0;
+        for(integer channel=0;channel<2;channel=channel+1)
+            if(clear_counter[channel])updated_configuration[channel][1]=0;
+        irq_lo_o=reached[0] && configuration[0][2] && configuration[0][0] && (!configuration[0][31] || reached[1]);
+        irq_hi_o=!configuration[0][31] && reached[1] && configuration[1][2] && configuration[1][0];
     end
-  end
+
+    always @(posedge HCLK or negedge HRESETn)begin
+        if(!HRESETn)begin
+            reference_samples<=0;
+            reached<=0;divider_reached<=0;pause_after_match<=0;
+            for(integer channel=0;channel<2;channel=channel+1)begin
+                configuration[channel]<=0;comparison[channel]<=0;
+                elapsed[channel]<=0;divider_count[channel]<=0;
+            end
+        end else begin
+            reference_samples<={reference_samples[2:0],ref_clk_i};
+            for(integer channel=0;channel<2;channel=channel+1)begin
+                logic [31:0] proposed_value,proposed_divider;
+                configuration[channel]<=updated_configuration[channel];
+                comparison[channel]<=updated_comparison[channel];
+                if(clock_active[channel])begin
+                    if(clear_counter[channel])proposed_value=0;
+                    else if(write_counter[channel])proposed_value=PWDATA;
+                    else proposed_value=elapsed[channel]+(counter_tick[channel]?1:0);
+                    reached[channel]<=counter_tick[channel] && !pause_after_match[channel] && proposed_value==comparison[channel];
+                    if(!pause_after_match[channel] || clear_counter[channel] || write_counter[channel])elapsed[channel]<=proposed_value;
+                    if(clear_counter[channel] || write_counter[channel] || (pause_after_match[channel] && counter_tick[channel]))pause_after_match[channel]<=0;
+                    else if(counter_tick[channel] && proposed_value==comparison[channel])pause_after_match[channel]<=1;
+                    if(clear_divider[channel] || divider_reached[channel])proposed_divider=0;
+                    else proposed_divider=divider_count[channel]+(divider_tick[channel]?1:0);
+                    divider_count[channel]<=proposed_divider;
+                    divider_reached[channel]<=divider_tick[channel] && proposed_divider>=divider_limit[channel];
+                end
+            end
+        end
+    end
 endmodule

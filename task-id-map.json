@@ -1,0 +1,861 @@
+{
+  "catalog_version": "v1.0",
+  "previous_catalog": "pre-v1.0",
+  "rows": [
+    {
+      "legacy_task_id": "dv-001",
+      "task_id": "dv-001",
+      "runtime_id": "dv-001",
+      "old_level": "L1",
+      "level": "L1",
+      "old_directory": "questions/L1/dv-001-four-bit-alu-display",
+      "directory": "questions/L1/dv-001-four-bit-alu-display"
+    },
+    {
+      "legacy_task_id": "dv-002",
+      "task_id": "dv-002",
+      "runtime_id": "dv-002",
+      "old_level": "L1",
+      "level": "L1",
+      "old_directory": "questions/L1/dv-002-openmsp430-alu",
+      "directory": "questions/L1/dv-002-openmsp430-alu"
+    },
+    {
+      "legacy_task_id": "dv-003",
+      "task_id": "dv-003",
+      "runtime_id": "dv-003",
+      "old_level": "L1",
+      "level": "L1",
+      "old_directory": "questions/L1/dv-003-aluexeunit",
+      "directory": "questions/L1/dv-003-aluexeunit"
+    },
+    {
+      "legacy_task_id": "dv-004",
+      "task_id": "dv-004",
+      "runtime_id": "dv-004",
+      "old_level": "L1",
+      "level": "L1",
+      "old_directory": "questions/L1/dv-004-tlfifofixer",
+      "directory": "questions/L1/dv-004-tlfifofixer"
+    },
+    {
+      "legacy_task_id": "dv-005",
+      "task_id": "dv-005",
+      "runtime_id": "dv-005",
+      "old_level": "L1",
+      "level": "L1",
+      "old_directory": "questions/L1/dv-005-calculator",
+      "directory": "questions/L1/dv-005-calculator"
+    },
+    {
+      "legacy_task_id": "dv-006",
+      "task_id": "dv-006",
+      "runtime_id": "dv-006",
+      "old_level": "L1",
+      "level": "L1",
+      "old_directory": "questions/L1/dv-006-ibex-alu",
+      "directory": "questions/L1/dv-006-ibex-alu"
+    },
+    {
+      "legacy_task_id": "dv-007",
+      "task_id": "dv-007",
+      "runtime_id": "dv-007",
+      "old_level": "L2",
+      "level": "L2",
+      "old_directory": "questions/L2/dv-007-ram-2x336",
+      "directory": "questions/L2/dv-007-ram-2x336"
+    },
+    {
+      "legacy_task_id": "dv-008",
+      "task_id": "dv-008",
+      "runtime_id": "dv-008",
+      "old_level": "L2",
+      "level": "L2",
+      "old_directory": "questions/L2/dv-008-gray-cdc-and-buffers",
+      "directory": "questions/L2/dv-008-gray-cdc-and-buffers"
+    },
+    {
+      "legacy_task_id": "dv-009",
+      "task_id": "dv-009",
+      "runtime_id": "dv-009",
+      "old_level": "L2",
+      "level": "L2",
+      "old_directory": "questions/L2/dv-009-cva6-fifo",
+      "directory": "questions/L2/dv-009-cva6-fifo"
+    },
+    {
+      "legacy_task_id": "dv-010",
+      "task_id": "dv-010",
+      "runtime_id": "dv-010",
+      "old_level": "L2",
+      "level": "L2",
+      "old_directory": "questions/L2/dv-010-hellapeekingarbiter",
+      "directory": "questions/L2/dv-010-hellapeekingarbiter"
+    },
+    {
+      "legacy_task_id": "dv-011",
+      "task_id": "dv-011",
+      "runtime_id": "dv-011",
+      "old_level": "L2",
+      "level": "L2",
+      "old_directory": "questions/L2/dv-011-vga",
+      "directory": "questions/L2/dv-011-vga"
+    },
+    {
+      "legacy_task_id": "dv-012",
+      "task_id": "dv-012",
+      "runtime_id": "dv-012",
+      "old_level": "L2",
+      "level": "L2",
+      "old_directory": "questions/L2/dv-012-s1196",
+      "directory": "questions/L2/dv-012-s1196"
+    },
+    {
+      "legacy_task_id": "dv-013",
+      "task_id": "dv-013",
+      "runtime_id": "dv-013",
+      "old_level": "L2",
+      "level": "L2",
+      "old_directory": "questions/L2/dv-013-timer",
+      "directory": "questions/L2/dv-013-timer"
+    },
+    {
+      "legacy_task_id": "dv-015",
+      "task_id": "dv-014",
+      "runtime_id": "dv-015",
+      "old_level": "L3",
+      "level": "L3",
+      "old_directory": "questions/L3/dv-015-i2c-controller",
+      "directory": "questions/L3/dv-014-i2c-controller"
+    },
+    {
+      "legacy_task_id": "dv-017",
+      "task_id": "dv-015",
+      "runtime_id": "dv-017",
+      "old_level": "L3",
+      "level": "L3",
+      "old_directory": "questions/L3/dv-017-sram-arbiter",
+      "directory": "questions/L3/dv-015-sram-arbiter"
+    },
+    {
+      "legacy_task_id": "dv-018",
+      "task_id": "dv-016",
+      "runtime_id": "dv-018",
+      "old_level": "L3",
+      "level": "L3",
+      "old_directory": "questions/L3/dv-018-fifo-width-convert",
+      "directory": "questions/L3/dv-016-fifo-width-convert"
+    },
+    {
+      "legacy_task_id": "dv-019",
+      "task_id": "dv-017",
+      "runtime_id": "dv-019",
+      "old_level": "L3",
+      "level": "L3",
+      "old_directory": "questions/L3/dv-019-ps2-keyboard-uart",
+      "directory": "questions/L3/dv-017-ps2-keyboard-uart"
+    },
+    {
+      "legacy_task_id": "dv-021",
+      "task_id": "dv-018",
+      "runtime_id": "dv-021",
+      "old_level": "L3",
+      "level": "L3",
+      "old_directory": "questions/L3/dv-021-stopwatch-watch",
+      "directory": "questions/L3/dv-018-stopwatch-watch"
+    },
+    {
+      "legacy_task_id": "dv-023",
+      "task_id": "dv-019",
+      "runtime_id": "dv-023",
+      "old_level": "L3",
+      "level": "L3",
+      "old_directory": "questions/L3/dv-023-fifo",
+      "directory": "questions/L3/dv-019-fifo"
+    },
+    {
+      "legacy_task_id": "dv-024",
+      "task_id": "dv-020",
+      "runtime_id": "dv-024",
+      "old_level": "L3",
+      "level": "L3",
+      "old_directory": "questions/L3/dv-024-tlbuffer",
+      "directory": "questions/L3/dv-020-tlbuffer"
+    },
+    {
+      "legacy_task_id": "dv-025",
+      "task_id": "dv-021",
+      "runtime_id": "dv-025",
+      "old_level": "L3",
+      "level": "L3",
+      "old_directory": "questions/L3/dv-025-tlplic",
+      "directory": "questions/L3/dv-021-tlplic"
+    },
+    {
+      "legacy_task_id": "dv-026",
+      "task_id": "dv-022",
+      "runtime_id": "dv-026",
+      "old_level": "L3",
+      "level": "L3",
+      "old_directory": "questions/L3/dv-026-clint",
+      "directory": "questions/L3/dv-022-clint"
+    },
+    {
+      "legacy_task_id": "dv-028",
+      "task_id": "dv-023",
+      "runtime_id": "dv-028",
+      "old_level": "L3",
+      "level": "L3",
+      "old_directory": "questions/L3/dv-028-registerread",
+      "directory": "questions/L3/dv-023-registerread"
+    },
+    {
+      "legacy_task_id": "dv-030",
+      "task_id": "dv-024",
+      "runtime_id": "dv-030",
+      "old_level": "L3",
+      "level": "L3",
+      "old_directory": "questions/L3/dv-030-digital-password-lock",
+      "directory": "questions/L3/dv-024-digital-password-lock"
+    },
+    {
+      "legacy_task_id": "dv-031",
+      "task_id": "dv-025",
+      "runtime_id": "dv-031",
+      "old_level": "L3",
+      "level": "L3",
+      "old_directory": "questions/L3/dv-031-bram-24x256",
+      "directory": "questions/L3/dv-025-bram-24x256"
+    },
+    {
+      "legacy_task_id": "dv-034",
+      "task_id": "dv-026",
+      "runtime_id": "dv-034",
+      "old_level": "L3",
+      "level": "L3",
+      "old_directory": "questions/L3/dv-034-alarm-clock",
+      "directory": "questions/L3/dv-026-alarm-clock"
+    },
+    {
+      "legacy_task_id": "dv-035",
+      "task_id": "dv-027",
+      "runtime_id": "dv-035",
+      "old_level": "L3",
+      "level": "L3",
+      "old_directory": "questions/L3/dv-035-rocev2-ip-fifo",
+      "directory": "questions/L3/dv-027-rocev2-ip-fifo"
+    },
+    {
+      "legacy_task_id": "dv-037",
+      "task_id": "dv-028",
+      "runtime_id": "dv-037",
+      "old_level": "L3",
+      "level": "L3",
+      "old_directory": "questions/L3/dv-037-watchdog-timer",
+      "directory": "questions/L3/dv-028-watchdog-timer"
+    },
+    {
+      "legacy_task_id": "dv-038",
+      "task_id": "dv-029",
+      "runtime_id": "dv-038",
+      "old_level": "L3",
+      "level": "L3",
+      "old_directory": "questions/L3/dv-038-ibuffer",
+      "directory": "questions/L3/dv-029-ibuffer"
+    },
+    {
+      "legacy_task_id": "dv-039",
+      "task_id": "dv-030",
+      "runtime_id": "dv-039",
+      "old_level": "L3",
+      "level": "L3",
+      "old_directory": "questions/L3/dv-039-nv-nvdla-cdp-rdma-cq",
+      "directory": "questions/L3/dv-030-nv-nvdla-cdp-rdma-cq"
+    },
+    {
+      "legacy_task_id": "dv-040",
+      "task_id": "dv-031",
+      "runtime_id": "dv-040",
+      "old_level": "L3",
+      "level": "L3",
+      "old_directory": "questions/L3/dv-040-nv-nvdla-glb",
+      "directory": "questions/L3/dv-031-nv-nvdla-glb"
+    },
+    {
+      "legacy_task_id": "dv-041",
+      "task_id": "dv-032",
+      "runtime_id": "dv-041",
+      "old_level": "L3",
+      "level": "L3",
+      "old_directory": "questions/L3/dv-041-boomiomshr",
+      "directory": "questions/L3/dv-032-boomiomshr"
+    },
+    {
+      "legacy_task_id": "dv-042",
+      "task_id": "dv-033",
+      "runtime_id": "dv-042",
+      "old_level": "L3",
+      "level": "L3",
+      "old_directory": "questions/L3/dv-042-csrexe",
+      "directory": "questions/L3/dv-033-csrexe"
+    },
+    {
+      "legacy_task_id": "dv-043",
+      "task_id": "dv-034",
+      "runtime_id": "dv-043",
+      "old_level": "L3",
+      "level": "L3",
+      "old_directory": "questions/L3/dv-043-rvc-decoder",
+      "directory": "questions/L3/dv-034-rvc-decoder"
+    },
+    {
+      "legacy_task_id": "dv-044",
+      "task_id": "dv-035",
+      "runtime_id": "dv-044",
+      "old_level": "L3",
+      "level": "L3",
+      "old_directory": "questions/L3/dv-044-multiply",
+      "directory": "questions/L3/dv-035-multiply"
+    },
+    {
+      "legacy_task_id": "dv-047",
+      "task_id": "dv-036",
+      "runtime_id": "dv-047",
+      "old_level": "L4",
+      "level": "L3",
+      "old_directory": "questions/L4/dv-047-decryption",
+      "directory": "questions/L3/dv-036-decryption"
+    },
+    {
+      "legacy_task_id": "dv-048",
+      "task_id": "dv-037",
+      "runtime_id": "dv-048",
+      "old_level": "L4",
+      "level": "L3",
+      "old_directory": "questions/L4/dv-048-dpc-5x5",
+      "directory": "questions/L3/dv-037-dpc-5x5"
+    },
+    {
+      "legacy_task_id": "dv-051",
+      "task_id": "dv-038",
+      "runtime_id": "dv-051",
+      "old_level": "L4",
+      "level": "L3",
+      "old_directory": "questions/L4/dv-051-bimbranchpredictorbank",
+      "directory": "questions/L3/dv-038-bimbranchpredictorbank"
+    },
+    {
+      "legacy_task_id": "dv-060",
+      "task_id": "dv-039",
+      "runtime_id": "dv-060",
+      "old_level": "L4",
+      "level": "L3",
+      "old_directory": "questions/L4/dv-060-directory-controller-stage3",
+      "directory": "questions/L3/dv-039-directory-controller-stage3"
+    },
+    {
+      "legacy_task_id": "dv-069",
+      "task_id": "dv-040",
+      "runtime_id": "dv-069",
+      "old_level": "L4",
+      "level": "L3",
+      "old_directory": "questions/L4/dv-069-vmul-top",
+      "directory": "questions/L3/dv-040-vmul-top"
+    },
+    {
+      "legacy_task_id": "dv-070",
+      "task_id": "dv-041",
+      "runtime_id": "dv-070",
+      "old_level": "L4",
+      "level": "L3",
+      "old_directory": "questions/L4/dv-070-elevator",
+      "directory": "questions/L3/dv-041-elevator"
+    },
+    {
+      "legacy_task_id": "dv-071",
+      "task_id": "dv-042",
+      "runtime_id": "dv-071",
+      "old_level": "L4",
+      "level": "L3",
+      "old_directory": "questions/L4/dv-071-ethernet-tx",
+      "directory": "questions/L3/dv-042-ethernet-tx"
+    },
+    {
+      "legacy_task_id": "dv-074",
+      "task_id": "dv-043",
+      "runtime_id": "dv-074",
+      "old_level": "L4",
+      "level": "L3",
+      "old_directory": "questions/L4/dv-074-fpu-sqrt",
+      "directory": "questions/L3/dv-043-fpu-sqrt"
+    },
+    {
+      "legacy_task_id": "dv-014",
+      "task_id": "dv-044",
+      "runtime_id": "dv-014",
+      "old_level": "L3",
+      "level": "L4",
+      "old_directory": "questions/L3/dv-014-ap3216c-sensor",
+      "directory": "questions/L4/dv-044-ap3216c-sensor"
+    },
+    {
+      "legacy_task_id": "dv-016",
+      "task_id": "dv-045",
+      "runtime_id": "dv-016",
+      "old_level": "L3",
+      "level": "L4",
+      "old_directory": "questions/L3/dv-016-gbe-rx-filter",
+      "directory": "questions/L4/dv-045-gbe-rx-filter"
+    },
+    {
+      "legacy_task_id": "dv-020",
+      "task_id": "dv-046",
+      "runtime_id": "dv-020",
+      "old_level": "L3",
+      "level": "L4",
+      "old_directory": "questions/L3/dv-020-watch-sdram-controller",
+      "directory": "questions/L4/dv-046-watch-sdram-controller"
+    },
+    {
+      "legacy_task_id": "dv-022",
+      "task_id": "dv-047",
+      "runtime_id": "dv-022",
+      "old_level": "L3",
+      "level": "L4",
+      "old_directory": "questions/L3/dv-022-softmc-reorder-queue",
+      "directory": "questions/L4/dv-047-softmc-reorder-queue"
+    },
+    {
+      "legacy_task_id": "dv-027",
+      "task_id": "dv-048",
+      "runtime_id": "dv-027",
+      "old_level": "L3",
+      "level": "L4",
+      "old_directory": "questions/L3/dv-027-camera-reader",
+      "directory": "questions/L4/dv-048-camera-reader"
+    },
+    {
+      "legacy_task_id": "dv-029",
+      "task_id": "dv-049",
+      "runtime_id": "dv-029",
+      "old_level": "L3",
+      "level": "L4",
+      "old_directory": "questions/L3/dv-029-psx-memory-arbitrator",
+      "directory": "questions/L4/dv-049-psx-memory-arbitrator"
+    },
+    {
+      "legacy_task_id": "dv-032",
+      "task_id": "dv-050",
+      "runtime_id": "dv-032",
+      "old_level": "L3",
+      "level": "L4",
+      "old_directory": "questions/L3/dv-032-jtag-apb-debug",
+      "directory": "questions/L4/dv-050-jtag-apb-debug"
+    },
+    {
+      "legacy_task_id": "dv-033",
+      "task_id": "dv-051",
+      "runtime_id": "dv-033",
+      "old_level": "L3",
+      "level": "L4",
+      "old_directory": "questions/L3/dv-033-zx48-user-io",
+      "directory": "questions/L4/dv-051-zx48-user-io"
+    },
+    {
+      "legacy_task_id": "dv-036",
+      "task_id": "dv-052",
+      "runtime_id": "dv-036",
+      "old_level": "L3",
+      "level": "L4",
+      "old_directory": "questions/L3/dv-036-mdio-controller",
+      "directory": "questions/L4/dv-052-mdio-controller"
+    },
+    {
+      "legacy_task_id": "dv-045",
+      "task_id": "dv-053",
+      "runtime_id": "dv-045",
+      "old_level": "L3",
+      "level": "L4",
+      "old_directory": "questions/L3/dv-045-s38584",
+      "directory": "questions/L4/dv-053-s38584"
+    },
+    {
+      "legacy_task_id": "dv-046",
+      "task_id": "dv-054",
+      "runtime_id": "dv-046",
+      "old_level": "L4",
+      "level": "L4",
+      "old_directory": "questions/L4/dv-046-fpnew-fma",
+      "directory": "questions/L4/dv-054-fpnew-fma"
+    },
+    {
+      "legacy_task_id": "dv-049",
+      "task_id": "dv-055",
+      "runtime_id": "dv-049",
+      "old_level": "L4",
+      "level": "L4",
+      "old_directory": "questions/L4/dv-049-xgmii-pcs-10g-tx",
+      "directory": "questions/L4/dv-055-xgmii-pcs-10g-tx"
+    },
+    {
+      "legacy_task_id": "dv-050",
+      "task_id": "dv-056",
+      "runtime_id": "dv-050",
+      "old_level": "L4",
+      "level": "L4",
+      "old_directory": "questions/L4/dv-050-sha256-core",
+      "directory": "questions/L4/dv-056-sha256-core"
+    },
+    {
+      "legacy_task_id": "dv-052",
+      "task_id": "dv-057",
+      "runtime_id": "dv-052",
+      "old_level": "L4",
+      "level": "L4",
+      "old_directory": "questions/L4/dv-052-aes128-decrypt-pipeline",
+      "directory": "questions/L4/dv-057-aes128-decrypt-pipeline"
+    },
+    {
+      "legacy_task_id": "dv-053",
+      "task_id": "dv-058",
+      "runtime_id": "dv-053",
+      "old_level": "L4",
+      "level": "L4",
+      "old_directory": "questions/L4/dv-053-btbbranchpredictorbank",
+      "directory": "questions/L4/dv-058-btbbranchpredictorbank"
+    },
+    {
+      "legacy_task_id": "dv-054",
+      "task_id": "dv-059",
+      "runtime_id": "dv-054",
+      "old_level": "L4",
+      "level": "L4",
+      "old_directory": "questions/L4/dv-054-eth-rxethmac",
+      "directory": "questions/L4/dv-059-eth-rxethmac"
+    },
+    {
+      "legacy_task_id": "dv-055",
+      "task_id": "dv-060",
+      "runtime_id": "dv-055",
+      "old_level": "L4",
+      "level": "L4",
+      "old_directory": "questions/L4/dv-055-fft-wrapper",
+      "directory": "questions/L4/dv-060-fft-wrapper"
+    },
+    {
+      "legacy_task_id": "dv-056",
+      "task_id": "dv-061",
+      "runtime_id": "dv-056",
+      "old_level": "L4",
+      "level": "L4",
+      "old_directory": "questions/L4/dv-056-decoder",
+      "directory": "questions/L4/dv-061-decoder"
+    },
+    {
+      "legacy_task_id": "dv-057",
+      "task_id": "dv-062",
+      "runtime_id": "dv-057",
+      "old_level": "L4",
+      "level": "L4",
+      "old_directory": "questions/L4/dv-057-minicnn",
+      "directory": "questions/L4/dv-062-minicnn"
+    },
+    {
+      "legacy_task_id": "dv-058",
+      "task_id": "dv-063",
+      "runtime_id": "dv-058",
+      "old_level": "L4",
+      "level": "L4",
+      "old_directory": "questions/L4/dv-058-video-filter-top",
+      "directory": "questions/L4/dv-063-video-filter-top"
+    },
+    {
+      "legacy_task_id": "dv-059",
+      "task_id": "dv-064",
+      "runtime_id": "dv-059",
+      "old_level": "L4",
+      "level": "L4",
+      "old_directory": "questions/L4/dv-059-ascon-top",
+      "directory": "questions/L4/dv-064-ascon-top"
+    },
+    {
+      "legacy_task_id": "dv-061",
+      "task_id": "dv-065",
+      "runtime_id": "dv-061",
+      "old_level": "L4",
+      "level": "L4",
+      "old_directory": "questions/L4/dv-061-fetchtargetqueue",
+      "directory": "questions/L4/dv-065-fetchtargetqueue"
+    },
+    {
+      "legacy_task_id": "dv-062",
+      "task_id": "dv-066",
+      "runtime_id": "dv-062",
+      "old_level": "L4",
+      "level": "L4",
+      "old_directory": "questions/L4/dv-062-fp32-sigmoid-pipeline",
+      "directory": "questions/L4/dv-066-fp32-sigmoid-pipeline"
+    },
+    {
+      "legacy_task_id": "dv-063",
+      "task_id": "dv-067",
+      "runtime_id": "dv-063",
+      "old_level": "L4",
+      "level": "L4",
+      "old_directory": "questions/L4/dv-063-aesctr",
+      "directory": "questions/L4/dv-067-aesctr"
+    },
+    {
+      "legacy_task_id": "dv-064",
+      "task_id": "dv-068",
+      "runtime_id": "dv-064",
+      "old_level": "L4",
+      "level": "L4",
+      "old_directory": "questions/L4/dv-064-apb-timer-unit",
+      "directory": "questions/L4/dv-068-apb-timer-unit"
+    },
+    {
+      "legacy_task_id": "dv-065",
+      "task_id": "dv-069",
+      "runtime_id": "dv-065",
+      "old_level": "L4",
+      "level": "L4",
+      "old_directory": "questions/L4/dv-065-nv-nvdla-cdma-cvt",
+      "directory": "questions/L4/dv-069-nv-nvdla-cdma-cvt"
+    },
+    {
+      "legacy_task_id": "dv-066",
+      "task_id": "dv-070",
+      "runtime_id": "dv-066",
+      "old_level": "L4",
+      "level": "L4",
+      "old_directory": "questions/L4/dv-066-simt-stack",
+      "directory": "questions/L4/dv-070-simt-stack"
+    },
+    {
+      "legacy_task_id": "dv-067",
+      "task_id": "dv-071",
+      "runtime_id": "dv-067",
+      "old_level": "L4",
+      "level": "L4",
+      "old_directory": "questions/L4/dv-067-tagetable",
+      "directory": "questions/L4/dv-071-tagetable"
+    },
+    {
+      "legacy_task_id": "dv-068",
+      "task_id": "dv-072",
+      "runtime_id": "dv-068",
+      "old_level": "L4",
+      "level": "L4",
+      "old_directory": "questions/L4/dv-068-tlfragmenter",
+      "directory": "questions/L4/dv-072-tlfragmenter"
+    },
+    {
+      "legacy_task_id": "dv-072",
+      "task_id": "dv-073",
+      "runtime_id": "dv-072",
+      "old_level": "L4",
+      "level": "L4",
+      "old_directory": "questions/L4/dv-072-des",
+      "directory": "questions/L4/dv-073-des"
+    },
+    {
+      "legacy_task_id": "dv-073",
+      "task_id": "dv-074",
+      "runtime_id": "dv-073",
+      "old_level": "L4",
+      "level": "L4",
+      "old_directory": "questions/L4/dv-073-sha3-mmio",
+      "directory": "questions/L4/dv-074-sha3-mmio"
+    },
+    {
+      "legacy_task_id": "dv-075",
+      "task_id": "dv-075",
+      "runtime_id": "dv-075",
+      "old_level": "L5",
+      "level": "L5",
+      "old_directory": "questions/L5/dv-075-axi-rdma",
+      "directory": "questions/L5/dv-075-axi-rdma"
+    },
+    {
+      "legacy_task_id": "dv-076",
+      "task_id": "dv-076",
+      "runtime_id": "dv-076",
+      "old_level": "L5",
+      "level": "L5",
+      "old_directory": "questions/L5/dv-076-abd-riscv-soc",
+      "directory": "questions/L5/dv-076-abd-riscv-soc"
+    },
+    {
+      "legacy_task_id": "dv-077",
+      "task_id": "dv-077",
+      "runtime_id": "dv-077",
+      "old_level": "L5",
+      "level": "L5",
+      "old_directory": "questions/L5/dv-077-logic-hash",
+      "directory": "questions/L5/dv-077-logic-hash"
+    },
+    {
+      "legacy_task_id": "dv-078",
+      "task_id": "dv-078",
+      "runtime_id": "dv-078",
+      "old_level": "L5",
+      "level": "L5",
+      "old_directory": "questions/L5/dv-078-fpga-cpu",
+      "directory": "questions/L5/dv-078-fpga-cpu"
+    },
+    {
+      "legacy_task_id": "dv-079",
+      "task_id": "dv-079",
+      "runtime_id": "dv-079",
+      "old_level": "L5",
+      "level": "L5",
+      "old_directory": "questions/L5/dv-079-pong",
+      "directory": "questions/L5/dv-079-pong"
+    },
+    {
+      "legacy_task_id": "dv-080",
+      "task_id": "dv-080",
+      "runtime_id": "dv-080",
+      "old_level": "L5",
+      "level": "L5",
+      "old_directory": "questions/L5/dv-080-axi-4x4-interconnect",
+      "directory": "questions/L5/dv-080-axi-4x4-interconnect"
+    },
+    {
+      "legacy_task_id": "dv-081",
+      "task_id": "dv-081",
+      "runtime_id": "dv-081",
+      "old_level": "L5",
+      "level": "L5",
+      "old_directory": "questions/L5/dv-081-16bit-cpu",
+      "directory": "questions/L5/dv-081-16bit-cpu"
+    },
+    {
+      "legacy_task_id": "dv-082",
+      "task_id": "dv-082",
+      "runtime_id": "dv-082",
+      "old_level": "L5",
+      "level": "L5",
+      "old_directory": "questions/L5/dv-082-rv32i-single-cycle-core",
+      "directory": "questions/L5/dv-082-rv32i-single-cycle-core"
+    },
+    {
+      "legacy_task_id": "dv-083",
+      "task_id": "dv-083",
+      "runtime_id": "dv-083",
+      "old_level": "L5",
+      "level": "L5",
+      "old_directory": "questions/L5/dv-083-lm32-dcache",
+      "directory": "questions/L5/dv-083-lm32-dcache"
+    },
+    {
+      "legacy_task_id": "dv-084",
+      "task_id": "dv-084",
+      "runtime_id": "dv-084",
+      "old_level": "L5",
+      "level": "L5",
+      "old_directory": "questions/L5/dv-084-yapp-router",
+      "directory": "questions/L5/dv-084-yapp-router"
+    },
+    {
+      "legacy_task_id": "dv-085",
+      "task_id": "dv-085",
+      "runtime_id": "dv-085",
+      "old_level": "L5",
+      "level": "L5",
+      "old_directory": "questions/L5/dv-085-cv32e40p-icache",
+      "directory": "questions/L5/dv-085-cv32e40p-icache"
+    },
+    {
+      "legacy_task_id": "dv-086",
+      "task_id": "dv-086",
+      "runtime_id": "dv-086",
+      "old_level": "L5",
+      "level": "L5",
+      "old_directory": "questions/L5/dv-086-instruction-cache",
+      "directory": "questions/L5/dv-086-instruction-cache"
+    },
+    {
+      "legacy_task_id": "dv-087",
+      "task_id": "dv-087",
+      "runtime_id": "dv-087",
+      "old_level": "L5",
+      "level": "L5",
+      "old_directory": "questions/L5/dv-087-vga",
+      "directory": "questions/L5/dv-087-vga"
+    },
+    {
+      "legacy_task_id": "dv-088",
+      "task_id": "dv-088",
+      "runtime_id": "dv-088",
+      "old_level": "L5",
+      "level": "L5",
+      "old_directory": "questions/L5/dv-088-nv-nvdla-bdma",
+      "directory": "questions/L5/dv-088-nv-nvdla-bdma"
+    },
+    {
+      "legacy_task_id": "dv-089",
+      "task_id": "dv-089",
+      "runtime_id": "dv-089",
+      "old_level": "L5",
+      "level": "L5",
+      "old_directory": "questions/L5/dv-089-will-cpu",
+      "directory": "questions/L5/dv-089-will-cpu"
+    },
+    {
+      "legacy_task_id": "dv-090",
+      "task_id": "dv-090",
+      "runtime_id": "dv-090",
+      "old_level": "L5",
+      "level": "L5",
+      "old_directory": "questions/L5/dv-090-mips",
+      "directory": "questions/L5/dv-090-mips"
+    },
+    {
+      "legacy_task_id": "dv-091",
+      "task_id": "dv-091",
+      "runtime_id": "dv-091",
+      "old_level": "L5",
+      "level": "L5",
+      "old_directory": "questions/L5/dv-091-shared-mem",
+      "directory": "questions/L5/dv-091-shared-mem"
+    },
+    {
+      "legacy_task_id": "dv-092",
+      "task_id": "dv-092",
+      "runtime_id": "dv-092",
+      "old_level": "L5",
+      "level": "L5",
+      "old_directory": "questions/L5/dv-092-warp-scheduler",
+      "directory": "questions/L5/dv-092-warp-scheduler"
+    },
+    {
+      "legacy_task_id": "dv-093",
+      "task_id": "dv-093",
+      "runtime_id": "dv-093",
+      "old_level": "L5",
+      "level": "L5",
+      "old_directory": "questions/L5/dv-093-nv-nvdla-csb-master",
+      "directory": "questions/L5/dv-093-nv-nvdla-csb-master"
+    },
+    {
+      "legacy_task_id": "dv-094",
+      "task_id": "dv-094",
+      "runtime_id": "dv-094",
+      "old_level": "L5",
+      "level": "L5",
+      "old_directory": "questions/L5/dv-094-apb-ntt",
+      "directory": "questions/L5/dv-094-apb-ntt"
+    },
+    {
+      "legacy_task_id": "dv-095",
+      "task_id": "dv-095",
+      "runtime_id": "dv-095",
+      "old_level": "L5",
+      "level": "L5",
+      "old_directory": "questions/L5/dv-095-systolic",
+      "directory": "questions/L5/dv-095-systolic"
+    }
+  ]
+}

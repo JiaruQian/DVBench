@@ -1,32 +1,26 @@
 {
   "ports": [
     {
-      "name": "ap_scl",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "ap_sda",
-      "direction": "InOut",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "led",
-      "direction": "Out",
-      "width": 4,
+      "name": "addr",
+      "direction": "In",
+      "width": 7,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 3,
+          "left": 6,
           "right": 0
         }
       ]
     },
     {
-      "name": "seg_led",
-      "direction": "Out",
+      "name": "clk",
+      "direction": "In",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "cmd",
+      "direction": "In",
       "width": 8,
       "dimensions": [
         {
@@ -37,35 +31,84 @@
       ]
     },
     {
-      "name": "sel",
-      "direction": "Out",
-      "width": 6,
+      "name": "data",
+      "direction": "In",
+      "width": 8,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 5,
+          "left": 7,
           "right": 0
         }
       ]
     },
     {
-      "name": "sys_clk",
+      "name": "init",
       "direction": "In",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "sys_rst_n",
+      "name": "o_data",
+      "direction": "Out",
+      "width": 16,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 15,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "name": "rd_wr",
+      "direction": "In",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "rst_n",
+      "direction": "In",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "s_busy",
+      "direction": "Out",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "s_done",
+      "direction": "Out",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "scl",
+      "direction": "Out",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "sda",
+      "direction": "InOut",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "sda_en",
+      "direction": "Out",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "wr",
       "direction": "In",
       "width": 1,
       "dimensions": []
     }
   ],
-  "parameters": {
-    "SLAVE_ADDR": "7'b11110",
-    "BIT_CTRL": "1'b0",
-    "CLK_FREQ": "26'd50000000",
-    "I2C_FREQ": "18'd250000"
-  },
+  "parameters": {},
   "parser": "pyslang 12.1.0"
 }

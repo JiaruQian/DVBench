@@ -1,87 +1,275 @@
 {
-  "top": "dvbench_model",
-  "dut_top": "eth_rxethmac",
+  "module": "dvbench_model",
+  "native_top": "fpnew_fma",
+  "parameters": {},
+  "interface": {
+    "ports": [
+      {
+        "name": "aux_i",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "aux_o",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "busy_o",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "clk_i",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "extension_bit_o",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "flush_i",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "in_ready_o",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "in_valid_i",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "is_boxed_i",
+        "direction": "In",
+        "width": 3,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 2,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "mask_i",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "mask_o",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "op_i",
+        "direction": "In",
+        "width": 4,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 3,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "op_mod_i",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "operands_i",
+        "direction": "In",
+        "width": 96,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 2,
+            "right": 0
+          },
+          {
+            "kind": "packed",
+            "left": 31,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "out_ready_i",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "out_valid_o",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "reg_ena_i",
+        "direction": "In",
+        "width": 1,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 0,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "result_o",
+        "direction": "Out",
+        "width": 32,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 31,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "rnd_mode_i",
+        "direction": "In",
+        "width": 3,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 2,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "rst_ni",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "status_o",
+        "direction": "Out",
+        "width": 5,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 4,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "tag_i",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "tag_o",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      }
+    ],
+    "parameters": {},
+    "parser": "manual RTL native declaration audit, fixed elaboration"
+  },
+  "inputs_only_predictor": true,
+  "sampling": "combinational settled negedge+1ns and posedge+1ns",
   "ports": [
     {
-      "name": "AddressMiss",
+      "name": "aux_i",
+      "direction": "In",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "aux_o",
       "direction": "Out",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "ByteCnt",
+      "name": "busy_o",
       "direction": "Out",
-      "width": 16,
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "clk_i",
+      "direction": "In",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "extension_bit_o",
+      "direction": "Out",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "flush_i",
+      "direction": "In",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "in_ready_o",
+      "direction": "Out",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "in_valid_i",
+      "direction": "In",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "is_boxed_i",
+      "direction": "In",
+      "width": 3,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 15,
+          "left": 2,
           "right": 0
         }
       ]
     },
     {
-      "name": "ByteCntEq0",
+      "name": "mask_i",
+      "direction": "In",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "mask_o",
       "direction": "Out",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "ByteCntGreat2",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "ByteCntMaxFrame",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "ControlFrmAddressOK",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "CrcError",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "DlyCrcEn",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "HugEn",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "MAC",
-      "direction": "In",
-      "width": 48,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 47,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "MRxClk",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "MRxD",
+      "name": "op_i",
       "direction": "In",
       "width": 4,
       "dimensions": [
@@ -93,116 +281,55 @@
       ]
     },
     {
-      "name": "MRxDV",
+      "name": "op_mod_i",
       "direction": "In",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "MaxFL",
+      "name": "operands_i",
       "direction": "In",
-      "width": 16,
+      "width": 96,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 15,
+          "left": 2,
+          "right": 0
+        },
+        {
+          "kind": "packed",
+          "left": 31,
           "right": 0
         }
       ]
     },
     {
-      "name": "PassAll",
+      "name": "out_ready_i",
       "direction": "In",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "Reset",
+      "name": "out_valid_o",
+      "direction": "Out",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "reg_ena_i",
       "direction": "In",
       "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "RxAbort",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "RxData",
-      "direction": "Out",
-      "width": 8,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 7,
+          "left": 0,
           "right": 0
         }
       ]
     },
     {
-      "name": "RxEndFrm",
+      "name": "result_o",
       "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "RxStartFrm",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "RxValid",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "StateData",
-      "direction": "Out",
-      "width": 2,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 1,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "StateIdle",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "StatePreamble",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "StateSFD",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "Transmitting",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "r_Bro",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "r_HASH0",
-      "direction": "In",
       "width": 32,
       "dimensions": [
         {
@@ -213,30 +340,47 @@
       ]
     },
     {
-      "name": "r_HASH1",
+      "name": "rnd_mode_i",
       "direction": "In",
-      "width": 32,
+      "width": 3,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 31,
+          "left": 2,
           "right": 0
         }
       ]
     },
     {
-      "name": "r_IFG",
+      "name": "rst_ni",
       "direction": "In",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "r_Pro",
+      "name": "status_o",
+      "direction": "Out",
+      "width": 5,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 4,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "name": "tag_i",
       "direction": "In",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "tag_o",
+      "direction": "Out",
       "width": 1,
       "dimensions": []
     }
   ],
-  "parameters": {},
-  "comparison": "four-state exact comparison of all native outputs after each edge and asynchronous reset; defined known 0/1 histories"
+  "parser": "manual RTL native declaration audit, fixed elaboration"
 }

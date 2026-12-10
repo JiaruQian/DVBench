@@ -1,217 +1,129 @@
 `timescale 1ns/1ps
-module dvbench_model #(parameter STRLEN=0, parameter PS2DIV=100, parameter ROM_DIRECT_UPLOAD=0)(
-input logic  SPI_CLK,
-output logic  SPI_MISO,
-input logic  SPI_MOSI,
-input logic  SPI_SS_IO,
-output logic [1:0] buttons,
-input logic  clk_sd,
-input logic  clk_sys,
-output logic [9:0] conf_addr,
-input logic [7:0] conf_chr,
-input logic [-1:0] conf_str,
-output logic [6:0] core_mod,
-output logic [1:0] img_mounted,
-output logic [31:0] img_size,
-output logic [31:0] joystick_0,
-output logic [31:0] joystick_1,
-output logic [31:0] joystick_2,
-output logic [31:0] joystick_3,
-output logic [31:0] joystick_4,
-output logic [15:0] joystick_analog_0,
-output logic [15:0] joystick_analog_1,
-output logic [7:0] key_code,
-output logic  key_extended,
-output logic  key_pressed,
-output logic  key_strobe,
-output logic [7:0] mouse_flags,
-output logic  mouse_idx,
-output logic  mouse_strobe,
-output logic [8:0] mouse_x,
-output logic [8:0] mouse_y,
-output logic [3:0] mouse_z,
-output logic  no_csync,
-output logic  ps2_kbd_clk,
-output logic  ps2_kbd_data,
-output logic  ps2_mouse_clk,
-output logic  ps2_mouse_data,
-output logic [63:0] rtc,
-output logic  scandoubler_disable,
-output logic  sd_ack,
-output logic  sd_ack_conf,
-output logic [8:0] sd_buff_addr,
-input logic  sd_conf,
-input logic [7:0] sd_din,
-output logic  sd_din_strobe,
-output logic [7:0] sd_dout,
-output logic  sd_dout_strobe,
-input logic [31:0] sd_lba,
-input logic [1:0] sd_rd,
-input logic  sd_sdhc,
-input logic [1:0] sd_wr,
-input logic [7:0] serial_data,
-input logic  serial_strobe,
-output logic [31:0] status,
-output logic [1:0] switches,
-output logic  ypbpr
+module dvbench_model(
+input logic clk,rst_n,
+input logic [31:0] ctrl_inst_i,
+input logic [1:0] ctrl_csr_i,
+input logic ctrl_custom_signal_0_i,ctrl_isvec_i,
+input logic [7:0] ctrl_reg_idxw_i,
+input logic ctrl_wxd_i,
+input logic [2:0] ctrl_wid_i,
+input logic in_valid_i,out_ready_i,
+input logic [31:0] in1_i,
+input logic [8:0] rm_wid_i,
+input logic [2:0] lsu_wid_i,simt_wid_i,
+input logic CTA2csr_valid_i,
+input logic [3:0] dispatch2cu_wg_wf_count_i,
+input logic [9:0] dispatch2cu_wf_size_dispatch_i,
+input logic [10:0] dispatch2cu_sgpr_base_dispatch_i,dispatch2cu_vgpr_base_dispatch_i,
+input logic [6:0] dispatch2cu_wf_tag_dispatch_i,
+input logic [17:0] dispatch2cu_lds_base_dispatch_i,
+input logic [31:0] dispatch2cu_pds_base_dispatch_i,dispatch2cu_csr_knl_dispatch_i,
+input logic [9:0] dispatch2cu_wgid_x_dispatch_i,dispatch2cu_wgid_y_dispatch_i,dispatch2cu_wgid_z_dispatch_i,
+input logic [31:0] dispatch2cu_wg_id_i,
+input logic [2:0] wid_i,
+output logic in_ready_o,out_valid_o,
+output logic [31:0] wb_wxd_rd_o,
+output logic wxd_o,
+output logic [7:0] reg_idxw_o,
+output logic [2:0] warp_id_o,
+output logic [8:0] rm_o,
+output logic [87:0] sgpr_base_o,vgpr_base_o,
+output logic [31:0] lsu_tid_o,lsu_pds_o,lsu_numw_o,simt_rpc_o
 );
-  logic [2:0] bit_position;
-  logic [9:0] byte_position;
-  logic [7:0] receiving, received_byte, command, response_byte;
-  logic byte_toggle=0, transaction_end=1;
-  logic [1:0] sys_toggle, sys_end, sd_toggle, sd_end;
-  logic [7:0] sys_command, sys_position, sd_command, sd_position;
-  logic [7:0] controls, saved_flags, saved_x, saved_y;
-  logic pressed_state, extended_state;
-  logic [2:0] analog_index;
-  logic [31:0] requested_lba;
-  logic requested_drive;
-  logic [1:0] previous_sd_write;
-  logic [7:0] serial_queue [0:63];
-  logic [5:0] serial_read, serial_write;
-  wire serial_available = serial_read != serial_write;
-  assign {no_csync,ypbpr,scandoubler_disable,switches,buttons}=controls[6:0];
-  assign conf_addr=byte_position;
-  assign ps2_kbd_clk=1'bx;
-  assign ps2_mouse_clk=1'bx;
-  assign ps2_kbd_data=1'bx;
-  assign ps2_mouse_data=1'bx;
-  always @(posedge serial_strobe or posedge status[0]) begin
-    if(status[0]===1'b1) serial_write<=0;
-    else begin serial_queue[serial_write]<=serial_data; serial_write<=serial_write+1; end
-  end
-  always @(negedge SPI_CLK or posedge status[0]) begin
-    if(status[0]===1'b1) serial_read<=0;
-    else if(byte_position!=0 && command==8'h1b && bit_position==7 && !byte_position[0] && serial_available) serial_read<=serial_read+1;
-  end
-  always @(negedge SPI_CLK or posedge SPI_SS_IO) begin
-    if(SPI_SS_IO) SPI_MISO<=1'bz;
-    else SPI_MISO<=response_byte[7-bit_position];
-  end
-  always @(posedge SPI_CLK or posedge SPI_SS_IO) begin
-    if(SPI_SS_IO) begin
-      bit_position<=0;
-      byte_position<=0;
-      response_byte<=ROM_DIRECT_UPLOAD ? 8'hb4 : 8'ha4;
-      transaction_end<=1;
-    end else begin
-      transaction_end<=0;
-      bit_position<=bit_position+1;
-      if(bit_position!=7) receiving<={receiving[6:0],SPI_MOSI};
-      else begin
-        received_byte<={receiving[6:0],SPI_MOSI};
-        byte_toggle<=~byte_toggle;
-        if(byte_position!=1023) byte_position<=byte_position+1;
-        if(byte_position==0) command<={receiving[6:0],SPI_MOSI};
-        response_byte<=0;
-        case(byte_position==0 ? {receiving[6:0],SPI_MOSI} : command)
-          8'h14: begin
-            if(STRLEN==0) response_byte<=conf_chr;
-            else if(byte_position<STRLEN) response_byte<=conf_str[(STRLEN-byte_position-1)*8+:8];
-          end
-          8'h16: begin
-            if(byte_position==0) begin
-              response_byte<={4'h6,sd_conf,sd_sdhc,sd_wr[sd_rd[1]|sd_wr[1]],sd_rd[sd_rd[1]|sd_wr[1]]};
-              requested_lba<=sd_lba;
-              requested_drive<=sd_rd[1]|sd_wr[1];
-            end else if(byte_position==1) response_byte<={7'b0,requested_drive};
-            else if(byte_position<6) response_byte<=requested_lba[(5-byte_position)*8+:8];
-          end
-          8'h18: response_byte<=sd_din;
-          8'h1b: response_byte<=byte_position[0] ? {7'b1000000,serial_available} : serial_queue[serial_read];
-        endcase
-      end
-    end
-  end
-  always @(posedge clk_sys) begin
-    sys_toggle<={sys_toggle[0],byte_toggle};
-    sys_end<={sys_end[0],transaction_end};
-    key_strobe<=0;
-    mouse_strobe<=0;
-    if(sys_end[1]) sys_position<=0;
-    else if(sys_toggle[0]^sys_toggle[1]) begin
-      if(sys_position!=255) sys_position<=sys_position+1;
-      if(sys_position==0) sys_command<=received_byte;
-      else begin
-        case(sys_command)
-          8'h01: controls<=received_byte;
-          8'h60: if(sys_position<5) joystick_0[(sys_position-1)*8+:8]<=received_byte;
-          8'h61: if(sys_position<5) joystick_1[(sys_position-1)*8+:8]<=received_byte;
-          8'h62: if(sys_position<5) joystick_2[(sys_position-1)*8+:8]<=received_byte;
-          8'h63: if(sys_position<5) joystick_3[(sys_position-1)*8+:8]<=received_byte;
-          8'h64: if(sys_position<5) joystick_4[(sys_position-1)*8+:8]<=received_byte;
-          8'h15: status<={24'b0,received_byte};
-          8'h1e: if(sys_position<5) status[(sys_position-1)*8+:8]<=received_byte;
-          8'h21: core_mod<=received_byte[6:0];
-          8'h22: if(sys_position<9) rtc[(sys_position-1)*8+:8]<=received_byte;
-          8'h1a: begin
-            if(sys_position==1) analog_index<=received_byte[2:0];
-            else if(sys_position==2 || sys_position==3) begin
-              if(analog_index==0) joystick_analog_0[(3-sys_position)*8+:8]<=received_byte;
-              if(analog_index==1) joystick_analog_1[(3-sys_position)*8+:8]<=received_byte;
-            end
-          end
-          8'h05: begin
-            if(sys_position==1) begin extended_state<=0; pressed_state<=1; end
-            if(received_byte==8'he0) extended_state<=1;
-            else if(received_byte==8'hf0) pressed_state<=0;
-            else begin
-              key_extended<=extended_state && sys_position!=1;
-              key_pressed<=pressed_state || sys_position==1;
-              key_code<=received_byte;
-              key_strobe<=1;
-            end
-          end
-          8'h70,8'h71: begin
-            case(sys_position)
-              1: saved_flags<=received_byte;
-              2: saved_x<=received_byte;
-              3: saved_y<=received_byte;
-              4: begin
-                mouse_flags<=saved_flags;
-                mouse_x<={saved_flags[4],saved_x};
-                mouse_y<={saved_flags[5],saved_y};
-                mouse_z<=received_byte[3:0];
-                mouse_idx<=sys_command[0];
-                mouse_strobe<=1;
-              end
-            endcase
-          end
-        endcase
-      end
-    end
-  end
-  always @(posedge clk_sd) begin
-    sd_toggle<={sd_toggle[0],byte_toggle};
-    sd_end<={sd_end[0],transaction_end};
-    previous_sd_write<=sd_wr;
-    if(sd_dout_strobe) begin sd_dout_strobe<=0; if(sd_buff_addr!=511) sd_buff_addr<=sd_buff_addr+1; end
-    sd_din_strobe<=0;
-    if(!previous_sd_write[0] && sd_wr[0]) begin sd_buff_addr<=0; sd_din_strobe<=1; end
-    img_mounted<=0;
-    if(sd_end[1]) begin
-      sd_position<=0;
-      sd_ack<=0;
-      sd_ack_conf<=0;
-      sd_dout_strobe<=0;
-      sd_din_strobe<=0;
-      sd_buff_addr<=0;
-    end else if(sd_toggle[0]^sd_toggle[1]) begin
-      if(sd_position!=255) sd_position<=sd_position+1;
-      if(sd_position==0) begin
-        sd_command<=received_byte;
-        if(received_byte==8'h18) begin sd_din_strobe<=1; if(sd_buff_addr!=511) sd_buff_addr<=sd_buff_addr+1; end
-        if(received_byte==8'h19) sd_ack_conf<=1;
-        if(received_byte==8'h17 || received_byte==8'h18) sd_ack<=1;
-      end else begin
-        case(sd_command)
-          8'h17,8'h19: begin sd_dout_strobe<=1; sd_dout<=received_byte; end
-          8'h18: if(sd_buff_addr!=511) begin sd_din_strobe<=1; sd_buff_addr<=sd_buff_addr+1; end
-          8'h1c: img_mounted[received_byte[0]]<=1;
-          8'h1d: if(sd_position<5) img_size[(sd_position-1)*8+:8]<=received_byte;
-        endcase
-      end
-    end
-  end
+logic [31:0] values [0:7][0:24];
+logic [10:0] scalar_base [0:7],vector_base [0:7];
+logic occupied,vector_initialized;
+integer selected_address;
+logic [31:0] old_value,new_value,result_value;
+logic accepted,writes;
 
+function automatic integer slot(input logic [11:0] address);
+case(address)
+12'h300:slot=0;12'h304:slot=1;12'h305:slot=2;
+12'h340:slot=3;12'h341:slot=4;12'h342:slot=5;12'h343:slot=6;12'h344:slot=7;
+12'h002:slot=8;12'h003:slot=9;12'h001:slot=10;12'hc21:slot=11;
+12'h800:slot=12;12'h801:slot=13;12'h802:slot=14;12'h803:slot=15;
+12'h804:slot=16;12'h805:slot=17;12'h806:slot=18;12'h807:slot=19;
+12'h808:slot=20;12'h809:slot=21;12'h80a:slot=22;12'h80b:slot=23;12'h80c:slot=24;
+default:slot=-1;
+endcase
+endfunction
+
+always @* begin
+in_ready_o=(!occupied||out_ready_i)&&!CTA2csr_valid_i;
+out_valid_o=occupied;
+accepted=in_valid_i&&in_ready_o;
+writes=accepted&&(ctrl_csr_i!=0);
+selected_address=slot(ctrl_inst_i[31:20]);
+old_value=0;
+if(selected_address>=0)old_value=values[ctrl_wid_i][selected_address];
+if(selected_address==9)old_value=(values[ctrl_wid_i][8]<<5)|values[ctrl_wid_i][10];
+case(ctrl_csr_i)
+1:new_value=in1_i;
+2:new_value=old_value|in1_i;
+3:new_value=old_value&~in1_i;
+default:new_value=0;
+endcase
+result_value=old_value;
+if(writes&&ctrl_custom_signal_0_i)result_value=in1_i;
+else if(writes&&ctrl_isvec_i)result_value=vector_initialized?((in1_i<4)?in1_i:4):0;
+for(integer bank=0;bank<8;bank++)begin
+sgpr_base_o[bank*11+:11]=scalar_base[bank];
+vgpr_base_o[bank*11+:11]=vector_base[bank];
+end
+for(integer query=0;query<3;query++)rm_o[query*3+:3]=values[rm_wid_i[query*3+:3]][8][2:0];
+lsu_tid_o=values[lsu_wid_i][17]*4;
+lsu_pds_o=values[lsu_wid_i][19];
+lsu_numw_o=values[lsu_wid_i][13];
+simt_rpc_o=values[simt_wid_i][24];
+end
+
+always @(posedge clk or negedge rst_n)begin
+if(!rst_n)begin
+occupied<=0;vector_initialized<=0;
+wb_wxd_rd_o<=0;wxd_o<=0;reg_idxw_o<=0;warp_id_o<=0;
+for(integer bank=0;bank<8;bank++)begin
+scalar_base[bank]<=0;vector_base[bank]<=0;
+for(integer entry=0;entry<25;entry++)values[bank][entry]<=0;
+end
+end else begin
+vector_initialized<=1;
+for(integer bank=0;bank<8;bank++)begin
+values[bank][0]<=values[bank][0]|32'h1800;
+values[bank][11]<=32'h10;
+end
+if(occupied&&out_ready_i)occupied<=0;
+if(accepted)begin
+occupied<=1;wb_wxd_rd_o<=result_value;wxd_o<=ctrl_wxd_i;
+reg_idxw_o<=ctrl_reg_idxw_i;warp_id_o<=ctrl_wid_i;
+end
+if(writes)begin
+if(ctrl_custom_signal_0_i)values[ctrl_wid_i][24]<=in1_i;
+case(selected_address)
+0:values[ctrl_wid_i][0]<=(new_value&32'h88)|32'h1800;
+1,7:values[ctrl_wid_i][selected_address]<=new_value&32'h888;
+3,4,5,6:values[ctrl_wid_i][selected_address]<=new_value;
+8:values[ctrl_wid_i][8]<=new_value&7;
+10:values[ctrl_wid_i][10]<=new_value&31;
+23:if(!ctrl_custom_signal_0_i)values[ctrl_wid_i][23]<=new_value;
+default:begin end
+endcase
+end
+if(CTA2csr_valid_i)begin
+values[wid_i][12]<={27'b0,dispatch2cu_wf_tag_dispatch_i[2:0],2'b0};
+values[wid_i][13]<=dispatch2cu_wg_wf_count_i;
+values[wid_i][14]<=dispatch2cu_wf_size_dispatch_i;
+values[wid_i][15]<=dispatch2cu_csr_knl_dispatch_i;
+values[wid_i][16]<=dispatch2cu_wg_id_i;
+values[wid_i][17]<=dispatch2cu_wf_tag_dispatch_i[2:0];
+values[wid_i][18]<=32'h70000000|dispatch2cu_lds_base_dispatch_i;
+values[wid_i][19]<=dispatch2cu_pds_base_dispatch_i;
+values[wid_i][20]<=dispatch2cu_wgid_x_dispatch_i;
+values[wid_i][21]<=dispatch2cu_wgid_y_dispatch_i;
+values[wid_i][22]<=dispatch2cu_wgid_z_dispatch_i;
+scalar_base[wid_i]<=dispatch2cu_sgpr_base_dispatch_i;
+vector_base[wid_i]<=dispatch2cu_vgpr_base_dispatch_i;
+end
+end
+end
 endmodule

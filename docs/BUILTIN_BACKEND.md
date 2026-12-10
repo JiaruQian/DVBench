@@ -103,7 +103,7 @@ token. For a manually managed answering agent, use:
 
 ```bash
 python -B maintainer/backend/main.py --config "$DVBENCH_BACKEND_CONFIG" \
-  register --run experiment-001 --task dv-031 \
+  register --run experiment-001 --task dv-025 \
   --token-file "$HOME/dvbench-config/experiment-001.token"
 ```
 
@@ -157,17 +157,17 @@ usage and protocol repairs remain private. A provider error produces no score.
 
 Golden feedback and E share source ordering, includes, fixed compiler definitions,
 profile binding and coverage instrumentation. Every golden seed uses
-`-cm line+cond+tgl+branch -cm_line contassign`; dv-031 additionally uses
-`-cm_libs yv+celldefine`. dv-044 elaborates all ten parameter combinations and uses
+`-cm line+cond+tgl+branch -cm_line contassign`; dv-025 additionally uses
+`-cm_libs yv+celldefine`. dv-035 elaborates all ten parameter combinations and uses
 matching `-pvalue+` settings for a top parameterized submission. Profile coverage
 sums measured covered/total counts, rather than averaging percentages or dropping
 an unmeasured profile. URG merges the three golden seed databases in an isolated
 working directory using relative database/report paths.
 
 Never infer 100% from a missing or zero denominator. Some gate-level designs may
-have no native condition or branch objects. The hash-bound dv-045 policy records
+have no native condition or branch objects. The hash-bound dv-053 policy records
 COND/BRANCH as `NO_OBJECTS`, count 0/0 and value null. The direct-wire 8-to-8 profile
-of dv-018 uses the same explicit empty-object treatment and retains the measured
+of dv-016 uses the same explicit empty-object treatment and retains the measured
 counts from its other profiles. Such a result does not satisfy an unmodified
 four-metric 90% success rule; no percentage is invented.
 
@@ -177,7 +177,7 @@ the native coverage objects for dv-007. These settings live in the shared compil
 and worker paths used by new runs; users do not need historical repair directories.
 
 The current deployment has an actual HTTP feedback/freeze/three-seed coverage
-qualification for dv-031 and ongoing regression of the repaired multi-profile
+qualification for dv-025 and ongoing regression of the repaired multi-profile
 tasks. See [data isolation](DATA_ISOLATION.md) for the required filesystem, network,
 credential and artifact boundaries. Run the same endpoint controls in your own
 deployment before exposing it to answering agents.
@@ -187,6 +187,8 @@ Run the included boundary and regression controls without a simulator:
 ```bash
 python -B maintainer/backend/test_backend.py
 python -B maintainer/backend/test_runtime_data.py
+python -B maintainer/backend/test_task_identity.py
+python -B maintainer/backend/test_testplan_claim_impacts.py
 python -B maintainer/backend/check_assets.py --require-all
 ```
 
@@ -206,7 +208,7 @@ python -B tools/qualify-backend.py --config "$DVBENCH_BACKEND_CONFIG" \
   --output "$HOME/dvbench-state/qualification-first-install"
 ```
 
-This creates its own loopback HTTP server and uses dv-031 to check rejected
+This creates its own loopback HTTP server and uses dv-025 to check rejected
 OS/file/DPI and hidden-design probes, legal golden feedback, complete diagnostic
 and public-wave downloads, freeze and three-seed coverage. It writes
 `qualification.json` and retains private execution evidence. It requires working
@@ -230,7 +232,7 @@ Normal `evaluate` runs execute D histories one at a time. Maintenance
 `evaluate-control --control-jobs 3` explicitly enables parallel execution for D,
 E and coverage; it does not increase any history's simulation budget. Allow enough
 host memory for the trusted evaluator as well as the containers. For example,
-dv-058 expands roughly 4.21 GB of runtime inputs per seed, and parallel decoding
+dv-063 expands roughly 4.21 GB of runtime inputs per seed, and parallel decoding
 and staging can use more than 24 GB of host memory with three jobs. The worker's
 8 GiB container limit does not limit the operator's Python process. Keep the
 default single-job setting on smaller hosts and retain space for full logs,

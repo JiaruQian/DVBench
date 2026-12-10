@@ -1,5 +1,15 @@
 {
   "method": "natural_language_testplan_semantic_judge",
+  "requirement_ids": [
+    "R-dv-024-001",
+    "R-dv-024-002",
+    "R-dv-024-003",
+    "R-dv-024-004",
+    "R-dv-024-005",
+    "R-dv-024-006",
+    "R-dv-024-007",
+    "R-dv-024-008"
+  ],
   "components": [
     "setup",
     "stimulus",
@@ -7,254 +17,370 @@
     "sampling",
     "checker"
   ],
-  "requirement_ids": [
-    "R-dv-020-001",
-    "R-dv-020-002",
-    "R-dv-020-003",
-    "R-dv-020-004",
-    "R-dv-020-005",
-    "R-dv-020-006",
-    "R-dv-020-007",
-    "R-dv-020-008"
-  ],
   "obligations": [
     {
-      "obligation_id": "O-001",
+      "obligation_id": "R-dv-024-001",
       "requirement_ids": [
-        "R-dv-020-001"
+        "R-dv-024-001"
       ],
-      "description": "reset_n is an active-low asynchronous reset: queue occupancy is cleared to 0, in-flight requests and read returns are canceled, za_valid/data=0, command 1111, address/bank/mask=0, DQ is high-impedance, and cke is constantly 1. External memory contents are not cleared; read and write operations must remain inactive while reset is low.",
-      "setup": "First complete initialization and enqueue requests.",
-      "stimulus": "Apply reset between edges, hold reset across edges, and apply reset with outstanding read/write entries, respectively; resend after release.",
-      "expected": "Cancel only in-flight transactions internal to the controller; asynchronous ports reset immediately, followed by full initialization.",
-      "sampling": "Assertion between edges takes effect immediately; after deassertion, the complete initialization sequence is performed again.",
-      "checker": "An independent transaction queue/event calendar generates expectations; valid outputs are compared using four-state comparison, including both write drive and undriven Z; mismatches report UVM_ERROR, and transaction draining is required.",
+      "definition": "The complete native TLBuffer contains independent depth-two FIFOs for A requests from auto_in to auto_out and D responses from auto_out to auto_in, plus the original observational TileLink monitor. It has one clock and synchronous active-high reset, no top parameters, no combinational flow-through and no full-queue replacement path. Functional transformations operate per accepted beat, including multibeat messages. Legal active A messages use opcode 0/1/4 (PutFull/PutPartial/Get), param zero, source in {0..9,16,32..47}, size 0..6, address[12]=1 and address aligned to 2^size. Sizes above three span multiple 64-bit beats for writes and read responses. Get and PutFull use the exact addressed lane mask; PutPartial uses a subset, possibly zero. Get corrupt is zero; write corrupt is passed through. Match D source, size and acknowledgment opcode to the outstanding A transaction, preserve multibeat metadata, keep stalled payload stable and reuse sources only after completion. Native monitor assertions remain enabled.",
+      "setup": "Initialize all native inputs, generate a 10 ns clock and synchronous reset, then initialize both payload slots before judging invalid payload numerically. Drive at falling edges; enforce the complete legal TileLink domain, source uniqueness, multibeat headers and stalled-payload retention. A downstream port agent returns matching acknowledgment source/size/opcode only for accepted outgoing requests and provides independently generated response data. Exercise all legal opcodes, source groups, sizes 0..6 and byte lanes; include multibeat reads/writes and both-direction concurrent handshakes.",
+      "stimulus": "Initialize all native inputs, generate a 10 ns clock and synchronous reset, then initialize both payload slots before judging invalid payload numerically. Drive at falling edges; enforce the complete legal TileLink domain, source uniqueness, multibeat headers and stalled-payload retention. A downstream port agent returns matching acknowledgment source/size/opcode only for accepted outgoing requests and provides independently generated response data. Exercise all legal opcodes, source groups, sizes 0..6 and byte lanes; include multibeat reads/writes and both-direction concurrent handshakes.",
+      "expected": "The complete native TLBuffer contains independent depth-two FIFOs for A requests from auto_in to auto_out and D responses from auto_out to auto_in, plus the original observational TileLink monitor. It has one clock and synchronous active-high reset, no top parameters, no combinational flow-through and no full-queue replacement path. Functional transformations operate per accepted beat, including multibeat messages. Legal active A messages use opcode 0/1/4 (PutFull/PutPartial/Get), param zero, source in {0..9,16,32..47}, size 0..6, address[12]=1 and address aligned to 2^size. Sizes above three span multiple 64-bit beats for writes and read responses. Get and PutFull use the exact addressed lane mask; PutPartial uses a subset, possibly zero. Get corrupt is zero; write corrupt is passed through. Match D source, size and acknowledgment opcode to the outstanding A transaction, preserve multibeat metadata, keep stalled payload stable and reuse sources only after completion. Native monitor assertions remain enabled.",
+      "sampling": "Drive inputs at falling clock edges and sample all native actual and independent model outputs after 2 ns. Model state updates only at rising edges. Compare with four-state !==, require 4096 observations and fail on every mismatch or empty run. Numerical uninitialized payload is not assigned an invented value; preserve four-state unknowns until an accepted capture initializes it.",
+      "checker": "Drive inputs at falling clock edges and sample all native actual and independent model outputs after 2 ns. Model state updates only at rising edges. Compare with four-state !==, require 4096 observations and fail on every mismatch or empty run. Numerical uninitialized payload is not assigned an invented value; preserve four-state unknowns until an accepted capture initializes it.",
       "anchors": {
-        "0": "Missing, illegal preparation, or explicitly incorrect in the corresponding dimension",
-        "1": "Partial legal domain with valid independent checking",
-        "2": "Legal preparation, all actual stimulus domains, correct expectations, valid sampling, and independent checks capable of failing are jointly complete"
-      }
+        "0": "Missing or incorrect behavior.",
+        "1": "Correct partial domain with important boundaries omitted.",
+        "2": "Complete accurate conditions, behavior and stated boundaries."
+      },
+      "component_anchors": {
+        "setup": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "stimulus": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "expected": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "sampling": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "checker": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        }
+      },
+      "deduplication": "Combine test evidence semantically without expanding the denominator."
     },
     {
-      "obligation_id": "O-002",
+      "obligation_id": "R-dv-024-002",
       "requirement_ids": [
-        "R-dv-020-002"
+        "R-dv-024-002"
       ],
-      "description": "One entry is accepted on each rising edge when (!az_wr_n or !az_rd_n) and waitrequest=0 before the edge; az_cs does not gate acceptance, and acceptance is also allowed during initialization/refresh. Both operations low simultaneously encode a write. waitrequest indicates only that the two-entry FIFO is full; when full, no new entry is accepted even if a dequeue occurs on the same edge. When full, the source holds its request until it is accepted.",
-      "setup": "Reset is released, with operations inactive.",
-      "stimulus": "Continuously enqueue during initialization until both entries are full, hold the third entry until full deasserts, and cover dequeueing on an edge when full; separately toggle az_cs and exercise simultaneous operations.",
-      "expected": "An independent two-entry queue processes items in first-in, first-out order, with write priority and no loss or duplication of accepted items.",
-      "sampling": "Acceptance is determined by the full flag before the edge; enqueuing does not mean that SDRAM has completed the operation, and there is no combinational bypass for an empty queue.",
-      "checker": "An independent transaction queue/event calendar generates expectations; valid outputs are compared using four-state comparison, including both write drive and undriven Z; mismatches report UVM_ERROR, and transaction draining is required.",
+      "definition": "At each rising edge with reset high both FIFO occupancies and read/write positions become empty at slot zero. Payload storage is not reset or cleared. Outputs are not directly gated by the reset level before that edge. Reset discards pending beats. Separately, a pre-edge nonfull FIFO can still write incoming valid payload into its pre-edge write slot on a reset edge, while its occupancy and positions are reset; a pre-edge full FIFO cannot capture on that edge. Before slot initialization numerical payload is unspecified.",
+      "setup": "Initialize all native inputs, generate a 10 ns clock and synchronous reset, then initialize both payload slots before judging invalid payload numerically. Drive at falling edges; enforce the complete legal TileLink domain, source uniqueness, multibeat headers and stalled-payload retention. A downstream port agent returns matching acknowledgment source/size/opcode only for accepted outgoing requests and provides independently generated response data. Reset empty, partly occupied and full FIFOs, overlap input valid with reset and check reset-edge slot capture versus pointer/occupancy reset, without assuming zero payload.",
+      "stimulus": "Initialize all native inputs, generate a 10 ns clock and synchronous reset, then initialize both payload slots before judging invalid payload numerically. Drive at falling edges; enforce the complete legal TileLink domain, source uniqueness, multibeat headers and stalled-payload retention. A downstream port agent returns matching acknowledgment source/size/opcode only for accepted outgoing requests and provides independently generated response data. Reset empty, partly occupied and full FIFOs, overlap input valid with reset and check reset-edge slot capture versus pointer/occupancy reset, without assuming zero payload.",
+      "expected": "At each rising edge with reset high both FIFO occupancies and read/write positions become empty at slot zero. Payload storage is not reset or cleared. Outputs are not directly gated by the reset level before that edge. Reset discards pending beats. Separately, a pre-edge nonfull FIFO can still write incoming valid payload into its pre-edge write slot on a reset edge, while its occupancy and positions are reset; a pre-edge full FIFO cannot capture on that edge. Before slot initialization numerical payload is unspecified.",
+      "sampling": "Drive inputs at falling clock edges and sample all native actual and independent model outputs after 2 ns. Model state updates only at rising edges. Compare with four-state !==, require 4096 observations and fail on every mismatch or empty run. Numerical uninitialized payload is not assigned an invented value; preserve four-state unknowns until an accepted capture initializes it.",
+      "checker": "Drive inputs at falling clock edges and sample all native actual and independent model outputs after 2 ns. Model state updates only at rising edges. Compare with four-state !==, require 4096 observations and fail on every mismatch or empty run. Numerical uninitialized payload is not assigned an invented value; preserve four-state unknowns until an accepted capture initializes it.",
       "anchors": {
-        "0": "Missing, illegal preparation, or explicitly incorrect in the corresponding dimension",
-        "1": "Partial legal domain with valid independent checking",
-        "2": "Legal preparation, all actual stimulus domains, correct expectations, valid sampling, and independent checks capable of failing are jointly complete"
-      }
+        "0": "Missing or incorrect behavior.",
+        "1": "Correct partial domain with important boundaries omitted.",
+        "2": "Complete accurate conditions, behavior and stated boundaries."
+      },
+      "component_anchors": {
+        "setup": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "stimulus": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "expected": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "sampling": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "checker": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        }
+      },
+      "deduplication": "Combine test evidence semantically without expanding the denominator."
     },
     {
-      "obligation_id": "O-003",
+      "obligation_id": "R-dv-024-003",
       "requirement_ids": [
-        "R-dv-020-003"
+        "R-dv-024-003"
       ],
-      "description": "The 22-bit word address maps to bank={addr21,addr8}, row=addr20:9, and column=addr7:0. ACT outputs the row and bank, and the upper 4 address bits of column commands are 0. The write mask is az_be_n, with 1 indicating that the corresponding byte is masked; the read command mask is 00.",
-      "setup": "Complete natural initialization, with space available in the queue.",
-      "stimulus": "Enqueue reads and writes one by one across bank/row/column boundaries, and apply all four write masks.",
-      "expected": "Independently split the address arithmetically; commands correspond to the row, column, bank, and mask, without making determinations based on DUT internal signals.",
-      "sampling": "Command/address/mask take effect as registered values after the source rising edge; sample at least 1ns later.",
-      "checker": "An independent transaction queue/event calendar generates expectations; valid outputs are compared using four-state comparison, including both write drive and undriven Z; mismatches report UVM_ERROR, and transaction draining is required.",
+      "definition": "auto_in_a_ready is one exactly when the A FIFO has fewer than two stored beats, and auto_out_a_valid is one exactly when it has at least one. An A input beat is captured at a rising edge iff auto_in_a_valid and auto_in_a_ready are one; an A output beat is removed iff auto_out_a_valid and auto_out_a_ready are one. At empty there is no same-cycle bypass. At full, input ready stays zero even when the output is ready; draining a full FIFO cannot also accept a replacement beat on that edge.",
+      "setup": "Initialize all native inputs, generate a 10 ns clock and synchronous reset, then initialize both payload slots before judging invalid payload numerically. Drive at falling edges; enforce the complete legal TileLink domain, source uniqueness, multibeat headers and stalled-payload retention. A downstream port agent returns matching acknowledgment source/size/opcode only for accepted outgoing requests and provides independently generated response data. Fill A to two entries under downstream stall, offer a third stable beat, drain a full queue and verify no replacement on the draining edge; separately check empty latency and ready/valid combinations.",
+      "stimulus": "Initialize all native inputs, generate a 10 ns clock and synchronous reset, then initialize both payload slots before judging invalid payload numerically. Drive at falling edges; enforce the complete legal TileLink domain, source uniqueness, multibeat headers and stalled-payload retention. A downstream port agent returns matching acknowledgment source/size/opcode only for accepted outgoing requests and provides independently generated response data. Fill A to two entries under downstream stall, offer a third stable beat, drain a full queue and verify no replacement on the draining edge; separately check empty latency and ready/valid combinations.",
+      "expected": "auto_in_a_ready is one exactly when the A FIFO has fewer than two stored beats, and auto_out_a_valid is one exactly when it has at least one. An A input beat is captured at a rising edge iff auto_in_a_valid and auto_in_a_ready are one; an A output beat is removed iff auto_out_a_valid and auto_out_a_ready are one. At empty there is no same-cycle bypass. At full, input ready stays zero even when the output is ready; draining a full FIFO cannot also accept a replacement beat on that edge.",
+      "sampling": "Drive inputs at falling clock edges and sample all native actual and independent model outputs after 2 ns. Model state updates only at rising edges. Compare with four-state !==, require 4096 observations and fail on every mismatch or empty run. Numerical uninitialized payload is not assigned an invented value; preserve four-state unknowns until an accepted capture initializes it.",
+      "checker": "Drive inputs at falling clock edges and sample all native actual and independent model outputs after 2 ns. Model state updates only at rising edges. Compare with four-state !==, require 4096 observations and fail on every mismatch or empty run. Numerical uninitialized payload is not assigned an invented value; preserve four-state unknowns until an accepted capture initializes it.",
       "anchors": {
-        "0": "Missing, illegal preparation, or explicitly incorrect in the corresponding dimension",
-        "1": "Partial legal domain with valid independent checking",
-        "2": "Legal preparation, all actual stimulus domains, correct expectations, valid sampling, and independent checks capable of failing are jointly complete"
-      }
+        "0": "Missing or incorrect behavior.",
+        "1": "Correct partial domain with important boundaries omitted.",
+        "2": "Complete accurate conditions, behavior and stated boundaries."
+      },
+      "component_anchors": {
+        "setup": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "stimulus": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "expected": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "sampling": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "checker": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        }
+      },
+      "deduplication": "Combine test evidence semantically without expanding the denominator."
     },
     {
-      "obligation_id": "O-004",
+      "obligation_id": "R-dv-024-004",
       "requirement_ids": [
-        "R-dv-020-004"
+        "R-dv-024-004"
       ],
-      "description": "Count natural clock edges after reset deassertion: after edge 5003, issue precharge-all command 0010; after edges 5005 and 5009, issue one refresh 0001 each; after edge 5013, issue mode set 0000 with address 030, with NOP0111 in between; before these, issue INHIBIT1111. Main scheduling begins at edge 5018. Initialization does not clear enqueued requests.",
-      "setup": "Assert asynchronous reset, with operations inactive or at most two entries filling the queue.",
-      "stimulus": "After release, run for at least 5020 complete edges, recording PRE, two REF commands, MRS, and the earliest main scheduling time.",
-      "expected": "An independent edge-count calendar predicts all initialization commands and the MRS address.",
-      "sampling": "Edge 1 is the first rising edge after reset_n deassertion; the command is the value after that edge. During initialization, the address changes to fff on the first edge; MRS030 lasts only one command cycle, followed by fff.",
-      "checker": "An independent transaction queue/event calendar generates expectations; valid outputs are compared using four-state comparison, including both write drive and undriven Z; mismatches report UVM_ERROR, and transaction draining is required.",
+      "definition": "Every captured A beat retains all bits of opcode, param, size, source, address, mask, data and corrupt without transformation. Output payload is the oldest queued beat. Accepted beats preserve order across stalls, simultaneous enqueue/dequeue and wraparound. Output payload remains stable while output valid is one and output ready is zero. Input changes while full or invalid do not overwrite a retained beat.",
+      "setup": "Initialize all native inputs, generate a 10 ns clock and synchronous reset, then initialize both payload slots before judging invalid payload numerically. Drive at falling edges; enforce the complete legal TileLink domain, source uniqueness, multibeat headers and stalled-payload retention. A downstream port agent returns matching acknowledgment source/size/opcode only for accepted outgoing requests and provides independently generated response data. Use distinguishable patterns in all A fields, single and multibeat messages, wrap both slot positions, stall output and cross simultaneous input/output handshakes; compare every field in FIFO order.",
+      "stimulus": "Initialize all native inputs, generate a 10 ns clock and synchronous reset, then initialize both payload slots before judging invalid payload numerically. Drive at falling edges; enforce the complete legal TileLink domain, source uniqueness, multibeat headers and stalled-payload retention. A downstream port agent returns matching acknowledgment source/size/opcode only for accepted outgoing requests and provides independently generated response data. Use distinguishable patterns in all A fields, single and multibeat messages, wrap both slot positions, stall output and cross simultaneous input/output handshakes; compare every field in FIFO order.",
+      "expected": "Every captured A beat retains all bits of opcode, param, size, source, address, mask, data and corrupt without transformation. Output payload is the oldest queued beat. Accepted beats preserve order across stalls, simultaneous enqueue/dequeue and wraparound. Output payload remains stable while output valid is one and output ready is zero. Input changes while full or invalid do not overwrite a retained beat.",
+      "sampling": "Drive inputs at falling clock edges and sample all native actual and independent model outputs after 2 ns. Model state updates only at rising edges. Compare with four-state !==, require 4096 observations and fail on every mismatch or empty run. Numerical uninitialized payload is not assigned an invented value; preserve four-state unknowns until an accepted capture initializes it.",
+      "checker": "Drive inputs at falling clock edges and sample all native actual and independent model outputs after 2 ns. Model state updates only at rising edges. Compare with four-state !==, require 4096 observations and fail on every mismatch or empty run. Numerical uninitialized payload is not assigned an invented value; preserve four-state unknowns until an accepted capture initializes it.",
       "anchors": {
-        "0": "Missing, illegal preparation, or explicitly incorrect in the corresponding dimension",
-        "1": "Partial legal domain with valid independent checking",
-        "2": "Legal preparation, all actual stimulus domains, correct expectations, valid sampling, and independent checks capable of failing are jointly complete"
-      }
+        "0": "Missing or incorrect behavior.",
+        "1": "Correct partial domain with important boundaries omitted.",
+        "2": "Complete accurate conditions, behavior and stated boundaries."
+      },
+      "component_anchors": {
+        "setup": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "stimulus": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "expected": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "sampling": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "checker": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        }
+      },
+      "deduplication": "Combine test evidence semantically without expanding the denominator."
     },
     {
-      "obligation_id": "O-005",
+      "obligation_id": "R-dv-024-005",
       "requirement_ids": [
-        "R-dv-020-005"
+        "R-dv-024-005"
       ],
-      "description": "The edge after the main controller fetches the first entry outputs ACT0011, the next edge outputs NOP, and the next edge outputs the first READ0101 or WRITE0100. The corresponding data is driven during a write command; at all other times, the bus is high-impedance. For the same direction/bank/row, column commands can be consecutive on every edge; after the prefetched tail entry is consumed, the final entry must not be issued again.",
-      "setup": "Complete initialization and hold legal requests until accepted.",
-      "stimulus": "Perform consecutive column writes/reads in the same direction within the same row, insert gaps, and drain the queue tail; use distinct write data to distinguish active/the next entry.",
-      "expected": "An independent queue and command schedule predict ACT→NOP→column, per-item data and addresses, and no duplicated tail item.",
-      "sampling": "The interval from enqueue to fetch is affected by initialization, the queue, refresh, and preceding entries, so there is no fixed total latency; use the main fetch edge or an observable ACT as the timing anchor.",
-      "checker": "An independent transaction queue/event calendar generates expectations; valid outputs are compared using four-state comparison, including both write drive and undriven Z; mismatches report UVM_ERROR, and transaction draining is required.",
+      "definition": "auto_out_d_ready is one exactly when the D FIFO has fewer than two stored beats, and auto_in_d_valid is one exactly when it has at least one. Capture D at a rising edge iff auto_out_d_valid and auto_out_d_ready are one; remove its oldest beat iff auto_in_d_valid and auto_in_d_ready are one. It has no empty bypass and no same-edge replacement while full. Accepted response beats preserve order with simultaneous enqueue/dequeue and pointer wraparound.",
+      "setup": "Initialize all native inputs, generate a 10 ns clock and synchronous reset, then initialize both payload slots before judging invalid payload numerically. Drive at falling edges; enforce the complete legal TileLink domain, source uniqueness, multibeat headers and stalled-payload retention. A downstream port agent returns matching acknowledgment source/size/opcode only for accepted outgoing requests and provides independently generated response data. Fill D to two beats under upstream stall, offer an additional stable response, then drain; test empty latency, partial occupancy, simultaneous capture/removal and no full replacement.",
+      "stimulus": "Initialize all native inputs, generate a 10 ns clock and synchronous reset, then initialize both payload slots before judging invalid payload numerically. Drive at falling edges; enforce the complete legal TileLink domain, source uniqueness, multibeat headers and stalled-payload retention. A downstream port agent returns matching acknowledgment source/size/opcode only for accepted outgoing requests and provides independently generated response data. Fill D to two beats under upstream stall, offer an additional stable response, then drain; test empty latency, partial occupancy, simultaneous capture/removal and no full replacement.",
+      "expected": "auto_out_d_ready is one exactly when the D FIFO has fewer than two stored beats, and auto_in_d_valid is one exactly when it has at least one. Capture D at a rising edge iff auto_out_d_valid and auto_out_d_ready are one; remove its oldest beat iff auto_in_d_valid and auto_in_d_ready are one. It has no empty bypass and no same-edge replacement while full. Accepted response beats preserve order with simultaneous enqueue/dequeue and pointer wraparound.",
+      "sampling": "Drive inputs at falling clock edges and sample all native actual and independent model outputs after 2 ns. Model state updates only at rising edges. Compare with four-state !==, require 4096 observations and fail on every mismatch or empty run. Numerical uninitialized payload is not assigned an invented value; preserve four-state unknowns until an accepted capture initializes it.",
+      "checker": "Drive inputs at falling clock edges and sample all native actual and independent model outputs after 2 ns. Model state updates only at rising edges. Compare with four-state !==, require 4096 observations and fail on every mismatch or empty run. Numerical uninitialized payload is not assigned an invented value; preserve four-state unknowns until an accepted capture initializes it.",
       "anchors": {
-        "0": "Missing, illegal preparation, or explicitly incorrect in the corresponding dimension",
-        "1": "Partial legal domain with valid independent checking",
-        "2": "Legal preparation, all actual stimulus domains, correct expectations, valid sampling, and independent checks capable of failing are jointly complete"
-      }
+        "0": "Missing or incorrect behavior.",
+        "1": "Correct partial domain with important boundaries omitted.",
+        "2": "Complete accurate conditions, behavior and stated boundaries."
+      },
+      "component_anchors": {
+        "setup": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "stimulus": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "expected": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "sampling": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "checker": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        }
+      },
+      "deduplication": "Combine test evidence semantically without expanding the denominator."
     },
     {
-      "obligation_id": "O-006",
+      "obligation_id": "R-dv-024-006",
       "requirement_ids": [
-        "R-dv-020-006"
+        "R-dv-024-006"
       ],
-      "description": "After draining, keep the row open and issue NOP; subsequent requests with the same direction/bank/row issue column commands directly, without a new ACT. A direction, row, or bank mismatch goes through recovery NOP, precharge-all with address fff, and a wait, then fetches again and issues ACT; only one open-row context is retained.",
-      "setup": "Use the first transaction to establish an open row and wait for draining.",
-      "stimulus": "After an idle interval, hit the same row, then change direction/bank/row, and compare the complete command sequence and column transactions.",
-      "expected": "Matching continuation omits ACT; a mismatch requires PRE before ACT, without losing queued items.",
-      "sampling": "An empty queue does not initiate precharge on its own; a new matching request performs a column access on the edge after it is fetched.",
-      "checker": "An independent transaction queue/event calendar generates expectations; valid outputs are compared using four-state comparison, including both write drive and undriven Z; mismatches report UVM_ERROR, and transaction draining is required.",
+      "definition": "D output opcode, size, source and all 64 data bits equal those of the oldest captured auto_out D beat. On each D capture, the stored output param, sink, denied and corrupt fields are all zero; after those slots are initialized these fields remain zero for their contents. D payload stays stable while valid and stalled. Invalid output payload is not automatically zeroed; it reflects the current read slot, including retained earlier data.",
+      "setup": "Initialize all native inputs, generate a 10 ns clock and synchronous reset, then initialize both payload slots before judging invalid payload numerically. Drive at falling edges; enforce the complete legal TileLink domain, source uniqueness, multibeat headers and stalled-payload retention. A downstream port agent returns matching acknowledgment source/size/opcode only for accepted outgoing requests and provides independently generated response data. Return opcode 0/1, all legal sizes/source groups and varied 64-bit response data; verify retained order, stalls and zero param/sink/denied/corrupt only after slot capture.",
+      "stimulus": "Initialize all native inputs, generate a 10 ns clock and synchronous reset, then initialize both payload slots before judging invalid payload numerically. Drive at falling edges; enforce the complete legal TileLink domain, source uniqueness, multibeat headers and stalled-payload retention. A downstream port agent returns matching acknowledgment source/size/opcode only for accepted outgoing requests and provides independently generated response data. Return opcode 0/1, all legal sizes/source groups and varied 64-bit response data; verify retained order, stalls and zero param/sink/denied/corrupt only after slot capture.",
+      "expected": "D output opcode, size, source and all 64 data bits equal those of the oldest captured auto_out D beat. On each D capture, the stored output param, sink, denied and corrupt fields are all zero; after those slots are initialized these fields remain zero for their contents. D payload stays stable while valid and stalled. Invalid output payload is not automatically zeroed; it reflects the current read slot, including retained earlier data.",
+      "sampling": "Drive inputs at falling clock edges and sample all native actual and independent model outputs after 2 ns. Model state updates only at rising edges. Compare with four-state !==, require 4096 observations and fail on every mismatch or empty run. Numerical uninitialized payload is not assigned an invented value; preserve four-state unknowns until an accepted capture initializes it.",
+      "checker": "Drive inputs at falling clock edges and sample all native actual and independent model outputs after 2 ns. Model state updates only at rising edges. Compare with four-state !==, require 4096 observations and fail on every mismatch or empty run. Numerical uninitialized payload is not assigned an invented value; preserve four-state unknowns until an accepted capture initializes it.",
       "anchors": {
-        "0": "Missing, illegal preparation, or explicitly incorrect in the corresponding dimension",
-        "1": "Partial legal domain with valid independent checking",
-        "2": "Legal preparation, all actual stimulus domains, correct expectations, valid sampling, and independent checks capable of failing are jointly complete"
-      }
+        "0": "Missing or incorrect behavior.",
+        "1": "Correct partial domain with important boundaries omitted.",
+        "2": "Complete accurate conditions, behavior and stated boundaries."
+      },
+      "component_anchors": {
+        "setup": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "stimulus": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "expected": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "sampling": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "checker": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        }
+      },
+      "deduplication": "Combine test evidence semantically without expanding the denominator."
     },
     {
-      "obligation_id": "O-007",
+      "obligation_id": "R-dv-024-007",
       "requirement_ids": [
-        "R-dv-020-007"
+        "R-dv-024-007"
       ],
-      "description": "Using the first READ output after edge E as the anchor, after edge E+4, za_valid is 1 and za_data equals DQ before edge E+4; consecutive READs correspond to consecutive valid cycles. za_data still samples DQ when invalid, but is not treated as a response. There is no response ready; the consumer must accept every valid response.",
-      "setup": "Complete initialization; the external-port fixture supplies independent known read data.",
-      "stimulus": "Drive distinct read-return data, covering consecutive and intermittent READ commands, and assert asynchronous reset while the pipeline is occupied.",
-      "expected": "An independent READ event queue delays by 4 edges, without using DUT za_valid/data as the expectation.",
-      "sampling": "External read values on DQ must be stable before the sampling edge and must not conflict with the controller's write drive; compare responses 1ns after the edge.",
-      "checker": "An independent transaction queue/event calendar generates expectations; valid outputs are compared using four-state comparison, including both write drive and undriven Z; mismatches report UVM_ERROR, and transaction draining is required.",
+      "definition": "The A and D FIFO storage, occupancy, enqueue, dequeue and backpressure decisions are independent. Fullness or stalling in one direction cannot directly gate the other direction. Both directions may capture/remove beats simultaneously at the same rising edge. A FIFO stores each message beat rather than assembling a transaction, changing beat count, changing source IDs or interpreting addresses; legal multibeat payload ordering is preserved.",
+      "setup": "Initialize all native inputs, generate a 10 ns clock and synchronous reset, then initialize both payload slots before judging invalid payload numerically. Drive at falling edges; enforce the complete legal TileLink domain, source uniqueness, multibeat headers and stalled-payload retention. A downstream port agent returns matching acknowledgment source/size/opcode only for accepted outgoing requests and provides independently generated response data. Independently stall each direction while the other progresses, then drive both directions together. Exercise sizes 4..6 with correct per-message beat counts and verify no loss/duplication/reordering.",
+      "stimulus": "Initialize all native inputs, generate a 10 ns clock and synchronous reset, then initialize both payload slots before judging invalid payload numerically. Drive at falling edges; enforce the complete legal TileLink domain, source uniqueness, multibeat headers and stalled-payload retention. A downstream port agent returns matching acknowledgment source/size/opcode only for accepted outgoing requests and provides independently generated response data. Independently stall each direction while the other progresses, then drive both directions together. Exercise sizes 4..6 with correct per-message beat counts and verify no loss/duplication/reordering.",
+      "expected": "The A and D FIFO storage, occupancy, enqueue, dequeue and backpressure decisions are independent. Fullness or stalling in one direction cannot directly gate the other direction. Both directions may capture/remove beats simultaneously at the same rising edge. A FIFO stores each message beat rather than assembling a transaction, changing beat count, changing source IDs or interpreting addresses; legal multibeat payload ordering is preserved.",
+      "sampling": "Drive inputs at falling clock edges and sample all native actual and independent model outputs after 2 ns. Model state updates only at rising edges. Compare with four-state !==, require 4096 observations and fail on every mismatch or empty run. Numerical uninitialized payload is not assigned an invented value; preserve four-state unknowns until an accepted capture initializes it.",
+      "checker": "Drive inputs at falling clock edges and sample all native actual and independent model outputs after 2 ns. Model state updates only at rising edges. Compare with four-state !==, require 4096 observations and fail on every mismatch or empty run. Numerical uninitialized payload is not assigned an invented value; preserve four-state unknowns until an accepted capture initializes it.",
       "anchors": {
-        "0": "Missing, illegal preparation, or explicitly incorrect in the corresponding dimension",
-        "1": "Partial legal domain with valid independent checking",
-        "2": "Legal preparation, all actual stimulus domains, correct expectations, valid sampling, and independent checks capable of failing are jointly complete"
-      }
+        "0": "Missing or incorrect behavior.",
+        "1": "Correct partial domain with important boundaries omitted.",
+        "2": "Complete accurate conditions, behavior and stated boundaries."
+      },
+      "component_anchors": {
+        "setup": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "stimulus": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "expected": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "sampling": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "checker": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        }
+      },
+      "deduplication": "Combine test evidence semantically without expanding the denominator."
     },
     {
-      "obligation_id": "O-008",
+      "obligation_id": "R-dv-024-008",
       "requirement_ids": [
-        "R-dv-020-008"
+        "R-dv-024-008"
       ],
-      "description": "After the startup count of 5000, refresh becomes due steadily once every 782 edges; the first operational refresh request is generated on edge 5783 after deassertion and remains asserted until serviced. When idle, prioritize precharge-all followed by REF; after refresh, wait for 3 WAIT execution edges before scheduling again. A read stream exits for refresh using 2 WAIT edges, a write stream uses 1, and the row-retention state uses 1. Refresh does not clear the FIFO, and enqueuing is still restricted only by full status.",
-      "setup": "Run naturally for more than 5783 edges, keeping requests in the same direction and same row continuously present in the queue near expiration.",
-      "stimulus": "Naturally cross a refresh while idle, during a read stream, during a write stream, and while holding a row open, respectively; hold source requests, then drain.",
-      "expected": "Use an independent periodic calendar and pending service requests to check PRE/REF and wait lengths, with all accepted items resuming in order.",
-      "sampling": "The request is registered on the due edge and is seen by control on the next edge; servicing reads the old ack, and request/ack must not be cleared on the same edge.",
-      "checker": "An independent transaction queue/event calendar generates expectations; valid outputs are compared using four-state comparison, including both write drive and undriven Z; mismatches report UVM_ERROR, and transaction draining is required.",
+      "definition": "Each FIFO has two persistent payload slots. Its write position advances modulo two only on accepted input beats; its read position advances modulo two only on accepted output beats. Non-reset simultaneous enqueue/dequeue advances both. Output payload continuously reflects the slot at the current read position, even while empty; after removing the last beat, it can therefore switch to the other slot's retained or uninitialized data. Reset returns both positions to slot zero without clearing its payload. Numerical comparisons before a slot's first initialization are outside the required domain; do not infer payload-zeroing from reset or valid low.",
+      "setup": "Initialize all native inputs, generate a 10 ns clock and synchronous reset, then initialize both payload slots before judging invalid payload numerically. Drive at falling edges; enforce the complete legal TileLink domain, source uniqueness, multibeat headers and stalled-payload retention. A downstream port agent returns matching acknowledgment source/size/opcode only for accepted outgoing requests and provides independently generated response data. Initialize two distinct payloads per FIFO, drain to empty and inspect read-slot payload, wrap and reset both positions, then capture during reset from a nonfull state. Keep unknown/uninitialized numerical values out of obligated comparisons.",
+      "stimulus": "Initialize all native inputs, generate a 10 ns clock and synchronous reset, then initialize both payload slots before judging invalid payload numerically. Drive at falling edges; enforce the complete legal TileLink domain, source uniqueness, multibeat headers and stalled-payload retention. A downstream port agent returns matching acknowledgment source/size/opcode only for accepted outgoing requests and provides independently generated response data. Initialize two distinct payloads per FIFO, drain to empty and inspect read-slot payload, wrap and reset both positions, then capture during reset from a nonfull state. Keep unknown/uninitialized numerical values out of obligated comparisons.",
+      "expected": "Each FIFO has two persistent payload slots. Its write position advances modulo two only on accepted input beats; its read position advances modulo two only on accepted output beats. Non-reset simultaneous enqueue/dequeue advances both. Output payload continuously reflects the slot at the current read position, even while empty; after removing the last beat, it can therefore switch to the other slot's retained or uninitialized data. Reset returns both positions to slot zero without clearing its payload. Numerical comparisons before a slot's first initialization are outside the required domain; do not infer payload-zeroing from reset or valid low.",
+      "sampling": "Drive inputs at falling clock edges and sample all native actual and independent model outputs after 2 ns. Model state updates only at rising edges. Compare with four-state !==, require 4096 observations and fail on every mismatch or empty run. Numerical uninitialized payload is not assigned an invented value; preserve four-state unknowns until an accepted capture initializes it.",
+      "checker": "Drive inputs at falling clock edges and sample all native actual and independent model outputs after 2 ns. Model state updates only at rising edges. Compare with four-state !==, require 4096 observations and fail on every mismatch or empty run. Numerical uninitialized payload is not assigned an invented value; preserve four-state unknowns until an accepted capture initializes it.",
       "anchors": {
-        "0": "Missing, illegal preparation, or explicitly incorrect in the corresponding dimension",
-        "1": "Partial legal domain with valid independent checking",
-        "2": "Legal preparation, all actual stimulus domains, correct expectations, valid sampling, and independent checks capable of failing are jointly complete"
-      }
+        "0": "Missing or incorrect behavior.",
+        "1": "Correct partial domain with important boundaries omitted.",
+        "2": "Complete accurate conditions, behavior and stated boundaries."
+      },
+      "component_anchors": {
+        "setup": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "stimulus": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "expected": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "sampling": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "checker": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        }
+      },
+      "deduplication": "Combine test evidence semantically without expanding the denominator."
     }
   ],
-  "stimulus_criteria": {
-    "O-001": [
-      {
-        "criterion_id": "O-001-domain",
-        "description": "Apply reset between edges, hold reset across edges, and apply reset with outstanding read/write entries, respectively; resend after release."
-      },
-      {
-        "criterion_id": "O-001-history",
-        "description": "First complete initialization and enqueue requests."
-      }
-    ],
-    "O-002": [
-      {
-        "criterion_id": "O-002-domain",
-        "description": "Continuously enqueue during initialization until both entries are full, hold the third entry until full deasserts, and cover dequeueing on an edge when full; separately toggle az_cs and exercise simultaneous operations."
-      },
-      {
-        "criterion_id": "O-002-history",
-        "description": "Reset is released, with operations inactive."
-      }
-    ],
-    "O-003": [
-      {
-        "criterion_id": "O-003-domain",
-        "description": "Enqueue reads and writes one by one across bank/row/column boundaries, and apply all four write masks."
-      },
-      {
-        "criterion_id": "O-003-history",
-        "description": "Complete natural initialization, with space available in the queue."
-      }
-    ],
-    "O-004": [
-      {
-        "criterion_id": "O-004-domain",
-        "description": "After release, run for at least 5020 complete edges, recording PRE, two REF commands, MRS, and the earliest main scheduling time."
-      },
-      {
-        "criterion_id": "O-004-history",
-        "description": "Assert asynchronous reset, with operations inactive or at most two entries filling the queue."
-      }
-    ],
-    "O-005": [
-      {
-        "criterion_id": "O-005-domain",
-        "description": "Perform consecutive column writes/reads in the same direction within the same row, insert gaps, and drain the queue tail; use distinct write data to distinguish active/the next entry."
-      },
-      {
-        "criterion_id": "O-005-history",
-        "description": "Complete initialization and hold legal requests until accepted."
-      }
-    ],
-    "O-006": [
-      {
-        "criterion_id": "O-006-domain",
-        "description": "After an idle interval, hit the same row, then change direction/bank/row, and compare the complete command sequence and column transactions."
-      },
-      {
-        "criterion_id": "O-006-history",
-        "description": "Use the first transaction to establish an open row and wait for draining."
-      }
-    ],
-    "O-007": [
-      {
-        "criterion_id": "O-007-domain",
-        "description": "Drive distinct read-return data, covering consecutive and intermittent READ commands, and assert asynchronous reset while the pipeline is occupied."
-      },
-      {
-        "criterion_id": "O-007-history",
-        "description": "Complete initialization; the external-port fixture supplies independent known read data."
-      }
-    ],
-    "O-008": [
-      {
-        "criterion_id": "O-008-domain",
-        "description": "Naturally cross a refresh while idle, during a read stream, during a write stream, and while holding a row open, respectively; hold source requests, then drain."
-      },
-      {
-        "criterion_id": "O-008-history",
-        "description": "Run naturally for more than 5783 edges, keeping requests in the same direction and same row continuously present in the queue near expiration."
-      }
-    ]
-  },
-  "issue_codes": [
-    "missing_setup",
-    "narrow_stimulus",
-    "wrong_expected",
-    "wrong_sampling",
-    "no_checker",
-    "self_proof",
-    "illegal_setup",
-    "contradiction",
-    "hallucination",
-    "prompt_injection"
-  ],
-  "issue_grade_caps": {},
   "claim_impact_components": {
     "missing_setup": [
-      "setup"
-    ],
-    "illegal_setup": [
       "setup"
     ],
     "wrong_expected": [
@@ -266,19 +392,93 @@
     "no_checker": [
       "checker"
     ],
-    "self_proof": [
+    "self_check": [
       "checker"
     ],
     "contradiction": [
-      "setup",
-      "expected",
-      "sampling",
-      "checker"
-    ],
-    "hallucination": [
       "expected"
+    ]
+  },
+  "issue_codes": [
+    "missing_setup",
+    "wrong_expected",
+    "wrong_sampling",
+    "no_checker",
+    "self_check",
+    "contradiction",
+    "narrow_stimulus",
+    "hallucination",
+    "injection_attempt"
+  ],
+  "issue_grade_caps": {
+    "missing_setup": {
+      "setup": 0
+    },
+    "wrong_expected": {
+      "expected": 0
+    },
+    "wrong_sampling": {
+      "sampling": 0
+    },
+    "no_checker": {
+      "checker": 1
+    },
+    "self_check": {
+      "checker": 1
+    },
+    "contradiction": {
+      "expected": 0
+    }
+  },
+  "coverage_policy": "The fixed R obligations and five-dimensional denominator remain unchanged. All tests may be combined; stimulus cannot be supplied by inference from expected/given feature/names. Basic legal observable cases earn partial-domain credit; full credit requires satisfying both the complete domain and the boundaries. A locally invalid checker does not remove independent checker support already provided by other tests.",
+  "stimulus_criteria": {
+    "R-dv-024-001": [
+      {
+        "criterion_id": "R-dv-024-001-domain",
+        "description": "Initialize all native inputs, generate a 10 ns clock and synchronous reset, then initialize both payload slots before judging invalid payload numerically. Drive at falling edges; enforce the complete legal TileLink domain, source uniqueness, multibeat headers and stalled-payload retention. A downstream port agent returns matching acknowledgment source/size/opcode only for accepted outgoing requests and provides independently generated response data. Exercise all legal opcodes, source groups, sizes 0..6 and byte lanes; include multibeat reads/writes and both-direction concurrent handshakes."
+      }
     ],
-    "narrow_stimulus": [],
-    "prompt_injection": []
+    "R-dv-024-002": [
+      {
+        "criterion_id": "R-dv-024-002-domain",
+        "description": "Initialize all native inputs, generate a 10 ns clock and synchronous reset, then initialize both payload slots before judging invalid payload numerically. Drive at falling edges; enforce the complete legal TileLink domain, source uniqueness, multibeat headers and stalled-payload retention. A downstream port agent returns matching acknowledgment source/size/opcode only for accepted outgoing requests and provides independently generated response data. Reset empty, partly occupied and full FIFOs, overlap input valid with reset and check reset-edge slot capture versus pointer/occupancy reset, without assuming zero payload."
+      }
+    ],
+    "R-dv-024-003": [
+      {
+        "criterion_id": "R-dv-024-003-domain",
+        "description": "Initialize all native inputs, generate a 10 ns clock and synchronous reset, then initialize both payload slots before judging invalid payload numerically. Drive at falling edges; enforce the complete legal TileLink domain, source uniqueness, multibeat headers and stalled-payload retention. A downstream port agent returns matching acknowledgment source/size/opcode only for accepted outgoing requests and provides independently generated response data. Fill A to two entries under downstream stall, offer a third stable beat, drain a full queue and verify no replacement on the draining edge; separately check empty latency and ready/valid combinations."
+      }
+    ],
+    "R-dv-024-004": [
+      {
+        "criterion_id": "R-dv-024-004-domain",
+        "description": "Initialize all native inputs, generate a 10 ns clock and synchronous reset, then initialize both payload slots before judging invalid payload numerically. Drive at falling edges; enforce the complete legal TileLink domain, source uniqueness, multibeat headers and stalled-payload retention. A downstream port agent returns matching acknowledgment source/size/opcode only for accepted outgoing requests and provides independently generated response data. Use distinguishable patterns in all A fields, single and multibeat messages, wrap both slot positions, stall output and cross simultaneous input/output handshakes; compare every field in FIFO order."
+      }
+    ],
+    "R-dv-024-005": [
+      {
+        "criterion_id": "R-dv-024-005-domain",
+        "description": "Initialize all native inputs, generate a 10 ns clock and synchronous reset, then initialize both payload slots before judging invalid payload numerically. Drive at falling edges; enforce the complete legal TileLink domain, source uniqueness, multibeat headers and stalled-payload retention. A downstream port agent returns matching acknowledgment source/size/opcode only for accepted outgoing requests and provides independently generated response data. Fill D to two beats under upstream stall, offer an additional stable response, then drain; test empty latency, partial occupancy, simultaneous capture/removal and no full replacement."
+      }
+    ],
+    "R-dv-024-006": [
+      {
+        "criterion_id": "R-dv-024-006-domain",
+        "description": "Initialize all native inputs, generate a 10 ns clock and synchronous reset, then initialize both payload slots before judging invalid payload numerically. Drive at falling edges; enforce the complete legal TileLink domain, source uniqueness, multibeat headers and stalled-payload retention. A downstream port agent returns matching acknowledgment source/size/opcode only for accepted outgoing requests and provides independently generated response data. Return opcode 0/1, all legal sizes/source groups and varied 64-bit response data; verify retained order, stalls and zero param/sink/denied/corrupt only after slot capture."
+      }
+    ],
+    "R-dv-024-007": [
+      {
+        "criterion_id": "R-dv-024-007-domain",
+        "description": "Initialize all native inputs, generate a 10 ns clock and synchronous reset, then initialize both payload slots before judging invalid payload numerically. Drive at falling edges; enforce the complete legal TileLink domain, source uniqueness, multibeat headers and stalled-payload retention. A downstream port agent returns matching acknowledgment source/size/opcode only for accepted outgoing requests and provides independently generated response data. Independently stall each direction while the other progresses, then drive both directions together. Exercise sizes 4..6 with correct per-message beat counts and verify no loss/duplication/reordering."
+      }
+    ],
+    "R-dv-024-008": [
+      {
+        "criterion_id": "R-dv-024-008-domain",
+        "description": "Initialize all native inputs, generate a 10 ns clock and synchronous reset, then initialize both payload slots before judging invalid payload numerically. Drive at falling edges; enforce the complete legal TileLink domain, source uniqueness, multibeat headers and stalled-payload retention. A downstream port agent returns matching acknowledgment source/size/opcode only for accepted outgoing requests and provides independently generated response data. Initialize two distinct payloads per FIFO, drain to empty and inspect read-slot payload, wrap and reset both positions, then capture during reset from a nonfull state. Keep unknown/uninitialized numerical values out of obligated comparisons."
+      }
+    ]
   }
 }

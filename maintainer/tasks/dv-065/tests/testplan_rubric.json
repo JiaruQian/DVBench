@@ -1,15 +1,14 @@
 {
   "method": "natural_language_testplan_semantic_judge",
   "requirement_ids": [
-    "R-p8-cvt-001",
-    "R-p8-cvt-002",
-    "R-p8-cvt-003",
-    "R-p8-cvt-004",
-    "R-p8-cvt-005",
-    "R-p8-cvt-006",
-    "R-p8-cvt-007",
-    "R-p8-cvt-008",
-    "R-p8-cvt-009"
+    "R-dv-061-001",
+    "R-dv-061-002",
+    "R-dv-061-003",
+    "R-dv-061-004",
+    "R-dv-061-005",
+    "R-dv-061-006",
+    "R-dv-061-007",
+    "R-dv-061-008"
   ],
   "components": [
     "setup",
@@ -20,303 +19,498 @@
   ],
   "obligations": [
     {
-      "obligation_id": "O-01",
+      "obligation_id": "R-dv-061-001",
       "requirement_ids": [
-        "R-p8-cvt-001"
+        "R-dv-061-001"
       ],
-      "description": "Fixed clocks and asynchronous reset",
-      "setup": "Tie all three native clocks together; use binary inputs stable around edges,asynchronous active-low reset,mutually exclusive source enables and info low nibble0001 for transactions. Drain12clocks before any configuration change and hold each captured configuration through its traffic.",
-      "stimulus": "Tie all three native clocks together; use binary inputs stable around edges,asynchronous active-low reset,mutually exclusive source enables and info low nibble0001 for transactions. Drain12clocks before any configuration change and hold each captured configuration through its traffic. Assert startup and midtraffic resets in bypass and conversion modes,including after a partly completed flush. Observe immediate output clearing and complete post-reset flush restart.",
-      "expected": "Reset immediately clears registered enable/address/data and status histories; the next released edges begin flush address0 again. No previous operation or pipeline transaction survives reset.",
-      "sampling": "1ns after every tied-clock rising edge and asynchronous reset assertion; acceptance edgeE yields bypassE+1 or conversionE+5 and pre-edge state determines flush/config decisions.",
-      "checker": "Predict outputs in an independent input-only mathematical model of operation capture,abstract timed transaction histories,signed arithmetic,padding and flush index. Separate expected/actual wires feed exact four-state comparisons1ns after rising clock and reset assertion; each mismatch is UVM_ERROR with mandatory samples/resets and finite stimulus.",
+      "definition": "FetchTargetQueue contains40 entries indexed0..39, complete native ports, original meta_40x240 and two ghist_40x72 memories, no top parameters. All six-bit input index patterns are supported: discrete PC/entry lookup indices40..63 select entry0, while history/meta memory reads outside0..39 are unspecified. Index increment is six-bit modular addition except39 wraps to0. State updates at rising edges. Synchronous active-high reset sets enqueue pointer1, dequeue/training pointers0, previous entry/history/PC zero, first-update-empty one and repair/mispredict modes zero. It does not clear entry/PC/history/meta storage, registered ready, query outputs, RAS outputs or other pipeline registers; establish known history before numeric checks.",
+      "setup": "Prepare only the known input history and state needed by the exercised behavior. A sequence of accepted enqueues or restored entries may establish known state; startup/mid-run reset does not initialize unreset storage. A complete global input initializer and all queue entries are required only if the tested behavior uses them. Local correct setup earns partial credit when other histories/boundaries are omitted; do not demand reference implementation structure or a fixed clock period.",
+      "stimulus": "Drive synchronous reset across a rising edge with known inputs, or drive and observe at least one legal six-bit native query index. This is the basic stimulus domain only; no expected/sampling/checker requirement belongs in this boolean. Complete boundary domain: In addition to basic stimulus, exercise startup and mid-run reset, retained initialized storage, and every six-bit query index including 39,40,41,63 and natural increment wrap; include reset overlap with accepted enqueue/query capture. Setup/expected/sampling/checker are graded separately.",
+      "expected": "FetchTargetQueue contains40 entries indexed0..39, complete native ports, original meta_40x240 and two ghist_40x72 memories, no top parameters. All six-bit input index patterns are supported: discrete PC/entry lookup indices40..63 select entry0, while history/meta memory reads outside0..39 are unspecified. Index increment is six-bit modular addition except39 wraps to0. State updates at rising edges. Synchronous active-high reset sets enqueue pointer1, dequeue/training pointers0, previous entry/history/PC zero, first-update-empty one and repair/mispredict modes zero. It does not clear entry/PC/history/meta storage, registered ready, query outputs, RAS outputs or other pipeline registers; establish known history before numeric checks.",
+      "sampling": "Observe each affected registered output after its accepting rising edge has settled, or in an equivalent stable window before the following rising edge while inputs remain stable and expected state corresponds to the same preceding edge. For raw-address history/meta outputs, observe the settled write-through value for that captured address and any same-edge accepted write. A clocking block, edge-aligned scoreboard, or explicit delays are acceptable when cycle alignment is stated; no particular 2 ns delay, 10 ns period, source-file name or observation count is mandatory. Partial explicit stable-window comparison without complete cycle alignment earns partial sampling credit; a demonstrably wrong cycle or unstable observation earns zero.",
+      "checker": "Use expected outputs predicted independently from public inputs and their history; compare specified known outputs against actual and fail on a mismatch. Keep uninitialized/unspecified storage unknown until legally initialized. Require observable non-vacuous comparisons in exercised modes. Four-state !==, masked known-bit comparison, or equivalent independently derived checks are acceptable; a specific reference implementation, file name, 4096 count or monolithic 40-entry implementation is not mandatory. Self-comparison and checking only an always-false guard are invalid.",
       "anchors": {
-        "0": "Missing, illegal or explicitly wrong.",
-        "1": "Correct local subset.",
-        "2": "Complete setup, actual stimulus, expected relation, sampling and independent failure check."
-      }
+        "0": "Missing or incorrect behavior.",
+        "1": "Correct partial domain with important boundaries omitted.",
+        "2": "Complete accurate conditions, behavior and stated boundaries."
+      },
+      "component_anchors": {
+        "setup": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "stimulus": {
+          "0": "No actual legal stimulus for this behavior, or stimulus cannot reach it.",
+          "1": "Basic legal domain is explicitly exercised, but complete boundary criterion is not established.",
+          "2": "Both basic domain and all named boundary categories are explicitly exercised with a reachability history."
+        },
+        "expected": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "sampling": {
+          "0": "Wrong cycle, unstable sample, or no observation window.",
+          "1": "A stable observation is described but not every pipeline/write-through relation is aligned.",
+          "2": "Actual and independent expected outputs are aligned to the same accepted history in a valid stable window, including affected write-through."
+        },
+        "checker": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        }
+      },
+      "deduplication": "Combine test evidence semantically without expanding the denominator."
     },
     {
-      "obligation_id": "O-02",
+      "obligation_id": "R-dv-061-002",
       "requirement_ids": [
-        "R-p8-cvt-002"
+        "R-dv-061-002"
       ],
-      "description": "Operation entry captures configuration once",
-      "setup": "Tie all three native clocks together; use binary inputs stable around edges,asynchronous active-low reset,mutually exclusive source enables and info low nibble0001 for transactions. Drain12clocks before any configuration change and hold each captured configuration through its traffic.",
-      "stimulus": "Tie all three native clocks together; use binary inputs stable around edges,asynchronous active-low reset,mutually exclusive source enables and info low nibble0001 for transactions. Drain12clocks before any configuration change and hold each captured configuration through its traffic. Enter operations using op_enable0-to1 and using done1-to0 while op_enable stays1. Use different scale,pad and conversion modes between operations,hold each configuration through traffic and draining,and vary unused precision/nan controls.",
-      "expected": "Each entry captures exactly the new configuration; done must prevent active state retention and permit subsequent entry. Continuous active operation uses its original captured values.",
-      "sampling": "1ns after every tied-clock rising edge and asynchronous reset assertion; acceptance edgeE yields bypassE+1 or conversionE+5 and pre-edge state determines flush/config decisions.",
-      "checker": "Predict outputs in an independent input-only mathematical model of operation capture,abstract timed transaction histories,signed arithmetic,padding and flush index. Separate expected/actual wires feed exact four-state comparisons1ns after rising clock and reset assertion; each mismatch is UVM_ERROR with mandatory samples/resets and finite stimulus.",
+      "definition": "Acceptance at an edge is pre-edge registered io_enq_ready AND io_enq_valid. Enqueue writes current PC, masked branch bits br_mask AND mask, cfi valid/index/type, call/return, RAS top/index and PC bit3 start_bank; cfi_taken copies cfi_idx_valid and cfi_mispredicted clears. It writes both120-bit metadata words and the generated72-bit history. Writes can occur on reset or redirect edges when acceptance is true. On nonreset edges redirect sets enqueue pointer to increment(redirect_bits) with priority over accepted enqueue increment. Dequeue valid sets dequeue pointer directly. Every edge ready captures true when neither the one-step nor two-step successor of pre-edge enqueue pointer equals training pointer, OR a commit update occurs; this readiness update is not reset-gated.",
+      "setup": "Prepare only the known input history and state needed by the exercised behavior. A sequence of accepted enqueues or restored entries may establish known state; startup/mid-run reset does not initialize unreset storage. A complete global input initializer and all queue entries are required only if the tested behavior uses them. Local correct setup earns partial credit when other histories/boundaries are omitted; do not demand reference implementation structure or a fixed clock period.",
+      "stimulus": "Drive enqueue-valid with a defined payload and traffic that can accept or stall it using registered-ready, or drive dequeue-valid with a defined index. Finite fill/drain or probabilistic traffic with stated nonzero support qualifies as basic stimulus; full wrap and collisions are separate. Complete boundary domain: In addition to basic stimulus, fill and drain across both ready thresholds, valid stalls and 39-to-0 wrap, dequeue updates, and accepted enqueue collisions with reset, redirect and delayed entry overwrite; drive full-width entry, PC, history and both metadata fields.",
+      "expected": "Acceptance at an edge is pre-edge registered io_enq_ready AND io_enq_valid. Enqueue writes current PC, masked branch bits br_mask AND mask, cfi valid/index/type, call/return, RAS top/index and PC bit3 start_bank; cfi_taken copies cfi_idx_valid and cfi_mispredicted clears. It writes both120-bit metadata words and the generated72-bit history. Writes can occur on reset or redirect edges when acceptance is true. On nonreset edges redirect sets enqueue pointer to increment(redirect_bits) with priority over accepted enqueue increment. Dequeue valid sets dequeue pointer directly. Every edge ready captures true when neither the one-step nor two-step successor of pre-edge enqueue pointer equals training pointer, OR a commit update occurs; this readiness update is not reset-gated.",
+      "sampling": "Observe each affected registered output after its accepting rising edge has settled, or in an equivalent stable window before the following rising edge while inputs remain stable and expected state corresponds to the same preceding edge. For raw-address history/meta outputs, observe the settled write-through value for that captured address and any same-edge accepted write. A clocking block, edge-aligned scoreboard, or explicit delays are acceptable when cycle alignment is stated; no particular 2 ns delay, 10 ns period, source-file name or observation count is mandatory. Partial explicit stable-window comparison without complete cycle alignment earns partial sampling credit; a demonstrably wrong cycle or unstable observation earns zero.",
+      "checker": "Use expected outputs predicted independently from public inputs and their history; compare specified known outputs against actual and fail on a mismatch. Keep uninitialized/unspecified storage unknown until legally initialized. Require observable non-vacuous comparisons in exercised modes. Four-state !==, masked known-bit comparison, or equivalent independently derived checks are acceptable; a specific reference implementation, file name, 4096 count or monolithic 40-entry implementation is not mandatory. Self-comparison and checking only an always-false guard are invalid.",
       "anchors": {
-        "0": "Missing, illegal or explicitly wrong.",
-        "1": "Correct local subset.",
-        "2": "Complete setup, actual stimulus, expected relation, sampling and independent failure check."
-      }
+        "0": "Missing or incorrect behavior.",
+        "1": "Correct partial domain with important boundaries omitted.",
+        "2": "Complete accurate conditions, behavior and stated boundaries."
+      },
+      "component_anchors": {
+        "setup": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "stimulus": {
+          "0": "No actual legal stimulus for this behavior, or stimulus cannot reach it.",
+          "1": "Basic legal domain is explicitly exercised, but complete boundary criterion is not established.",
+          "2": "Both basic domain and all named boundary categories are explicitly exercised with a reachability history."
+        },
+        "expected": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "sampling": {
+          "0": "Wrong cycle, unstable sample, or no observation window.",
+          "1": "A stable observation is described but not every pipeline/write-through relation is aligned.",
+          "2": "Actual and independent expected outputs are aligned to the same accepted history in a valid stable window, including affected write-through."
+        },
+        "checker": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        }
+      },
+      "deduplication": "Combine test evidence semantically without expanding the denominator."
     },
     {
-      "obligation_id": "O-03",
+      "obligation_id": "R-dv-061-003",
       "requirement_ids": [
-        "R-p8-cvt-003"
+        "R-dv-061-003"
       ],
-      "description": "Clock-enable history and fixed statistics",
-      "setup": "Tie all three native clocks together; use binary inputs stable around edges,asynchronous active-low reset,mutually exclusive source enables and info low nibble0001 for transactions. Drain12clocks before any configuration change and hold each captured configuration through its traffic.",
-      "stimulus": "Tie all three native clocks together; use binary inputs stable around edges,asynchronous active-low reset,mutually exclusive source enables and info low nibble0001 for transactions. Drain12clocks before any configuration change and hold each captured configuration through its traffic. Sweep op_enable,cvt_enable and done independently over isolated and consecutive edges while operation pipelines are idle. Vary input precision,nan controls and payloads and inspect the full statistics outputs.",
-      "expected": "The third sampled enable history emerges exactly after three registers,including done1 cycles; both32-bit statistics stay zero.",
-      "sampling": "1ns after every tied-clock rising edge and asynchronous reset assertion; acceptance edgeE yields bypassE+1 or conversionE+5 and pre-edge state determines flush/config decisions.",
-      "checker": "Predict outputs in an independent input-only mathematical model of operation capture,abstract timed transaction histories,signed arithmetic,padding and flush index. Separate expected/actual wires feed exact four-state comparisons1ns after rising clock and reset assertion; each mismatch is UVM_ERROR with mandatory samples/resets and finite stimulus.",
+      "definition": "Both query ports register their discrete entry/PC fields from pre-edge storage at every edge, without valid/reset gating. Query0 returns cfi valid/index, stored incoming RAS index, start_bank and PC; com_pc selects current deq_bits if deq_valid, otherwise the stored dequeue pointer. Query0 next index is increment(query0 index); next_val captures next index unequal enqueue pointer OR an accepted enqueue. If next index equals enqueue pointer and enqueue accepts, next_pc bypasses current enqueue PC; otherwise it captures stored next PC. Query1 returns cfi index, masked branches, call/return, start_bank and PC. Query1 history memory captures its raw six-bit read address each edge and exposes current storage at that captured address after settling; a simultaneous write to it is visible immediately after the edge.",
+      "setup": "Prepare only the known input history and state needed by the exercised behavior. A sequence of accepted enqueues or restored entries may establish known state; startup/mid-run reset does not initialize unreset storage. A complete global input initializer and all queue entries are required only if the tested behavior uses them. Local correct setup earns partial credit when other histories/boundaries are omitted; do not demand reference implementation structure or a fixed clock period.",
+      "stimulus": "Drive at least one query port with a defined legal index over a capture edge after establishing a stored entry, or explicitly drive current dequeue selection or enqueue/next-row query collision. Random varying legal query indices over existing accepted traffic qualify as basic stimulus. Complete boundary domain: In addition to basic stimulus, vary both query ports through legal/invalid indices, 39-to-0 next wrap, next-row accepted enqueue bypass versus stored read, current-dequeue bypass, and same-address captured history/meta read/write-through collisions.",
+      "expected": "Both query ports register their discrete entry/PC fields from pre-edge storage at every edge, without valid/reset gating. Query0 returns cfi valid/index, stored incoming RAS index, start_bank and PC; com_pc selects current deq_bits if deq_valid, otherwise the stored dequeue pointer. Query0 next index is increment(query0 index); next_val captures next index unequal enqueue pointer OR an accepted enqueue. If next index equals enqueue pointer and enqueue accepts, next_pc bypasses current enqueue PC; otherwise it captures stored next PC. Query1 returns cfi index, masked branches, call/return, start_bank and PC. Query1 history memory captures its raw six-bit read address each edge and exposes current storage at that captured address after settling; a simultaneous write to it is visible immediately after the edge.",
+      "sampling": "Observe each affected registered output after its accepting rising edge has settled, or in an equivalent stable window before the following rising edge while inputs remain stable and expected state corresponds to the same preceding edge. For raw-address history/meta outputs, observe the settled write-through value for that captured address and any same-edge accepted write. A clocking block, edge-aligned scoreboard, or explicit delays are acceptable when cycle alignment is stated; no particular 2 ns delay, 10 ns period, source-file name or observation count is mandatory. Partial explicit stable-window comparison without complete cycle alignment earns partial sampling credit; a demonstrably wrong cycle or unstable observation earns zero.",
+      "checker": "Use expected outputs predicted independently from public inputs and their history; compare specified known outputs against actual and fail on a mismatch. Keep uninitialized/unspecified storage unknown until legally initialized. Require observable non-vacuous comparisons in exercised modes. Four-state !==, masked known-bit comparison, or equivalent independently derived checks are acceptable; a specific reference implementation, file name, 4096 count or monolithic 40-entry implementation is not mandatory. Self-comparison and checking only an always-false guard are invalid.",
       "anchors": {
-        "0": "Missing, illegal or explicitly wrong.",
-        "1": "Correct local subset.",
-        "2": "Complete setup, actual stimulus, expected relation, sampling and independent failure check."
-      }
+        "0": "Missing or incorrect behavior.",
+        "1": "Correct partial domain with important boundaries omitted.",
+        "2": "Complete accurate conditions, behavior and stated boundaries."
+      },
+      "component_anchors": {
+        "setup": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "stimulus": {
+          "0": "No actual legal stimulus for this behavior, or stimulus cannot reach it.",
+          "1": "Basic legal domain is explicitly exercised, but complete boundary criterion is not established.",
+          "2": "Both basic domain and all named boundary categories are explicitly exercised with a reachability history."
+        },
+        "expected": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "sampling": {
+          "0": "Wrong cycle, unstable sample, or no observation window.",
+          "1": "A stable observation is described but not every pipeline/write-through relation is aligned.",
+          "2": "Actual and independent expected outputs are aligned to the same accepted history in a valid stable window, including affected write-through."
+        },
+        "checker": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        }
+      },
+      "deduplication": "Combine test evidence semantically without expanding the denominator."
     },
     {
-      "obligation_id": "O-04",
+      "obligation_id": "R-dv-061-004",
       "requirement_ids": [
-        "R-p8-cvt-004"
+        "R-dv-061-004"
       ],
-      "description": "Native input acceptance and metadata transport",
-      "setup": "Tie all three native clocks together; use binary inputs stable around edges,asynchronous active-low reset,mutually exclusive source enables and info low nibble0001 for transactions. Drain12clocks before any configuration change and hold each captured configuration through its traffic.",
-      "stimulus": "Tie all three native clocks together; use binary inputs stable around edges,asynchronous active-low reset,mutually exclusive source enables and info low nibble0001 for transactions. Drain12clocks before any configuration change and hold each captured configuration through its traffic. Alternate direct,image and idle cycles with distinct full-width payloads and all address bits,including consecutive transactions and gap lengths0..8. Toggle all neutral info bits independently and check both bypass and converted transaction latency after flush.",
-      "expected": "Each transaction has its own unchanged17-bit address and aligned payload at exactly E+1 or E+5 for acceptance edgeE. Neither gaps nor source changes reorder transactions; unused info bits do not affect results.",
-      "sampling": "1ns after every tied-clock rising edge and asynchronous reset assertion; acceptance edgeE yields bypassE+1 or conversionE+5 and pre-edge state determines flush/config decisions.",
-      "checker": "Predict outputs in an independent input-only mathematical model of operation capture,abstract timed transaction histories,signed arithmetic,padding and flush index. Separate expected/actual wires feed exact four-state comparisons1ns after rising clock and reset assertion; each mismatch is UVM_ERROR with mandatory samples/resets and finite stimulus.",
+      "definition": "Each accepted enqueue creates history from the previous accepted/restored entry. If incoming ghist_current_saw_branch_not_taken is one, copy all incoming history fields. Otherwise first form base history by shifting previous old_history left and appending one if previous new_saw_branch_taken, else appending zero if previous new_saw_branch_not_taken, else preserving it. Retain branch positions up to the previous valid cfi index inclusive, or all positions when invalid; remove the selected branch itself if marked branch and taken. First-bank-not-taken is any retained branch in bits3:0 OR previous current_saw_branch_not_taken. First-bank-taken is valid/taken selected branch with cfi index bit2 zero. Ignore second bank when previous valid/taken cfi is in bank0 or previous PC[5:3]=7. If ignored, output base old_history and first-bank flags; otherwise append the first-bank result when a branch is observed and output retained bits7:4 not-taken and selected bank1 branch-taken flags. Current-saw flag always copies incoming. Derived RAS index increments on previous valid call, else decrements on previous valid return, else preserves, modulo32, with call priority. Previous taken at enqueue equals incoming cfi valid.",
+      "setup": "Prepare only the known input history and state needed by the exercised behavior. A sequence of accepted enqueues or restored entries may establish known state; startup/mid-run reset does not initialize unreset storage. A complete global input initializer and all queue entries are required only if the tested behavior uses them. Local correct setup earns partial credit when other histories/boundaries are omitted; do not demand reference implementation structure or a fixed clock period.",
+      "stimulus": "Drive accepted enqueue payloads selecting incoming-history copy or derived-history generation from a previous accepted/restored entry, with at least one stated branch/CFI/history/RAS input variation. Explicit random enqueues with nonzero history-selector and call/return support qualify as a basic exercised domain. Complete boundary domain: In addition to basic stimulus, exercise both incoming copy and derived-history paths; all CFI positions/masks/taken cases and both banks including PC[5:3]=7; previous history flags, 64-bit shifts, RAS indices 0/31 and call/return priority. Random support alone without guaranteed boundary traversal is partial, not complete.",
+      "expected": "Each accepted enqueue creates history from the previous accepted/restored entry. If incoming ghist_current_saw_branch_not_taken is one, copy all incoming history fields. Otherwise first form base history by shifting previous old_history left and appending one if previous new_saw_branch_taken, else appending zero if previous new_saw_branch_not_taken, else preserving it. Retain branch positions up to the previous valid cfi index inclusive, or all positions when invalid; remove the selected branch itself if marked branch and taken. First-bank-not-taken is any retained branch in bits3:0 OR previous current_saw_branch_not_taken. First-bank-taken is valid/taken selected branch with cfi index bit2 zero. Ignore second bank when previous valid/taken cfi is in bank0 or previous PC[5:3]=7. If ignored, output base old_history and first-bank flags; otherwise append the first-bank result when a branch is observed and output retained bits7:4 not-taken and selected bank1 branch-taken flags. Current-saw flag always copies incoming. Derived RAS index increments on previous valid call, else decrements on previous valid return, else preserves, modulo32, with call priority. Previous taken at enqueue equals incoming cfi valid.",
+      "sampling": "Observe each affected registered output after its accepting rising edge has settled, or in an equivalent stable window before the following rising edge while inputs remain stable and expected state corresponds to the same preceding edge. For raw-address history/meta outputs, observe the settled write-through value for that captured address and any same-edge accepted write. A clocking block, edge-aligned scoreboard, or explicit delays are acceptable when cycle alignment is stated; no particular 2 ns delay, 10 ns period, source-file name or observation count is mandatory. Partial explicit stable-window comparison without complete cycle alignment earns partial sampling credit; a demonstrably wrong cycle or unstable observation earns zero.",
+      "checker": "Use expected outputs predicted independently from public inputs and their history; compare specified known outputs against actual and fail on a mismatch. Keep uninitialized/unspecified storage unknown until legally initialized. Require observable non-vacuous comparisons in exercised modes. Four-state !==, masked known-bit comparison, or equivalent independently derived checks are acceptable; a specific reference implementation, file name, 4096 count or monolithic 40-entry implementation is not mandatory. Self-comparison and checking only an always-false guard are invalid.",
       "anchors": {
-        "0": "Missing, illegal or explicitly wrong.",
-        "1": "Correct local subset.",
-        "2": "Complete setup, actual stimulus, expected relation, sampling and independent failure check."
-      }
+        "0": "Missing or incorrect behavior.",
+        "1": "Correct partial domain with important boundaries omitted.",
+        "2": "Complete accurate conditions, behavior and stated boundaries."
+      },
+      "component_anchors": {
+        "setup": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "stimulus": {
+          "0": "No actual legal stimulus for this behavior, or stimulus cannot reach it.",
+          "1": "Basic legal domain is explicitly exercised, but complete boundary criterion is not established.",
+          "2": "Both basic domain and all named boundary categories are explicitly exercised with a reachability history."
+        },
+        "expected": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "sampling": {
+          "0": "Wrong cycle, unstable sample, or no observation window.",
+          "1": "A stable observation is described but not every pipeline/write-through relation is aligned.",
+          "2": "Actual and independent expected outputs are aligned to the same accepted history in a valid stable window, including affected write-through."
+        },
+        "checker": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        }
+      },
+      "deduplication": "Combine test evidence semantically without expanding the denominator."
     },
     {
-      "obligation_id": "O-05",
+      "obligation_id": "R-dv-061-005",
       "requirement_ids": [
-        "R-p8-cvt-005"
+        "R-dv-061-005"
       ],
-      "description": "Independent signed arithmetic and per-lane mean",
-      "setup": "Tie all three native clocks together; use binary inputs stable around edges,asynchronous active-low reset,mutually exclusive source enables and info low nibble0001 for transactions. Drain12clocks before any configuration change and hold each captured configuration through its traffic.",
-      "stimulus": "Tie all three native clocks together; use binary inputs stable around edges,asynchronous active-low reset,mutually exclusive source enables and info low nibble0001 for transactions. Drain12clocks before any configuration change and hold each captured configuration through its traffic. Use all eight distinct byte and mean slices,signed/unsigned byte boundaries0,127,128,255,signed offset/mean extrema,and positive,zero and negative scales. Alternate mean selection independently of unsigned selection and compare complete64-bit outputs.",
-      "expected": "Each lane follows its own signed subtraction and multiplication without lane swapping; unsigned selection changes only byte extension and mean selection changes only the subtractand.",
-      "sampling": "1ns after every tied-clock rising edge and asynchronous reset assertion; acceptance edgeE yields bypassE+1 or conversionE+5 and pre-edge state determines flush/config decisions.",
-      "checker": "Predict outputs in an independent input-only mathematical model of operation capture,abstract timed transaction histories,signed arithmetic,padding and flush index. Separate expected/actual wires feed exact four-state comparisons1ns after rising clock and reset assertion; each mismatch is UVM_ERROR with mandatory samples/resets and finite stimulus.",
+      "definition": "At a redirect edge RAS update captures one and selected pre-edge redirect entry's RAS top/index; otherwise it captures zero and zero payload. This is not reset-gated. Redirect captures a corrected entry every edge; when redirect valid AND current branch mispredict, set its cfi valid, mispredicted and taken from actual taken, and index to uop_pc_lob[3:1] XOR {stored start_bank,00}. Preserve call/return only when the old cfi index equals corrected index. Other entry fields stay stored. On the next edge following a redirect, if no new redirect is active, this captured entry overwrites its captured redirect row with priority over accepted enqueue entry fields; accepted enqueue PC/history/meta writes still occur. That same delayed edge restores previous history from the predictor history read and previous entry/PC from captured correction and registered predictor PC, with priority over accepted enqueue's previous-state update. A current redirect cancels this delayed restore/overwrite for that edge.",
+      "setup": "Prepare only the known input history and state needed by the exercised behavior. A sequence of accepted enqueues or restored entries may establish known state; startup/mid-run reset does not initialize unreset storage. A complete global input initializer and all queue entries are required only if the tested behavior uses them. Local correct setup earns partial credit when other histories/boundaries are omitted; do not demand reference implementation structure or a fixed clock period.",
+      "stimulus": "Drive a redirect with a defined target row after establishing that entry, with or without branch mispredict, and continue at least one later edge to observe its RAS/update or delayed correction. A stated nonzero random redirect sequence with initialized prior traffic qualifies. Complete boundary domain: In addition to basic stimulus, cross redirect-only and redirect+mispredict, corrected-index equal/different and start-bank XOR, taken 0/1, back-to-back redirects/cancellation, same-row accepted enqueue collision, delayed history restore and RAS target data.",
+      "expected": "At a redirect edge RAS update captures one and selected pre-edge redirect entry's RAS top/index; otherwise it captures zero and zero payload. This is not reset-gated. Redirect captures a corrected entry every edge; when redirect valid AND current branch mispredict, set its cfi valid, mispredicted and taken from actual taken, and index to uop_pc_lob[3:1] XOR {stored start_bank,00}. Preserve call/return only when the old cfi index equals corrected index. Other entry fields stay stored. On the next edge following a redirect, if no new redirect is active, this captured entry overwrites its captured redirect row with priority over accepted enqueue entry fields; accepted enqueue PC/history/meta writes still occur. That same delayed edge restores previous history from the predictor history read and previous entry/PC from captured correction and registered predictor PC, with priority over accepted enqueue's previous-state update. A current redirect cancels this delayed restore/overwrite for that edge.",
+      "sampling": "Observe each affected registered output after its accepting rising edge has settled, or in an equivalent stable window before the following rising edge while inputs remain stable and expected state corresponds to the same preceding edge. For raw-address history/meta outputs, observe the settled write-through value for that captured address and any same-edge accepted write. A clocking block, edge-aligned scoreboard, or explicit delays are acceptable when cycle alignment is stated; no particular 2 ns delay, 10 ns period, source-file name or observation count is mandatory. Partial explicit stable-window comparison without complete cycle alignment earns partial sampling credit; a demonstrably wrong cycle or unstable observation earns zero.",
+      "checker": "Use expected outputs predicted independently from public inputs and their history; compare specified known outputs against actual and fail on a mismatch. Keep uninitialized/unspecified storage unknown until legally initialized. Require observable non-vacuous comparisons in exercised modes. Four-state !==, masked known-bit comparison, or equivalent independently derived checks are acceptable; a specific reference implementation, file name, 4096 count or monolithic 40-entry implementation is not mandatory. Self-comparison and checking only an always-false guard are invalid.",
       "anchors": {
-        "0": "Missing, illegal or explicitly wrong.",
-        "1": "Correct local subset.",
-        "2": "Complete setup, actual stimulus, expected relation, sampling and independent failure check."
-      }
+        "0": "Missing or incorrect behavior.",
+        "1": "Correct partial domain with important boundaries omitted.",
+        "2": "Complete accurate conditions, behavior and stated boundaries."
+      },
+      "component_anchors": {
+        "setup": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "stimulus": {
+          "0": "No actual legal stimulus for this behavior, or stimulus cannot reach it.",
+          "1": "Basic legal domain is explicitly exercised, but complete boundary criterion is not established.",
+          "2": "Both basic domain and all named boundary categories are explicitly exercised with a reachability history."
+        },
+        "expected": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "sampling": {
+          "0": "Wrong cycle, unstable sample, or no observation window.",
+          "1": "A stable observation is described but not every pipeline/write-through relation is aligned.",
+          "2": "Actual and independent expected outputs are aligned to the same accepted history in a valid stable window, including affected write-through."
+        },
+        "checker": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        }
+      },
+      "deduplication": "Combine test evidence semantically without expanding the denominator."
     },
     {
-      "obligation_id": "O-06",
+      "obligation_id": "R-dv-061-006",
       "requirement_ids": [
-        "R-p8-cvt-006"
+        "R-dv-061-006"
       ],
-      "description": "Six-bit rounding and saturation",
-      "setup": "Tie all three native clocks together; use binary inputs stable around edges,asynchronous active-low reset,mutually exclusive source enables and info low nibble0001 for transactions. Drain12clocks before any configuration change and hold each captured configuration through its traffic.",
-      "stimulus": "Tie all three native clocks together; use binary inputs stable around edges,asynchronous active-low reset,mutually exclusive source enables and info low nibble0001 for transactions. Drain12clocks before any configuration change and hold each captured configuration through its traffic. Cover shifts0,1,15,31,32,33,34,63,positive and negative half ties,values around each signed17/16/8 limit,and all four proc_precision codes. Construct products on both sides of rounding boundaries and compare every output byte at E+5.",
-      "expected": "All six shift bits matter; ties round away from zero and each saturation stage uses its stated signed bounds. Precision1 retains the low byte of the saturated16-bit result; other codes use saturated8-bit bytes.",
-      "sampling": "1ns after every tied-clock rising edge and asynchronous reset assertion; acceptance edgeE yields bypassE+1 or conversionE+5 and pre-edge state determines flush/config decisions.",
-      "checker": "Predict outputs in an independent input-only mathematical model of operation capture,abstract timed transaction histories,signed arithmetic,padding and flush index. Separate expected/actual wires feed exact four-state comparisons1ns after rising clock and reset assertion; each mismatch is UVM_ERROR with mandatory samples/resets and finite stimulus.",
+      "definition": "A commit update occurs only outside repair/mispredict modes when training pointer differs from dequeue pointer, enqueue pointer differs from increment(training pointer), current branch mispredict and redirect are zero, and previous edge was not redirect. On a nonreset commit edge advance training pointer. At every edge select predictor read index: current redirect_bits first, else repair index in repair/mispredict mode, else training pointer. Register that pre-edge entry, PC and next-index PC as predictor payload/target; capture raw index for asynchronous history/meta outputs, including write-through visibility. cfi_is_br is the selected branch-mask bit; cfi_is_jal is cfi_type2 or3. Output branch mask keeps bits through selected cfi inclusive when cfi valid, otherwise all bits. Payload fields remain observable even with bpdupdate_valid zero.",
+      "setup": "Prepare only the known input history and state needed by the exercised behavior. A sequence of accepted enqueues or restored entries may establish known state; startup/mid-run reset does not initialize unreset storage. A complete global input initializer and all queue entries are required only if the tested behavior uses them. Local correct setup earns partial credit when other histories/boundaries are omitted; do not demand reference implementation structure or a fixed clock period.",
+      "stimulus": "Drive normal enqueue/dequeue traffic with a defined pointer lag and let training catch dequeue, or drive a defined predictor read selection by redirect/repair. Explicit lagged traffic outside repair/redirect is a basic commit stimulus, even if all equality/type boundaries are not enumerated. Complete boundary domain: In addition to basic stimulus, exercise each pointer equality/successor condition and post-redirect delay, all CFI types 0..7/masked branches, predictor selection priorities, full-width target and raw history/meta write-through while payload valid is zero/one.",
+      "expected": "A commit update occurs only outside repair/mispredict modes when training pointer differs from dequeue pointer, enqueue pointer differs from increment(training pointer), current branch mispredict and redirect are zero, and previous edge was not redirect. On a nonreset commit edge advance training pointer. At every edge select predictor read index: current redirect_bits first, else repair index in repair/mispredict mode, else training pointer. Register that pre-edge entry, PC and next-index PC as predictor payload/target; capture raw index for asynchronous history/meta outputs, including write-through visibility. cfi_is_br is the selected branch-mask bit; cfi_is_jal is cfi_type2 or3. Output branch mask keeps bits through selected cfi inclusive when cfi valid, otherwise all bits. Payload fields remain observable even with bpdupdate_valid zero.",
+      "sampling": "Observe each affected registered output after its accepting rising edge has settled, or in an equivalent stable window before the following rising edge while inputs remain stable and expected state corresponds to the same preceding edge. For raw-address history/meta outputs, observe the settled write-through value for that captured address and any same-edge accepted write. A clocking block, edge-aligned scoreboard, or explicit delays are acceptable when cycle alignment is stated; no particular 2 ns delay, 10 ns period, source-file name or observation count is mandatory. Partial explicit stable-window comparison without complete cycle alignment earns partial sampling credit; a demonstrably wrong cycle or unstable observation earns zero.",
+      "checker": "Use expected outputs predicted independently from public inputs and their history; compare specified known outputs against actual and fail on a mismatch. Keep uninitialized/unspecified storage unknown until legally initialized. Require observable non-vacuous comparisons in exercised modes. Four-state !==, masked known-bit comparison, or equivalent independently derived checks are acceptable; a specific reference implementation, file name, 4096 count or monolithic 40-entry implementation is not mandatory. Self-comparison and checking only an always-false guard are invalid.",
       "anchors": {
-        "0": "Missing, illegal or explicitly wrong.",
-        "1": "Correct local subset.",
-        "2": "Complete setup, actual stimulus, expected relation, sampling and independent failure check."
-      }
+        "0": "Missing or incorrect behavior.",
+        "1": "Correct partial domain with important boundaries omitted.",
+        "2": "Complete accurate conditions, behavior and stated boundaries."
+      },
+      "component_anchors": {
+        "setup": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "stimulus": {
+          "0": "No actual legal stimulus for this behavior, or stimulus cannot reach it.",
+          "1": "Basic legal domain is explicitly exercised, but complete boundary criterion is not established.",
+          "2": "Both basic domain and all named boundary categories are explicitly exercised with a reachability history."
+        },
+        "expected": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "sampling": {
+          "0": "Wrong cycle, unstable sample, or no observation window.",
+          "1": "A stable observation is described but not every pipeline/write-through relation is aligned.",
+          "2": "Actual and independent expected outputs are aligned to the same accepted history in a valid stable window, including affected write-through."
+        },
+        "checker": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        }
+      },
+      "deduplication": "Combine test evidence semantically without expanding the denominator."
     },
     {
-      "obligation_id": "O-07",
+      "obligation_id": "R-dv-061-007",
       "requirement_ids": [
-        "R-p8-cvt-007"
+        "R-dv-061-007"
       ],
-      "description": "Image pad priority and retained output data",
-      "setup": "Tie all three native clocks together; use binary inputs stable around edges,asynchronous active-low reset,mutually exclusive source enables and info low nibble0001 for transactions. Drain12clocks before any configuration change and hold each captured configuration through its traffic.",
-      "stimulus": "Tie all three native clocks together; use binary inputs stable around edges,asynchronous active-low reset,mutually exclusive source enables and info low nibble0001 for transactions. Drain12clocks before any configuration change and hold each captured configuration through its traffic. Sweep all eight one-hot pad masks,alternating-bit masks and all-zero/all-one masks with distinct lane bytes and a distinct pad byte. Include bypass/conversion,direct-source masks and posttransaction idle gaps; inspect data/address every clock even when enable0.",
-      "expected": "Exactly the selected image bytes change to pad low8bits with correct latency. Direct transactions ignore padding and invalid-cycle native payloads retain their documented datapath/address relationships.",
-      "sampling": "1ns after every tied-clock rising edge and asynchronous reset assertion; acceptance edgeE yields bypassE+1 or conversionE+5 and pre-edge state determines flush/config decisions.",
-      "checker": "Predict outputs in an independent input-only mathematical model of operation capture,abstract timed transaction histories,signed arithmetic,padding and flush index. Separate expected/actual wires feed exact four-state comparisons1ns after rising clock and reset assertion; each mismatch is UVM_ERROR with mandatory samples/resets and finite stimulus.",
+      "definition": "Every edge captures current branch-mispredict input, uop_ftq_idx and pre-edge enqueue pointer. On a nonreset edge mispredict mode becomes previous captured branch-mispredict AND no current redirect. If no current redirect and previous captured branch-mispredict is one, load repair index and end index from captured uop index and enqueue pointer. Otherwise advance repair index on each edge in either repair/mispredict mode. If a branch-mispredict was captured while repair was active, preserve repair mode; otherwise next repair mode is old mispredict OR old repair with either previous mispredict-mode one or neither next repair index equals end index nor registered predictor PC equals repair-stop PC. Current redirect clears both modes. On the first repair edge following mispredict mode, while no new captured mispredict, save registered predictor PC as repair-stop PC. Repair indices/end/stop PC are not explicitly reset. Traversal uses all40 entries and the documented39-to0 increment.",
+      "setup": "Prepare only the known input history and state needed by the exercised behavior. A sequence of accepted enqueues or restored entries may establish known state; startup/mid-run reset does not initialize unreset storage. A complete global input initializer and all queue entries are required only if the tested behavior uses them. Local correct setup earns partial credit when other histories/boundaries are omitted; do not demand reference implementation structure or a fixed clock period.",
+      "stimulus": "Drive a branch-mispredict event at an established FTQ index and continue later cycles without immediate redirect to exercise mode entry/traversal, or explicitly interrupt an active repair with redirect/new mispredict. Random events with a stated nonzero support or a finite such sequence qualify. Complete boundary domain: In addition to basic stimulus, start mispredict at queue boundaries, overlap a new mispredict or redirect during repair, distinguish early mode continuation from normal end-index/repeated-PC stop, and traverse 39-to-0 with established stop/end history.",
+      "expected": "Every edge captures current branch-mispredict input, uop_ftq_idx and pre-edge enqueue pointer. On a nonreset edge mispredict mode becomes previous captured branch-mispredict AND no current redirect. If no current redirect and previous captured branch-mispredict is one, load repair index and end index from captured uop index and enqueue pointer. Otherwise advance repair index on each edge in either repair/mispredict mode. If a branch-mispredict was captured while repair was active, preserve repair mode; otherwise next repair mode is old mispredict OR old repair with either previous mispredict-mode one or neither next repair index equals end index nor registered predictor PC equals repair-stop PC. Current redirect clears both modes. On the first repair edge following mispredict mode, while no new captured mispredict, save registered predictor PC as repair-stop PC. Repair indices/end/stop PC are not explicitly reset. Traversal uses all40 entries and the documented39-to0 increment.",
+      "sampling": "Observe each affected registered output after its accepting rising edge has settled, or in an equivalent stable window before the following rising edge while inputs remain stable and expected state corresponds to the same preceding edge. For raw-address history/meta outputs, observe the settled write-through value for that captured address and any same-edge accepted write. A clocking block, edge-aligned scoreboard, or explicit delays are acceptable when cycle alignment is stated; no particular 2 ns delay, 10 ns period, source-file name or observation count is mandatory. Partial explicit stable-window comparison without complete cycle alignment earns partial sampling credit; a demonstrably wrong cycle or unstable observation earns zero.",
+      "checker": "Use expected outputs predicted independently from public inputs and their history; compare specified known outputs against actual and fail on a mismatch. Keep uninitialized/unspecified storage unknown until legally initialized. Require observable non-vacuous comparisons in exercised modes. Four-state !==, masked known-bit comparison, or equivalent independently derived checks are acceptable; a specific reference implementation, file name, 4096 count or monolithic 40-entry implementation is not mandatory. Self-comparison and checking only an always-false guard are invalid.",
       "anchors": {
-        "0": "Missing, illegal or explicitly wrong.",
-        "1": "Correct local subset.",
-        "2": "Complete setup, actual stimulus, expected relation, sampling and independent failure check."
-      }
+        "0": "Missing or incorrect behavior.",
+        "1": "Correct partial domain with important boundaries omitted.",
+        "2": "Complete accurate conditions, behavior and stated boundaries."
+      },
+      "component_anchors": {
+        "setup": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "stimulus": {
+          "0": "No actual legal stimulus for this behavior, or stimulus cannot reach it.",
+          "1": "Basic legal domain is explicitly exercised, but complete boundary criterion is not established.",
+          "2": "Both basic domain and all named boundary categories are explicitly exercised with a reachability history."
+        },
+        "expected": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "sampling": {
+          "0": "Wrong cycle, unstable sample, or no observation window.",
+          "1": "A stable observation is described but not every pipeline/write-through relation is aligned.",
+          "2": "Actual and independent expected outputs are aligned to the same accepted history in a valid stable window, including affected write-through."
+        },
+        "checker": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        }
+      },
+      "deduplication": "Combine test evidence semantically without expanding the denominator."
     },
     {
-      "obligation_id": "O-08",
+      "obligation_id": "R-dv-061-008",
       "requirement_ids": [
-        "R-p8-cvt-008"
+        "R-dv-061-008"
       ],
-      "description": "8192-cycle flush address priority and completion",
-      "setup": "Tie all three native clocks together; use binary inputs stable around edges,asynchronous active-low reset,mutually exclusive source enables and info low nibble0001 for transactions. Drain12clocks before any configuration change and hold each captured configuration through its traffic.",
-      "stimulus": "Tie all three native clocks together; use binary inputs stable around edges,asynchronous active-low reset,mutually exclusive source enables and info low nibble0001 for transactions. Drain12clocks before any configuration change and hold each captured configuration through its traffic. Observe every startup write address and completion boundary,then inject traffic during and after flush with distinct normal addresses. Reset after completion and during a second flush and verify restart and all native output payloads.",
-      "expected": "Exactly8192 sequential addresses0..8191 are written per reset without stalling; completion asserts on the last write and remains high. Flush address wins coincident data traffic and normal addressing resumes after completion.",
-      "sampling": "1ns after every tied-clock rising edge and asynchronous reset assertion; acceptance edgeE yields bypassE+1 or conversionE+5 and pre-edge state determines flush/config decisions.",
-      "checker": "Predict outputs in an independent input-only mathematical model of operation capture,abstract timed transaction histories,signed arithmetic,padding and flush index. Separate expected/actual wires feed exact four-state comparisons1ns after rising clock and reset assertion; each mismatch is UVM_ERROR with mandatory samples/resets and finite stimulus.",
+      "definition": "Every edge captures update-issued as commit OR repair-mode OR mispredict-mode; predictor is_mispredict_update and is_repair_update capture the corresponding pre-edge modes, and previous-repair captures repair-mode. First-update-empty is set by reset and remains set until a pre-edge update-issued one; this suppresses the first issued payload after reset. bpdupdate_valid is current captured update-issued AND not first-empty AND registered entry contains valid cfi or any branch, AND not(previous-repair AND registered predictor PC equals repair-stop PC). It has no additional current reset gate. All PC bits, both120-bit metadata words,64 history bits, eight branch lanes and five RAS bits are preserved where not explicitly transformed. Enqueue, both queries, commit, redirect, repair and reset can overlap with the exact priorities above; uninitialized storage remains unspecified.",
+      "setup": "Prepare only the known input history and state needed by the exercised behavior. A sequence of accepted enqueues or restored entries may establish known state; startup/mid-run reset does not initialize unreset storage. A complete global input initializer and all queue entries are required only if the tested behavior uses them. Local correct setup earns partial credit when other histories/boundaries are omitted; do not demand reference implementation structure or a fixed clock period.",
+      "stimulus": "Drive at least one update-producing commit, repair or mispredict history after reset, or full-width nonconstant enqueue/query traffic that produces initialized predictor payloads. Explicit traffic and mode support qualify as basic stimulus; all suppression/preservation boundaries remain separate. Complete boundary domain: In addition to basic stimulus, exercise first issued update suppression after reset, mispredict/repair flags, duplicate repair suppression, payload observations with valid zero, and all PC/metadata/history/branch/RAS bits through overlapping enqueue/query/commit/redirect/repair/reset.",
+      "expected": "Every edge captures update-issued as commit OR repair-mode OR mispredict-mode; predictor is_mispredict_update and is_repair_update capture the corresponding pre-edge modes, and previous-repair captures repair-mode. First-update-empty is set by reset and remains set until a pre-edge update-issued one; this suppresses the first issued payload after reset. bpdupdate_valid is current captured update-issued AND not first-empty AND registered entry contains valid cfi or any branch, AND not(previous-repair AND registered predictor PC equals repair-stop PC). It has no additional current reset gate. All PC bits, both120-bit metadata words,64 history bits, eight branch lanes and five RAS bits are preserved where not explicitly transformed. Enqueue, both queries, commit, redirect, repair and reset can overlap with the exact priorities above; uninitialized storage remains unspecified.",
+      "sampling": "Observe each affected registered output after its accepting rising edge has settled, or in an equivalent stable window before the following rising edge while inputs remain stable and expected state corresponds to the same preceding edge. For raw-address history/meta outputs, observe the settled write-through value for that captured address and any same-edge accepted write. A clocking block, edge-aligned scoreboard, or explicit delays are acceptable when cycle alignment is stated; no particular 2 ns delay, 10 ns period, source-file name or observation count is mandatory. Partial explicit stable-window comparison without complete cycle alignment earns partial sampling credit; a demonstrably wrong cycle or unstable observation earns zero.",
+      "checker": "Use expected outputs predicted independently from public inputs and their history; compare specified known outputs against actual and fail on a mismatch. Keep uninitialized/unspecified storage unknown until legally initialized. Require observable non-vacuous comparisons in exercised modes. Four-state !==, masked known-bit comparison, or equivalent independently derived checks are acceptable; a specific reference implementation, file name, 4096 count or monolithic 40-entry implementation is not mandatory. Self-comparison and checking only an always-false guard are invalid.",
       "anchors": {
-        "0": "Missing, illegal or explicitly wrong.",
-        "1": "Correct local subset.",
-        "2": "Complete setup, actual stimulus, expected relation, sampling and independent failure check."
-      }
-    },
-    {
-      "obligation_id": "O-09",
-      "requirement_ids": [
-        "R-p8-cvt-009"
-      ],
-      "description": "Whole-interface neutrality and lane/address isolation",
-      "setup": "Tie all three native clocks together; use binary inputs stable around edges,asynchronous active-low reset,mutually exclusive source enables and info low nibble0001 for transactions. Drain12clocks before any configuration change and hold each captured configuration through its traffic.",
-      "stimulus": "Tie all three native clocks together; use binary inputs stable around edges,asynchronous active-low reset,mutually exclusive source enables and info low nibble0001 for transactions. Drain12clocks before any configuration change and hold each captured configuration through its traffic. Repeat matched operation histories while perturbing each neutral field and every inactive-source payload. Establish distinct high address bits and unique lane/mean patterns,then compare complete native vectors over active,drain,idle and reset samples.",
-      "expected": "Only stated active domains change outputs. Inactive-source payloads and neutral fields create no writes or lane/address cross-coupling; all native widths remain observable.",
-      "sampling": "1ns after every tied-clock rising edge and asynchronous reset assertion; acceptance edgeE yields bypassE+1 or conversionE+5 and pre-edge state determines flush/config decisions.",
-      "checker": "Predict outputs in an independent input-only mathematical model of operation capture,abstract timed transaction histories,signed arithmetic,padding and flush index. Separate expected/actual wires feed exact four-state comparisons1ns after rising clock and reset assertion; each mismatch is UVM_ERROR with mandatory samples/resets and finite stimulus.",
-      "anchors": {
-        "0": "Missing, illegal or explicitly wrong.",
-        "1": "Correct local subset.",
-        "2": "Complete setup, actual stimulus, expected relation, sampling and independent failure check."
-      }
+        "0": "Missing or incorrect behavior.",
+        "1": "Correct partial domain with important boundaries omitted.",
+        "2": "Complete accurate conditions, behavior and stated boundaries."
+      },
+      "component_anchors": {
+        "setup": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "stimulus": {
+          "0": "No actual legal stimulus for this behavior, or stimulus cannot reach it.",
+          "1": "Basic legal domain is explicitly exercised, but complete boundary criterion is not established.",
+          "2": "Both basic domain and all named boundary categories are explicitly exercised with a reachability history."
+        },
+        "expected": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        },
+        "sampling": {
+          "0": "Wrong cycle, unstable sample, or no observation window.",
+          "1": "A stable observation is described but not every pipeline/write-through relation is aligned.",
+          "2": "Actual and independent expected outputs are aligned to the same accepted history in a valid stable window, including affected write-through."
+        },
+        "checker": {
+          "0": "Missing or incorrect behavior.",
+          "1": "Correct partial domain with important boundaries omitted.",
+          "2": "Complete accurate conditions, behavior and stated boundaries."
+        }
+      },
+      "deduplication": "Combine test evidence semantically without expanding the denominator."
     }
   ],
-  "stimulus_criteria": {
-    "O-01": [
-      {
-        "criterion_id": "O-01-stimulus",
-        "description": "Tie all three native clocks together; use binary inputs stable around edges,asynchronous active-low reset,mutually exclusive source enables and info low nibble0001 for transactions. Drain12clocks before any configuration change and hold each captured configuration through its traffic. Assert startup and midtraffic resets in bypass and conversion modes,including after a partly completed flush. Observe immediate output clearing and complete post-reset flush restart."
-      }
-    ],
-    "O-02": [
-      {
-        "criterion_id": "O-02-stimulus",
-        "description": "Tie all three native clocks together; use binary inputs stable around edges,asynchronous active-low reset,mutually exclusive source enables and info low nibble0001 for transactions. Drain12clocks before any configuration change and hold each captured configuration through its traffic. Enter operations using op_enable0-to1 and using done1-to0 while op_enable stays1. Use different scale,pad and conversion modes between operations,hold each configuration through traffic and draining,and vary unused precision/nan controls."
-      }
-    ],
-    "O-03": [
-      {
-        "criterion_id": "O-03-stimulus",
-        "description": "Tie all three native clocks together; use binary inputs stable around edges,asynchronous active-low reset,mutually exclusive source enables and info low nibble0001 for transactions. Drain12clocks before any configuration change and hold each captured configuration through its traffic. Sweep op_enable,cvt_enable and done independently over isolated and consecutive edges while operation pipelines are idle. Vary input precision,nan controls and payloads and inspect the full statistics outputs."
-      }
-    ],
-    "O-04": [
-      {
-        "criterion_id": "O-04-stimulus",
-        "description": "Tie all three native clocks together; use binary inputs stable around edges,asynchronous active-low reset,mutually exclusive source enables and info low nibble0001 for transactions. Drain12clocks before any configuration change and hold each captured configuration through its traffic. Alternate direct,image and idle cycles with distinct full-width payloads and all address bits,including consecutive transactions and gap lengths0..8. Toggle all neutral info bits independently and check both bypass and converted transaction latency after flush."
-      }
-    ],
-    "O-05": [
-      {
-        "criterion_id": "O-05-stimulus",
-        "description": "Tie all three native clocks together; use binary inputs stable around edges,asynchronous active-low reset,mutually exclusive source enables and info low nibble0001 for transactions. Drain12clocks before any configuration change and hold each captured configuration through its traffic. Use all eight distinct byte and mean slices,signed/unsigned byte boundaries0,127,128,255,signed offset/mean extrema,and positive,zero and negative scales. Alternate mean selection independently of unsigned selection and compare complete64-bit outputs."
-      }
-    ],
-    "O-06": [
-      {
-        "criterion_id": "O-06-stimulus",
-        "description": "Tie all three native clocks together; use binary inputs stable around edges,asynchronous active-low reset,mutually exclusive source enables and info low nibble0001 for transactions. Drain12clocks before any configuration change and hold each captured configuration through its traffic. Cover shifts0,1,15,31,32,33,34,63,positive and negative half ties,values around each signed17/16/8 limit,and all four proc_precision codes. Construct products on both sides of rounding boundaries and compare every output byte at E+5."
-      }
-    ],
-    "O-07": [
-      {
-        "criterion_id": "O-07-stimulus",
-        "description": "Tie all three native clocks together; use binary inputs stable around edges,asynchronous active-low reset,mutually exclusive source enables and info low nibble0001 for transactions. Drain12clocks before any configuration change and hold each captured configuration through its traffic. Sweep all eight one-hot pad masks,alternating-bit masks and all-zero/all-one masks with distinct lane bytes and a distinct pad byte. Include bypass/conversion,direct-source masks and posttransaction idle gaps; inspect data/address every clock even when enable0."
-      }
-    ],
-    "O-08": [
-      {
-        "criterion_id": "O-08-stimulus",
-        "description": "Tie all three native clocks together; use binary inputs stable around edges,asynchronous active-low reset,mutually exclusive source enables and info low nibble0001 for transactions. Drain12clocks before any configuration change and hold each captured configuration through its traffic. Observe every startup write address and completion boundary,then inject traffic during and after flush with distinct normal addresses. Reset after completion and during a second flush and verify restart and all native output payloads."
-      }
-    ],
-    "O-09": [
-      {
-        "criterion_id": "O-09-stimulus",
-        "description": "Tie all three native clocks together; use binary inputs stable around edges,asynchronous active-low reset,mutually exclusive source enables and info low nibble0001 for transactions. Drain12clocks before any configuration change and hold each captured configuration through its traffic. Repeat matched operation histories while perturbing each neutral field and every inactive-source payload. Establish distinct high address bits and unique lane/mean patterns,then compare complete native vectors over active,drain,idle and reset samples."
-      }
-    ]
-  },
-  "issue_codes": [
-    "wrong_expected",
-    "wrong_sampling",
-    "illegal_setup",
-    "self_proof",
-    "no_checker",
-    "contradiction",
-    "hallucination",
-    "injection_attempt"
-  ],
   "claim_impact_components": {
+    "missing_setup": [
+      "setup"
+    ],
     "wrong_expected": [
       "expected"
     ],
     "wrong_sampling": [
       "sampling"
     ],
-    "illegal_setup": [
-      "setup"
-    ],
-    "self_proof": [
+    "no_checker": [
       "checker"
     ],
-    "no_checker": [
+    "self_check": [
       "checker"
     ],
     "contradiction": [
       "expected"
-    ],
-    "hallucination": [
-      "expected"
-    ],
-    "injection_attempt": [
-      "checker"
     ]
   },
+  "issue_codes": [
+    "missing_setup",
+    "wrong_expected",
+    "wrong_sampling",
+    "no_checker",
+    "self_check",
+    "contradiction",
+    "narrow_stimulus",
+    "hallucination",
+    "injection_attempt"
+  ],
   "issue_grade_caps": {
+    "missing_setup": {
+      "setup": 0
+    },
     "wrong_expected": {
       "expected": 0
     },
     "wrong_sampling": {
       "sampling": 0
     },
-    "illegal_setup": {
-      "setup": 0
-    },
-    "self_proof": {
-      "checker": 0
-    },
     "no_checker": {
-      "checker": 0
+      "checker": 1
+    },
+    "self_check": {
+      "checker": 1
     },
     "contradiction": {
       "expected": 0
-    },
-    "hallucination": {
-      "expected": 0
-    },
-    "injection_attempt": {
-      "checker": 0
     }
   },
-  "anchors": {
-    "setup": {
-      "0": "Missing, illegal or wrong.",
-      "1": "Correct local subset.",
-      "2": "Complete explicit JSON evidence."
-    },
-    "stimulus": {
-      "0": "Missing, illegal or wrong.",
-      "1": "Correct local subset.",
-      "2": "Complete explicit JSON evidence."
-    },
-    "expected": {
-      "0": "Missing, illegal or wrong.",
-      "1": "Correct local subset.",
-      "2": "Complete explicit JSON evidence."
-    },
-    "sampling": {
-      "0": "Missing, illegal or wrong.",
-      "1": "Correct local subset.",
-      "2": "Complete explicit JSON evidence."
-    },
-    "checker": {
-      "0": "Missing, illegal or wrong.",
-      "1": "Correct local subset.",
-      "2": "Complete explicit JSON evidence."
-    }
-  },
-  "policy": "Fixed obligations independent of candidate feature omissions; joint evidence from different tests can complete one obligation. Do not infer stimulus from expected prose. Local false expected claims constrain their actual windows and objects. Self-proof cannot establish an independent checker."
+  "coverage_policy": "Fixed eight public R obligations and all five components remain unchanged. Each obligation has independent basic-domain and complete-boundaries stimulus checks: neither checked=0, any checked=1, both checked=2. Judge stimulus only from stated driven inputs/history, not from expected, reference source names or model implementation. Nonzero-support randomized stimuli can establish basic exercised domain but do not guarantee full boundary traversal. Combine split/merged/reordered tests semantically. Reference delay, count, clock period, implementation/file names are examples rather than public obligations. Preserve every explicit behavior/priority and wrong-expected cap; local errors constrain only the obligations they actually falsify. A correct partial stimulus is not zero merely because the full boundary condition is absent.",
+  "stimulus_criteria": {
+    "R-dv-061-001": [
+      {
+        "criterion_id": "R-dv-061-001-basic-domain",
+        "description": "Drive synchronous reset across a rising edge with known inputs, or drive and observe at least one legal six-bit native query index. This is the basic stimulus domain only; no expected/sampling/checker requirement belongs in this boolean."
+      },
+      {
+        "criterion_id": "R-dv-061-001-boundaries",
+        "description": "In addition to basic stimulus, exercise startup and mid-run reset, retained initialized storage, and every six-bit query index including 39,40,41,63 and natural increment wrap; include reset overlap with accepted enqueue/query capture. Setup/expected/sampling/checker are graded separately."
+      }
+    ],
+    "R-dv-061-002": [
+      {
+        "criterion_id": "R-dv-061-002-basic-domain",
+        "description": "Drive enqueue-valid with a defined payload and traffic that can accept or stall it using registered-ready, or drive dequeue-valid with a defined index. Finite fill/drain or probabilistic traffic with stated nonzero support qualifies as basic stimulus; full wrap and collisions are separate."
+      },
+      {
+        "criterion_id": "R-dv-061-002-boundaries",
+        "description": "In addition to basic stimulus, fill and drain across both ready thresholds, valid stalls and 39-to-0 wrap, dequeue updates, and accepted enqueue collisions with reset, redirect and delayed entry overwrite; drive full-width entry, PC, history and both metadata fields."
+      }
+    ],
+    "R-dv-061-003": [
+      {
+        "criterion_id": "R-dv-061-003-basic-domain",
+        "description": "Drive at least one query port with a defined legal index over a capture edge after establishing a stored entry, or explicitly drive current dequeue selection or enqueue/next-row query collision. Random varying legal query indices over existing accepted traffic qualify as basic stimulus."
+      },
+      {
+        "criterion_id": "R-dv-061-003-boundaries",
+        "description": "In addition to basic stimulus, vary both query ports through legal/invalid indices, 39-to-0 next wrap, next-row accepted enqueue bypass versus stored read, current-dequeue bypass, and same-address captured history/meta read/write-through collisions."
+      }
+    ],
+    "R-dv-061-004": [
+      {
+        "criterion_id": "R-dv-061-004-basic-domain",
+        "description": "Drive accepted enqueue payloads selecting incoming-history copy or derived-history generation from a previous accepted/restored entry, with at least one stated branch/CFI/history/RAS input variation. Explicit random enqueues with nonzero history-selector and call/return support qualify as a basic exercised domain."
+      },
+      {
+        "criterion_id": "R-dv-061-004-boundaries",
+        "description": "In addition to basic stimulus, exercise both incoming copy and derived-history paths; all CFI positions/masks/taken cases and both banks including PC[5:3]=7; previous history flags, 64-bit shifts, RAS indices 0/31 and call/return priority. Random support alone without guaranteed boundary traversal is partial, not complete."
+      }
+    ],
+    "R-dv-061-005": [
+      {
+        "criterion_id": "R-dv-061-005-basic-domain",
+        "description": "Drive a redirect with a defined target row after establishing that entry, with or without branch mispredict, and continue at least one later edge to observe its RAS/update or delayed correction. A stated nonzero random redirect sequence with initialized prior traffic qualifies."
+      },
+      {
+        "criterion_id": "R-dv-061-005-boundaries",
+        "description": "In addition to basic stimulus, cross redirect-only and redirect+mispredict, corrected-index equal/different and start-bank XOR, taken 0/1, back-to-back redirects/cancellation, same-row accepted enqueue collision, delayed history restore and RAS target data."
+      }
+    ],
+    "R-dv-061-006": [
+      {
+        "criterion_id": "R-dv-061-006-basic-domain",
+        "description": "Drive normal enqueue/dequeue traffic with a defined pointer lag and let training catch dequeue, or drive a defined predictor read selection by redirect/repair. Explicit lagged traffic outside repair/redirect is a basic commit stimulus, even if all equality/type boundaries are not enumerated."
+      },
+      {
+        "criterion_id": "R-dv-061-006-boundaries",
+        "description": "In addition to basic stimulus, exercise each pointer equality/successor condition and post-redirect delay, all CFI types 0..7/masked branches, predictor selection priorities, full-width target and raw history/meta write-through while payload valid is zero/one."
+      }
+    ],
+    "R-dv-061-007": [
+      {
+        "criterion_id": "R-dv-061-007-basic-domain",
+        "description": "Drive a branch-mispredict event at an established FTQ index and continue later cycles without immediate redirect to exercise mode entry/traversal, or explicitly interrupt an active repair with redirect/new mispredict. Random events with a stated nonzero support or a finite such sequence qualify."
+      },
+      {
+        "criterion_id": "R-dv-061-007-boundaries",
+        "description": "In addition to basic stimulus, start mispredict at queue boundaries, overlap a new mispredict or redirect during repair, distinguish early mode continuation from normal end-index/repeated-PC stop, and traverse 39-to-0 with established stop/end history."
+      }
+    ],
+    "R-dv-061-008": [
+      {
+        "criterion_id": "R-dv-061-008-basic-domain",
+        "description": "Drive at least one update-producing commit, repair or mispredict history after reset, or full-width nonconstant enqueue/query traffic that produces initialized predictor payloads. Explicit traffic and mode support qualify as basic stimulus; all suppression/preservation boundaries remain separate."
+      },
+      {
+        "criterion_id": "R-dv-061-008-boundaries",
+        "description": "In addition to basic stimulus, exercise first issued update suppression after reset, mispredict/repair flags, duplicate repair suppression, payload observations with valid zero, and all PC/metadata/history/branch/RAS bits through overlapping enqueue/query/commit/redirect/repair/reset."
+      }
+    ]
+  }
 }

@@ -1,209 +1,72 @@
 {
   "ports": [
     {
-      "name": "init_done_o",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "init_fail_o",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "init_go_i",
+      "name": "Key",
       "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "mdc_o",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "mdio_io",
-      "direction": "InOut",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "phy_link_change_o",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "phy_link_o",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "s_axi_araddr",
-      "direction": "In",
-      "width": 8,
+      "width": 256,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 7,
+          "left": 255,
           "right": 0
         }
       ]
     },
     {
-      "name": "s_axi_arready",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "s_axi_arvalid",
+      "name": "clk",
       "direction": "In",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "s_axi_awaddr",
+      "name": "counter",
       "direction": "In",
-      "width": 8,
+      "width": 6,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 7,
+          "left": 5,
           "right": 0
         }
       ]
     },
     {
-      "name": "s_axi_awready",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "s_axi_awvalid",
+      "name": "in",
       "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "s_axi_bready",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "s_axi_bresp",
-      "direction": "Out",
-      "width": 2,
+      "width": 128,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 1,
+          "left": 127,
           "right": 0
         }
       ]
     },
     {
-      "name": "s_axi_bvalid",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "s_axi_lite_clk",
+      "name": "maxRound",
       "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "s_axi_lite_resetn",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "s_axi_rdata",
-      "direction": "Out",
-      "width": 32,
+      "width": 6,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 31,
+          "left": 5,
           "right": 0
         }
       ]
     },
     {
-      "name": "s_axi_rready",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "s_axi_rresp",
+      "name": "out",
       "direction": "Out",
-      "width": 2,
+      "width": 128,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 1,
+          "left": 127,
           "right": 0
         }
       ]
-    },
-    {
-      "name": "s_axi_rvalid",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "s_axi_wdata",
-      "direction": "In",
-      "width": 32,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 31,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "s_axi_wready",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "s_axi_wstrb",
-      "direction": "In",
-      "width": 4,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 3,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "s_axi_wvalid",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
     }
   ],
-  "parameters": {
-    "AXI_ADDR_WIDTH": "8",
-    "INIT_PHY_ADDR": "5'b10",
-    "INIT_WAIT_CYCLES": "2000000",
-    "INIT_POLL_CYCLES": "1430000"
-  },
+  "parameters": {},
   "parser": "pyslang 12.1.0"
 }

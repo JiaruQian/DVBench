@@ -1,114 +1,235 @@
 {
   "ports": [
     {
-      "name": "addr",
+      "name": "clk_i",
       "direction": "In",
-      "width": 7,
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "gnt_o",
+      "direction": "Out",
+      "width": 4,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 6,
+          "left": 3,
           "right": 0
         }
       ]
     },
     {
-      "name": "clk",
+      "name": "req_addr_i",
       "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "cmd",
-      "direction": "In",
-      "width": 8,
+      "width": 12,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 7,
+          "left": 11,
+          "right": 0
+        },
+        {
+          "kind": "unpacked",
+          "left": 0,
+          "right": 3
+        }
+      ]
+    },
+    {
+      "name": "req_i",
+      "direction": "In",
+      "width": 4,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 3,
           "right": 0
         }
       ]
     },
     {
-      "name": "data",
+      "name": "req_wdata_i",
       "direction": "In",
-      "width": 8,
+      "width": 32,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 7,
+          "left": 31,
+          "right": 0
+        },
+        {
+          "kind": "unpacked",
+          "left": 0,
+          "right": 3
+        }
+      ]
+    },
+    {
+      "name": "req_wmask_i",
+      "direction": "In",
+      "width": 32,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 31,
+          "right": 0
+        },
+        {
+          "kind": "unpacked",
+          "left": 0,
+          "right": 3
+        }
+      ]
+    },
+    {
+      "name": "req_write_i",
+      "direction": "In",
+      "width": 4,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 3,
           "right": 0
         }
       ]
     },
     {
-      "name": "init",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "o_data",
+      "name": "rsp_error_o",
       "direction": "Out",
-      "width": 16,
+      "width": 2,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 15,
+          "left": 1,
+          "right": 0
+        },
+        {
+          "kind": "unpacked",
+          "left": 0,
+          "right": 3
+        }
+      ]
+    },
+    {
+      "name": "rsp_rdata_o",
+      "direction": "Out",
+      "width": 32,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 31,
+          "right": 0
+        },
+        {
+          "kind": "unpacked",
+          "left": 0,
+          "right": 3
+        }
+      ]
+    },
+    {
+      "name": "rsp_rvalid_o",
+      "direction": "Out",
+      "width": 4,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 3,
           "right": 0
         }
       ]
     },
     {
-      "name": "rd_wr",
+      "name": "rst_ni",
       "direction": "In",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "rst_n",
+      "name": "sram_addr_o",
+      "direction": "Out",
+      "width": 12,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 11,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "name": "sram_rdata_i",
+      "direction": "In",
+      "width": 32,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 31,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "name": "sram_req_o",
+      "direction": "Out",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "sram_rerror_i",
+      "direction": "In",
+      "width": 2,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 1,
+          "right": 0
+        }
+      ]
+    },
+    {
+      "name": "sram_rvalid_i",
       "direction": "In",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "s_busy",
+      "name": "sram_wdata_o",
       "direction": "Out",
-      "width": 1,
-      "dimensions": []
+      "width": 32,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 31,
+          "right": 0
+        }
+      ]
     },
     {
-      "name": "s_done",
+      "name": "sram_wmask_o",
       "direction": "Out",
-      "width": 1,
-      "dimensions": []
+      "width": 32,
+      "dimensions": [
+        {
+          "kind": "packed",
+          "left": 31,
+          "right": 0
+        }
+      ]
     },
     {
-      "name": "scl",
+      "name": "sram_write_o",
       "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "sda",
-      "direction": "InOut",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "sda_en",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "wr",
-      "direction": "In",
       "width": 1,
       "dimensions": []
     }
   ],
-  "parameters": {},
-  "parser": "pyslang 12.1.0"
+  "parameters": {
+    "N": 4,
+    "SramDw": 32,
+    "SramAw": 12,
+    "ArbiterImpl": "PPC",
+    "EnMask": 0
+  },
+  "profile_ports": "N and EnMask vary only across the three explicitly listed profiles."
 }

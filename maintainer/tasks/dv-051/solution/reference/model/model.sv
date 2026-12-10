@@ -1,268 +1,217 @@
 `timescale 1ns/1ps
-module dvbench_model(
-input logic clock,
-input logic reset,
-input logic io_f0_valid,
-input logic [39:0] io_f0_pc,
-input logic io_resp_in_0_f1_0_taken,
-input logic io_resp_in_0_f1_0_is_br,
-input logic io_resp_in_0_f1_0_is_jal,
-input logic io_resp_in_0_f1_0_predicted_pc_valid,
-input logic [39:0] io_resp_in_0_f1_0_predicted_pc_bits,
-input logic io_resp_in_0_f1_1_taken,
-input logic io_resp_in_0_f1_1_is_br,
-input logic io_resp_in_0_f1_1_is_jal,
-input logic io_resp_in_0_f1_1_predicted_pc_valid,
-input logic [39:0] io_resp_in_0_f1_1_predicted_pc_bits,
-input logic io_resp_in_0_f1_2_taken,
-input logic io_resp_in_0_f1_2_is_br,
-input logic io_resp_in_0_f1_2_is_jal,
-input logic io_resp_in_0_f1_2_predicted_pc_valid,
-input logic [39:0] io_resp_in_0_f1_2_predicted_pc_bits,
-input logic io_resp_in_0_f1_3_taken,
-input logic io_resp_in_0_f1_3_is_br,
-input logic io_resp_in_0_f1_3_is_jal,
-input logic io_resp_in_0_f1_3_predicted_pc_valid,
-input logic [39:0] io_resp_in_0_f1_3_predicted_pc_bits,
-input logic io_resp_in_0_f2_0_is_br,
-input logic io_resp_in_0_f2_0_is_jal,
-input logic io_resp_in_0_f2_0_predicted_pc_valid,
-input logic [39:0] io_resp_in_0_f2_0_predicted_pc_bits,
-input logic io_resp_in_0_f2_1_is_br,
-input logic io_resp_in_0_f2_1_is_jal,
-input logic io_resp_in_0_f2_1_predicted_pc_valid,
-input logic [39:0] io_resp_in_0_f2_1_predicted_pc_bits,
-input logic io_resp_in_0_f2_2_is_br,
-input logic io_resp_in_0_f2_2_is_jal,
-input logic io_resp_in_0_f2_2_predicted_pc_valid,
-input logic [39:0] io_resp_in_0_f2_2_predicted_pc_bits,
-input logic io_resp_in_0_f2_3_is_br,
-input logic io_resp_in_0_f2_3_is_jal,
-input logic io_resp_in_0_f2_3_predicted_pc_valid,
-input logic [39:0] io_resp_in_0_f2_3_predicted_pc_bits,
-input logic io_resp_in_0_f3_0_is_br,
-input logic io_resp_in_0_f3_0_is_jal,
-input logic io_resp_in_0_f3_0_predicted_pc_valid,
-input logic [39:0] io_resp_in_0_f3_0_predicted_pc_bits,
-input logic io_resp_in_0_f3_1_is_br,
-input logic io_resp_in_0_f3_1_is_jal,
-input logic io_resp_in_0_f3_1_predicted_pc_valid,
-input logic [39:0] io_resp_in_0_f3_1_predicted_pc_bits,
-input logic io_resp_in_0_f3_2_is_br,
-input logic io_resp_in_0_f3_2_is_jal,
-input logic io_resp_in_0_f3_2_predicted_pc_valid,
-input logic [39:0] io_resp_in_0_f3_2_predicted_pc_bits,
-input logic io_resp_in_0_f3_3_is_br,
-input logic io_resp_in_0_f3_3_is_jal,
-input logic io_resp_in_0_f3_3_predicted_pc_valid,
-input logic [39:0] io_resp_in_0_f3_3_predicted_pc_bits,
-output logic io_resp_f1_0_taken,
-output logic io_resp_f1_0_is_br,
-output logic io_resp_f1_0_is_jal,
-output logic io_resp_f1_0_predicted_pc_valid,
-output logic [39:0] io_resp_f1_0_predicted_pc_bits,
-output logic io_resp_f1_1_taken,
-output logic io_resp_f1_1_is_br,
-output logic io_resp_f1_1_is_jal,
-output logic io_resp_f1_1_predicted_pc_valid,
-output logic [39:0] io_resp_f1_1_predicted_pc_bits,
-output logic io_resp_f1_2_taken,
-output logic io_resp_f1_2_is_br,
-output logic io_resp_f1_2_is_jal,
-output logic io_resp_f1_2_predicted_pc_valid,
-output logic [39:0] io_resp_f1_2_predicted_pc_bits,
-output logic io_resp_f1_3_taken,
-output logic io_resp_f1_3_is_br,
-output logic io_resp_f1_3_is_jal,
-output logic io_resp_f1_3_predicted_pc_valid,
-output logic [39:0] io_resp_f1_3_predicted_pc_bits,
-output logic io_resp_f2_0_taken,
-output logic io_resp_f2_0_is_br,
-output logic io_resp_f2_0_is_jal,
-output logic io_resp_f2_0_predicted_pc_valid,
-output logic [39:0] io_resp_f2_0_predicted_pc_bits,
-output logic io_resp_f2_1_taken,
-output logic io_resp_f2_1_is_br,
-output logic io_resp_f2_1_is_jal,
-output logic io_resp_f2_1_predicted_pc_valid,
-output logic [39:0] io_resp_f2_1_predicted_pc_bits,
-output logic io_resp_f2_2_taken,
-output logic io_resp_f2_2_is_br,
-output logic io_resp_f2_2_is_jal,
-output logic io_resp_f2_2_predicted_pc_valid,
-output logic [39:0] io_resp_f2_2_predicted_pc_bits,
-output logic io_resp_f2_3_taken,
-output logic io_resp_f2_3_is_br,
-output logic io_resp_f2_3_is_jal,
-output logic io_resp_f2_3_predicted_pc_valid,
-output logic [39:0] io_resp_f2_3_predicted_pc_bits,
-output logic io_resp_f3_0_taken,
-output logic io_resp_f3_0_is_br,
-output logic io_resp_f3_0_is_jal,
-output logic io_resp_f3_0_predicted_pc_valid,
-output logic [39:0] io_resp_f3_0_predicted_pc_bits,
-output logic io_resp_f3_1_taken,
-output logic io_resp_f3_1_is_br,
-output logic io_resp_f3_1_is_jal,
-output logic io_resp_f3_1_predicted_pc_valid,
-output logic [39:0] io_resp_f3_1_predicted_pc_bits,
-output logic io_resp_f3_2_taken,
-output logic io_resp_f3_2_is_br,
-output logic io_resp_f3_2_is_jal,
-output logic io_resp_f3_2_predicted_pc_valid,
-output logic [39:0] io_resp_f3_2_predicted_pc_bits,
-output logic io_resp_f3_3_taken,
-output logic io_resp_f3_3_is_br,
-output logic io_resp_f3_3_is_jal,
-output logic io_resp_f3_3_predicted_pc_valid,
-output logic [39:0] io_resp_f3_3_predicted_pc_bits,
-output logic [119:0] io_f3_meta,
-input logic io_update_valid,
-input logic io_update_bits_is_mispredict_update,
-input logic io_update_bits_is_repair_update,
-input logic [3:0] io_update_bits_btb_mispredicts,
-input logic [39:0] io_update_bits_pc,
-input logic [3:0] io_update_bits_br_mask,
-input logic io_update_bits_cfi_idx_valid,
-input logic [1:0] io_update_bits_cfi_idx_bits,
-input logic io_update_bits_cfi_taken,
-input logic io_update_bits_cfi_is_br,
-input logic io_update_bits_cfi_is_jal,
-input logic [119:0] io_update_bits_meta
+module dvbench_model #(parameter STRLEN=0, parameter PS2DIV=100, parameter ROM_DIRECT_UPLOAD=0)(
+input logic  SPI_CLK,
+output logic  SPI_MISO,
+input logic  SPI_MOSI,
+input logic  SPI_SS_IO,
+output logic [1:0] buttons,
+input logic  clk_sd,
+input logic  clk_sys,
+output logic [9:0] conf_addr,
+input logic [7:0] conf_chr,
+input logic [-1:0] conf_str,
+output logic [6:0] core_mod,
+output logic [1:0] img_mounted,
+output logic [31:0] img_size,
+output logic [31:0] joystick_0,
+output logic [31:0] joystick_1,
+output logic [31:0] joystick_2,
+output logic [31:0] joystick_3,
+output logic [31:0] joystick_4,
+output logic [15:0] joystick_analog_0,
+output logic [15:0] joystick_analog_1,
+output logic [7:0] key_code,
+output logic  key_extended,
+output logic  key_pressed,
+output logic  key_strobe,
+output logic [7:0] mouse_flags,
+output logic  mouse_idx,
+output logic  mouse_strobe,
+output logic [8:0] mouse_x,
+output logic [8:0] mouse_y,
+output logic [3:0] mouse_z,
+output logic  no_csync,
+output logic  ps2_kbd_clk,
+output logic  ps2_kbd_data,
+output logic  ps2_mouse_clk,
+output logic  ps2_mouse_data,
+output logic [63:0] rtc,
+output logic  scandoubler_disable,
+output logic  sd_ack,
+output logic  sd_ack_conf,
+output logic [8:0] sd_buff_addr,
+input logic  sd_conf,
+input logic [7:0] sd_din,
+output logic  sd_din_strobe,
+output logic [7:0] sd_dout,
+output logic  sd_dout_strobe,
+input logic [31:0] sd_lba,
+input logic [1:0] sd_rd,
+input logic  sd_sdhc,
+input logic [1:0] sd_wr,
+input logic [7:0] serial_data,
+input logic  serial_strobe,
+output logic [31:0] status,
+output logic [1:0] switches,
+output logic  ypbpr
 );
-logic [7:0] cells[0:3];
-logic memory_read_enable;
-logic [1:0] memory_read_slot,memory_write_slot;
-logic [1:0] request_valid;
-logic sweeping;
-logic [10:0] sweep_index;
-logic update_valid,update_suppressed;
-logic [10:0] update_index;
-logic [3:0] branch_slots;
-logic selected_valid,selected_taken,selected_branch,selected_jump;
-logic [1:0] selected_slot;
-logic [7:0] supplied_counters,response_counters,trained_counters;
-logic [10:0] recent_index[0:1];
-logic [7:0] recent_counters[0:1];
-logic next_recent;
-logic [1:0] recent_match;
-logic [3:0] write_slots;
-logic [7:0] training_base;
-logic training_enabled;
-function automatic logic [1:0] fold_address(input logic [10:0] address);
-  fold_address=address[1:0]^address[5:4]^address[9:8];
-endfunction
-function automatic logic [1:0] adjusted(input logic [1:0] previous,input logic direction);
-  if(direction) adjusted=(previous==3)?2'd3:previous+2'd1;
-  else adjusted=(previous==0)?2'd0:previous-2'd1;
-endfunction
-always_comb begin
-  recent_match[0]=!sweeping && recent_index[0]==update_index;
-  recent_match[1]=!sweeping && recent_index[1]==update_index;
-  training_base=(|recent_match)?(recent_match[0]?recent_counters[0]:recent_counters[1]):supplied_counters;
-  for(integer slot=0;slot<4;slot=slot+1) begin
-    write_slots[slot]=branch_slots[slot] || (selected_valid && selected_slot==slot);
-    trained_counters[2*slot+:2]=adjusted(training_base[2*slot+:2],selected_valid && selected_slot==slot && ((selected_branch && branch_slots[slot] && selected_taken)||selected_jump));
+  logic [2:0] bit_position;
+  logic [9:0] byte_position;
+  logic [7:0] receiving, received_byte, command, response_byte;
+  logic byte_toggle=0, transaction_end=1;
+  logic [1:0] sys_toggle, sys_end, sd_toggle, sd_end;
+  logic [7:0] sys_command, sys_position, sd_command, sd_position;
+  logic [7:0] controls, saved_flags, saved_x, saved_y;
+  logic pressed_state, extended_state;
+  logic [2:0] analog_index;
+  logic [31:0] requested_lba;
+  logic requested_drive;
+  logic [1:0] previous_sd_write;
+  logic [7:0] serial_queue [0:63];
+  logic [5:0] serial_read, serial_write;
+  wire serial_available = serial_read != serial_write;
+  assign {no_csync,ypbpr,scandoubler_disable,switches,buttons}=controls[6:0];
+  assign conf_addr=byte_position;
+  assign ps2_kbd_clk=1'bx;
+  assign ps2_mouse_clk=1'bx;
+  assign ps2_kbd_data=1'bx;
+  assign ps2_mouse_data=1'bx;
+  always @(posedge serial_strobe or posedge status[0]) begin
+    if(status[0]===1'b1) serial_write<=0;
+    else begin serial_queue[serial_write]<=serial_data; serial_write<=serial_write+1; end
   end
-  training_enabled=update_valid && !update_suppressed && (|write_slots);
-end
-always @(posedge clock) begin
-  memory_read_enable<=io_f0_valid;
-  memory_read_slot<=fold_address(io_f0_pc[14:4]);
-  memory_write_slot<=fold_address(sweeping?sweep_index:update_index);
-  for(integer slot=0;slot<4;slot=slot+1)
-    if(sweeping || (update_valid && !update_suppressed && write_slots[slot]))
-      cells[memory_write_slot][2*slot+:2]<=sweeping?2'd2:trained_counters[2*slot+:2];
-  response_counters<=memory_read_enable?cells[memory_read_slot]:8'bx;
-  request_valid<={request_valid[0],io_f0_valid};
-  io_f3_meta<={112'b0,response_counters};
-  for(integer slot=0;slot<2;slot=slot+1) begin
-    if(!training_enabled || (|recent_match) || next_recent!=slot) begin end
-    else recent_index[slot]<=update_index;
+  always @(negedge SPI_CLK or posedge status[0]) begin
+    if(status[0]===1'b1) serial_read<=0;
+    else if(byte_position!=0 && command==8'h1b && bit_position==7 && !byte_position[0] && serial_available) serial_read<=serial_read+1;
   end
-  if(training_enabled) begin
-    if(|recent_match) begin
-      if(recent_match[0])recent_counters[0]<=trained_counters;
-      else recent_counters[1]<=trained_counters;
+  always @(negedge SPI_CLK or posedge SPI_SS_IO) begin
+    if(SPI_SS_IO) SPI_MISO<=1'bz;
+    else SPI_MISO<=response_byte[7-bit_position];
+  end
+  always @(posedge SPI_CLK or posedge SPI_SS_IO) begin
+    if(SPI_SS_IO) begin
+      bit_position<=0;
+      byte_position<=0;
+      response_byte<=ROM_DIRECT_UPLOAD ? 8'hb4 : 8'ha4;
+      transaction_end<=1;
+    end else begin
+      transaction_end<=0;
+      bit_position<=bit_position+1;
+      if(bit_position!=7) receiving<={receiving[6:0],SPI_MOSI};
+      else begin
+        received_byte<={receiving[6:0],SPI_MOSI};
+        byte_toggle<=~byte_toggle;
+        if(byte_position!=1023) byte_position<=byte_position+1;
+        if(byte_position==0) command<={receiving[6:0],SPI_MOSI};
+        response_byte<=0;
+        case(byte_position==0 ? {receiving[6:0],SPI_MOSI} : command)
+          8'h14: begin
+            if(STRLEN==0) response_byte<=conf_chr;
+            else if(byte_position<STRLEN) response_byte<=conf_str[(STRLEN-byte_position-1)*8+:8];
+          end
+          8'h16: begin
+            if(byte_position==0) begin
+              response_byte<={4'h6,sd_conf,sd_sdhc,sd_wr[sd_rd[1]|sd_wr[1]],sd_rd[sd_rd[1]|sd_wr[1]]};
+              requested_lba<=sd_lba;
+              requested_drive<=sd_rd[1]|sd_wr[1];
+            end else if(byte_position==1) response_byte<={7'b0,requested_drive};
+            else if(byte_position<6) response_byte<=requested_lba[(5-byte_position)*8+:8];
+          end
+          8'h18: response_byte<=sd_din;
+          8'h1b: response_byte<=byte_position[0] ? {7'b1000000,serial_available} : serial_queue[serial_read];
+        endcase
+      end
     end
-    else recent_counters[next_recent]<=trained_counters;
   end
-  if(reset)begin sweeping<=1;sweep_index<=0;next_recent<=0;end
-  else begin
-    if(sweeping && sweep_index==2047)sweeping<=0;
-    sweep_index<=sweep_index+sweeping;
-    if(training_enabled && !(|recent_match))next_recent<=!next_recent;
+  always @(posedge clk_sys) begin
+    sys_toggle<={sys_toggle[0],byte_toggle};
+    sys_end<={sys_end[0],transaction_end};
+    key_strobe<=0;
+    mouse_strobe<=0;
+    if(sys_end[1]) sys_position<=0;
+    else if(sys_toggle[0]^sys_toggle[1]) begin
+      if(sys_position!=255) sys_position<=sys_position+1;
+      if(sys_position==0) sys_command<=received_byte;
+      else begin
+        case(sys_command)
+          8'h01: controls<=received_byte;
+          8'h60: if(sys_position<5) joystick_0[(sys_position-1)*8+:8]<=received_byte;
+          8'h61: if(sys_position<5) joystick_1[(sys_position-1)*8+:8]<=received_byte;
+          8'h62: if(sys_position<5) joystick_2[(sys_position-1)*8+:8]<=received_byte;
+          8'h63: if(sys_position<5) joystick_3[(sys_position-1)*8+:8]<=received_byte;
+          8'h64: if(sys_position<5) joystick_4[(sys_position-1)*8+:8]<=received_byte;
+          8'h15: status<={24'b0,received_byte};
+          8'h1e: if(sys_position<5) status[(sys_position-1)*8+:8]<=received_byte;
+          8'h21: core_mod<=received_byte[6:0];
+          8'h22: if(sys_position<9) rtc[(sys_position-1)*8+:8]<=received_byte;
+          8'h1a: begin
+            if(sys_position==1) analog_index<=received_byte[2:0];
+            else if(sys_position==2 || sys_position==3) begin
+              if(analog_index==0) joystick_analog_0[(3-sys_position)*8+:8]<=received_byte;
+              if(analog_index==1) joystick_analog_1[(3-sys_position)*8+:8]<=received_byte;
+            end
+          end
+          8'h05: begin
+            if(sys_position==1) begin extended_state<=0; pressed_state<=1; end
+            if(received_byte==8'he0) extended_state<=1;
+            else if(received_byte==8'hf0) pressed_state<=0;
+            else begin
+              key_extended<=extended_state && sys_position!=1;
+              key_pressed<=pressed_state || sys_position==1;
+              key_code<=received_byte;
+              key_strobe<=1;
+            end
+          end
+          8'h70,8'h71: begin
+            case(sys_position)
+              1: saved_flags<=received_byte;
+              2: saved_x<=received_byte;
+              3: saved_y<=received_byte;
+              4: begin
+                mouse_flags<=saved_flags;
+                mouse_x<={saved_flags[4],saved_x};
+                mouse_y<={saved_flags[5],saved_y};
+                mouse_z<=received_byte[3:0];
+                mouse_idx<=sys_command[0];
+                mouse_strobe<=1;
+              end
+            endcase
+          end
+        endcase
+      end
+    end
   end
-  update_valid<=io_update_valid;
-  update_suppressed<=io_update_bits_is_mispredict_update || io_update_bits_is_repair_update || (|io_update_bits_btb_mispredicts);
-  update_index<=io_update_bits_pc[14:4];
-  branch_slots<=io_update_bits_br_mask;
-  selected_valid<=io_update_bits_cfi_idx_valid;
-  selected_slot<=io_update_bits_cfi_idx_bits;
-  selected_taken<=io_update_bits_cfi_taken;
-  selected_branch<=io_update_bits_cfi_is_br;
-  selected_jump<=io_update_bits_cfi_is_jal;
-  supplied_counters<=io_update_bits_meta[7:0];
-  io_resp_f3_0_taken<=request_valid[1] && response_counters[1] && !sweeping;
-  io_resp_f3_1_taken<=request_valid[1] && response_counters[3] && !sweeping;
-  io_resp_f3_2_taken<=request_valid[1] && response_counters[5] && !sweeping;
-  io_resp_f3_3_taken<=request_valid[1] && response_counters[7] && !sweeping;
-end
-assign io_resp_f1_0_taken=io_resp_in_0_f1_0_taken;
-assign io_resp_f1_0_is_br=io_resp_in_0_f1_0_is_br;
-assign io_resp_f1_0_is_jal=io_resp_in_0_f1_0_is_jal;
-assign io_resp_f1_0_predicted_pc_valid=io_resp_in_0_f1_0_predicted_pc_valid;
-assign io_resp_f1_0_predicted_pc_bits=io_resp_in_0_f1_0_predicted_pc_bits;
-assign io_resp_f1_1_taken=io_resp_in_0_f1_1_taken;
-assign io_resp_f1_1_is_br=io_resp_in_0_f1_1_is_br;
-assign io_resp_f1_1_is_jal=io_resp_in_0_f1_1_is_jal;
-assign io_resp_f1_1_predicted_pc_valid=io_resp_in_0_f1_1_predicted_pc_valid;
-assign io_resp_f1_1_predicted_pc_bits=io_resp_in_0_f1_1_predicted_pc_bits;
-assign io_resp_f1_2_taken=io_resp_in_0_f1_2_taken;
-assign io_resp_f1_2_is_br=io_resp_in_0_f1_2_is_br;
-assign io_resp_f1_2_is_jal=io_resp_in_0_f1_2_is_jal;
-assign io_resp_f1_2_predicted_pc_valid=io_resp_in_0_f1_2_predicted_pc_valid;
-assign io_resp_f1_2_predicted_pc_bits=io_resp_in_0_f1_2_predicted_pc_bits;
-assign io_resp_f1_3_taken=io_resp_in_0_f1_3_taken;
-assign io_resp_f1_3_is_br=io_resp_in_0_f1_3_is_br;
-assign io_resp_f1_3_is_jal=io_resp_in_0_f1_3_is_jal;
-assign io_resp_f1_3_predicted_pc_valid=io_resp_in_0_f1_3_predicted_pc_valid;
-assign io_resp_f1_3_predicted_pc_bits=io_resp_in_0_f1_3_predicted_pc_bits;
-assign io_resp_f2_0_taken=request_valid[1] && response_counters[1] && !sweeping;
-assign io_resp_f2_0_is_br=io_resp_in_0_f2_0_is_br;
-assign io_resp_f2_0_is_jal=io_resp_in_0_f2_0_is_jal;
-assign io_resp_f2_0_predicted_pc_valid=io_resp_in_0_f2_0_predicted_pc_valid;
-assign io_resp_f2_0_predicted_pc_bits=io_resp_in_0_f2_0_predicted_pc_bits;
-assign io_resp_f2_1_taken=request_valid[1] && response_counters[3] && !sweeping;
-assign io_resp_f2_1_is_br=io_resp_in_0_f2_1_is_br;
-assign io_resp_f2_1_is_jal=io_resp_in_0_f2_1_is_jal;
-assign io_resp_f2_1_predicted_pc_valid=io_resp_in_0_f2_1_predicted_pc_valid;
-assign io_resp_f2_1_predicted_pc_bits=io_resp_in_0_f2_1_predicted_pc_bits;
-assign io_resp_f2_2_taken=request_valid[1] && response_counters[5] && !sweeping;
-assign io_resp_f2_2_is_br=io_resp_in_0_f2_2_is_br;
-assign io_resp_f2_2_is_jal=io_resp_in_0_f2_2_is_jal;
-assign io_resp_f2_2_predicted_pc_valid=io_resp_in_0_f2_2_predicted_pc_valid;
-assign io_resp_f2_2_predicted_pc_bits=io_resp_in_0_f2_2_predicted_pc_bits;
-assign io_resp_f2_3_taken=request_valid[1] && response_counters[7] && !sweeping;
-assign io_resp_f2_3_is_br=io_resp_in_0_f2_3_is_br;
-assign io_resp_f2_3_is_jal=io_resp_in_0_f2_3_is_jal;
-assign io_resp_f2_3_predicted_pc_valid=io_resp_in_0_f2_3_predicted_pc_valid;
-assign io_resp_f2_3_predicted_pc_bits=io_resp_in_0_f2_3_predicted_pc_bits;
-assign io_resp_f3_0_is_br=io_resp_in_0_f3_0_is_br;
-assign io_resp_f3_0_is_jal=io_resp_in_0_f3_0_is_jal;
-assign io_resp_f3_0_predicted_pc_valid=io_resp_in_0_f3_0_predicted_pc_valid;
-assign io_resp_f3_0_predicted_pc_bits=io_resp_in_0_f3_0_predicted_pc_bits;
-assign io_resp_f3_1_is_br=io_resp_in_0_f3_1_is_br;
-assign io_resp_f3_1_is_jal=io_resp_in_0_f3_1_is_jal;
-assign io_resp_f3_1_predicted_pc_valid=io_resp_in_0_f3_1_predicted_pc_valid;
-assign io_resp_f3_1_predicted_pc_bits=io_resp_in_0_f3_1_predicted_pc_bits;
-assign io_resp_f3_2_is_br=io_resp_in_0_f3_2_is_br;
-assign io_resp_f3_2_is_jal=io_resp_in_0_f3_2_is_jal;
-assign io_resp_f3_2_predicted_pc_valid=io_resp_in_0_f3_2_predicted_pc_valid;
-assign io_resp_f3_2_predicted_pc_bits=io_resp_in_0_f3_2_predicted_pc_bits;
-assign io_resp_f3_3_is_br=io_resp_in_0_f3_3_is_br;
-assign io_resp_f3_3_is_jal=io_resp_in_0_f3_3_is_jal;
-assign io_resp_f3_3_predicted_pc_valid=io_resp_in_0_f3_3_predicted_pc_valid;
-assign io_resp_f3_3_predicted_pc_bits=io_resp_in_0_f3_3_predicted_pc_bits;
+  always @(posedge clk_sd) begin
+    sd_toggle<={sd_toggle[0],byte_toggle};
+    sd_end<={sd_end[0],transaction_end};
+    previous_sd_write<=sd_wr;
+    if(sd_dout_strobe) begin sd_dout_strobe<=0; if(sd_buff_addr!=511) sd_buff_addr<=sd_buff_addr+1; end
+    sd_din_strobe<=0;
+    if(!previous_sd_write[0] && sd_wr[0]) begin sd_buff_addr<=0; sd_din_strobe<=1; end
+    img_mounted<=0;
+    if(sd_end[1]) begin
+      sd_position<=0;
+      sd_ack<=0;
+      sd_ack_conf<=0;
+      sd_dout_strobe<=0;
+      sd_din_strobe<=0;
+      sd_buff_addr<=0;
+    end else if(sd_toggle[0]^sd_toggle[1]) begin
+      if(sd_position!=255) sd_position<=sd_position+1;
+      if(sd_position==0) begin
+        sd_command<=received_byte;
+        if(received_byte==8'h18) begin sd_din_strobe<=1; if(sd_buff_addr!=511) sd_buff_addr<=sd_buff_addr+1; end
+        if(received_byte==8'h19) sd_ack_conf<=1;
+        if(received_byte==8'h17 || received_byte==8'h18) sd_ack<=1;
+      end else begin
+        case(sd_command)
+          8'h17,8'h19: begin sd_dout_strobe<=1; sd_dout<=received_byte; end
+          8'h18: if(sd_buff_addr!=511) begin sd_din_strobe<=1; sd_buff_addr<=sd_buff_addr+1; end
+          8'h1c: img_mounted[received_byte[0]]<=1;
+          8'h1d: if(sd_position<5) img_size[(sd_position-1)*8+:8]<=received_byte;
+        endcase
+      end
+    end
+  end
 
 endmodule

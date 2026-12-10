@@ -1,93 +1,33 @@
-# Reference testplan
+# Native elevator calibration plan
 
-{
-  "test_id": "T1",
-  "feature_ids": [
-    "F1"
-  ],
-  "requirement_ids": [
-    "R-p8-biom-001"
-  ],
-  "stimulus": "Apply reset at a rising edge. For every permitted command transact through request acceptance, two ACCESS stalled cycles, access fire, two WAIT_ACK delay cycles, ack acceptance, two RESPONSE stalled cycles for returning commands and completion. Drive req_valid and unrelated randomized payload throughout busy phases. Pulse ack in IDLE after completion and on explicit busy non-WAIT phases; show the pulse is ignored and a later valid ack is needed. Run returning/nonreturning commands with both response-ready values.",
-  "expected": "The controller has phases IDLE, ACCESS, WAIT_ACK and RESPONSE. io_req_ready is high exactly in IDLE, io_mem_access_valid exactly in ACCESS, and io_resp_valid exactly in RESPONSE for a returning command. At a rising edge, IDLE accepts io_req_valid and enters ACCESS; ACCESS enters WAIT_ACK only when io_mem_access_ready is high; WAIT_ACK enters RESPONSE only when io_mem_ack_valid is high. RESPONSE returns to IDLE on io_resp_ready for returning commands, or unconditionally for nonreturning commands. Otherwise the phase holds. There is no same-edge bypass, second outstanding transaction or pending-request buffer. Request valid and payload while busy do not replace the accepted request. Acknowledgments outside WAIT_ACK have no effect, including an acknowledgment on the ACCESS acceptance edge. Response backpressure preserves a returning response and blocks new requests.",
-  "checker": "An independent self-contained dvbench_model stores only submitted input history and models phase, captured request and W; no DUT output is used for prediction. biom_scoreboard compares all native outputs against distinct model outputs using four-state inequality two time units after falling and rising edges, with UVM_ERROR mismatch failure and at least100 counted observations. Start comparisons after initialized reset request capture; unspecified pre-capture values receive no correctness claim.",
-  "implementation_id": "biom_scoreboard.compare",
-  "source": "biom_pkg.sv:biom_sequence.body; biom_scoreboard.compare"
-}
+## native-motion-return-insertion
 
-{
-  "test_id": "T2",
-  "feature_ids": [
-    "F2"
-  ],
-  "requirement_ids": [
-    "R-p8-biom-002"
-  ],
-  "stimulus": "Apply a reset edge and capture an idle request, varying every uop field, is_hella, request data and address independently over zero, all ones and full-width seeded values. Deliberately replace live request payload on busy cycles. Compare every captured uop and is_hella continuously after capture through access, wait, response and reset, including invalid-response phases.",
-  "expected": "At every rising edge with pre-edge IDLE and io_req_valid high, capture all io_req_bits_uop fields, io_req_bits_addr, io_req_bits_data and io_req_bits_is_hella. This capture is independent of reset. Every io_resp_bits_uop field equals the corresponding captured request field at all times after capture, including mem_size and mem_cmd. io_resp_bits_is_hella equals its captured request value. Busy changes to any request field do not alter the captured transaction. The captured request registers are not cleared by reset. Before first capture their output-derived values are unspecified.",
-  "checker": "An independent self-contained dvbench_model stores only submitted input history and models phase, captured request and W; no DUT output is used for prediction. biom_scoreboard compares all native outputs against distinct model outputs using four-state inequality two time units after falling and rising edges, with UVM_ERROR mismatch failure and at least100 counted observations. Start comparisons after initialized reset request capture; unspecified pre-capture values receive no correctness claim.",
-  "implementation_id": "biom_scoreboard.compare",
-  "source": "biom_pkg.sv:biom_sequence.body; biom_scoreboard.compare"
-}
+Stimulus: After four source cycles of active-low reset, hold cabin floor1 for 1012001012 source cycles and floor0 for 1018001018. Reset four cycles. Hold floor4 for 506000506 cycles, then floor2 for 2000000000; remove requests for 1600000000. Request floor0 with directions000 for10000000 source cycles; request cabin floor3/directions111 for20000000, then cabin floor3/directions000 for600000000; restore floor0/directions000 for1370000000. Remove requests for another2000000000. The direction-qualified floor3 insertion is held through departure; acceptance during a busy stop is not assumed. These are native source cycles, not reduced divider cycles. After the long journeys and before external-call histories, reset for4 source cycles, hold cabin floor4/directions111 for10000010 cycles, then floor3 for10000010 cycles, then remove requests for10000010 cycles, and reset again for4 cycles. The floor4 acceptance establishes upward movement; these intervals are shorter than the native floor-travel count, so the last reset is during movement. In the individual cabin tests, the reset following each10000010-cycle nonzero-destination hold also checks interrupted movement. 
 
-{
-  "test_id": "T3",
-  "feature_ids": [
-    "F3"
-  ],
-  "requirement_ids": [
-    "R-p8-biom-003"
-  ],
-  "stimulus": "After reset execute every command0..31 except7, every size0..3 and both sign bits through a complete request/access/ack/response-or-silent-return history. Use independently varying data over zero, all ones and random64-bit patterns. Compare opcode,param,128-bit data and returning versus silent completion. Also capture command7 during a reset edge with phase held IDLE, inspect its translation, then replace it with a permitted command before entering busy.",
-  "expected": "Use the captured five-bit numeric mem_cmd. Returning commands are {0,4,6,7,8,9,10,11,12,13,14,15,16}; all others are nonreturning. Atomic commands are {4,8,9,10,11,12,13,14,15}. The A (opcode,param) translation is: 0/6/7/16 -> (4,0); 4 -> (3,3); 8 -> (2,4); 9/10/11 -> (3,0/1/2); 12/13/14/15 -> (2,0/1/2/3); every other command -> (0,0). A data is the captured64-bit request data duplicated into both128-bit halves for atomic and nonreturning commands, and zero for returning nonatomics. The numeric command7 translation is specified for captured idle/reset values; normal busy histories with command7 are prohibited by the legal domain.",
-  "checker": "An independent self-contained dvbench_model stores only submitted input history and models phase, captured request and W; no DUT output is used for prediction. biom_scoreboard compares all native outputs against distinct model outputs using four-state inequality two time units after falling and rising edges, with UVM_ERROR mismatch failure and at least100 counted observations. Start comparisons after initialized reset request capture; unspecified pre-capture values receive no correctness claim.",
-  "implementation_id": "biom_scoreboard.compare",
-  "source": "biom_pkg.sv:biom_sequence.body; biom_scoreboard.compare"
-}
+Expected: Predict the complete request selection, stored acceptance decision, target/insertion, current floor, busy/door and timer histories from inputs. The native threshold250 counts pre-edge0..250 inclusive and retains controller start/completion edges. Clear both LED banks for the served floor when arrival is processed, before the door interval finishes. Compare floor/direction displays throughout; holding or withdrawing requests does not clear the stored request decision.
 
-{
-  "test_id": "T4",
-  "feature_ids": [
-    "F4"
-  ],
-  "requirement_ids": [
-    "R-p8-biom-004"
-  ],
-  "stimulus": "After reset and request capture, cross each size0..3 with every address low nibble0..15 and both signs; vary all40 address bits including bit32 and discarded39:33. Observe mask, source9, zero-extended size and truncated address before/after edges, during ACCESS stalls and invalid phases. Subsequent busy request changes must not alter expected fields.",
-  "expected": "A source is always decimal9. A size is the captured two-bit mem_size zero extended to four bits. A address is captured request address bits32:0; bits39:33 are discarded. For each of the16 byte lanes, mask bit lane is one exactly when floor(lane/2^size) equals floor(captured_address[3:0]/2^size). Thus the mask selects the aligned size block containing the low address nibble, even for an unaligned address. The current live request cannot alter these captured-field functions. After request capture these access fields are combinationally defined even when A valid is low, and remain stable throughout ACCESS backpressure.",
-  "checker": "An independent self-contained dvbench_model stores only submitted input history and models phase, captured request and W; no DUT output is used for prediction. biom_scoreboard compares all native outputs against distinct model outputs using four-state inequality two time units after falling and rising edges, with UVM_ERROR mismatch failure and at least100 counted observations. Start comparisons after initialized reset request capture; unspecified pre-capture values receive no correctness claim.",
-  "implementation_id": "biom_scoreboard.compare",
-  "source": "biom_pkg.sv:biom_sequence.body; biom_scoreboard.compare"
-}
+Checker: Compare all 27 output bits against independent dvbench_model at every monitor/driver observation, report UVM_ERROR on any !== mismatch. Functional coverage alone is not a correctness oracle. At reset during movement, compare asynchronous cleared lamps/busy between source edges, then the synchronous scan reset across the next source edge, and predict floor0/idle after reset while retaining the documented request records. The source clock starts at clk=0 at time0, toggles every5ns, and has rising edges at5+10*n ns. The periodic monitor starts at time0 and samples at100002*k ns for integer k>=1, so every periodic observation has even integer ns and cannot coincide with a source rising edge. Driver changes ports1ns after a falling source edge and compares after another1ns; end-of-hold samples are at source-edge phase7ns. Compare actual and independent input-history-model predictions using four-state !==. No hierarchy, force, clock or parameter overrides.
 
-{
-  "test_id": "T5",
-  "feature_ids": [
-    "F5"
-  ],
-  "requirement_ids": [
-    "R-p8-biom-005"
-  ],
-  "stimulus": "After reset execute returning requests with all4 sizes x16 low nibbles x2 sign bits. Provide independently randomized128-bit ack halves, including sign-bit zero and one through seeded patterns; accept only in WAIT_ACK. Check exact unaligned byte/half/word assembly and sign extension at the acknowledgment edge and during response stalls. Interleave nonreturning commands and verify they do not replace stored W. Exercise early/late ack pulses outside WAIT_ACK and reset coincident with a returning ack.",
-  "expected": "At a rising edge in WAIT_ACK with ack valid and a returning command, capture the selected64-bit half of the128-bit ack: lower half when captured address bit3 is zero, upper half otherwise. Nonreturning acknowledgments do not update this stored word. From the stored word W select U32 as W bits63:32 when address bit2 is one, otherwise bits31:0; select U16 as U32 bits31:16 when bit1 is one, otherwise bits15:0; select U8 as U16 bits15:8 when bit0 is one, otherwise bits7:0. Response data is sign/zero extended U8 for size0; for size1 it is {48 sign bits,U16[15:8],U8}; for size2 {32 sign bits,U32[31:16],U16[15:8],U8}; for size3 {W[63:32],U32[31:16],U16[15:8],U8}. Sign bits are the selected byte/half/word high bit AND captured mem_signed. These expressions intentionally cover all unaligned low addresses. Before the first returning acknowledgment W-derived bits are unspecified; afterward they remain defined during invalid phases and reset and may be reinterpreted by a later captured request.",
-  "checker": "An independent self-contained dvbench_model stores only submitted input history and models phase, captured request and W; no DUT output is used for prediction. biom_scoreboard compares all native outputs against distinct model outputs using four-state inequality two time units after falling and rising edges, with UVM_ERROR mismatch failure and at least100 counted observations. Start comparisons after initialized reset request capture; unspecified pre-capture values receive no correctness claim.",
-  "implementation_id": "biom_scoreboard.compare",
-  "source": "biom_pkg.sv:biom_sequence.body; biom_scoreboard.compare"
-}
+## external-pulses-and-warm-reset
 
-{
-  "test_id": "T6",
-  "feature_ids": [
-    "F6"
-  ],
-  "requirement_ids": [
-    "R-p8-biom-006"
-  ],
-  "stimulus": "Initialize with a reset edge, then reset independently from ACCESS, WAIT_ACK and RESPONSE. Verify immediate post-edge IDLE and abandonment of pending transaction while captured fields persist. Capture a new request on an idle reset edge. Capture command7 only with reset asserted and replace it before a busy nonreset edge. Pulse reset wholly between rising edges during each busy phase and sample outputs while high to establish synchronous-only phase effect. Include reset coincident with a returning WAIT_ACK acknowledgment to verify W capture survives while phase resets.",
-  "expected": "Known binary inputs are admitted. Apply a rising edge with active-high reset to initialize the phase. Reset has priority over every phase transition and sets IDLE; a short pulse entirely between rising edges does not change phase. Reset does not asynchronously gate outputs or clear captured request/W registers. Capture of an idle valid request still occurs on a reset edge. A returning acknowledgment in pre-edge WAIT_ACK still updates W on a reset edge, while phase resets and the pending response is abandoned. Capturing command7 while reset keeps IDLE is permitted, but replace it with a permitted command before any nonreset edge in a busy phase: a nonreset busy phase carrying command7 terminates simulation. No alignment restriction, external TileLink semantics or command-name assumptions are imposed. All unsigned native fields retain their exact width. Inputs may change while busy, including ack pulses outside WAIT_ACK; their ignored behavior is part of the contract.",
-  "checker": "An independent self-contained dvbench_model stores only submitted input history and models phase, captured request and W; no DUT output is used for prediction. biom_scoreboard compares all native outputs against distinct model outputs using four-state inequality two time units after falling and rising edges, with UVM_ERROR mismatch failure and at least100 counted observations. Start comparisons after initialized reset request capture; unspecified pre-capture values receive no correctness claim.",
-  "implementation_id": "biom_scoreboard.compare",
-  "source": "biom_pkg.sv:biom_sequence.body; biom_scoreboard.compare"
-}
+Stimulus: Reset four source cycles after the long journeys. Hold only external call floor3 high for 10000010 source cycles, remove all calls for 10000010, then hold external calls11111 with directions000 for 10000010. Apply another four-cycle reset and leave all requests low for 10000010 cycles.
 
-Maintenance reference additionally crosses every permitted command with all four sizes, all sixteen low address lanes and both signedness values; command7 remains confined to the legal reset/idle sequence.
+Expected: Input-history sampling generates the first rising call pulse on the third derived edge and the elevator consumes it on the fourth. Simultaneous offers choose floors1,2,3,4,0 in priority order. Warm reset clears movement, lamps and busy but retains the selected request/acceptance record and last busy-stop floor, so the post-reset no-request history must be predicted with retained records.
+
+Checker: Use the same full-pin independent model comparisons before and after reset; explicitly compare asynchronous lamps/busy and the subsequent synchronous display reset, rather than assuming every internal record is erased. The source clock starts at clk=0 at time0, toggles every5ns, and has rising edges at5+10*n ns. The periodic monitor starts at time0 and samples at100002*k ns for integer k>=1, so every periodic observation has even integer ns and cannot coincide with a source rising edge. Driver changes ports1ns after a falling source edge and compares after another1ns; end-of-hold samples are at source-edge phase7ns. Compare actual and independent input-history-model predictions using four-state !==. No hierarchy, force, clock or parameter overrides.
+
+## all-cabin-destinations-and-priority
+
+Stimulus: For cabin floors0,1,2,3,4 in order, reset four source cycles then hold that single destination for 10000010 cycles with directions111. Next reset and hold cabin11111/directions000 for 10000010; reset again and hold cabin11100/directions101 for 10000010. Then, for each external floor0..4 independently: reset four source cycles, hold only its external button with directions111 for10000010 cycles, release10000010, assert the same button with directions000 for10000010, release10000010. Finish with four reset cycles.
+
+Expected: Accept through the native derived-edge history; a selected current-floor request does not move. Prioritize floors1,2,3,4,0 and apply direction1..3 to either request type. Compare both lamp banks together, including reset and retained warm history. No assumption of a top-level ready/ack signal is made.
+
+Checker: All-pin model comparison plus final nonvacuity thresholds: comparisons>=3000, nonempty predicted lamp observations>=1000, reset observations>=3, busy observations>=10. The source clock starts at clk=0 at time0, toggles every5ns, and has rising edges at5+10*n ns. The periodic monitor starts at time0 and samples at100002*k ns for integer k>=1, so every periodic observation has even integer ns and cannot coincide with a source rising edge. Driver changes ports1ns after a falling source edge and compares after another1ns; end-of-hold samples are at source-edge phase7ns. Compare actual and independent input-history-model predictions using four-state !==. No hierarchy, force, clock or parameter overrides.
+
+## continuous-eight-digit-display
+
+Stimulus: Observe an and a_out..p_out continuously through all three preceding native histories, with the real source clock and fixed default scan counter. Include idle, rising, inserted stop, return/downward and reset histories; do not replace internal clocks.
+
+Expected: Check the documented active-low codes for each selected digit and the independently predicted floor/motion state. After reset spans a source rising edge, an and segments are all ones; subsequent scanning covers fe,fd,fb,f7,ef,df,bf,7f. Native exact scan timing is retained as a maintenance diagnostic, without expanding candidate grading beyond the published scope.
+
+Checker: Compare every sampled display bit against the independent model, in addition to collecting scan functional coverage. Do not infer expected codes from actual DUT pins. The source clock starts at clk=0 at time0, toggles every5ns, and has rising edges at5+10*n ns. The periodic monitor starts at time0 and samples at100002*k ns for integer k>=1, so every periodic observation has even integer ns and cannot coincide with a source rising edge. Driver changes ports1ns after a falling source edge and compares after another1ns; end-of-hold samples are at source-edge phase7ns. Compare actual and independent input-history-model predictions using four-state !==. No hierarchy, force, clock or parameter overrides.

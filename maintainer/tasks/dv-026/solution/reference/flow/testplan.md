@@ -1,145 +1,19 @@
-# testplan
+### T-001
 
-## T1
+{"test_id": "T-001", "feature_ids": ["F-001"], "requirement_ids": ["R-dv-034-001"], "stimulus": "First advance to a nonzero time, then assert reset after a falling edge, and check 00:00 and alarm sounding before the next rising edge and during the hold window; after deassertion, check that timekeeping restarts.", "expected": "After reset is asserted, without waiting for a rising edge of clock, all four display outputs are ASCII 0 (0x30), and alarm_sound is 1. This remains the case while reset is held; deassertion does not advance time.", "checker": "Predict independently only from the inputs and their legal history, and compare the public outputs using four-state inequality in each valid window in expected; record mismatches as UVM_ERROR, require a nonzero actual observation/comparison count for each item, and finish after transactions have drained. Do not generate expectations from actual DUT outputs.", "implementation_id": "V-001", "source": "native_pkg.sv:native_sequence.body;native_pkg.sv:native_scoreboard.write;model/model.sv:dvbench_model"}
 
-test_id: T1
+### T-002
 
-feature_ids: ["F1"]
+{"test_id": "T-002", "feature_ids": ["F-002"], "requirement_ids": ["R-dv-034-002"], "stimulus": "After separate resets, hold fastwatch at 0 and 1 respectively, covering the cycle before the first update, the update cycle, the cycle after it, and multiple consecutive periods; predict independently from source-clock cycle counts.", "expected": "Count rising edges after reset deassertion starting at 1; when fastwatch=0, a minute-advance enable is generated every 15360 cycles, and the time first increments by one minute at cycle 15361, then increments by one every 15360 cycles thereafter. When fastwatch=1, the first increment occurs at cycle 257, then one increment occurs every 256 cycles thereafter.", "checker": "Predict independently only from the inputs and their legal history, and compare the public outputs using four-state inequality in each valid window in expected; record mismatches as UVM_ERROR, require a nonzero actual observation/comparison count for each item, and finish after transactions have drained. Do not generate expectations from actual DUT outputs.", "implementation_id": "V-002", "source": "native_pkg.sv:native_sequence.body;native_pkg.sv:native_scoreboard.write;model/model.sv:dvbench_model"}
 
-requirement_ids: ["R-dv-026-001"]
+### T-003
 
-stimulus: Initialize all inputs to known values, generate10ns clock and drive at falling edges. At first reset rising edge write all comparison bytes to allones; keep legal native protocol inputs, aligned sizes0..3, param/corrupt0 and sources0..767. Hold valid/payload while stalled. Exercise reset sampling and legal sizes, byte lanes, sources and read/write opcodes; initialize every comparison byte before numerical comparison checks.
+{"test_id": "T-003", "feature_ids": ["F-003"], "requirement_ids": ["R-dv-034-003"], "stimulus": "Starting from reset, traverse the full 1440 minutes using native fast timekeeping, checking every minute and all four types of carry; do not preset the internal time.", "expected": "Each minute advance increments the time by one minute in 24-hour format, from 00:09 to 00:10, from 00:59 to 01:00, from 09:59 to 10:00, and from 23:59 to 00:00; each of the four decimal digits outputs 0x30 plus that digit's value.", "checker": "Predict independently only from the inputs and their legal history, and compare the public outputs using four-state inequality in each valid window in expected; record mismatches as UVM_ERROR, require a nonzero actual observation/comparison count for each item, and finish after transactions have drained. Do not generate expectations from actual DUT outputs.", "implementation_id": "V-003", "source": "native_pkg.sv:native_sequence.body;native_pkg.sv:native_scoreboard.write;model/model.sv:dvbench_model"}
 
-expected: This native CLINT has one clock and synchronous active-high reset. State updates only on rising clock edges. Observe combinational outputs after propagation settles. Legal active requests outside reset use opcode 0 (PutFull), 1 (PutPartial), or 4 (Get), param zero, corrupt zero, source 0..767, address[25:16]=0x200, naturally aligned size 0..3 corresponding to 1,2,4,8 bytes, and a byte mask contained within the addressed size/lanes; Get and PutFull use every addressed byte lane. A stalled A request retains valid and payload until accepted. Protocol monitor assertions remain enabled. X/Z numerical behavior is unspecified, except the comparison-register initialization rule below.
+### T-004
 
-checker: Sample full actual and independent native-port model outputs2ns after each falling-edge drive; model samples state at rising edges. Use four-state !== across all outputs and require4096 comparisons; flag every mismatch. Exclude numerical unwritten comparison bytes before initialization.
+{"test_id": "T-004", "feature_ids": ["F-004"], "requirement_ids": ["R-dv-034-004"], "stimulus": "Throughout fast and normal timekeeping, vary all combinations of the digit keys, no-key value 10, and the two buttons, and compare against an oracle consisting only of reset and clock counts.", "expected": "In this fixed version, key, time_button, and alarm_button do not set the current time or alarm, nor do they change the display source; under any legal history of these inputs, the display remains the current running time, and the alarm is fixed at 00:00.", "checker": "Predict independently only from the inputs and their legal history, and compare the public outputs using four-state inequality in each valid window in expected; record mismatches as UVM_ERROR, require a nonzero actual observation/comparison count for each item, and finish after transactions have drained. Do not generate expectations from actual DUT outputs.", "implementation_id": "V-004", "source": "native_pkg.sv:native_sequence.body;native_pkg.sv:native_scoreboard.write;model/model.sv:dvbench_model"}
 
-implementation_id: aluexe_if.prepare+aluexe_sequence+aluexe_scoreboard
+### T-005
 
-source: tb/aluexe_if.sv;tb/aluexe_pkg.sv;model/model.sv
-
-## T2
-
-test_id: T2
-
-feature_ids: ["F2"]
-
-requirement_ids: ["R-dv-026-002"]
-
-stimulus: Initialize all inputs to known values, generate10ns clock and drive at falling edges. At first reset rising edge write all comparison bytes to allones; keep legal native protocol inputs, aligned sizes0..3, param/corrupt0 and sources0..767. Hold valid/payload while stalled. Cross A valid and D ready including stalls, and vary opcode/source/size while invalid; compare immediate coupling and metadata.
-
-expected: auto_in_a_ready always equals auto_in_d_ready; auto_in_d_valid always equals auto_in_a_valid. No response buffer or extra cycle exists. Response source and size always copy current A source and size, including when valid is low. Response opcode is 1 precisely when current A opcode is 4 and otherwise 0. Reset does not gate these outputs. A transfer occurs when A valid and D ready are both one.
-
-checker: Sample full actual and independent native-port model outputs2ns after each falling-edge drive; model samples state at rising edges. Use four-state !== across all outputs and require4096 comparisons; flag every mismatch. Exclude numerical unwritten comparison bytes before initialization.
-
-implementation_id: aluexe_if.prepare+aluexe_sequence+aluexe_scoreboard
-
-source: tb/aluexe_if.sv;tb/aluexe_pkg.sv;model/model.sv
-
-## T3
-
-test_id: T3
-
-feature_ids: ["F3"]
-
-requirement_ids: ["R-dv-026-003"]
-
-stimulus: Initialize all inputs to known values, generate10ns clock and drive at falling edges. At first reset rising edge write all comparison bytes to allones; keep legal native protocol inputs, aligned sizes0..3, param/corrupt0 and sources0..767. Hold valid/payload while stalled. Read each register and neighboring unmapped locations including0xc000; vary size and low address bits legally and compare full unshifted data.
-
-expected: Decode using only address[15:0] rounded down to an eight-byte boundary. Offsets 0x0000..0x0007 read the software interrupt as a zero-extended bit; 0x4000..0x4007 read the 64-bit comparison register; 0xbff8..0xbfff read the 64-bit timer. All other offsets read zero, including the entire 0xc000..0xffff region. D data reflects this decode unconditionally, even on writes, invalid cycles and reset. It is not shifted or masked according to size or address low bits.
-
-checker: Sample full actual and independent native-port model outputs2ns after each falling-edge drive; model samples state at rising edges. Use four-state !== across all outputs and require4096 comparisons; flag every mismatch. Exclude numerical unwritten comparison bytes before initialization.
-
-implementation_id: aluexe_if.prepare+aluexe_sequence+aluexe_scoreboard
-
-source: tb/aluexe_if.sv;tb/aluexe_pkg.sv;model/model.sv
-
-## T4
-
-test_id: T4
-
-feature_ids: ["F4"]
-
-requirement_ids: ["R-dv-026-004"]
-
-stimulus: Initialize all inputs to known values, generate10ns clock and drive at falling edges. At first reset rising edge write all comparison bytes to allones; keep legal native protocol inputs, aligned sizes0..3, param/corrupt0 and sources0..767. Hold valid/payload while stalled. Write software interrupt values0/1, exercise mask0 selected/unselected and reset/write overlap; observe both interrupt and readback.
-
-expected: Reset sets the software interrupt state to zero, overriding writes. Otherwise an accepted non-Get transfer to offsets0x0000..0x0007 updates it from A data bit0 only when A mask bit0 is one. All other input data bits and mask bits have no effect on this state. auto_int_out_0 always equals this state.
-
-checker: Sample full actual and independent native-port model outputs2ns after each falling-edge drive; model samples state at rising edges. Use four-state !== across all outputs and require4096 comparisons; flag every mismatch. Exclude numerical unwritten comparison bytes before initialization.
-
-implementation_id: aluexe_if.prepare+aluexe_sequence+aluexe_scoreboard
-
-source: tb/aluexe_if.sv;tb/aluexe_pkg.sv;model/model.sv
-
-## T5
-
-test_id: T5
-
-feature_ids: ["F5"]
-
-requirement_ids: ["R-dv-026-005"]
-
-stimulus: Initialize all inputs to known values, generate10ns clock and drive at falling edges. At first reset rising edge write all comparison bytes to allones; keep legal native protocol inputs, aligned sizes0..3, param/corrupt0 and sources0..767. Hold valid/payload while stalled. Cross every byte mask with rtcTick, timer write/nonwrite and reset; test low/high bytes, zero mask, carry,64-bit wrap and tick suppression.
-
-expected: Reset sets the 64-bit timer to zero and overrides writes and io_rtcTick. Otherwise an accepted non-Get transfer to offsets0xbff8..0xbfff with any asserted mask byte updates each selected byte from the same byte lane of A data, preserving unselected bytes; any such write overrides ticking for the entire timer. If no timer byte is written and io_rtcTick is one, increment by exactly one modulo 2^64. A zero-mask write does not suppress the tick. Other writes and reads do not suppress ticking.
-
-checker: Sample full actual and independent native-port model outputs2ns after each falling-edge drive; model samples state at rising edges. Use four-state !== across all outputs and require4096 comparisons; flag every mismatch. Exclude numerical unwritten comparison bytes before initialization.
-
-implementation_id: aluexe_if.prepare+aluexe_sequence+aluexe_scoreboard
-
-source: tb/aluexe_if.sv;tb/aluexe_pkg.sv;model/model.sv
-
-## T6
-
-test_id: T6
-
-feature_ids: ["F6"]
-
-requirement_ids: ["R-dv-026-006"]
-
-stimulus: Initialize all inputs to known values, generate10ns clock and drive at falling edges. At first reset rising edge write all comparison bytes to allones; keep legal native protocol inputs, aligned sizes0..3, param/corrupt0 and sources0..767. Hold valid/payload while stalled. Initialize comparison in reset, alter single byte lanes, then reset again without writing and verify preservation; initialize all bytes before judging values.
-
-expected: The 64-bit comparison register has no reset initialization. An accepted non-Get transfer to offsets0x4000..0x4007 writes selected byte lanes from A data and preserves other lanes, even while reset is high. A reset without such a write leaves its previous contents unchanged. Before initialization its unwritten bytes are unspecified; initialize every byte through legal writes before checking numerical comparison-register read data or timer interrupt. There is no other update source.
-
-checker: Sample full actual and independent native-port model outputs2ns after each falling-edge drive; model samples state at rising edges. Use four-state !== across all outputs and require4096 comparisons; flag every mismatch. Exclude numerical unwritten comparison bytes before initialization.
-
-implementation_id: aluexe_if.prepare+aluexe_sequence+aluexe_scoreboard
-
-source: tb/aluexe_if.sv;tb/aluexe_pkg.sv;model/model.sv
-
-## T7
-
-test_id: T7
-
-feature_ids: ["F7"]
-
-requirement_ids: ["R-dv-026-007"]
-
-stimulus: Initialize all inputs to known values, generate10ns clock and drive at falling edges. At first reset rising edge write all comparison bytes to allones; keep legal native protocol inputs, aligned sizes0..3, param/corrupt0 and sources0..767. Hold valid/payload while stalled. Set timer below/equal/above threshold, maximum and zero, then tick across equality and wrap; compare timer interrupt without bus gating.
-
-expected: auto_int_out_1 is the unsigned comparison timer>=comparison_register with equality included. It is combinational, independent of bus valid/ready, and not explicitly gated by reset. After initializing the comparison register, compare it against timer state including byte writes, tick transitions, equality, maximum values and wraparound.
-
-checker: Sample full actual and independent native-port model outputs2ns after each falling-edge drive; model samples state at rising edges. Use four-state !== across all outputs and require4096 comparisons; flag every mismatch. Exclude numerical unwritten comparison bytes before initialization.
-
-implementation_id: aluexe_if.prepare+aluexe_sequence+aluexe_scoreboard
-
-source: tb/aluexe_if.sv;tb/aluexe_pkg.sv;model/model.sv
-
-## T8
-
-test_id: T8
-
-feature_ids: ["F8"]
-
-requirement_ids: ["R-dv-026-008"]
-
-stimulus: Initialize all inputs to known values, generate10ns clock and drive at falling edges. At first reset rising edge write all comparison bytes to allones; keep legal native protocol inputs, aligned sizes0..3, param/corrupt0 and sources0..767. Hold valid/payload while stalled. Hold a legal write under backpressure, tick while stalled, accept later, and exercise invalid and unmapped write cycles without state changes.
-
-expected: When A valid=0 or D ready=0, no bus write occurs, even though D valid and data remain combinationally visible. io_rtcTick may still increment the timer. All write decisions use current acceptance and opcode!=4; legal PutFull and PutPartial have the same masked state-update rules. The timer, comparison and software interrupt retain independent state; writes to unmapped addresses change none of them, while ticking remains active.
-
-checker: Sample full actual and independent native-port model outputs2ns after each falling-edge drive; model samples state at rising edges. Use four-state !== across all outputs and require4096 comparisons; flag every mismatch. Exclude numerical unwritten comparison bytes before initialization.
-
-implementation_id: aluexe_if.prepare+aluexe_sequence+aluexe_scoreboard
-
-source: tb/aluexe_if.sv;tb/aluexe_pkg.sv;model/model.sv
+{"test_id": "T-005", "feature_ids": ["F-005"], "requirement_ids": ["R-dv-034-005"], "stimulus": "Maintain the same reset history, switch fastwatch before and after ticks, and independently retain the histories of both enables; cover the first departure from 00:00 and the return to 00:00 after a full day.", "expected": "fastwatch combinationally selects the existing normal or fast enable; switching does not reset the timing phase. alarm_sound is 1 if and only if the current time is 00:00, including during reset and full-day wraparound; it is 0 for all other minutes.", "checker": "Predict independently only from the inputs and their legal history, and compare the public outputs using four-state inequality in each valid window in expected; record mismatches as UVM_ERROR, require a nonzero actual observation/comparison count for each item, and finish after transactions have drained. Do not generate expectations from actual DUT outputs.", "implementation_id": "V-005", "source": "native_pkg.sv:native_sequence.body;native_pkg.sv:native_scoreboard.write;model/model.sv:dvbench_model"}

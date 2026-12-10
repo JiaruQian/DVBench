@@ -1,13 +1,7 @@
 {
   "ports": [
     {
-      "name": "CLOCK_50Mhz",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "HEX0",
+      "name": "cq_rd_pd",
       "direction": "Out",
       "width": 7,
       "dimensions": [
@@ -19,84 +13,66 @@
       ]
     },
     {
-      "name": "KEY_0",
+      "name": "cq_rd_prdy",
       "direction": "In",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "LCD_BLON",
+      "name": "cq_rd_pvld",
       "direction": "Out",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "LCD_DATA",
-      "direction": "Out",
-      "width": 8,
+      "name": "cq_wr_pd",
+      "direction": "In",
+      "width": 7,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 7,
+          "left": 6,
           "right": 0
         }
       ]
     },
     {
-      "name": "LCD_EN",
+      "name": "cq_wr_prdy",
       "direction": "Out",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "LCD_ON",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "LCD_RS",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "LCD_RW",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "key_valid",
+      "name": "cq_wr_pvld",
       "direction": "In",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "keypad_input",
+      "name": "nvdla_core_clk",
       "direction": "In",
-      "width": 4,
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "nvdla_core_rstn",
+      "direction": "In",
+      "width": 1,
+      "dimensions": []
+    },
+    {
+      "name": "pwrbus_ram_pd",
+      "direction": "In",
+      "width": 32,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 3,
+          "left": 31,
           "right": 0
         }
       ]
-    },
-    {
-      "name": "lock",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "lock_c",
-      "direction": "Out",
-      "width": 1,
-      "dimensions": []
     }
   ],
   "parameters": {},
-  "parser": "pyslang 12.1.0"
+  "parser": "manual declaration audit against original source lines43-51"
 }

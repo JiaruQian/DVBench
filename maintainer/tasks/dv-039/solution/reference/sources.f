@@ -1,4 +1,5 @@
 model/model.sv
-tb/cq_if.sv
-tb/cq_pkg.sv
-tb/dvbench_top.sv
+port_types.sv
+port_if.sv
+reference_pkg.sv
+dvbench_top.sv

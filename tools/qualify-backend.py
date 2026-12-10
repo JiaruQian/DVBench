@@ -24,7 +24,7 @@ def require(condition, message):
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Run real dv-031 feedback, isolation, freeze and three-seed coverage controls')
+    parser = argparse.ArgumentParser(description='Run real dv-025 feedback, isolation, freeze and three-seed coverage controls')
     parser.add_argument('--config', required=True, type=Path)
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--feedback-url', help='Existing feedback endpoint using the same backend config; omit for an isolated loopback server')
@@ -45,7 +45,7 @@ def main():
         config['state_root'] = str(output / 'state')
         scope = 'Isolated loopback HTTP endpoint; external proxy and agent network are not tested'
     token_file = output / 'token'
-    register(config, run, 'dv-031', token_file)
+    register(config, run, 'dv-025', token_file)
     token = token_file.read_text().strip()
     if endpoint is None:
         server = Server(('127.0.0.1', 0), config)
@@ -62,14 +62,14 @@ def main():
         except urllib.error.HTTPError as response:
             return response.code, json.loads(response.read())
 
-    metadata = dict(run=run, task_id='dv-031', qualification_only=True, scope=scope, started_unix=time.time(),
+    metadata = dict(run=run, task_id='dv-025', qualification_only=True, scope=scope, started_unix=time.time(),
                     backend_sources=inventory(ROOT / 'maintainer/backend'), worker_image=config['worker_image'])
     save(output / 'qualification.json', dict(metadata, status='RUNNING'))
     try:
         require(request('/simulate', {}, 'wrong-token')[0] == 403, 'Wrong-token request was not rejected')
         require(request('/rpc', {})[0] == 404, 'Management route was exposed')
         require(request('/artifact', dict(attempt=1, name='../run.json', offset=0))[0] == 403, 'Artifact traversal was not rejected')
-        task = ROOT / 'maintainer/tasks/dv-031'
+        task = ROOT / 'maintainer/tasks/dv-025'
         submission = task / 'solution/reference'
         files = {path.relative_to(submission).as_posix(): base64.b64encode(path.read_bytes()).decode()
                  for path in submission.rglob('*') if path.is_file()}

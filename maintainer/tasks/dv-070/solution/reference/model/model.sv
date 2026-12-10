@@ -1,148 +1,117 @@
 `timescale 1ns/1ps
-module dvbench_model(input logic clk,input logic rst,input logic floor_0_p,input logic floor_1_p,input logic floor_2_p,input logic floor_3_p,input logic floor_4_p,input logic floor_0_d,input logic floor_1_d,input logic floor_2_d,input logic floor_3_d,input logic floor_4_d,input logic direction_1,input logic direction_2,input logic direction_3,output logic led_inside_4,output logic led_inside_3,output logic led_inside_2,output logic led_inside_1,output logic led_inside_0,output logic led_outside_4,output logic led_outside_3,output logic led_outside_2,output logic led_outside_1,output logic led_outside_0,output logic led_busy,output logic a_out,output logic b_out,output logic c_out,output logic d_out,output logic e_out,output logic f_out,output logic g_out,output logic p_out,output logic [7:0] an);
-  // Input-history oracle: abstract request, travel and waiting records.
-  // No DUT hierarchy, DUT modules or observed DUT output are referenced.
-  typedef struct packed {
-    logic [2:0] position, destination, insertion, remembered_request;
-    logic [1:0] motion;
-    logic request_allowed, never_requested;
-    logic timer_running, timer_done, ascend_after_wait, descend_after_wait;
-    logic [14:0] elapsed;
-    logic [2:0] last_waiting, last_busy_stop;
-    logic [4:0] lamps;
-    logic busy;
-  } elevator_history;
-  elevator_history history;
-  logic [24:0] source_count;
-  logic service_clock;
-  logic [4:0] sampled_buttons, delayed_buttons, previous_buttons, button_pulses;
-  logic [19:0] scan_count;
-  logic [3:0] scan_position;
-  logic [8:0] previous_display_key;
+module dvbench_model(
+input logic [3:0] branch_ctl_mask_init_i,
+input logic branch_ctl_opcode_i,
+input logic [31:0] branch_ctl_pc_branch_i,
+input logic [31:0] branch_ctl_pc_execute_i,
+output logic branch_ctl_ready_o,
+input logic branch_ctl_valid_i,
+input logic [2:0] branch_ctl_wid_i,
+input logic clk,
+output logic complete_valid_o,
+output logic [2:0] complete_wid_o,
+output logic fetch_ctl_jump_o,
+output logic [31:0] fetch_ctl_new_pc_o,
+input logic fetch_ctl_ready_i,
+output logic fetch_ctl_valid_o,
+output logic [2:0] fetch_ctl_wid_o,
+input logic [3:0] if_mask_mask_i,
+output logic if_mask_ready_o,
+input logic if_mask_valid_i,
+input logic [2:0] if_mask_wid_i,
+input logic [2:0] input_wid_i,
+output logic [3:0] out_mask_o,
+input logic [31:0] pc_reconv_i,
+input logic pc_reconv_valid_i,
+input logic rst_n
+);
 
-  always @(posedge clk or negedge rst) begin
-    if (!rst) begin source_count<=0; service_clock<=0; end
-    else if (source_count==1000000) begin source_count<=0; service_clock<=~service_clock; end
-    else source_count<=source_count+1'b1;
-  end
-  always @(posedge service_clock or negedge rst) begin
-    if (!rst) begin sampled_buttons<=0;delayed_buttons<=0;previous_buttons<=0;button_pulses<=0;end
-    else begin
-      sampled_buttons<={floor_4_p,floor_3_p,floor_2_p,floor_1_p,floor_0_p};
-      delayed_buttons<=sampled_buttons;
-      previous_buttons<=delayed_buttons;
-      button_pulses<=delayed_buttons & ~previous_buttons;
-    end
-  end
-  function automatic logic admissible(input elevator_history h,input logic [2:0] requested,input logic upward);
-    if(h.motion==1) admissible=(requested>h.position && requested<h.destination && upward==1);
-    else if(h.motion==2) admissible=(requested<h.position && requested>h.destination && upward==0);
-    else admissible=1;
+  typedef struct packed {logic opcode;logic[2:0] warp;logic[31:0] branch_pc,execute_pc;logic[3:0] initial_mask;} branch_record;
+  typedef struct packed {logic[31:0] pc;logic jump;logic[2:0] warp;} fetch_record;
+  branch_record pending;
+  fetch_record fetch_saved,fetch_candidate;
+  logic branch_full,recon_full,fetch_full;
+  logic[31:0] recon_saved;
+  logic[3:0] active_mask[8];
+  logic[31:0] recon_record[8][24],jump_record[8][24];
+  logic[3:0] mask_record[8][24];
+  logic[20:0] read_position[8],write_position[8],write_successor[8];
+  logic[3:0] if_lanes,else_lanes,other_mask,chosen_mask;
+  logic if_only,else_only,divergent,take_if,fetch_capacity,if_fire,consume_branch,branch_fire;
+  logic[31:0] other_pc,top_rpc[8],top_jpc[8];
+  logic[3:0] top_mask[8];
+  logic empty_stack[8],join_jump[8],stack_push[8];
+  function automatic integer population(input logic[3:0] value);
+    population=int'(value[0])+int'(value[1])+int'(value[2])+int'(value[3]);
   endfunction
-  always @(posedge service_clock or negedge rst) begin : evolve_history
-    elevator_history live, next_history;
-    logic [4:0] offered;
-    logic upward;
-    integer chosen;
-    live=history;next_history=history;
-    if(!rst) begin
-      // The request latch and last-busy-stop marker are intentionally unreset.
-      next_history.position=0;next_history.destination=0;next_history.insertion=0;
-      next_history.motion=0;next_history.lamps=0;next_history.busy=0;
-      next_history.never_requested=1;next_history.timer_running=0;next_history.timer_done=1;
-      next_history.elapsed=0;next_history.ascend_after_wait=0;next_history.descend_after_wait=0;
-      next_history.last_waiting=7;
-    end else begin
-      offered=button_pulses | {floor_4_d,floor_3_d,floor_2_d,floor_1_d,floor_0_d};
-      chosen=-1;upward=0;
-      if(offered[1])begin chosen=1;upward=direction_1;end
-      else if(offered[2])begin chosen=2;upward=direction_2;end
-      else if(offered[3])begin chosen=3;upward=direction_3;end
-      else if(offered[4])begin chosen=4;upward=0;end
-      else if(offered[0])begin chosen=0;upward=1;end
-      if(chosen>=0)begin
-        live.remembered_request=3'(chosen);live.request_allowed=admissible(live,3'(chosen),upward);
-        next_history.remembered_request=live.remembered_request;next_history.request_allowed=live.request_allowed;
-      end
-      if(live.request_allowed && live.remembered_request!=live.last_waiting)begin
-        live.never_requested=0;next_history.never_requested=0;
-        if(live.position!=live.remembered_request && live.remembered_request<=4)
-          next_history.lamps[live.remembered_request]=1;
-        if(live.motion==0 && live.busy!=1)begin
-          live.destination=live.remembered_request;next_history.destination=live.destination;
-          if(live.destination>live.position)live.motion=1;
-          else if(live.destination<live.position)live.motion=2;
-          else live.motion=0;
-          next_history.motion=live.motion;
-        end else if((live.motion==1 || live.motion==2) && live.busy!=1)
-          begin live.insertion=live.remembered_request;next_history.insertion=live.insertion;end
-      end
-      if(live.position==live.destination)begin
-        next_history.insertion=live.position;
-        if(live.position<=4)next_history.lamps[live.position]=0;
-        if(~live.never_requested && live.last_busy_stop!=live.position)next_history.timer_running=1;
-        else if(live.timer_done)next_history.motion=0;
-      end else if(live.position==live.insertion)begin
-        next_history.remembered_request=live.destination;
-        if(live.position<=4)next_history.lamps[live.position]=0;
-        if(~live.never_requested && live.last_busy_stop!=live.position && live.motion)next_history.timer_running=1;
-        else if(live.timer_done)begin
-          if(live.motion==1)begin next_history.ascend_after_wait=1;next_history.timer_running=1;end
-          else if(live.motion==2)begin next_history.descend_after_wait=1;next_history.timer_running=1;end
-        end
-      end else if(live.last_waiting!=live.position)begin
-        next_history.timer_running=1;next_history.last_waiting=live.position;
-      end else if(live.motion==1 && live.timer_running!=1 && live.busy!=1 && (live.position!=live.destination || live.position!=live.insertion))
-        next_history.position=live.position+3'd1;
-      else if(live.motion==2 && live.timer_running!=1 && live.busy!=1 && (live.position!=live.destination || live.position!=live.insertion))
-        next_history.position=live.position-3'd1;
-      if(live.timer_running)begin
-        if(live.elapsed>=250)begin
-          next_history.timer_done=1;next_history.elapsed=0;next_history.timer_running=0;next_history.last_waiting=live.position;
-          if(live.descend_after_wait)begin next_history.descend_after_wait=0;next_history.position=live.position-3'd1;end
-          else if(live.ascend_after_wait)begin next_history.ascend_after_wait=0;next_history.position=live.position+3'd1;end
-        end else begin next_history.timer_done=0;next_history.elapsed=live.elapsed+15'd1;next_history.timer_running=1;end
-      end
-      if((live.position==live.destination || live.position==live.insertion) && live.timer_running && ~live.timer_done)begin
-        next_history.busy=1;next_history.last_busy_stop=live.position;next_history.last_waiting=live.position;
-      end else if(live.timer_done || (live.position!=live.insertion && live.position!=live.destination))next_history.busy=0;
-    end
-    history<=next_history;
-  end
   always_comb begin
-    {led_inside_4,led_inside_3,led_inside_2,led_inside_1,led_inside_0}=history.lamps;
-    {led_outside_4,led_outside_3,led_outside_2,led_outside_1,led_outside_0}=history.lamps;
-    led_busy=history.busy;
+    fetch_capacity=!fetch_full;
+    branch_ctl_ready_o=!branch_full;
+    if_mask_ready_o=fetch_capacity;
+    if_fire=if_mask_valid_i && fetch_capacity;
+    if_lanes=if_mask_mask_i & pending.initial_mask;
+    else_lanes=pending.initial_mask & ~if_lanes;
+    if_only=else_lanes==0;else_only=if_lanes==0;
+    divergent=!(if_only || else_only);
+    take_if=if_only || (divergent && population(if_lanes)<population(else_lanes));
+    chosen_mask=take_if ? if_lanes:else_lanes;
+    other_mask=take_if ? else_lanes:if_lanes;
+    other_pc=take_if ? pending.branch_pc:pending.execute_pc+32'd4;
+    consume_branch=fetch_capacity && branch_full && (pending.opcode || (pending.warp==if_mask_wid_i && if_mask_valid_i));
+    branch_fire=consume_branch && branch_full;
+    for(int warp=0;warp<8;warp++) begin
+      empty_stack[warp]=write_position[warp]==0;
+      write_successor[warp]=write_position[warp]+1'b1;
+      top_rpc[warp]=read_position[warp]<24 ? recon_record[warp][read_position[warp]]:32'bx;
+      top_jpc[warp]=empty_stack[warp] ? 0:read_position[warp]<24 ? jump_record[warp][read_position[warp]]:32'bx;
+      top_mask[warp]=empty_stack[warp] ? 0:read_position[warp]<24 ? mask_record[warp][read_position[warp]]:4'bx;
+      join_jump[warp]=!empty_stack[warp] && top_rpc[warp]==pending.execute_pc && pending.opcode && branch_fire && pending.warp==warp;
+      stack_push[warp]=branch_fire && !pending.opcode && divergent && pending.warp==warp;
+    end
+    fetch_candidate.warp=pending.warp;fetch_candidate.pc=0;fetch_candidate.jump=0;
+    if(pending.opcode && branch_full) begin
+      fetch_candidate.pc=join_jump[pending.warp] ? top_jpc[pending.warp]:32'b0;
+      fetch_candidate.jump=join_jump[pending.warp] ? 1'b1:1'b0;
+    end
+    else if(!pending.opcode && branch_full && if_mask_valid_i && (!take_if || else_only)) begin
+      fetch_candidate.pc=pending.branch_pc;fetch_candidate.jump=1;
+    end
+    complete_valid_o=if_fire && !pending.opcode && branch_full && take_if;
+    complete_wid_o=pending.warp;
+    out_mask_o=active_mask[input_wid_i];
+    fetch_ctl_valid_o=fetch_full;fetch_ctl_wid_o=fetch_saved.warp;fetch_ctl_jump_o=fetch_saved.jump;fetch_ctl_new_pc_o=fetch_saved.pc;
   end
-  function automatic logic [7:0] display_code(input logic[3:0] digit,input elevator_history h);
-    case(digit)
-      1:case(h.position)
-        1:display_code=8'b10011111;
-        2:display_code=8'b00100101;
-        3:display_code=8'b00001101;
-        4:display_code=8'b10011001;
-        default:display_code=8'b00000011;
-      endcase
-      2,7,8:display_code=8'b11111101;
-      3:display_code=8'b11100011;
-      4:display_code=8'b01110001;
-      5:display_code=h.motion==1 ? 8'b00110001 : h.motion==2 ? 8'b11000101 : 8'b10000101;
-      6:display_code=h.motion==1 ? 8'b10000011 : h.motion==2 ? 8'b10000101 : 8'b10011111;
-      default:display_code=8'hff;
-    endcase
-  endfunction
-  always @(posedge clk)begin
-    if(!rst)begin
-      scan_count<=0;scan_position<=0;an<=8'hff;previous_display_key<=9'bx;
-      {a_out,b_out,c_out,d_out,e_out,f_out,g_out,p_out}<=8'hff;
-    end else begin
-      if(scan_count==100000)begin scan_count<=0;scan_position<=scan_position==8 ? 1 : scan_position+1'b1;end
-      else scan_count<=scan_count+1'b1;
-      if(previous_display_key !== {scan_position,history.position,history.motion})begin
-        previous_display_key<={scan_position,history.position,history.motion};
-        an<=(scan_position>=1 && scan_position<=8) ? ~(8'b1<<(scan_position-1)) : 8'hff;
-        {a_out,b_out,c_out,d_out,e_out,f_out,g_out,p_out}<=display_code(scan_position,history);
+  always @(posedge clk or negedge rst_n) begin
+    if(!rst_n) begin
+      pending<='0;fetch_saved<='0;recon_saved<=0;branch_full<=0;recon_full<=0;fetch_full<=0;
+      for(int warp=0;warp<8;warp++) begin
+        active_mask[warp]<=15;read_position[warp]<=0;write_position[warp]<=0;
+        for(int slot=0;slot<24;slot++)begin recon_record[warp][slot]<=0;jump_record[warp][slot]<=0;mask_record[warp][slot]<=0;end
+      end
+    end
+    else begin
+      if(branch_ctl_valid_i && !branch_full)begin
+        pending.opcode<=branch_ctl_opcode_i;pending.warp<=branch_ctl_wid_i;pending.branch_pc<=branch_ctl_pc_branch_i;pending.execute_pc<=branch_ctl_pc_execute_i;pending.initial_mask<=branch_ctl_mask_init_i;
+      end
+      branch_full<=(branch_full && !consume_branch) || (branch_ctl_valid_i && !branch_full);
+      if(pc_reconv_valid_i && !recon_full)recon_saved<=pc_reconv_i;
+      recon_full<=(recon_full && !consume_branch) || (pc_reconv_valid_i && !recon_full);
+      if(fetch_capacity && ((pending.opcode && branch_full) || (!pending.opcode && branch_full && if_mask_valid_i && (!take_if || else_only))))fetch_saved<=fetch_candidate;
+      fetch_full<=(fetch_full && !fetch_ctl_ready_i) || (fetch_capacity && ((pending.opcode && branch_full) || (!pending.opcode && branch_full && if_mask_valid_i && (!take_if || else_only))));
+      if(if_fire && divergent)active_mask[pending.warp]<=chosen_mask;
+      else if(pending.opcode && branch_full && join_jump[pending.warp])active_mask[pending.warp]<=top_mask[pending.warp];
+      else if(empty_stack[pending.warp])active_mask[pending.warp]<=15;
+      for(int warp=0;warp<8;warp++)begin
+        if(stack_push[warp])begin
+          read_position[warp]<=write_position[warp]+1'b1;write_position[warp]<=write_position[warp]+2'd2;
+          for(int slot=0;slot<24;slot++)begin
+            if(slot==int'(write_successor[warp])-1)begin recon_record[warp][slot]<=recon_saved;jump_record[warp][slot]<=recon_saved;mask_record[warp][slot]<=active_mask[warp];end
+            if(slot==int'(write_successor[warp]))begin recon_record[warp][slot]<=recon_saved;jump_record[warp][slot]<=other_pc;mask_record[warp][slot]<=other_mask;end
+          end
+        end
+        else if(join_jump[warp])begin read_position[warp]<=read_position[warp]-1'b1;write_position[warp]<=write_position[warp]-1'b1;end
       end
     end
   end
+
 endmodule

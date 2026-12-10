@@ -1,4 +1,4 @@
 model/model.sv
-bench_if.sv
-bench_pkg.sv
-bench_top.sv
+fifo_if.sv
+fifo_pkg.sv
+dvbench_top.sv

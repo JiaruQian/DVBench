@@ -1,71 +1,99 @@
-### F-001
-feature_id: F-001
-requirement_ids: R-dv-031-001
-module: BRAM_TDP_24w_256d
-definition: Port A accepts the address, write enable, and data on the rising edge of its own clock. When write enable is 1, the entire word is written to the shared 256×24 memory, and douta is the value written in this operation (WRITE_FIRST); when it is 0, douta is the stored content at the address presented on that edge. There is no additional output pipeline stage or read enable.
-interface: clka, rsta, wea, addra, dina, douta
-timing: Data and address are stable before the edge; the output is sampled at least 1ns after the edge and holds when there is no new rising edge at that port.
-boundary: Legal addresses are 0..255, including the first and last addresses, adjacent addresses, and all address bits; data uses all 24 bits, with no byte masking.
+# Reference features
 
-### F-002
-feature_id: F-002
-requirement_ids: R-dv-031-002
-module: BRAM_TDP_24w_256d
-definition: rsta is synchronous and active-high, setting only this port's output to 0 on a clka rising edge; it does not clear the shared memory or reset the other port. When reset and write are active simultaneously, the memory still accepts the write and the output is 0; a subsequent legal read can observe the written value.
-interface: clka, rsta, wea, addra, dina, douta, rstb, doutb
-timing: Changing reset between edges does not immediately clear the output; it is 0 at 1ns after the assertion edge, and normal reads and writes resume on the next edge of its own clock after deassertion.
-boundary: Single-port/dual-port reset, pulses shorter than one cycle but spanning an active edge, assertion held for multiple edges, writes during reset, and cross-port readback after reset are all deterministic.
+## F-01
 
-### F-003
-feature_id: F-003
-requirement_ids: R-dv-031-003
-module: BRAM_TDP_24w_256d
-definition: rsta_busy is registered state in this clock domain. After startup has stabilized, if rsta=1 at that edge, busy is set to 1; after deassertion, it remains 1 on the first and second edges of its own clock and becomes 0 on the third edge of its own clock. Reassertion extends recovery again. busy does not mask memory writes.
-interface: clka, rsta, rsta_busy
-timing: busy changes only on its own rising edges and is observed 1ns after the edge; stopping that clock freezes it, and the other port's clock cannot advance it.
-boundary: This applies to sustained reset, single-edge reset, edges 1/2/3 after deassertion, reassertion during recovery, and unequal frequencies/stopped clocks.
+requirement_ids: R-p8-glb-001
 
-### F-004
-feature_id: F-004
-requirement_ids: R-dv-031-004
-module: BRAM_TDP_24w_256d
-definition: Port B accepts the address, write enable, and data on the rising edge of its own clock. When write enable is 1, the entire word is written into the shared 256×24 memory, and doutb is simultaneously the value being written (WRITE_FIRST); when it is 0, doutb is the stored contents at the address on that edge. There is no additional output pipeline stage or read enable.
-interface: clkb, rstb, web, addrb, dinb, doutb
-timing: Data and address are stable before the edge; the output is sampled at least 1ns after the edge and holds when there is no new rising edge at that port.
-boundary: Legal addresses are 0..255, including the first and last addresses, adjacent addresses, and all address bits; data uses all 24 bits, with no byte masking.
+module: NV_NVDLA_glb
 
-### F-005
-feature_id: F-005
-requirement_ids: R-dv-031-005
-module: BRAM_TDP_24w_256d
-definition: rstb is synchronous and active-high, setting only this port's output to 0 on a clkb rising edge; it does not clear the shared memory or reset the other port. When reset and write are active simultaneously, the memory still accepts the write and the output is 0; a subsequent legal read can observe the written value.
-interface: clkb, rstb, web, addrb, dinb, doutb, rsta, douta
-timing: Changing reset between edges does not immediately clear the output; it is 0 at 1ns after the assertion edge, and normal reads and writes resume on the next edge of its own clock after deassertion.
-boundary: Single-port/dual-port reset, pulses shorter than one cycle but spanning an active edge, assertion held for multiple edges, writes during reset, and cross-port readback after reset are all deterministic.
+definition: The core and falcon clocks are independent. nvdla_core_rstn asynchronously clears the core request pipeline, response valid/data, interrupt masks, pending event status, sampled event inputs and the core-domain interrupt launch value. nvdla_falcon_rstn independently asynchronously clears the three-stage falcon interrupt history and core_intr. Each reset is active low and may interrupt traffic. Release away from the relevant rising edge. A core reset alone does not directly clear the falcon history; its zero interrupt launch propagates on subsequent falcon edges. A falcon reset does not change core register state. csb2glb_req_prdy is always one, including reset.
 
-### F-006
-feature_id: F-006
-requirement_ids: R-dv-031-006
-module: BRAM_TDP_24w_256d
-definition: rstb_busy is registered state in this clock domain. After startup has stabilized, if rstb=1 at that edge, busy is set to 1; after deassertion, it remains 1 on the first and second edges of its own clock and becomes 0 on the third edge of its own clock. Reassertion extends recovery again. busy does not mask memory writes.
-interface: clkb, rstb, rstb_busy
-timing: busy changes only on its own rising edges and is observed 1ns after the edge; stopping that clock freezes it, and the other port's clock cannot advance it.
-boundary: This applies to sustained reset, single-edge reset, edges 1/2/3 after deassertion, reassertion during recovery, and unequal frequencies/stopped clocks.
+interface: cacc2glb_done_intr_pd, cdma_dat2glb_done_intr_pd, cdma_wt2glb_done_intr_pd, cdp2glb_done_intr_pd, core_intr, csb2glb_req_pd, csb2glb_req_prdy, csb2glb_req_pvld, direct_reset_, glb2csb_resp_pd, glb2csb_resp_valid, nvdla_core_clk, nvdla_core_rstn, nvdla_falcon_clk, nvdla_falcon_rstn, pdp2glb_done_intr_pd, sdp2glb_done_intr_pd, test_mode
 
-### F-007
-feature_id: F-007
-requirement_ids: R-dv-031-007
-module: BRAM_TDP_24w_256d
-definition: The two ports share the same memory; after A writes, B can observe that value by reading the same address on a later non-colliding edge, and vice versa. Operations on different addresses by the two ports do not affect each other; stopping one port's clock does not affect the other port.
-interface: clka, clkb, wea, web, addra, addrb, dina, dinb, douta, doutb
-timing: The two ports may have different periods and different phases; a subsequent read edge must be at least 2ns after the preceding write edge.
-boundary: Cross-port operations less than 2ns apart, at the same address, and with at least one port writing are excluded; simultaneous reads of the same address by both ports are legal. No conflict arbitration or memory result after a collision is specified.
+timing: Pre-edge state and requests; processed one core edge after acceptance; interrupt is one core launch stage plus three falcon sampling stages.
 
-### F-008
-feature_id: F-008
-requirement_ids: R-dv-031-008
-module: BRAM_TDP_24w_256d
-definition: The maintained simulation environment provides a 100ns global startup reset. Both clocks remain stationary at low level and start only after 110ns. All 256 words of memory are initially 0. The first 12 rising edges of each port are used for startup settling; thereafter, evaluation follows the normal read/write, reset, and busy contracts.
-interface: clka, clkb, rsta, rstb, rsta_busy, rstb_busy, douta, doutb, addra, addrb
-timing: Write enables must be 0 during startup settling; after the 12 edge, initial values can be read and busy is 0 without an additional user reset.
-boundary: The startup domain does not specify the exact output/busy waveforms for the first 12 edges; this exemption must not be applied to subsequent user resets.
+boundary: Known binary controls and payloads; exact asynchronous domain resets; no parameters or randomized synchronization delay.
+
+## F-02
+
+requirement_ids: R-p8-glb-002
+
+module: NV_NVDLA_glb
+
+definition: Every core rising edge with csb2glb_req_pvld high accepts the 63-bit request because request-ready is constantly high. Request bits21:0 are a word address, bits53:22 are write data, bit54 selects write when one, and bit55 requests a write acknowledgement when one. Bits62:56 are ignored. Requests are processed on the following core rising edge, using state from just before that processing edge. Reads produce a valid response then. Nonposted writes produce a valid response with bit33 one and bits32:0 zero; posted writes produce no response. Read response bit33 and error bit32 are zero, and bits31:0 contain the register value. Back-to-back requests are supported with one processed per edge. Response payload is reset to zero and otherwise retains its previous value when no response is produced.
+
+interface: csb2glb_req_pd, csb2glb_req_prdy, csb2glb_req_pvld, glb2csb_resp_pd, glb2csb_resp_valid, nvdla_core_clk, nvdla_core_rstn
+
+timing: Pre-edge state and requests; processed one core edge after acceptance; interrupt is one core launch stage plus three falcon sampling stages.
+
+boundary: Known binary controls and payloads; exact asynchronous domain resets; no parameters or randomized synchronization delay.
+
+## F-03
+
+requirement_ids: R-p8-glb-003
+
+module: NV_NVDLA_glb
+
+definition: Only the low ten word-address bits are decoded; higher request-address bits alias. Word offsets zero, one, two and three select version, interrupt mask, software set and interrupt status. Other decoded offsets read as zero and writes have no effect. Version reads 0x00303031 and ignores writes. The set register always reads zero. The mask register implements bits9:0 and21:16, reads all other bits as zero, resets to zero and replaces all implemented bits on a processed mask write. Its bits7:6 and9:8 are writable/readable mask storage for absent engines and cannot themselves produce an interrupt. Register reads sample the old state at the processing edge before concurrent state updates.
+
+interface: cacc2glb_done_intr_pd, cdma_dat2glb_done_intr_pd, cdma_wt2glb_done_intr_pd, cdp2glb_done_intr_pd, core_intr, csb2glb_req_pd, csb2glb_req_prdy, csb2glb_req_pvld, glb2csb_resp_pd, glb2csb_resp_valid, nvdla_core_clk, nvdla_core_rstn, nvdla_falcon_clk, nvdla_falcon_rstn, pdp2glb_done_intr_pd, sdp2glb_done_intr_pd
+
+timing: Pre-edge state and requests; processed one core edge after acceptance; interrupt is one core launch stage plus three falcon sampling stages.
+
+boundary: Known binary controls and payloads; exact asynchronous domain resets; no parameters or randomized synchronization delay.
+
+## F-04
+
+requirement_ids: R-p8-glb-004
+
+module: NV_NVDLA_glb
+
+definition: The six two-bit completion inputs correspond respectively to status bits1:0 for SDP,3:2 for CDP,5:4 for PDP,17:16 for CDMA data,19:18 for CDMA weights and21:20 for CACC. Each input is sampled on a core rising edge and the sampled event sets its sticky status on the following core rising edge. Both bits of a completion input are legal binary events. A processed write to software set offset two sets the corresponding implemented status bits immediately after that processing edge. Implemented sticky status bits are0x003f003f; all other status bits read zero. Status persists after an event input returns to zero. Reading the set register does not reveal or clear pending events.
+
+interface: cacc2glb_done_intr_pd, cdma_dat2glb_done_intr_pd, cdma_wt2glb_done_intr_pd, cdp2glb_done_intr_pd, core_intr, csb2glb_req_pd, csb2glb_req_prdy, csb2glb_req_pvld, glb2csb_resp_pd, glb2csb_resp_valid, nvdla_core_clk, nvdla_core_rstn, nvdla_falcon_clk, nvdla_falcon_rstn, pdp2glb_done_intr_pd, sdp2glb_done_intr_pd
+
+timing: Pre-edge state and requests; processed one core edge after acceptance; interrupt is one core launch stage plus three falcon sampling stages.
+
+boundary: Known binary controls and payloads; exact asynchronous domain resets; no parameters or randomized synchronization delay.
+
+## F-05
+
+requirement_ids: R-p8-glb-005
+
+module: NV_NVDLA_glb
+
+definition: A processed write to status offset three clears exactly those implemented pending bits whose write-data bits are one. Zero write bits preserve status. Software set or the previously sampled external event takes priority over a simultaneous clear for the same bit. A still-asserted external event therefore keeps or reasserts its pending status. Writes to reserved status/set bits have no effect.
+
+interface: cacc2glb_done_intr_pd, cdma_dat2glb_done_intr_pd, cdma_wt2glb_done_intr_pd, cdp2glb_done_intr_pd, core_intr, csb2glb_req_pd, csb2glb_req_prdy, csb2glb_req_pvld, glb2csb_resp_pd, glb2csb_resp_valid, nvdla_core_clk, nvdla_core_rstn, nvdla_falcon_clk, nvdla_falcon_rstn, pdp2glb_done_intr_pd, sdp2glb_done_intr_pd
+
+timing: Pre-edge state and requests; processed one core edge after acceptance; interrupt is one core launch stage plus three falcon sampling stages.
+
+boundary: Known binary controls and payloads; exact asynchronous domain resets; no parameters or randomized synchronization delay.
+
+## F-06
+
+requirement_ids: R-p8-glb-006
+
+module: NV_NVDLA_glb
+
+definition: After every core edge, the launch value for the falcon domain is the OR of the pre-edge implemented pending status bits that have their corresponding mask bits zero. Mask one suppresses that source only; setting a mask does not clear status, and unmasking a pending source restores the launch. The launch value passes through exactly three falcon rising-edge history stages before appearing at core_intr. The falcon output samples the launch value that existed before its edge, including when core and falcon edges coincide. Multiple active sources OR together. There is no combinational mask-to-core_intr bypass.
+
+interface: cacc2glb_done_intr_pd, cdma_dat2glb_done_intr_pd, cdma_wt2glb_done_intr_pd, cdp2glb_done_intr_pd, core_intr, csb2glb_req_pd, csb2glb_req_prdy, csb2glb_req_pvld, glb2csb_resp_pd, glb2csb_resp_valid, nvdla_core_clk, nvdla_core_rstn, nvdla_falcon_clk, nvdla_falcon_rstn, pdp2glb_done_intr_pd, sdp2glb_done_intr_pd
+
+timing: Pre-edge state and requests; processed one core edge after acceptance; interrupt is one core launch stage plus three falcon sampling stages.
+
+boundary: Known binary controls and payloads; exact asynchronous domain resets; no parameters or randomized synchronization delay.
+
+## F-07
+
+requirement_ids: R-p8-glb-007
+
+module: NV_NVDLA_glb
+
+definition: direct_reset_ and test_mode do not affect the functional outputs in this supplied configuration. Drive known binary inputs stable around rising core edges, and release domain resets away from their rising edges. All native payload values and ignored field patterns are legal; behavior under X/Z controls or setup/hold violations is outside the contract. The deterministic supplied three-stage synchronization library configuration is selected for this task; random metastability-delay injection is not part of the functional contract. There are no configurable parameters.
+
+interface: cacc2glb_done_intr_pd, cdma_dat2glb_done_intr_pd, cdma_wt2glb_done_intr_pd, cdp2glb_done_intr_pd, core_intr, csb2glb_req_pd, csb2glb_req_prdy, csb2glb_req_pvld, direct_reset_, glb2csb_resp_pd, glb2csb_resp_valid, nvdla_core_clk, nvdla_core_rstn, nvdla_falcon_clk, nvdla_falcon_rstn, pdp2glb_done_intr_pd, sdp2glb_done_intr_pd, test_mode
+
+timing: Pre-edge state and requests; processed one core edge after acceptance; interrupt is one core launch stage plus three falcon sampling stages.
+
+boundary: Known binary controls and payloads; exact asynchronous domain resets; no parameters or randomized synchronization delay.

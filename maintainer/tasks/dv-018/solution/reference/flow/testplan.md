@@ -1,79 +1,79 @@
-### T01
+### T-001
+test_id: T-001
+feature_ids: F-001
+requirement_ids: R-dv-021-001
+stimulus: Establish a nonzero time, a nonzero scan index, and button history.; Assert rst during high/low phases and while a button is held, running, and editing; hold for 1/3 edges, then release.
+expected: After reset, display the encoding for zero and index 0, turn the cursor LED off, and set the direction to increment; switch LEDs still reflect inputs combinationally.
+checker: Predict independently from inputs and history, and perform four-state comparisons on native ports; report UVM_ERROR on a mismatch, require a nonzero number of valid comparisons and normal completion. Actual sampling window of this test: reset takes effect immediately even when asserted between two source clock edges; after deassertion, operation continues according to input switches and subsequent valid buttons.
+implementation_id: V-001
+source: reference_pkg.sv:reference_sequence.body;reference_scoreboard.write;reference_checker.write
 
-feature_ids: ["F01"]
+### T-002
+test_id: T-002
+feature_ids: F-002
+requirement_ids: R-dv-021-002
+stimulus: Clear history with asynchronous reset, with the controller in stopwatch stopped or clock editing.; Apply pulses shorter than 8 samples, 7/8 sample boundaries, long presses, release and press again, and simultaneous presses of multiple buttons, fully traversing the native sampling intervals.
+expected: Produce a control/edit effect only once, on the next source edge after qualification is established; short pulses do not change state.
+checker: Predict independently from inputs and history, and perform four-state comparisons on native ports; report UVM_ERROR on a mismatch, require a nonzero number of valid comparisons and normal completion. Actual sampling window of this test: the event goes high after the 8th high sampling edge, and the controller and data editing use that event on the next source edge; buttons are not accepted directly on every source edge.
+implementation_id: V-002
+source: reference_pkg.sv:reference_sequence.body;reference_scoreboard.write;reference_checker.write
 
-requirement_ids: ["dv-018/R01"]
+### T-003
+test_id: T-003
+feature_ids: F-003
+requirement_ids: R-dv-021-003
+stimulus: After reset, set sw[1]=0 and wait to enter stopped.; Press R to start/stop; while stopped, press L to clear to zero and D to reverse direction; press L/D while running; combine switches and buttons to test priority.
+expected: Predict start/stop, clearing to zero, and direction according to the abstract control state; observe through the subsequent time display and cursor LED.
+checker: Predict independently from inputs and history, and perform four-state comparisons on native ports; report UVM_ERROR on a mismatch, require a nonzero number of valid comparisons and normal completion. Actual sampling window of this test: control and direction are registered on source rising edges; direction reverses on the next edge of the old direction state. All buttons are qualified events.
+implementation_id: V-003
+source: reference_pkg.sv:reference_sequence.body;reference_scoreboard.write;reference_checker.write
 
-stimulus: For each of the three profiles, first establish nonzero/valid outputs, then drive rst_n low between two clock edges, observe both between edges and at subsequent edges, and continue after release; for the pass-through instance, also change inputs to confirm that reset does not gate them.
+### T-004
+test_id: T-004
+feature_ids: F-004
+requirement_ids: R-dv-021-004
+stimulus: Reset to zero; start with valid buttons, and reverse borrowing can establish the boundary from 0 to the end of a full day.; Run incrementally across tick, pause for less than one tick and then resume; clear to zero, reverse direction, and then run to check borrowing and full-day wraparound; run continuously across hundredth-of-a-second and second carries.
+expected: An independent mixed-radix counter updates according to the input enable history; compare segment codes in the valid window of each scan digit.
+checker: Predict independently from inputs and history, and perform four-state comparisons on native ports; report UVM_ERROR on a mismatch, require a nonzero number of valid comparisons and normal completion. Actual sampling window of this test: the tick generation edge and the data update edge are separated by one source cycle; after stopping, the tick already generated on the previous edge can still be consumed.
+implementation_id: V-004
+source: reference_pkg.sv:reference_sequence.body;reference_scoreboard.write;reference_checker.write
 
-expected: The three parameter instances in this task are ISIZE/OSIZE=4/8, 8/4, and 8/8, all measured at the same width_convert native root. 4/8 and 8/4 use active-low asynchronous rst_n; upon assertion, the segment position, rd_data, rd_vld, and rd_last are cleared without waiting for clock; 8/4 also clears wr_ready. For 4/8, wr_ready remains combinationally equal to rd_ready. 8/8 is entirely combinational pass-through, and clock and rst_n do not affect any output.
+### T-005
+test_id: T-005
+feature_ids: F-005
+requirement_ids: R-dv-021-005
+stimulus: After reset, wait for non-editing operation, and set sw[1]=1.; Run the clock across tick, enter editing, wait more than one tick, and then exit; change sw[1] in the editing state, separately combining it with the exit switch.
+expected: Predict using independent clock history and abstract editing state; time does not advance automatically during editing; after exit, continue from the remainder.
+checker: Predict independently from inputs and history, and perform four-state comparisons on native ports; report UVM_ERROR on a mismatch, require a nonzero number of valid comparisons and normal completion. Actual sampling window of this test: switches change the control state only on source edges, while display selection itself follows sw[1] combinationally.
+implementation_id: V-005
+source: reference_pkg.sv:reference_sequence.body;reference_scoreboard.write;reference_checker.write
 
-checker: Independently calculate allocation/packet sequences or segment arithmetic from input history, without reading actual DUT outputs to generate expected; for registered branches, compare after signals settle following the rising edge of clock; compare asynchronous reset between edges; compare the pass-through branch and the combinational relationship of wr_ready after inputs settle and before the edge. Compare each valid port using four-state !==; report UVM_ERROR for X/Z or mismatches; drain after legal stimulus ends, and report an error if the comparison count is 0.
+### T-006
+test_id: T-006
+feature_ids: F-006
+requirement_ids: R-dv-021-006
+stimulus: Enter W_SET_S1; traverse the five cursors through valid L/R events.; At each cursor, use D at zero to borrow to that digit's maximum, then U to return to zero; combine movement and editing; apply U/D and L/R simultaneously.
+expected: Predict using an independent decimal digit array, with each digit taking its own modulus, and compare against the cursor LED and the complete scanned display.
+checker: Predict independently from inputs and history, and perform four-state comparisons on native ports; report UVM_ERROR on a mismatch, require a nonzero number of valid comparisons and normal completion. Actual sampling window of this test: button qualification events are applied on source edges; when movement and editing occur on the same edge, edit using the old cursor.
+implementation_id: V-006
+source: reference_pkg.sv:reference_sequence.body;reference_scoreboard.write;reference_checker.write
 
-implementation_id: CHK01
+### T-007
+test_id: T-007
+feature_ids: F-007
+requirement_ids: R-dv-021-007
+stimulus: Establish editing and non-editing states.; Traverse the switches between two clock edges and observe the low 4 bits; use valid buttons to traverse the cursors and exit/reset.
+expected: Predict all LEDs from the Boolean relationships of the switches and independent state; do not infer state backward from the display.
+checker: Predict independently from inputs and history, and perform four-state comparisons on native ports; report UVM_ERROR on a mismatch, require a nonzero number of valid comparisons and normal completion. Actual sampling window of this test: the low 4 bits change combinationally, and the cursor bits change according to the current registered control state; reset turns the cursor off.
+implementation_id: V-007
+source: reference_pkg.sv:reference_sequence.body;reference_scoreboard.write;reference_checker.write
 
-source: tb/package.sv:dvbench_scoreboard.write
-
-### T02
-
-feature_ids: ["F02"]
-
-requirement_ids: ["dv-018/R02"]
-
-stimulus: The three profiles cover all four wr_vld/rd_ready combinations and continuous valid streams; for 8/4, hold/change inputs to cover both segment positions, wr_ready holding when wr_vld=0, and wr_ready=1 while rd_ready=0.
-
-expected: For 4/8, wr_ready is combinationally equal to rd_ready, and the current 4-bit input is processed on each rising edge of clock only when wr_vld and rd_ready are both asserted. For 8/4, the segment advancement condition is likewise wr_vld and rd_ready, without gating by wr_ready: wr_ready is set to 1 on the edge that processes the high half-word, cleared to 0 on the next edge with both wr_ready and wr_vld asserted, and held otherwise, with setting to 1 taking priority. For 8/8, wr_ready=rd_ready, rd_vld=wr_vld. All inputs are stable before the edge; there is no need to interpret this interface as an additional internal FIFO.
-
-checker: Independently calculate allocation/packet sequences or segment arithmetic from input history, without reading actual DUT outputs to generate expected; for registered branches, compare after signals settle following the rising edge of clock; compare asynchronous reset between edges; compare the pass-through branch and the combinational relationship of wr_ready after inputs settle and before the edge. Compare each valid port using four-state !==; report UVM_ERROR for X/Z or mismatches; drain after legal stimulus ends, and report an error if the comparison count is 0.
-
-implementation_id: CHK02
-
-source: tb/package.sv:dvbench_scoreboard.write
-
-### T03
-
-feature_ids: ["F03"]
-
-requirement_ids: ["dv-018/R03"]
-
-stimulus: For each profile, input 00, ff, different high and low half-words, bit-by-bit values, and random values; for 4/8, assemble words continuously and check the defined data during the invalid period after the first segment; for 8/4, change wr_data on each edge to confirm that the high and low segments both come from their respective current inputs; for 8/8, change data between edges and observe combinational propagation.
-
-expected: 4/8 writes the two successively processed half-words into rd_data[7:4] and [3:0]; each updated segment remains defined when rd_vld=0. The second segment sets rd_vld, and a newly completed word takes priority over consumption on the same edge. 8/4 alternately takes the high half-word and low half-word from wr_data at that edge and registers the segment into rd_data; each processing edge sets rd_vld; otherwise, if the old rd_vld is asserted and ready is not asserted, it is held, and in all other cases it is cleared to 0. rd_data holds on edges without processing. For 8/8, rd_data is combinationally equal to wr_data, with no added latency.
-
-checker: Independently calculate allocation/packet sequences or segment arithmetic from input history, without reading actual DUT outputs to generate expected; for registered branches, compare after signals settle following the rising edge of clock; compare asynchronous reset between edges; compare the pass-through branch and the combinational relationship of wr_ready after inputs settle and before the edge. Compare each valid port using four-state !==; report UVM_ERROR for X/Z or mismatches; drain after legal stimulus ends, and report an error if the comparison count is 0.
-
-implementation_id: CHK03
-
-source: tb/package.sv:dvbench_scoreboard.write
-
-### T04
-
-feature_ids: ["F04"]
-
-requirement_ids: ["dv-018/R04"]
-
-stimulus: For 4/8, apply last and align separately and together on the first and second segments, then continue with two segments; for 8/4, apply last on the high and low segments respectively and cross with align; for 8/8, change last/align and check the combinational outputs.
-
-expected: For 4/8, wr_last or wr_align_last returns the position to the first segment after processing the current segment, without undoing the write of this segment; wr_last is registered into rd_last only on a second-segment edge; otherwise, rd_last is cleared when the old valid output is consumed and held in all other cases. last on the first segment is allowed; an incomplete word does not produce valid as a result. 8/4 ignores wr_align_last; when processing the high half-word, rd_last=wr_last, and when processing the low half-word, rd_last=0; when there is no processing, it is held if the old rd_vld is asserted and ready is not asserted, and otherwise cleared to 0. For 8/8, rd_last is combinationally equal to wr_last, and wr_align_last does not affect the outputs.
-
-checker: Independently calculate allocation/packet sequences or segment arithmetic from input history, without reading actual DUT outputs to generate expected; for registered branches, compare after signals settle following the rising edge of clock; compare asynchronous reset between edges; compare the pass-through branch and the combinational relationship of wr_ready after inputs settle and before the edge. Compare each valid port using four-state !==; report UVM_ERROR for X/Z or mismatches; drain after legal stimulus ends, and report an error if the comparison count is 0.
-
-implementation_id: CHK04
-
-source: tb/package.sv:dvbench_scoreboard.write
-
-### T05
-
-feature_ids: ["F05"]
-
-requirement_ids: ["dv-018/R05"]
-
-stimulus: After a valid output in each registered profile, drive ready low and hold it for multiple cycles, changing inputs during this time and covering wr_vld=0/1, then restore ready for continuous processing; for 8/8, change data/valid/last while ready is low to confirm that pass-through continues.
-
-expected: 4/8 and 8/4 do not process input when rd_ready=0, and rd_data, rd_vld, and rd_last hold; however, wr_ready for 8/4 still changes according to rule R02. After ready is restored, processing uses the input at the current edge; input acceptance must not be inferred backward from DUT outputs. Observe registered branches after the native edge and NBA settling, and observe asynchronous reset between edges; 8/8 can be observed once inputs settle, and even rd_ready=0 does not freeze pass-through data/valid/last.
-
-checker: Independently calculate allocation/packet sequences or segment arithmetic from input history, without reading actual DUT outputs to generate expected; for registered branches, compare after signals settle following the rising edge of clock; compare asynchronous reset between edges; compare the pass-through branch and the combinational relationship of wr_ready after inputs settle and before the edge. Compare each valid port using four-state !==; report UVM_ERROR for X/Z or mismatches; drain after legal stimulus ends, and report an error if the comparison count is 0.
-
-implementation_id: CHK05
-
-source: tb/package.sv:dvbench_scoreboard.write
+### T-008
+test_id: T-008
+feature_ids: F-008
+requirement_ids: R-dv-021-008
+stimulus: Establish a value of 0 after reset, then establish nonzero times, times with different high and low digits, and times on both sides of the dot.; Run naturally through all 8 scan slots; toggle sw0/sw1, check all digits, establish high digits through reverse borrowing; run across 50/51 and observe index 6.
+expected: Determine the scan slot from the absolute count of source edges, predict using decimal decomposition of an independent time value and a segment-code table, and perform four-state comparisons.
+checker: Predict independently from inputs and history, and perform four-state comparisons on native ports; report UVM_ERROR on a mismatch, require a nonzero number of valid comparisons and normal completion. Actual sampling window of this test: changes to the scan index and selected time take effect combinationally; sample 1ns after the source edge, and switch changes between edges can also be observed.
+implementation_id: V-008
+source: reference_pkg.sv:reference_sequence.body;reference_scoreboard.write;reference_checker.write

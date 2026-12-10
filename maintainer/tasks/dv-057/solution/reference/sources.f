@@ -1,2 +1,4 @@
 model/model.sv
-uvm_tb.sv
+tb/interface.sv
+tb/env.sv
+tb/top.sv

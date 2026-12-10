@@ -1,2 +1,4 @@
 model/model.sv
-uvm_tb.sv
+tage_if.sv
+tage_pkg.sv
+dvbench_top.sv

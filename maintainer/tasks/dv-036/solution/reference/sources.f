@@ -1,5 +1,4 @@
 model/model.sv
-native_if.sv
-native_pkg.sv
-maintenance_phy.sv
-top.sv
+tb/aes_if.sv
+tb/test_pkg.sv
+tb/top.sv

@@ -1,4 +1,4 @@
 model/model.sv
-tb/aluexe_if.sv
-tb/aluexe_pkg.sv
-tb/dvbench_top.sv
+tb/jpeg_if.sv
+tb/jpeg_pkg.sv
+tb/jpeg_top.sv

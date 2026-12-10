@@ -1,20 +1,13 @@
 {
-  "task_id": "dv-056",
-  "dut_top": "decoder_top",
+  "task_id": "dv-050",
+  "dut_top": "sha256_core",
   "rtl_root": "rtl",
   "rtl_files": [
-    "dec_ht_payload.v",
-    "dec_ht_trigger.v",
-    "decoder_top.v",
-    "dequantization.v",
-    "huffman_decoder.v",
-    "idct_1d.v",
-    "idct_2d.v",
-    "inverse_zigzag.v",
-    "level_restore.v",
-    "rle_decoder.v",
-    "ycbcr_to_rgb_converter.v"
+    "sha256_core.v",
+    "sha256_k_constants.v",
+    "sha256_w_mem.v"
   ],
+  "parameters": {},
   "mutant_root": "mutants/{variant}",
   "mutants": [
     "m1",
@@ -32,124 +25,21 @@
   "reference_test": "dvbench_test",
   "submission_top": "dvbench_top",
   "uvm_test": "dvbench_test",
+  "rtl_sources": [
+    "sha256_core.v",
+    "sha256_k_constants.v",
+    "sha256_w_mem.v"
+  ],
   "model_interface": {
     "ports": [
       {
-        "name": "B_out",
-        "direction": "Out",
+        "name": "block",
+        "direction": "In",
         "width": 512,
         "dimensions": [
           {
             "kind": "packed",
             "left": 511,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "G_out",
-        "direction": "Out",
-        "width": 512,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 511,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "R_out",
-        "direction": "Out",
-        "width": 512,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 511,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "block_num",
-        "direction": "In",
-        "width": 13,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 12,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "bs_Cb",
-        "direction": "In",
-        "width": 1024,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 1023,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "bs_Cr",
-        "direction": "In",
-        "width": 1024,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 1023,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "bs_Y",
-        "direction": "In",
-        "width": 1024,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 1023,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "bs_len_Cb",
-        "direction": "In",
-        "width": 11,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 10,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "bs_len_Cr",
-        "direction": "In",
-        "width": 11,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 10,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "bs_len_Y",
-        "direction": "In",
-        "width": 11,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 10,
             "right": 0
           }
         ]
@@ -161,59 +51,59 @@
         "dimensions": []
       },
       {
-        "name": "dec_done",
+        "name": "digest",
         "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "dec_start",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "rst_n",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "total_bits_consumed",
-        "direction": "Out",
-        "width": 11,
+        "width": 256,
         "dimensions": [
           {
             "kind": "packed",
-            "left": 10,
+            "left": 255,
             "right": 0
           }
         ]
       },
       {
-        "name": "trigger_dec",
+        "name": "digest_valid",
         "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "init",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "mode",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "next",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "ready",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "reset_n",
+        "direction": "In",
         "width": 1,
         "dimensions": []
       }
     ],
     "parameters": {},
-    "parser": "pyslang 11.0.0"
+    "parser": "pyslang 11.0.0",
+    "top": "sha256_core",
+    "scope": "fixed native RTL declaration; parser-sorted ports"
   },
-  "model_contract_policy": "native-module-v1",
-  "rtl_sources": [
-    "dec_ht_payload.v",
-    "dec_ht_trigger.v",
-    "decoder_top.v",
-    "dequantization.v",
-    "huffman_decoder.v",
-    "idct_1d.v",
-    "idct_2d.v",
-    "inverse_zigzag.v",
-    "level_restore.v",
-    "rle_decoder.v",
-    "ycbcr_to_rgb_converter.v"
-  ],
   "seeds": [
     1,
     7,
@@ -223,16 +113,8 @@
   "simulation_timeout_seconds": 600,
   "mutant_simulation_timeout_seconds": 1800,
   "rtl_compile_files": [
-    "dec_ht_payload.v",
-    "dec_ht_trigger.v",
-    "decoder_top.v",
-    "dequantization.v",
-    "huffman_decoder.v",
-    "idct_1d.v",
-    "idct_2d.v",
-    "inverse_zigzag.v",
-    "level_restore.v",
-    "rle_decoder.v",
-    "ycbcr_to_rgb_converter.v"
+    "sha256_core.v",
+    "sha256_k_constants.v",
+    "sha256_w_mem.v"
   ]
 }

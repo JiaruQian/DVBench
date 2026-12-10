@@ -1,36 +1,53 @@
 {
+  "source": "public/spec.md",
   "requirements": [
     {
-      "requirement_id": "R-dv-021-001",
-      "definition": "rst is an active-high asynchronous reset that clears button sampling history, control state, mode, both timers, and divider remainders; both timer values become zero, and the scan index becomes zero. During reset, LED bits directly driven by switches still follow sw."
+      "id": "R-dv-025-001",
+      "title": "Native domain and timing",
+      "description": "This is the complete native single-clock TileLink endpoint with synchronous active-high reset and a one-entry response metadata queue. Legal active requests outside reset have opcode 0 (PutFull), 1 (PutPartial) or 4 (Get), param zero, corrupt zero, source 0..767, address[27:26]=3, size 0..3 for 1,2,4,8 bytes and naturally aligned addresses. The mask is contained within addressed byte lanes; Get and PutFull select every addressed lane. A stalled A request holds valid and all payload until acceptance. Reuse a source only after its previous response completes. Assertions in the native monitors remain enabled. Observe settled combinational outputs; state updates at rising clock edges. There are no interrupt inputs, interrupt outputs or external interrupt state in this elaboration.",
+      "source": "public/spec.md"
     },
     {
-      "requirement_id": "R-dv-021-002",
-      "definition": "The four buttons are sampled once every 100000 source clock rising edges; each button must be 1 for 8 consecutive samples to generate one event. Holding a button does not repeat the event; at least one low sample followed by another 8 high samples is required to retrigger."
+      "id": "R-dv-025-002",
+      "title": "Queue reset and empty/full state",
+      "description": "A rising edge with reset high clears response occupancy to empty, overriding enqueue and dequeue for occupancy. Afterwards A ready is one and D valid is zero. Reset does not initialize the stored response opcode/source/size. Its combinational outputs are not directly gated by reset before a rising edge. Reset can discard a pending response.",
+      "source": "public/spec.md"
     },
     {
-      "requirement_id": "R-dv-021-003",
-      "definition": "The initial state enters stopwatch stopped when sw[1]=0; it enters clock running when sw[1]=1 and sw[2]=0, and waits if both are 1. In stopwatch stopped, sw[1] has priority to enter clock mode, followed by R to enter running, then L to enter a single-cycle clear-to-zero state, then D to enter a single-cycle direction-toggle state. Stopwatch running accepts only sw[1] to switch to clock mode or R to stop; L/D have no effect. The clear-to-zero and direction states return to stopped after one cycle."
+      "id": "R-dv-025-003",
+      "title": "Request acceptance and enqueue latency",
+      "description": "A ready is one exactly when response occupancy is empty. With empty occupancy and A valid one, the next rising edge captures the request metadata and makes the response full, unless reset clears occupancy. A request cannot flow through to D in the same cycle: D valid reflects previously stored occupancy. D ready does not affect A ready while empty.",
+      "source": "public/spec.md"
     },
     {
-      "requirement_id": "R-dv-021-004",
-      "definition": "While the stopwatch is running, one registered tick is generated every 1000000 enabled source edges, and the next source edge advances the time by one hundredth of a second. Time spans 24 hours × 60 minutes × 60 seconds × 100 hundredths of a second, with incrementing carrying through successive fields; in reverse, borrowing propagates from 0 through successive fields to 23:59:59.99. Stopping freezes the divider remainder, and clearing clears the remainder; for each digit, tick takes priority over clear on the same edge."
+      "id": "R-dv-025-004",
+      "title": "Response dequeue and full-queue backpressure",
+      "description": "D valid is one exactly while occupied. A ready remains zero while full even when D ready is one, so a full queue cannot replace a response and enqueue another request on the same edge. A full queue with D ready one becomes empty at the next rising edge; with D ready zero it remains full. Incoming A valid and payload cannot overwrite a full response.",
+      "source": "public/spec.md"
     },
     {
-      "requirement_id": "R-dv-021-005",
-      "definition": "The clock runs autonomously in all non-editing control states, generating a registered tick every 1000000 enabled edges and counting hundredths of a second on the following edge. In W_RUN, sw[1]=0 is handled first to return to stopwatch stopped; otherwise, sw[2]=1 enters editing of the seconds units digit. In an editing state, sw[2]=0 returns to W_RUN; sw[1] does not directly cause an exit during editing. Editing freezes the clock divider remainder."
+      "id": "R-dv-025-005",
+      "title": "Response opcode",
+      "description": "Each captured request produces D opcode one for Get opcode four and D opcode zero for either legal write opcode. The read/write classification is captured on enqueue and retained through stalls, dequeue and empty cycles until another capture; the current input opcode does not bypass the stored classification.",
+      "source": "public/spec.md"
     },
     {
-      "requirement_id": "R-dv-021-006",
-      "definition": "The editing cursor order is seconds units, seconds tens, minutes units, minutes tens, and hours; L moves forward and R backward, with wraparound, and L takes priority over R. U increments the current digit by 1, and D decrements it by 1, with U taking priority over D; seconds/minutes units are modulo 10, tens are modulo 6, and hours are modulo 24, with no carry or borrow between digits during editing. For a digit that actually receives tick, tick takes priority over editing."
+      "id": "R-dv-025-006",
+      "title": "Response source and size",
+      "description": "D source and D size equal the source and size captured with the queued request. They retain all declared bits, are not recoded, and remain stable while D is stalled. After dequeue these metadata outputs retain their previous values until another empty-queue capture. Varying current A source or size while full cannot change the stored response.",
+      "source": "public/spec.md"
     },
     {
-      "requirement_id": "R-dv-021-007",
-      "definition": "led[0]=sw[0], led[1]=sw[1], led[2]=sw[1]&!sw[2], led[3]=sw[1]&sw[2]; led4 corresponds to minutes units, led5 to minutes tens, led6 to seconds units or hours, and led7 to seconds tens; the cursor LEDs are off in other control states."
+      "id": "R-dv-025-007",
+      "title": "Constant data and payload independence",
+      "description": "D data is the constant 64-bit zero at all times, including reset, invalid cycles, reads and writes. Request data, mask and address have no effect on any public functional output, subject to the legal protocol domain. No memory contents, interrupt enable registers, priority registers or read/write side effects are observable on this native interface.",
+      "source": "public/spec.md"
     },
     {
-      "requirement_id": "R-dv-021-008",
-      "definition": "The display combinationally selects the stopwatch or clock corresponding to sw[1]. The scan index resets to 0, reaches 1 after the first 50000 source edges, and then increments by 1 modulo 8 every 100000 edges. fnd_com follows the sequence 1110/1101/1011/0111 based only on the low 2 bits of the index. Indices 0/1 display hundredths-of-a-second units/tens (sw0=0) or minutes units/tens (sw0=1); 2/3 display seconds units/tens or hours units/tens; 4/5/7 are blank, and 6 displays a dot when hundredths of a second <=50 and is blank when >50."
+      "id": "R-dv-025-008",
+      "title": "Metadata capture during reset and invalid cycles",
+      "description": "The metadata storage has no reset and its capture condition uses pre-edge empty occupancy and A valid, independently of reset. Consequently a request presented while reset high and occupancy already empty can update stored opcode/source/size at that edge while occupancy remains empty. A reset edge encountered while previously full clears occupancy but cannot capture metadata on that same edge. Without an eligible capture, metadata retains its value even during reset; before its first capture numerical metadata is unspecified. Invalid cycles never create a response or alter stored metadata.",
+      "source": "public/spec.md"
     }
   ]
 }

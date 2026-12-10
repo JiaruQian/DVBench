@@ -1,5 +1,4 @@
 model/model.sv
-ap_if.sv
-sensor_slave.sv
-ap_pkg.sv
-dvbench_top.sv
+interface.sv
+reference_pkg.sv
+top.sv

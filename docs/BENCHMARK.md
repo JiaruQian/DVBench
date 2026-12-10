@@ -8,8 +8,8 @@ DVBench evaluates agents that build complete UVM verification environments from 
 |---|---|---:|
 | L1 | dv-001–dv-006 | 6 |
 | L2 | dv-007–dv-013 | 7 |
-| L3 | dv-014–dv-045 | 32 |
-| L4 | dv-046–dv-074 | 29 |
+| L3 | dv-014–dv-043 | 30 |
+| L4 | dv-044–dv-074 | 31 |
 | L5 | dv-075–dv-095 | 21 |
 
 ## What the agent submits
@@ -67,3 +67,9 @@ DVBench/
 The full installation includes maintainer task assets. Do not mount them into candidate containers. Preserve the upstream license notices included with the designs; simulator binaries, licenses, model keys and deployment credentials are supplied by each operator.
 
 For service setup, see [server setup and evaluation connection](GITHUB.md). For implementation requirements, see [the evaluation implementation guide](../maintainer/README.md).
+
+## v1.0 task identities
+
+Public IDs and both task directory trees follow the level order above. `task-id-map.json` maps historical IDs to this release. The `runtime_id` in the catalog is the immutable identity inside hash-bound task/replay assets; adapters and requirement IDs retain it. RPC requests and responses carry `catalog_version=v1.0`; a mismatched server/client is rejected before task execution. New run registrations record `catalog_version` and `runtime_id`; unversioned historical run state is resolved through the legacy mapping. Do not interpret an old bare ID as a new ID without its catalog version.
+
+L3/L4 were revised using preliminary outcomes and a review of selected-root verification obligations. Standard bounded module behavior is L3; coupled protocol histories, autonomous multi-stage sequences and numerical/architectural compositions are L4. See `docs/level-review.json` for every reviewed task.

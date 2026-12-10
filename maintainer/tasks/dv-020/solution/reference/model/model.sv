@@ -1,91 +1,123 @@
 `timescale 1ns/1ps
-module dvbench_model(input [21:0] az_addr,input [1:0] az_be_n,input az_cs,input [15:0] az_data,
-input az_rd_n,az_wr_n,clk,reset_n,
-output logic [15:0] za_data,output logic za_valid,output za_waitrequest,
-output logic [11:0] zs_addr,output logic [1:0] zs_ba,
-output zs_cas_n,zs_cke,zs_cs_n,inout wire [15:0] zs_dq,
-output logic [1:0] zs_dqm,output zs_ras_n,zs_we_n);
-typedef struct packed {logic read_op;logic [21:0] address;logic [1:0] mask;logic [15:0] data;} request_t;
-request_t pending_queue[$],active,selected,head;
-integer cycle_no=0,phase=0,countdown=0,resume_phase=0,queue_depth=0;
-logic [3:0] command=15;
-logic [2:0] read_pipeline=0;
-logic output_enable=0,deferred_pop=0,refresh_due=0,refresh_ack=0,active_enabled=0;
-logic [15:0] write_value=0;
-logic match_head,consume,accept_new;
-integer next_cycle;
-assign {zs_cs_n,zs_ras_n,zs_cas_n,zs_we_n}=command;
-assign zs_cke=1;
-assign zs_dq=output_enable ? write_value : 16'hzzzz;
-assign za_waitrequest=queue_depth==2;
-function automatic logic compatible(request_t first,request_t second);
-  return first.read_op==second.read_op && first.address[21:8]==second.address[21:8];
-endfunction
-always @(posedge clk or negedge reset_n) begin
-  if(!reset_n) begin
-    pending_queue.delete();queue_depth<=0; cycle_no<=0; phase<=0;countdown<=0;resume_phase<=0;
-    command<=15;zs_addr<=0;zs_ba<=0;zs_dqm<=0;write_value<=0;output_enable<=0;
-    read_pipeline<=0;za_valid<=0;za_data<=0;deferred_pop<=0;refresh_due<=0;refresh_ack<=0;active_enabled<=0;
-  end else begin
-    next_cycle=cycle_no+1;
-    cycle_no<=next_cycle;
-    za_data<=zs_dq;za_valid<=read_pipeline[2];
-    read_pipeline<={read_pipeline[1:0],command[2:0]==5};
-    refresh_due<=((next_cycle>=5783 && (next_cycle-5783)%782==0)||refresh_due)&&!refresh_ack;
-    accept_new=(pending_queue.size()<2)&&(!az_rd_n || !az_wr_n);
-    match_head=0;head='0;
-    if(pending_queue.size()>0) begin head=pending_queue[0];match_head=active_enabled&&compatible(head,active);end
-    consume=deferred_pop&&match_head;
-    selected=consume ? head : active;
-    deferred_pop<=0;output_enable<=0;
-    if(next_cycle<5018) begin
-      zs_addr<=12'hfff; command<=next_cycle<5004 ? 15 : 7;
-      case(next_cycle)
-        5003:command<=2;
-        5005,5009:command<=1;
-        5013:begin command<=0;zs_addr<=12'h030;end
-      endcase
-    end else case(phase)
-      0: begin
-        command<=refresh_due ? 7 : 15;refresh_ack<=0;
-        if(refresh_due) begin active_enabled<=0;phase<=5;resume_phase<=6;countdown<=0;end
-        else if(pending_queue.size()>0) begin active=head;active_enabled<=1;deferred_pop<=1;phase<=1;end
-      end
-      1:begin
-        command<={~active_enabled,3'd3};zs_ba<={active.address[21],active.address[8]};zs_addr<=active.address[20:9];
-        write_value<=active.data;zs_dqm<=active.mask;phase<=2;countdown<=1;resume_phase<=3;
-      end
-      2:begin
-        command<={(resume_phase==6 ? 1'b0 : ~active_enabled),3'd7};
-        if(countdown>1) countdown<=countdown-1;else phase<=resume_phase;
-      end
-      3:begin
-        command<={~active_enabled,(active.read_op ? 3'd5 : 3'd4)};
-        zs_ba<={selected.address[21],selected.address[8]};zs_addr<={4'b0,selected.address[7:0]};zs_dqm<=selected.mask;
-        if(!active.read_op) begin output_enable<=1;write_value<=selected.data;end
-        if(match_head) begin
-          if(refresh_due) begin phase<=2;resume_phase<=0;countdown<=active.read_op ? 2 : 1;end
-          else begin active=head;deferred_pop<=1;end
-        end else begin
-          if(deferred_pop) begin command<={~active_enabled,3'd7};output_enable<=0;end
-          phase<=7;
-        end
-      end
-      4:begin command<={~active_enabled,3'd7};phase<=5;countdown<=0;end
-      5:begin command<={(refresh_due ? 1'b0 : ~active_enabled),3'd2};zs_addr<=12'hfff;phase<=2;end
-      6:begin command<=1;refresh_ack<=1;phase<=2;countdown<=3;resume_phase<=0;end
-      7:begin
-        command<={~active_enabled,3'd7};
-        if(refresh_due) begin phase<=2;countdown<=1;resume_phase<=0;end
-        else if(pending_queue.size()>0) begin
-          if(match_head) begin active=head;deferred_pop<=1;phase<=3;end
-          else begin phase<=4;resume_phase<=0;countdown<=1;end
-        end
-      end
+module dvbench_model(
+input logic clock,
+input logic reset,
+output logic auto_in_a_ready,
+input logic auto_in_a_valid,
+input logic [2:0] auto_in_a_bits_opcode,
+input logic [2:0] auto_in_a_bits_param,
+input logic [2:0] auto_in_a_bits_size,
+input logic [5:0] auto_in_a_bits_source,
+input logic [12:0] auto_in_a_bits_address,
+input logic [7:0] auto_in_a_bits_mask,
+input logic [63:0] auto_in_a_bits_data,
+input logic auto_in_a_bits_corrupt,
+input logic auto_in_d_ready,
+output logic auto_in_d_valid,
+output logic [2:0] auto_in_d_bits_opcode,
+output logic [1:0] auto_in_d_bits_param,
+output logic [2:0] auto_in_d_bits_size,
+output logic [5:0] auto_in_d_bits_source,
+output logic auto_in_d_bits_sink,
+output logic auto_in_d_bits_denied,
+output logic [63:0] auto_in_d_bits_data,
+output logic auto_in_d_bits_corrupt,
+input logic auto_out_a_ready,
+output logic auto_out_a_valid,
+output logic [2:0] auto_out_a_bits_opcode,
+output logic [2:0] auto_out_a_bits_param,
+output logic [2:0] auto_out_a_bits_size,
+output logic [5:0] auto_out_a_bits_source,
+output logic [12:0] auto_out_a_bits_address,
+output logic [7:0] auto_out_a_bits_mask,
+output logic [63:0] auto_out_a_bits_data,
+output logic auto_out_a_bits_corrupt,
+output logic auto_out_d_ready,
+input logic auto_out_d_valid,
+input logic [2:0] auto_out_d_bits_opcode,
+input logic [2:0] auto_out_d_bits_size,
+input logic [5:0] auto_out_d_bits_source,
+input logic [63:0] auto_out_d_bits_data
+);
+logic [1:0] request_count,response_count;
+integer request_read,request_write,response_read,response_write;
+logic [2:0] request_opcode[0:1];
+assign auto_out_a_bits_opcode=request_opcode[request_read];
+logic [2:0] request_param[0:1];
+assign auto_out_a_bits_param=request_param[request_read];
+logic [2:0] request_size[0:1];
+assign auto_out_a_bits_size=request_size[request_read];
+logic [5:0] request_source[0:1];
+assign auto_out_a_bits_source=request_source[request_read];
+logic [12:0] request_address[0:1];
+assign auto_out_a_bits_address=request_address[request_read];
+logic [7:0] request_mask[0:1];
+assign auto_out_a_bits_mask=request_mask[request_read];
+logic [63:0] request_data[0:1];
+assign auto_out_a_bits_data=request_data[request_read];
+logic request_corrupt[0:1];
+assign auto_out_a_bits_corrupt=request_corrupt[request_read];
+logic [2:0] response_opcode[0:1];
+assign auto_in_d_bits_opcode=response_opcode[response_read];
+logic [1:0] response_param[0:1];
+assign auto_in_d_bits_param=response_param[response_read];
+logic [2:0] response_size[0:1];
+assign auto_in_d_bits_size=response_size[response_read];
+logic [5:0] response_source[0:1];
+assign auto_in_d_bits_source=response_source[response_read];
+logic response_sink[0:1];
+assign auto_in_d_bits_sink=response_sink[response_read];
+logic response_denied[0:1];
+assign auto_in_d_bits_denied=response_denied[response_read];
+logic [63:0] response_data[0:1];
+assign auto_in_d_bits_data=response_data[response_read];
+logic response_corrupt[0:1];
+assign auto_in_d_bits_corrupt=response_corrupt[response_read];
+assign auto_in_a_ready=request_count<2;
+assign auto_out_a_valid=request_count!=0;
+assign auto_out_d_ready=response_count<2;
+assign auto_in_d_valid=response_count!=0;
+always @(posedge clock) begin
+  if(request_count<2 && auto_in_a_valid) begin
+    request_opcode[request_write]<=auto_in_a_bits_opcode;
+    request_param[request_write]<=auto_in_a_bits_param;
+    request_size[request_write]<=auto_in_a_bits_size;
+    request_source[request_write]<=auto_in_a_bits_source;
+    request_address[request_write]<=auto_in_a_bits_address;
+    request_mask[request_write]<=auto_in_a_bits_mask;
+    request_data[request_write]<=auto_in_a_bits_data;
+    request_corrupt[request_write]<=auto_in_a_bits_corrupt;
+  end
+  if(reset) begin request_count<=0;request_read<=0;request_write<=0;end
+  else begin
+    if(request_count<2 && auto_in_a_valid) request_write<=(request_write+1)%2;
+    if(request_count!=0 && auto_out_a_ready) request_read<=(request_read+1)%2;
+    case({(request_count<2 && auto_in_a_valid),(request_count!=0 && auto_out_a_ready)})
+      2'b10:request_count<=request_count+1;
+      2'b01:request_count<=request_count-1;
+      default:request_count<=request_count;
     endcase
-    if(consume) head=pending_queue.pop_front();
-    if(accept_new) pending_queue.push_back('{az_wr_n,az_addr,(az_wr_n ? 2'b00 : az_be_n),az_data});
-    queue_depth<=pending_queue.size();
+  end
+  if(response_count<2 && auto_out_d_valid) begin
+    response_opcode[response_write]<=auto_out_d_bits_opcode;
+    response_param[response_write]<='0;
+    response_size[response_write]<=auto_out_d_bits_size;
+    response_source[response_write]<=auto_out_d_bits_source;
+    response_sink[response_write]<='0;
+    response_denied[response_write]<='0;
+    response_data[response_write]<=auto_out_d_bits_data;
+    response_corrupt[response_write]<='0;
+  end
+  if(reset) begin response_count<=0;response_read<=0;response_write<=0;end
+  else begin
+    if(response_count<2 && auto_out_d_valid) response_write<=(response_write+1)%2;
+    if(response_count!=0 && auto_in_d_ready) response_read<=(response_read+1)%2;
+    case({(response_count<2 && auto_out_d_valid),(response_count!=0 && auto_in_d_ready)})
+      2'b10:response_count<=response_count+1;
+      2'b01:response_count<=response_count-1;
+      default:response_count<=response_count;
+    endcase
   end
 end
+
 endmodule

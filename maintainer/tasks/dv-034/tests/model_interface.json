@@ -1,102 +1,45 @@
 {
   "ports": [
     {
-      "name": "alarm_button",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "alarm_sound",
+      "name": "illegal_instr_o",
       "direction": "Out",
       "width": 1,
       "dimensions": []
     },
     {
-      "name": "clock",
+      "name": "instr_i",
       "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "fastwatch",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "key",
-      "direction": "In",
-      "width": 4,
+      "width": 32,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 3,
+          "left": 31,
           "right": 0
         }
       ]
     },
     {
-      "name": "ls_hour",
+      "name": "instr_o",
       "direction": "Out",
-      "width": 8,
+      "width": 32,
       "dimensions": [
         {
           "kind": "packed",
-          "left": 7,
+          "left": 31,
           "right": 0
         }
       ]
     },
     {
-      "name": "ls_minute",
+      "name": "is_compressed_o",
       "direction": "Out",
-      "width": 8,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 7,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "ms_hour",
-      "direction": "Out",
-      "width": 8,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 7,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "ms_minute",
-      "direction": "Out",
-      "width": 8,
-      "dimensions": [
-        {
-          "kind": "packed",
-          "left": 7,
-          "right": 0
-        }
-      ]
-    },
-    {
-      "name": "reset",
-      "direction": "In",
-      "width": 1,
-      "dimensions": []
-    },
-    {
-      "name": "time_button",
-      "direction": "In",
       "width": 1,
       "dimensions": []
     }
   ],
-  "parameters": {},
-  "parser": "pyslang 12.1.0"
+  "parameters": {
+    "FPU": "0",
+    "ZFINX": "0"
+  },
+  "parser": "pyslang 11.0.0"
 }

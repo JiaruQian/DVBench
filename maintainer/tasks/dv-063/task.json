@@ -1,143 +1,33 @@
 {
-  "task_id": "dv-063",
-  "task_mode": "A",
-  "dut_top": "AesCTR",
+  "task_id": "dv-058",
+  "dut_top": "video_filter_top",
   "rtl_root": "rtl",
   "rtl_files": [
-    "AddRoundKey.sv",
-    "AesCTR.sv",
-    "AesCore.sv",
-    "Cipher.sv",
-    "InvCipher.sv",
-    "InvMixColumns.sv",
-    "InvSBox.sv",
-    "InvShiftRows.sv",
-    "InvSubBytes.sv",
-    "KeyExpansion.sv",
-    "MixColumns.sv",
-    "Rcon.sv",
-    "SBox.sv",
-    "ShiftRows.sv",
-    "SubBytes.sv"
+    "emboss.v",
+    "font_rom.v",
+    "gaussian_blur.v",
+    "greyscale.v",
+    "line_buffer.v",
+    "negative.v",
+    "sharpen.v",
+    "sobel.v",
+    "text_overlay.v",
+    "threshold.v",
+    "video_filter_top.v",
+    "window_generator.v"
   ],
-  "mutant_root": "mutants/{variant}",
-  "submission_top": "dvbench_top",
   "reference_top": "dvbench_top",
-  "uvm_test": "dvbench_test",
   "reference_test": "dvbench_test",
-  "model_interface": {
-    "top": "dvbench_model",
-    "ports": [
-      {
-        "name": "clk",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "iBlock",
-        "direction": "In",
-        "width": 128,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 127,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "idle",
-        "direction": "Out",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "iv",
-        "direction": "In",
-        "width": 128,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 127,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "key",
-        "direction": "In",
-        "width": 128,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 127,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "load",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "oBlock",
-        "direction": "Out",
-        "width": 128,
-        "dimensions": [
-          {
-            "kind": "packed",
-            "left": 127,
-            "right": 0
-          }
-        ]
-      },
-      {
-        "name": "rst",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      },
-      {
-        "name": "start",
-        "direction": "In",
-        "width": 1,
-        "dimensions": []
-      }
-    ],
-    "parameters": {}
+  "submission_top": "dvbench_top",
+  "uvm_test": "dvbench_test",
+  "parameters": {
+    "DATA_WIDTH": 24,
+    "IMAGE_WIDTH": 384,
+    "IMAGE_HEIGHT": 64,
+    "BLINK_RATE": 6,
+    "DEBOUNCE_LIMIT": 2500000
   },
-  "model_contract_policy": "native-module-v1",
-  "fixed_parameters": {},
-  "coverage": {
-    "scope": "dvbench_top.dut",
-    "metrics": [
-      "line",
-      "cond",
-      "branch",
-      "tgl"
-    ],
-    "line_contassign": true
-  },
-  "rtl_sources": [
-    "AddRoundKey.sv",
-    "AesCTR.sv",
-    "AesCore.sv",
-    "Cipher.sv",
-    "InvCipher.sv",
-    "InvMixColumns.sv",
-    "InvSBox.sv",
-    "InvShiftRows.sv",
-    "InvSubBytes.sv",
-    "KeyExpansion.sv",
-    "MixColumns.sv",
-    "Rcon.sv",
-    "SBox.sv",
-    "ShiftRows.sv",
-    "SubBytes.sv"
-  ],
+  "mutant_root": "mutants/{variant}",
   "mutants": [
     "m1",
     "m2",
@@ -150,6 +40,151 @@
     "m9",
     "m10"
   ],
+  "model_interface": {
+    "ports": [
+      {
+        "name": "btn",
+        "direction": "In",
+        "width": 4,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 3,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "clk",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "i_vid_VDE",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "i_vid_data",
+        "direction": "In",
+        "width": 24,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 23,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "i_vid_hsync",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "i_vid_vsync",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "led",
+        "direction": "Out",
+        "width": 4,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 3,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "n_rst",
+        "direction": "In",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "o_vid_VDE",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "o_vid_data",
+        "direction": "Out",
+        "width": 24,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 23,
+            "right": 0
+          }
+        ]
+      },
+      {
+        "name": "o_vid_hsync",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "o_vid_vsync",
+        "direction": "Out",
+        "width": 1,
+        "dimensions": []
+      },
+      {
+        "name": "sw",
+        "direction": "In",
+        "width": 4,
+        "dimensions": [
+          {
+            "kind": "packed",
+            "left": 3,
+            "right": 0
+          }
+        ]
+      }
+    ],
+    "parameters": {
+      "DATA_WIDTH": "24",
+      "IMAGE_WIDTH": "384",
+      "IMAGE_HEIGHT": "64",
+      "BLINK_RATE": "26'd6",
+      "DEBOUNCE_LIMIT": "22'd2500000"
+    },
+    "parser": "pyslang 12.1.0",
+    "ignored_unnamed_ast_ports": [],
+    "source_default_parameters": {
+      "DATA_WIDTH": "24",
+      "IMAGE_WIDTH": "1920",
+      "IMAGE_HEIGHT": "1080",
+      "BLINK_RATE": "26'd62500000",
+      "DEBOUNCE_LIMIT": "22'd2500000"
+    }
+  },
+  "coverage_scopes": [
+    "dvbench_top.dut"
+  ],
+  "rtl_sources": [
+    "emboss.v",
+    "font_rom.v",
+    "gaussian_blur.v",
+    "greyscale.v",
+    "line_buffer.v",
+    "negative.v",
+    "sharpen.v",
+    "sobel.v",
+    "text_overlay.v",
+    "threshold.v",
+    "video_filter_top.v",
+    "window_generator.v"
+  ],
   "seeds": [
     1,
     7,
@@ -159,20 +194,17 @@
   "simulation_timeout_seconds": 600,
   "mutant_simulation_timeout_seconds": 1800,
   "rtl_compile_files": [
-    "AddRoundKey.sv",
-    "AesCTR.sv",
-    "AesCore.sv",
-    "Cipher.sv",
-    "InvCipher.sv",
-    "InvMixColumns.sv",
-    "InvSBox.sv",
-    "InvShiftRows.sv",
-    "InvSubBytes.sv",
-    "KeyExpansion.sv",
-    "MixColumns.sv",
-    "Rcon.sv",
-    "SBox.sv",
-    "ShiftRows.sv",
-    "SubBytes.sv"
+    "emboss.v",
+    "font_rom.v",
+    "gaussian_blur.v",
+    "greyscale.v",
+    "line_buffer.v",
+    "negative.v",
+    "sharpen.v",
+    "sobel.v",
+    "text_overlay.v",
+    "threshold.v",
+    "video_filter_top.v",
+    "window_generator.v"
   ]
 }

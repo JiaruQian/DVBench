@@ -1,129 +1,73 @@
-# Verification Plan
-
-## T01
-
-feature_ids: ["F01"]
-
-requirement_ids: ["R-dv-062-001"]
-
-stimulus: After reset is released, drive special/finite inputs back-to-back using s_spec/s_sweep, and interleave single-cycle and multi-cycle bubbles using s_gap and s_rand; driving follows the existing clocking block phase and does not wait for DUT output. Each scenario starts from a legal initial state in which rst is released after spanning at least two rising edges; the driver updates inputs in the clocking block output #1 window so that they are stable before the next accepting rising edge.
-
-expected: valid_o equals the synchronous pipeline marker for valid_i accepted 44 edges earlier; every cycle that should produce an output has one corresponding result, with no extra results during idle or draining periods.
-
-checker: The monitor samples actual valid and independent native model valid on every non-reset edge; the scoreboard performs exact four-state comparisons and also reports an error when expected is valid but actual is invalid; data is compared only when expected is valid, and the count must reach at least 1000 valid comparisons. Each input is accepted at the nth rising edge, and its corresponding result takes effect after the NBA at edge n+44; at rising edge n+45, before that edge's NBA updates, the monitor reads the actual and independent model outputs that were stable in the preceding cycle. Compare valid every cycle, and compare the 32-bit result and invalid exactly when expected_valid=1; an rst or clear sampling edge cancels in-flight tokens, and invalid data is not checked for zero.
-
-implementation_id: V01
-
-source: sigmoid_pkg.sv::s_gap/body; sigmoid_pkg.sv::s_rand/body; sigmoid_pkg.sv::sig_monitor/run_phase; sigmoid_pkg.sv::sig_sb/write
-
-## T02
-
-feature_ids: ["F02"]
-
-requirement_ids: ["R-dv-062-002"]
-
-stimulus: s_clear applies clear after a continuous stream of finite numbers is already in flight and allows a full 60 cycles to drain before driving new data; s_rst pulses rst during a continuous stream and then resumes legal inputs; the initial rst spans at least two rising edges. Each scenario starts from a legal initial state in which rst is released after spanning at least two rising edges; the driver updates inputs in the clocking block output #1 window so that they are stable before the next accepting rising edge.
-
-expected: Cleared old tokens are no longer valid; new tokens after resumption have normal ordering and latency; invalid result_o/invalid_o are not required to be 0.
-
-checker: The independent model clears only the 45-bit tokens while continuing to predict data shifting; the scoreboard compares valid cycle by cycle and additionally compares data and the flag on legal valid cycles; the original interface's reset task does not force any internal signals. Each input is accepted at the nth rising edge, and its corresponding result takes effect after the NBA at edge n+44; at rising edge n+45, before that edge's NBA updates, the monitor reads the actual and independent model outputs that were stable in the preceding cycle. Compare valid every cycle, and compare the 32-bit result and invalid exactly when expected_valid=1; an rst or clear sampling edge cancels in-flight tokens, and invalid data is not checked for zero.
-
-implementation_id: V02
-
-source: sigmoid_if.sv::pulse_reset; sigmoid_pkg.sv::s_clear/body; sigmoid_pkg.sv::s_rst/body; model/model.sv::dvbench_model.advance
-
-## T03
-
-feature_ids: ["F03"]
-
-requirement_ids: ["R-dv-062-003"]
-
-stimulus: s_spec drives 7fc00000, ffa00000, 7f800001, and ffffffff one by one, repeating each with invalid_i=0/1; full-bit-field LCG randomization supplements payloads. Each scenario starts from a legal initial state in which rst is released after spanning at least two rising edges; the driver updates inputs in the clocking block output #1 window so that they are stable before the next accepting rising edge.
-
-expected: All valid NaN outputs are strictly 7fc00000, invalid_o=1.
-
-checker: The native model generates canonical expectations from input classification; the scoreboard performs exact four-state comparisons of the bit pattern and flag without numerical tolerance. Each input is accepted at the nth rising edge, and its corresponding result takes effect after the NBA at edge n+44; at rising edge n+45, before that edge's NBA updates, the monitor reads the actual and independent model outputs that were stable in the preceding cycle. Compare valid every cycle, and compare the 32-bit result and invalid exactly when expected_valid=1; an rst or clear sampling edge cancels in-flight tokens, and invalid data is not checked for zero.
-
-implementation_id: V03
-
-source: sigmoid_pkg.sv::s_spec/body; model/model.sv::dvbench_sigmoid_math.evaluate; sigmoid_pkg.sv::sig_sb/write
-
-## T04
-
-feature_ids: ["F04"]
-
-requirement_ids: ["R-dv-062-004"]
-
-stimulus: s_spec interleaves driving 7f800000 and ff800000, with invalid_i respectively 0/1, and mixes them back-to-back with NaN and normal numbers. Each scenario starts from a legal initial state in which rst is released after spanning at least two rising edges; the driver updates inputs in the clocking block output #1 window so that they are stable before the next accepting rising edge.
-
-expected: Strictly compare +Inf→3f800000 and -Inf→00000000; the corresponding flag is preserved exactly.
-
-checker: Classification of input history generates independent expectations; exact bit comparisons are performed in valid windows, with the two FTZ instances compared separately. Each input is accepted at the nth rising edge, and its corresponding result takes effect after the NBA at edge n+44; at rising edge n+45, before that edge's NBA updates, the monitor reads the actual and independent model outputs that were stable in the preceding cycle. Compare valid every cycle, and compare the 32-bit result and invalid exactly when expected_valid=1; an rst or clear sampling edge cancels in-flight tokens, and invalid data is not checked for zero.
-
-implementation_id: V04
-
-source: sigmoid_pkg.sv::s_spec/body; model/model.sv::dvbench_sigmoid_math.evaluate; sigmoid_pkg.sv::sig_sb/write
-
-## T05
-
-feature_ids: ["F05"]
-
-requirement_ids: ["R-dv-062-005"]
-
-stimulus: s_spec drives ±0, the minimum/maximum positive and negative subnormals, and the minimum normal, and replays them with both invalid values; s_sweep covers small magnitudes such as b7f00000, 387fffff, b8f00000, and ba000000. Each scenario starts from a legal initial state in which rst is released after spanning at least two rising edges; the driver updates inputs in the clocking block output #1 window so that they are stable before the next accepting rising edge.
-
-expected: When the Q5.16 magnitude m=0, the result is strictly 0.5 and invalid equals the input; nonzero m enters the finite approximate arithmetic rules.
-
-checker: The native model quantizes according to the input fields; when the model outputs 0.5, the scoreboard compares exactly rather than masking this exact behavior with a general finite-value tolerance. Each input is accepted at the nth rising edge, and its corresponding result takes effect after the NBA at edge n+44; at rising edge n+45, before that edge's NBA updates, the monitor reads the actual and independent model outputs that were stable in the preceding cycle. Compare valid every cycle, and compare the 32-bit result and invalid exactly when expected_valid=1; an rst or clear sampling edge cancels in-flight tokens, and invalid data is not checked for zero.
-
-implementation_id: V05
-
-source: sigmoid_pkg.sv::s_spec/body; sigmoid_pkg.sv::s_sweep/body; model/model.sv::dvbench_sigmoid_math.evaluate; sigmoid_pkg.sv::sig_sb/write
-
-## T06
-
-feature_ids: ["F06"]
-
-requirement_ids: ["R-dv-062-006"]
-
-stimulus: s_sweep performs directed sweeps of 96 points in the negative domain 0..16, 24 points in 0..1, and 128 points at k/8, while s_spec supplies points such as positive 1 and positive pi; s_rand mixes the actual run seed into the LCG starting point and samples 32-bit finite inputs; the numerical stream is resumed before and after bubbles, clear, and reset. Each scenario starts from a legal initial state in which rst is released after spanning at least two rising edges; the driver updates inputs in the clocking block output #1 window so that they are stable before the next accepting rising edge.
-
-expected: The exact reference is the source RTL's fixed-point interpolation and rounding: exp quantization range=RNE(m*94548/65536), with linear interpolation between nearest-integer anchors of 2^(-k/16) in Q1.23 followed by RNE; the denominator is 1+e using FP32 RNE, and the reciprocal is interpolated from nearest-integer anchors of 1/(1+k/16) in Q1.23, followed by FP32 RNE multiplication in the negative branch. The same native model generates exact FP32 bit patterns using independent scalar integer operations, mathematically generated anchors audited for consistency, nearest-even exponent alignment, and 48-bit mantissa multiplication; valid outputs are bitwise equal, without using real-valued sigmoid or numerical tolerance.
-
-checker: For each profile, the same self-contained model.sv consumes only native inputs and history to generate independent expected values aligned over 45 slots; the monitor samples actual/expected in stable valid windows, and the scoreboard reports errors using four-state inequality !== for valid, invalid, and all 32 bits of result. Compare valid every cycle to catch missing or extra outputs; D reuses the same file and exact comparisons. Each input is accepted at the nth rising edge, and its corresponding result takes effect after the NBA at edge n+44; at rising edge n+45, before that edge's NBA updates, the monitor reads the actual and independent model outputs that were stable in the preceding cycle. Compare valid every cycle, and compare the 32-bit result and invalid exactly when expected_valid=1; an rst or clear sampling edge cancels in-flight tokens, and invalid data is not checked for zero.
-
-implementation_id: V06
-
-source: sigmoid_pkg.sv::s_sweep/body; sigmoid_pkg.sv::s_rand/body; model/model.sv::dvbench_sigmoid_math.evaluate; sigmoid_pkg.sv::sig_sb/write
-
-## T07
-
-feature_ids: ["F07"]
-
-requirement_ids: ["R-dv-062-007"]
-
-stimulus: s_spec drives c1800001, f0000000, df000000, and positive 7f7fffff, 7f000000, interleaving in-domain c1800000 and c17fffff; repeat each for invalid_i=0/1. Each scenario starts from a legal initial state in which rst is released after spanning at least two rising edges; the driver updates inputs in the clocking block output #1 window so that they are stable before the next accepting rising edge.
-
-expected: Above the magnitude threshold, the output is strictly 00000000 or 3f800000, with invalid preserved exactly; out-of-domain inputs must not be classified as NaN or force invalid.
-
-checker: Input bit-field comparisons generate saturation expectations; the scoreboard performs strict bit comparisons for 0 and 1 to prevent numerical tolerance from blurring the boundary. Each input is accepted at the nth rising edge, and its corresponding result takes effect after the NBA at edge n+44; at rising edge n+45, before that edge's NBA updates, the monitor reads the actual and independent model outputs that were stable in the preceding cycle. Compare valid every cycle, and compare the 32-bit result and invalid exactly when expected_valid=1; an rst or clear sampling edge cancels in-flight tokens, and invalid data is not checked for zero.
-
-implementation_id: V07
-
-source: sigmoid_pkg.sv::s_spec/body; model/model.sv::dvbench_sigmoid_math.evaluate; sigmoid_pkg.sv::sig_sb/write
-
-## T08
-
-feature_ids: ["F08"]
-
-requirement_ids: ["R-dv-062-008"]
-
-stimulus: top instantiates native DUTs for FTZ=0/1 and independent models with the same parameters; s_spec crosses each input class with invalid=0/1, and s_rand further varies the input flag; each instance's own history is kept independent. Each scenario starts from a legal initial state in which rst is released after spanning at least two rising edges; the driver updates inputs in the clocking block output #1 window so that they are stable before the next accepting rising edge.
-
-expected: Both profiles individually match the same mathematical probability relationship, exact token flag, and valid timing; comparison between the two DUTs is not used as the oracle; satellite coverage of submodules is not counted toward this problem.
-
-checker: driver/monitor/scoreboard associates each profile with its own model expectations; invalid/valid are compared exactly; the value, valid, and invalid are all compared exactly bit by bit using four-state comparisons. Each input is accepted at the nth rising edge, and its corresponding result takes effect after the NBA at edge n+44; at rising edge n+45, before that edge's NBA updates, the monitor reads the actual and independent model outputs that were stable in the preceding cycle. Compare valid every cycle, and compare the 32-bit result and invalid exactly when expected_valid=1; an rst or clear sampling edge cancels in-flight tokens, and invalid data is not checked for zero.
-
-implementation_id: V08
-
-source: tb_top.sv::dut0/expected0; tb_top.sv::dut1/expected1; sigmoid_pkg.sv::s_spec/body; sigmoid_pkg.sv::sig_sb/write
+### T-1
+
+feature_ids: F-1
+requirement_ids: R-MCNN-001
+stimulus: All test items in this plan are observation slices of the same dvbench_test, the same stimulus_sequence, and an independent scoreboard over one continuous input history. This item's startup reset and parameter initialization are actually performed once first; the other items jointly reuse this completed preparation history, followed by image changes, pauses, resets during operation, and draining in the same sequence. Resets during operation are additionally actually applied at the explicit cycles specified by the corresponding items. Hold rst_b=0/en=0 across 4 complete cycles, then release on the falling edge; drive 30×10 row-major images, holding 0, 127, and -128 stable for 1200 wall-clock cycles each, then apply random images spanning the full signed eight-bit range, sampling valid and valid data after the edge.
+expected: The clk period is 10 ns; rst_b is active-low and asynchronously resets control and arithmetic register state. At startup, rst_b=0 and en=0 must be held for at least two complete clock cycles so that fixed-parameter storage completes initialization, then reset must be deasserted on the falling edge. mem is an ascending packed vector [0:2399], representing 30×10 signed eight-bit pixels in row-major order; pixel (row,col) occupies mem[(row×10+col)×8 +:8], with range −128–127, with no input floating-point conversion. All inputs are driven on the falling edge, and outputs are sampled stably after the rising edge. valid is zero during reset; when valid=0, no numerical guarantee is made for floating-point data, including old outputs during reset.
+checker: The independent, self-contained model/model.sv computes expected using only reset, stimulus, and input history, without reading DUT outputs. The monitor counts every input source clock rising edge from the start of simulation, samples actual and expected 1ns after the edge, and the scoreboard performs a four-state comparison, reporting UVM_ERROR on a mismatch and saving the first error and total count. The input source clock is clk; comparisons are skipped only for the first 2 rising edges at simulation startup. Thereafter, valid is always compared on every rising edge, and float_out0/float_out1 are compared only when the independent expected valid=1; valid is still compared cycle by cycle during pauses and resumption. A legal reset holds rst_b=0 and en=0 for at least two complete cycles. Check the actual total sample count, number of valid results, and output activity; passing with zero comparisons is not allowed.
+implementation_id: stimulus_sequence/independent_scoreboard
+source: uvm_tb.sv
+
+### T-2
+
+feature_ids: F-2
+requirement_ids: R-MCNN-002
+stimulus: Randomly rewrite all 300 pixels every 97 wall-clock cycles, covering intra-frame changes, changes near capture, and consecutive differing captures; hold zero/positive full-scale/negative full-scale phases before randomization. The model saves the previous/current captured images to calculate the boundary mixing at the final position of channel 31.
+expected: Starting from reset release, count rising edges with en=1; non-enabled edges do not increment this count. Every 288th enabled edge atomically captures mem at that edge. Changes to mem at other times do not affect image storage; mem may change every cycle. Reset clears the previously captured image to all zeros. Continuous operation has no per-frame ready or acceptance signal.
+
+Each capture edge produces one eventual pending output result, using the previously captured image A and the current image B. The main computation is the network below applied to A, with an exception for depthwise convolution input channel 31 corresponding to pooling position 8: its convolution patches for depthwise convolution rows 16 and 17 are computed from B. All other depthwise convolution rows/channels come from A; in particular, position 7 still uses A, and position 7 must not be changed as a side effect of first replacing the last four rows of the entire convolution tensor. For the first capture, A is the reset zero image. This boundary mixing is part of this task's definition and naturally reduces to the complete mathematical network when the same image is held; transition outputs must not be ignored.
+checker: The independent, self-contained model/model.sv computes expected using only reset, stimulus, and input history, without reading DUT outputs. The monitor counts every input source clock rising edge from the start of simulation, samples actual and expected 1ns after the edge, and the scoreboard performs a four-state comparison, reporting UVM_ERROR on a mismatch and saving the first error and total count. The input source clock is clk; comparisons are skipped only for the first 2 rising edges at simulation startup. Thereafter, valid is always compared on every rising edge, and float_out0/float_out1 are compared only when the independent expected valid=1; valid is still compared cycle by cycle during pauses and resumption. A legal reset holds rst_b=0 and en=0 for at least two complete cycles. Check the actual total sample count, number of valid results, and output activity; passing with zero comparisons is not allowed.
+implementation_id: stimulus_sequence/independent_scoreboard
+source: uvm_tb.sv
+
+### T-3
+
+feature_ids: F-3
+requirement_ids: R-MCNN-003
+stimulus: Within the complete model, independently execute 32 kernels of size 11×7 for every arbitrary captured image. Images 0/127/-128 and full-range random spatial patterns all pass through the network and produce valid outputs, predicted using 32-bit truncation, 111, and 14.
+expected: Conv_Weight is ordered by output channel, kernel row, and kernel column, 32×11×7; Conv_Bias has one entry per channel. The image uses no padding and stride one, producing 20×4 values per channel: the bias plus the sum of the corresponding 11×7 signed products. Fixed-point activation is defined as first multiplying the sum by the given multiplier and truncating to signed 32 bits, then arithmetically right-shifting by the given number of bits, and finally clamping to 0–127; no rounding. The first-layer multiplier is 111 and the shift is 14. All accumulation and multiplication retain the low 32 bits. Pixels and weights are interpreted as eight-bit two's complement, and biases as signed 32-bit values. Integers in the parameter files are the corresponding signed values.
+checker: The independent, self-contained model/model.sv computes expected using only reset, stimulus, and input history, without reading DUT outputs. The monitor counts every input source clock rising edge from the start of simulation, samples actual and expected 1ns after the edge, and the scoreboard performs a four-state comparison, reporting UVM_ERROR on a mismatch and saving the first error and total count. The input source clock is clk; comparisons are skipped only for the first 2 rising edges at simulation startup. Thereafter, valid is always compared on every rising edge, and float_out0/float_out1 are compared only when the independent expected valid=1; valid is still compared cycle by cycle during pauses and resumption. A legal reset holds rst_b=0 and en=0 for at least two complete cycles. Check the actual total sample count, number of valid results, and output activity; passing with zero comparisons is not allowed.
+implementation_id: stimulus_sequence/independent_scoreboard
+source: uvm_tb.sv
+
+### T-4
+
+feature_ids: F-4
+requirement_ids: R-MCNN-004
+stimulus: Continuously capture full-range spatially random images, positive and negative constants, and zero images; independently perform DW3×3, PW32 channels, and 2×2 max pooling. Preserve channel-major flattening and the boundary patch that affects only the final position, and compare valid outputs for both classes.
+expected: DWConv_Weight is ordered by input channel, then 3×3 kernel row/column; DWConv_Bias has one entry per channel. Apply an unpadded 3×3 convolution with stride one to each channel's first-layer 20×4 array, obtaining 18×2; the activation multiplier is 59 and the shift is 11. Only the channels/rows specified by R-MCNN-002 use B's first-layer convolution patches.
+
+PWConv_Weight is ordered by output channel and input channel, 32×32; PWConv_Bias has one entry per output channel. At each spatial point, sum the products over 32 input channels and add the bias, with activation multiplier 69 and shift 13, producing 32×18×2. Non-overlapping 2×2 max pooling forms nine values per channel; positions p=0–8 use rows 2p and 2p+1 and two columns. All pooled values are nonnegative eight-bit values, and the flattened index is channel×9+p. A position-first weight flattening order must not be used.
+checker: The independent, self-contained model/model.sv computes expected using only reset, stimulus, and input history, without reading DUT outputs. The monitor counts every input source clock rising edge from the start of simulation, samples actual and expected 1ns after the edge, and the scoreboard performs a four-state comparison, reporting UVM_ERROR on a mismatch and saving the first error and total count. The input source clock is clk; comparisons are skipped only for the first 2 rising edges at simulation startup. Thereafter, valid is always compared on every rising edge, and float_out0/float_out1 are compared only when the independent expected valid=1; valid is still compared cycle by cycle during pauses and resumption. A legal reset holds rst_b=0 and en=0 for at least two complete cycles. Check the actual total sample count, number of valid results, and output activity; passing with zero comparisons is not allowed.
+implementation_id: stimulus_sequence/independent_scoreboard
+source: uvm_tb.sv
+
+### T-5
+
+feature_ids: F-5
+requirement_ids: R-MCNN-005
+stimulus: The above images undergo a 288-term fully connected layer, bias addition, multiplication by 11, arithmetic shift by 15, and low-eight-bit truncation to index the actual public LUT; check the 32-bit data for both classes bit for bit. DUT floating-point data must not be used to reverse-calculate expected values.
+expected: Linear_Weight is ordered by output class and flattened index, 2×288; Linear_Bias has one entry per class. Each class logit is the bias plus the sum of products of 288 pooled values and their corresponding signed weights, retaining signed 32 bits. Multiply the logit by 11, truncate to 32 bits, arithmetically right-shift by 15, and then retain only the low eight bits as the LUT address. These eight bits use truncation wraparound, with no additional saturation: for example, even if the arithmetic right-shift result is outside −128–127, the low eight bits are still taken. The 256 entries in sigmoid_lookup_table.txt are ordered by unsigned eight-bit address, with positive-value addresses first and negative-value addresses afterward according to their two's-complement bit patterns; float_out0/1 must match the corresponding 32-bit hexadecimal data bit for bit.
+checker: The independent, self-contained model/model.sv computes expected using only reset, stimulus, and input history, without reading DUT outputs. The monitor counts every input source clock rising edge from the start of simulation, samples actual and expected 1ns after the edge, and the scoreboard performs a four-state comparison, reporting UVM_ERROR on a mismatch and saving the first error and total count. The input source clock is clk; comparisons are skipped only for the first 2 rising edges at simulation startup. Thereafter, valid is always compared on every rising edge, and float_out0/float_out1 are compared only when the independent expected valid=1; valid is still compared cycle by cycle during pauses and resumption. A legal reset holds rst_b=0 and en=0 for at least two complete cycles. Check the actual total sample count, number of valid results, and output activity; passing with zero comparisons is not allowed.
+implementation_id: stimulus_sequence/independent_scoreboard
+source: uvm_tb.sv
+
+### T-6
+
+feature_ids: F-6
+requirement_ids: R-MCNN-006
+stimulus: Pause for the last 6 cycles of every 43 cycles, additionally insert a continuous 30-cycle pause, and repeatedly change images over 18000 cycles; include enabled boundaries near before/after valid. The model counts a first window of 339 and an interval of 288 in enabled edges, and checks that valid holds during pauses.
+expected: On the 51th enabled rising edge after the capture edge, output the corresponding result and set valid to one; on other enabled edges, set valid to zero. Thus, the first valid occurs on the 339th enabled edge, with subsequent occurrences separated by 288 enabled edges. When en=0, control, the arithmetic pipeline, and valid hold; if paused when valid=1, valid remains one and its valid data holds, and must not be pulsed again according to wall-clock cycles. The output LUT read enable comes from its final-stage index and is not further ANDed with en: when paused at the boundary where the final-stage final index is ready but valid has not yet been set to one, the data bits may update before valid, but no numerical value is guaranteed when valid=0. The value, order, and enabled-edge latency of the first valid result after a pause must be preserved.
+checker: The independent, self-contained model/model.sv computes expected using only reset, stimulus, and input history, without reading DUT outputs. The monitor counts every input source clock rising edge from the start of simulation, samples actual and expected 1ns after the edge, and the scoreboard performs a four-state comparison, reporting UVM_ERROR on a mismatch and saving the first error and total count. The input source clock is clk; comparisons are skipped only for the first 2 rising edges at simulation startup. Thereafter, valid is always compared on every rising edge, and float_out0/float_out1 are compared only when the independent expected valid=1; valid is still compared cycle by cycle during pauses and resumption. A legal reset holds rst_b=0 and en=0 for at least two complete cycles. Check the actual total sample count, number of valid results, and output activity; passing with zero comparisons is not allowed.
+implementation_id: stimulus_sequence/independent_scoreboard
+source: uvm_tb.sv
+
+### T-7
+
+feature_ids: F-7
+requirement_ids: R-MCNN-007
+stimulus: After running for 9000 cycles, hold rst_b=0/en=0 across 4 cycles, restart the enabled-edge count and the zero previous image, continue random inputs, and finally hold for 700 enabled cycles to drain; fixed parameters remain unchanged throughout.
+expected: Arbitrary consecutive image captures, repeated images, full-range signed pixels, arbitrary finite pauses, and resets during operation are all legal. Reset discards unfinished results, restarts the enabled-edge count, and restores A to the zero image; fixed weights/biases/LUT do not change with reset, en, or mem. Initialization preparation must be satisfied again after a reset during operation. A stable image must undergo history propagation, and its first valid window is still calculated according to the explicit A/B relationship. CNN has no runtime parameter-loading port; the candidate must not change fixed data or read internal SRAM. Values defined by the publicly provided attachment data may be used as independent-model constants or through authorized data reads.
+checker: The independent, self-contained model/model.sv computes expected using only reset, stimulus, and input history, without reading DUT outputs. The monitor counts every input source clock rising edge from the start of simulation, samples actual and expected 1ns after the edge, and the scoreboard performs a four-state comparison, reporting UVM_ERROR on a mismatch and saving the first error and total count. The input source clock is clk; comparisons are skipped only for the first 2 rising edges at simulation startup. Thereafter, valid is always compared on every rising edge, and float_out0/float_out1 are compared only when the independent expected valid=1; valid is still compared cycle by cycle during pauses and resumption. A legal reset holds rst_b=0 and en=0 for at least two complete cycles. Check the actual total sample count, number of valid results, and output activity; passing with zero comparisons is not allowed.
+implementation_id: stimulus_sequence/independent_scoreboard
+source: uvm_tb.sv

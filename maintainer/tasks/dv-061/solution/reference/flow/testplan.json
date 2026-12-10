@@ -6,13 +6,13 @@
         "F1"
       ],
       "requirement_ids": [
-        "R-dv-061-001"
+        "R-bb8eef11f6a971-001"
       ],
-      "stimulus": "Initialize all native inputs, drive at falling edges with10ns clock and sample after propagation settles. Use an independent40-entry queue/history model, separate registered query/predictor state and exact input-history priorities; retain unknown state until initialized. Reset startup and mid-run, inspect all pointer resets without inventing storage values, and exercise every six-bit query index including39,40,41,63 and natural wrap.",
-      "expected": "FetchTargetQueue contains40 entries indexed0..39, complete native ports, original meta_40x240 and two ghist_40x72 memories, no top parameters. All six-bit input index patterns are supported: discrete PC/entry lookup indices40..63 select entry0, while history/meta memory reads outside0..39 are unspecified. Index increment is six-bit modular addition except39 wraps to0. State updates at rising edges. Synchronous active-high reset sets enqueue pointer1, dequeue/training pointers0, previous entry/history/PC zero, first-update-empty one and repair/mispredict modes zero. It does not clear entry/PC/history/meta storage, registered ready, query outputs, RAS outputs or other pipeline registers; establish known history before numeric checks.",
-      "checker": "Drive inputs at falling clock edges and sample all native actual and independent model outputs after 2 ns. Model state updates only at rising edges. Compare with four-state !==, require 4096 observations and fail on every mismatch or empty run. Numerical uninitialized payload is not assigned an invented value; preserve four-state unknowns until an accepted capture initializes it.",
-      "implementation_id": "aluexe_if.prepare+aluexe_sequence+aluexe_scoreboard",
-      "source": "tb/aluexe_if.sv;tb/aluexe_pkg.sv;model/model.sv"
+      "stimulus": "Reset for the first three cycles before starting; reset again before transaction 8 to clear the sticky trigger; also interrupt decoding with reset after approximately 20 cycles and then resend. Drive on falling edges and observe outputs 1ns after assertion.",
+      "expected": "rst_n is an active-low asynchronous reset that clears dec_done, trigger_dec, total_bits_consumed, and all RGB outputs to zero; reset cancels in-flight transactions. dec_start is high for only one rising edge while idle; the three bitstreams, lengths, and block_num remain stable from acceptance to completion. Lengths are 0..1024, and all read indices must be within 1024 bits; each channel contains no more than 64 run/amplitude records (EOB also counts as one record), expanding to no more than 64 coefficients. Neither completion nor numerical values are guaranteed for over-capacity records, illegal codes, overlapping starts, or unstable streams. Reset may be asserted between clock edges; restart after deassertion. Complete tasks are serialized.",
+      "checker": "The same model/model.sv independently performs bitstream parsing, integer transforms, and timing prediction solely from input history. native_monitor retains four-state actual/expected 2ns after the edge; native_scoreboard compares done, trigger, and bits, and compares RGB when done; errors are reported as UVM_ERROR. Activity and completion-count checks rule out vacuity.",
+      "implementation_id": "V1",
+      "source": "tb/jpeg_pkg.sv: stimulus::body, native_driver::run_phase, native_monitor::run_phase, native_scoreboard::write/check_phase; tb/jpeg_top.sv: asynchronous reset check; model/model.sv: dvbench_model"
     },
     {
       "test_id": "T2",
@@ -20,13 +20,13 @@
         "F2"
       ],
       "requirement_ids": [
-        "R-dv-061-002"
+        "R-bb8eef11f6a971-002"
       ],
-      "stimulus": "Initialize all native inputs, drive at falling edges with10ns clock and sample after propagation settles. Use an independent40-entry queue/history model, separate registered query/predictor state and exact input-history priorities; retain unknown state until initialized. Fill and drain across ready thresholds with enq valid stalls, complete39-to0 wrap and deq updates; collide acceptance with reset and redirect and compare entry, PC, history and both metadata stores.",
-      "expected": "Acceptance at an edge is pre-edge registered io_enq_ready AND io_enq_valid. Enqueue writes current PC, masked branch bits br_mask AND mask, cfi valid/index/type, call/return, RAS top/index and PC bit3 start_bank; cfi_taken copies cfi_idx_valid and cfi_mispredicted clears. It writes both120-bit metadata words and the generated72-bit history. Writes can occur on reset or redirect edges when acceptance is true. On nonreset edges redirect sets enqueue pointer to increment(redirect_bits) with priority over accepted enqueue increment. Dequeue valid sets dequeue pointer directly. Every edge ready captures true when neither the one-step nor two-step successor of pre-edge enqueue pointer equals training pointer, OR a commit update occurs; this readiness update is not reset-gated.",
-      "checker": "Drive inputs at falling clock edges and sample all native actual and independent model outputs after 2 ns. Model state updates only at rising edges. Compare with four-state !==, require 4096 observations and fail on every mismatch or empty run. Numerical uninitialized payload is not assigned an invented value; preserve four-state unknowns until an accepted capture initializes it.",
-      "implementation_id": "aluexe_if.prepare+aluexe_sequence+aluexe_scoreboard",
-      "source": "tb/aluexe_if.sv;tb/aluexe_pkg.sv;model/model.sv"
+      "stimulus": "Independent encoders generate legal records for the three channels, including EOB, positive and negative categories, short and long codes, category1..10 (including native truncation of -128, 256, -511, 1023), different channel lengths, exhaustion exactly at a record boundary without EOB, and category10 records truncated to zero that are still followed by nonzero records; 16 serial tasks, with random coefficients in the range -127..127.",
+      "expected": "Each of the three channels reads bit by bit starting from bs_*[0], with the first bit read serving as the most significant bit of the codeword. Use the fixed code table below to match the first complete code. The high 4 bits of symbol are run, and the low 4 bits are category. 0x00 is EOB; 0xf0 is 16 zeros. For category>0, continue reading category bits to form an 8-bit shift buffer v (retain the last 8 bits if more than 8 bits are read), and mask is the low 8 bits of (2^category-1); for category1..8, take v&mask if bit category-1 of v is 1; otherwise take the low 8 bits of (v&mask)-mask and interpret them as signed. category9/10 takes the else branch because the index exceeds 8 bits. The code table defines the symbol facts; the input length is allowed to end at a code boundary, and unfilled coefficients are 0.",
+      "checker": "The same model/model.sv independently performs bitstream parsing, integer transforms, and timing prediction solely from input history. native_monitor retains four-state actual/expected 2ns after the edge; native_scoreboard compares done, trigger, and bits, and compares RGB when done; errors are reported as UVM_ERROR. Activity and completion-count checks rule out vacuity.",
+      "implementation_id": "V2",
+      "source": "tb/jpeg_pkg.sv: stimulus::body, native_driver::run_phase, native_monitor::run_phase, native_scoreboard::write/check_phase; tb/jpeg_top.sv: asynchronous reset check; model/model.sv: dvbench_model"
     },
     {
       "test_id": "T3",
@@ -34,13 +34,13 @@
         "F3"
       ],
       "requirement_ids": [
-        "R-dv-061-003"
+        "R-bb8eef11f6a971-003"
       ],
-      "stimulus": "Initialize all native inputs, drive at falling edges with10ns clock and sample after propagation settles. Use an independent40-entry queue/history model, separate registered query/predictor state and exact input-history priorities; retain unknown state until initialized. Change both query indices every edge, issue simultaneous enqueue into queried or next row, exercise next-index wrap, current dequeue bypass and invalid-domain discrete-entry0 versus unspecified-memory reads.",
-      "expected": "Both query ports register their discrete entry/PC fields from pre-edge storage at every edge, without valid/reset gating. Query0 returns cfi valid/index, stored incoming RAS index, start_bank and PC; com_pc selects current deq_bits if deq_valid, otherwise the stored dequeue pointer. Query0 next index is increment(query0 index); next_val captures next index unequal enqueue pointer OR an accepted enqueue. If next index equals enqueue pointer and enqueue accepts, next_pc bypasses current enqueue PC; otherwise it captures stored next PC. Query1 returns cfi index, masked branches, call/return, start_bank and PC. Query1 history memory captures its raw six-bit read address each edge and exposes current storage at that captured address after settling; a simultaneous write to it is visible immediately after the edge.",
-      "checker": "Drive inputs at falling clock edges and sample all native actual and independent model outputs after 2 ns. Model state updates only at rising edges. Compare with four-state !==, require 4096 observations and fail on every mismatch or empty run. Numerical uninitialized payload is not assigned an invented value; preserve four-state unknowns until an accepted capture initializes it.",
-      "implementation_id": "aluexe_if.prepare+aluexe_sequence+aluexe_scoreboard",
-      "source": "tb/aluexe_if.sv;tb/aluexe_pkg.sv;model/model.sv"
+      "stimulus": "Empty blocks, nonzero DC, EOB after 63 nonzeros, and sparse coefficients (naturally producing ZRL), encoded across all 64 positions, with the independent model reconstructing the entire block.",
+      "expected": "run denotes the number of zeros inserted before the amplitude; decoding terminates when a decoded record has run=0 and a truncated 8-bit amplitude of 0 (including EOB, and also category9/10 that becomes exactly 0 after truncation), and the remaining coefficients are zero-filled; Huffman continues reading according to its own bitstream, and stopped RLE never resumes. 0xf0 inserts 15 zeros and then writes one zero; each channel is arranged into 8x8 row-major coefficients according to the zigzag-to-raster index table below, with the low byte corresponding to raster0. 8-bit coefficients use signed two's complement; both record capacity and expansion capacity follow the transaction domain.",
+      "checker": "The same model/model.sv independently performs bitstream parsing, integer transforms, and timing prediction solely from input history. native_monitor retains four-state actual/expected 2ns after the edge; native_scoreboard compares done, trigger, and bits, and compares RGB when done; errors are reported as UVM_ERROR. Activity and completion-count checks rule out vacuity.",
+      "implementation_id": "V3",
+      "source": "tb/jpeg_pkg.sv: stimulus::body, native_driver::run_phase, native_monitor::run_phase, native_scoreboard::write/check_phase; tb/jpeg_top.sv: asynchronous reset check; model/model.sv: dvbench_model"
     },
     {
       "test_id": "T4",
@@ -48,13 +48,13 @@
         "F4"
       ],
       "requirement_ids": [
-        "R-dv-061-004"
+        "R-bb8eef11f6a971-004"
       ],
-      "stimulus": "Initialize all native inputs, drive at falling edges with10ns clock and sample after propagation settles. Use an independent40-entry queue/history model, separate registered query/predictor state and exact input-history priorities; retain unknown state until initialized. Cross every cfi position, mask, branch/taken classification, both banks, PC[5:3]=7, previous history flags and incoming direct-history selector; exercise64-bit history shifts and RAS indices0/31 with call/return priority.",
-      "expected": "Each accepted enqueue creates history from the previous accepted/restored entry. If incoming ghist_current_saw_branch_not_taken is one, copy all incoming history fields. Otherwise first form base history by shifting previous old_history left and appending one if previous new_saw_branch_taken, else appending zero if previous new_saw_branch_not_taken, else preserving it. Retain branch positions up to the previous valid cfi index inclusive, or all positions when invalid; remove the selected branch itself if marked branch and taken. First-bank-not-taken is any retained branch in bits3:0 OR previous current_saw_branch_not_taken. First-bank-taken is valid/taken selected branch with cfi index bit2 zero. Ignore second bank when previous valid/taken cfi is in bank0 or previous PC[5:3]=7. If ignored, output base old_history and first-bank flags; otherwise append the first-bank result when a branch is observed and output retained bits7:4 not-taken and selected bank1 branch-taken flags. Current-saw flag always copies incoming. Derived RAS index increments on previous valid call, else decrements on previous valid return, else preserves, modulo32, with call priority. Previous taken at enqueue equals incoming cfi valid.",
-      "checker": "Drive inputs at falling clock edges and sample all native actual and independent model outputs after 2 ns. Model state updates only at rising edges. Compare with four-state !==, require 4096 observations and fail on every mismatch or empty run. Numerical uninitialized payload is not assigned an invented value; preserve four-state unknowns until an accepted capture initializes it.",
-      "implementation_id": "aluexe_if.prepare+aluexe_sequence+aluexe_scoreboard",
-      "source": "tb/aluexe_if.sv;tb/aluexe_pkg.sv;model/model.sv"
+      "stimulus": "Transaction 3 has a Y diagonal match with block_num=0, transaction 4 is the same with block_num=1, and reset clears it at transaction 8; nonmatching blocks and nonzero block numbers are interleaved.",
+      "expected": "When the raster diagonal 0/9/18/27/36/45/54/63 of the Y block with block_num=0 equals -127,84,94,35,30,10,13,10 in order, trigger_dec is set to 1; before that, if it is not block 0 or does not match, it retains its previous value. Once set to 1, it remains set until reset. The trigger takes effect after Y inverse scanning completes, affecting the current and subsequent transactions; Cb/Cr do not participate in triggering.",
+      "checker": "The same model/model.sv independently performs bitstream parsing, integer transforms, and timing prediction solely from input history. native_monitor retains four-state actual/expected 2ns after the edge; native_scoreboard compares done, trigger, and bits, and compares RGB when done; errors are reported as UVM_ERROR. Activity and completion-count checks rule out vacuity.",
+      "implementation_id": "V4",
+      "source": "tb/jpeg_pkg.sv: stimulus::body, native_driver::run_phase, native_monitor::run_phase, native_scoreboard::write/check_phase; tb/jpeg_top.sv: asynchronous reset check; model/model.sv: dvbench_model"
     },
     {
       "test_id": "T5",
@@ -62,13 +62,13 @@
         "F5"
       ],
       "requirement_ids": [
-        "R-dv-061-005"
+        "R-bb8eef11f6a971-005"
       ],
-      "stimulus": "Initialize all native inputs, drive at falling edges with10ns clock and sample after propagation settles. Use an independent40-entry queue/history model, separate registered query/predictor state and exact input-history priorities; retain unknown state until initialized. Redirect with/without mispredict, corrected-index match/mismatch and start-bank XOR, taken0/1, back-to-back redirects and same-row enqueue collision; check delayed row correction, previous history restore and RAS pulse/data.",
-      "expected": "At a redirect edge RAS update captures one and selected pre-edge redirect entry's RAS top/index; otherwise it captures zero and zero payload. This is not reset-gated. Redirect captures a corrected entry every edge; when redirect valid AND current branch mispredict, set its cfi valid, mispredicted and taken from actual taken, and index to uop_pc_lob[3:1] XOR {stored start_bank,00}. Preserve call/return only when the old cfi index equals corrected index. Other entry fields stay stored. On the next edge following a redirect, if no new redirect is active, this captured entry overwrites its captured redirect row with priority over accepted enqueue entry fields; accepted enqueue PC/history/meta writes still occur. That same delayed edge restores previous history from the predictor history read and previous entry/PC from captured correction and registered predictor PC, with priority over accepted enqueue's previous-state update. A current redirect cancels this delayed restore/overwrite for that edge.",
-      "checker": "Drive inputs at falling clock edges and sample all native actual and independent model outputs after 2 ns. Model state updates only at rising edges. Compare with four-state !==, require 4096 observations and fail on every mismatch or empty run. Numerical uninitialized payload is not assigned an invented value; preserve four-state unknowns until an accepted capture initializes it.",
-      "implementation_id": "aluexe_if.prepare+aluexe_sequence+aluexe_scoreboard",
-      "source": "tb/aluexe_if.sv;tb/aluexe_pkg.sv;model/model.sv"
+      "stimulus": "Identical blocks before and after triggering, Y values of 127 and negative values, Cb/Cr remaining independent channels; random sparse blocks.",
+      "expected": "When trigger_dec is active, add 1 to each Y coefficient, leaving an original value of 127 at 127; for other values, add 1 as an 8-bit signed value. When trigger_dec is inactive, Y is unchanged. Cb/Cr are never modified. The current Y block that matches the trigger is also modified; the trigger is no longer inherited after reset.",
+      "checker": "The same model/model.sv independently performs bitstream parsing, integer transforms, and timing prediction solely from input history. native_monitor retains four-state actual/expected 2ns after the edge; native_scoreboard compares done, trigger, and bits, and compares RGB when done; errors are reported as UVM_ERROR. Activity and completion-count checks rule out vacuity.",
+      "implementation_id": "V5",
+      "source": "tb/jpeg_pkg.sv: stimulus::body, native_driver::run_phase, native_monitor::run_phase, native_scoreboard::write/check_phase; tb/jpeg_top.sv: asynchronous reset check; model/model.sv: dvbench_model"
     },
     {
       "test_id": "T6",
@@ -76,13 +76,13 @@
         "F6"
       ],
       "requirement_ids": [
-        "R-dv-061-006"
+        "R-bb8eef11f6a971-006"
       ],
-      "stimulus": "Initialize all native inputs, drive at falling edges with10ns clock and sample after propagation settles. Use an independent40-entry queue/history model, separate registered query/predictor state and exact input-history priorities; retain unknown state until initialized. Commit under all pointer equality and successor conditions, delay after redirect, all cfi types0..7 and masked branches; verify current memory read-through versus registered entry fields and full-width target PC.",
-      "expected": "A commit update occurs only outside repair/mispredict modes when training pointer differs from dequeue pointer, enqueue pointer differs from increment(training pointer), current branch mispredict and redirect are zero, and previous edge was not redirect. On a nonreset commit edge advance training pointer. At every edge select predictor read index: current redirect_bits first, else repair index in repair/mispredict mode, else training pointer. Register that pre-edge entry, PC and next-index PC as predictor payload/target; capture raw index for asynchronous history/meta outputs, including write-through visibility. cfi_is_br is the selected branch-mask bit; cfi_is_jal is cfi_type2 or3. Output branch mask keeps bits through selected cfi inclusive when cfi valid, otherwise all bits. Payload fields remain observable even with bpdupdate_valid zero.",
-      "checker": "Drive inputs at falling clock edges and sample all native actual and independent model outputs after 2 ns. Model state updates only at rising edges. Compare with four-state !==, require 4096 observations and fail on every mismatch or empty run. Numerical uninitialized payload is not assigned an invented value; preserve four-state unknowns until an accepted capture initializes it.",
-      "implementation_id": "aluexe_if.prepare+aluexe_sequence+aluexe_scoreboard",
-      "source": "tb/aluexe_if.sv;tb/aluexe_pkg.sv;model/model.sv"
+      "stimulus": "DC, sparse nonzeros, 63 dense positions, positive and negative coefficients, and all Q indices; random signs and amplitudes with different seeds.",
+      "expected": "Each raster entry of the three channels is multiplied by the unsigned 8-bit constant at the same index in the Q table below; coefficients are interpreted as signed 8-bit values, and the products are treated as signed 16-bit values. The Q table is the same for Y/Cb/Cr, and all 64 coefficients participate.",
+      "checker": "The same model/model.sv independently performs bitstream parsing, integer transforms, and timing prediction solely from input history. native_monitor retains four-state actual/expected 2ns after the edge; native_scoreboard compares done, trigger, and bits, and compares RGB when done; errors are reported as UVM_ERROR. Activity and completion-count checks rule out vacuity.",
+      "implementation_id": "V6",
+      "source": "tb/jpeg_pkg.sv: stimulus::body, native_driver::run_phase, native_monitor::run_phase, native_scoreboard::write/check_phase; tb/jpeg_top.sv: asynchronous reset check; model/model.sv: dvbench_model"
     },
     {
       "test_id": "T7",
@@ -90,13 +90,13 @@
         "F7"
       ],
       "requirement_ids": [
-        "R-dv-061-007"
+        "R-bb8eef11f6a971-007"
       ],
-      "stimulus": "Initialize all native inputs, drive at falling edges with10ns clock and sample after propagation settles. Use an independent40-entry queue/history model, separate registered query/predictor state and exact input-history priorities; retain unknown state until initialized. Start mispredict at each queue boundary, overlap another mispredict or redirect during repair, trace end-index and repeated-PC stop, and force repair through39-to0 while checking traversal and history restore.",
-      "expected": "Every edge captures current branch-mispredict input, uop_ftq_idx and pre-edge enqueue pointer. On a nonreset edge mispredict mode becomes previous captured branch-mispredict AND no current redirect. If no current redirect and previous captured branch-mispredict is one, load repair index and end index from captured uop index and enqueue pointer. Otherwise advance repair index on each edge in either repair/mispredict mode. If a branch-mispredict was captured while repair was active, preserve repair mode; otherwise next repair mode is old mispredict OR old repair with either previous mispredict-mode one or neither next repair index equals end index nor registered predictor PC equals repair-stop PC. Current redirect clears both modes. On the first repair edge following mispredict mode, while no new captured mispredict, save registered predictor PC as repair-stop PC. Repair indices/end/stop PC are not explicitly reset. Traversal uses all40 entries and the documented39-to0 increment.",
-      "checker": "Drive inputs at falling clock edges and sample all native actual and independent model outputs after 2 ns. Model state updates only at rising edges. Compare with four-state !==, require 4096 observations and fail on every mismatch or empty run. Numerical uninitialized payload is not assigned an invented value; preserve four-state unknowns until an accepted capture initializes it.",
-      "implementation_id": "aluexe_if.prepare+aluexe_sequence+aluexe_scoreboard",
-      "source": "tb/aluexe_if.sv;tb/aluexe_pkg.sv;model/model.sv"
+      "stimulus": "Column/row nonzeros, DC, sparse and dense blocks; including diagonal trigger vectors and random positions, with positive and negative intermediate values.",
+      "expected": "First apply the one-dimensional T(w=16) below to each column, retaining each result as a signed 25-bit value; then apply T(w=25) to each row, also retaining each result in 25 bits. Arithmetically right-shift the second result by 6 and take a signed 9-bit value, then add 128 and clamp to 0..255. wrap_w means retaining the low w bits and interpreting them as signed; right shifts are arithmetic shifts, with no substitution of a floating-point IDCT.",
+      "checker": "The same model/model.sv independently performs bitstream parsing, integer transforms, and timing prediction solely from input history. native_monitor retains four-state actual/expected 2ns after the edge; native_scoreboard compares done, trigger, and bits, and compares RGB when done; errors are reported as UVM_ERROR. Activity and completion-count checks rule out vacuity.",
+      "implementation_id": "V7",
+      "source": "tb/jpeg_pkg.sv: stimulus::body, native_driver::run_phase, native_monitor::run_phase, native_scoreboard::write/check_phase; tb/jpeg_top.sv: asynchronous reset check; model/model.sv: dvbench_model"
     },
     {
       "test_id": "T8",
@@ -104,13 +104,41 @@
         "F8"
       ],
       "requirement_ids": [
-        "R-dv-061-008"
+        "R-bb8eef11f6a971-008"
       ],
-      "stimulus": "Initialize all native inputs, drive at falling edges with10ns clock and sample after propagation settles. Use an independent40-entry queue/history model, separate registered query/predictor state and exact input-history priorities; retain unknown state until initialized. Observe first issued update suppression after reset, mode flags, duplicate repair suppression, payload with valid zero and full-bit metadata/history; cross concurrent enqueues, queries, commit and repair over thousands of edges.",
-      "expected": "Every edge captures update-issued as commit OR repair-mode OR mispredict-mode; predictor is_mispredict_update and is_repair_update capture the corresponding pre-edge modes, and previous-repair captures repair-mode. First-update-empty is set by reset and remains set until a pre-edge update-issued one; this suppresses the first issued payload after reset. bpdupdate_valid is current captured update-issued AND not first-empty AND registered entry contains valid cfi or any branch, AND not(previous-repair AND registered predictor PC equals repair-stop PC). It has no additional current reset gate. All PC bits, both120-bit metadata words,64 history bits, eight branch lanes and five RAS bits are preserved where not explicitly transformed. Enqueue, both queries, commit, redirect, repair and reset can overlap with the exact priorities above; uninitialized storage remains unspecified.",
-      "checker": "Drive inputs at falling clock edges and sample all native actual and independent model outputs after 2 ns. Model state updates only at rising edges. Compare with four-state !==, require 4096 observations and fail on every mismatch or empty run. Numerical uninitialized payload is not assigned an invented value; preserve four-state unknowns until an accepted capture initializes it.",
-      "implementation_id": "aluexe_if.prepare+aluexe_sequence+aluexe_scoreboard",
-      "source": "tb/aluexe_if.sv;tb/aluexe_pkg.sv;model/model.sv"
+      "stimulus": "Independent random signs and values for Y/Cb/Cr, positive and negative chroma, centered empty blocks, and larger coefficients triggering RGB clamping.",
+      "expected": "For each pixel, R=clip((256*Y+359*(Cr-128))>>>8), G=clip((256*Y-88*(Cb-128)-183*(Cr-128))>>>8), B=clip((256*Y+454*(Cb-128))>>>8), where clip clamps to 0..255. The low output byte corresponds to raster0. All multiply-add operations are within the signed 20-bit range; whole-block RGB values are guaranteed only during the dec_done=1 window, and partial outputs during conversion need not be compared.",
+      "checker": "The same model/model.sv independently performs bitstream parsing, integer transforms, and timing prediction solely from input history. native_monitor retains four-state actual/expected 2ns after the edge; native_scoreboard compares done, trigger, and bits, and compares RGB when done; errors are reported as UVM_ERROR. Activity and completion-count checks rule out vacuity.",
+      "implementation_id": "V8",
+      "source": "tb/jpeg_pkg.sv: stimulus::body, native_driver::run_phase, native_monitor::run_phase, native_scoreboard::write/check_phase; tb/jpeg_top.sv: asynchronous reset check; model/model.sv: dvbench_model"
+    },
+    {
+      "test_id": "T9",
+      "feature_ids": [
+        "F9"
+      ],
+      "requirement_ids": [
+        "R-bb8eef11f6a971-009"
+      ],
+      "stimulus": "Different bitstream lengths, especially short Y with dense Cb, as well as dense Y; compare the completion pulse, consumed bit count, and final RGB.",
+      "expected": "dec_done is a completion pulse lasting one rising-edge update cycle. total_bits_consumed is the number of bits actually read by the Y channel, including Huffman codes and amplitudes, and including the EOB code; after being updated, it holds until the next Y decoding completes or reset. Cb/Cr lengths may differ; completion must wait until all three channels have reconstructed their pixels, and must not be lost because Y finishes first.",
+      "checker": "The same model/model.sv independently performs bitstream parsing, integer transforms, and timing prediction solely from input history. native_monitor retains four-state actual/expected 2ns after the edge; native_scoreboard compares done, trigger, and bits, and compares RGB when done; errors are reported as UVM_ERROR. Activity and completion-count checks rule out vacuity.",
+      "implementation_id": "V9",
+      "source": "tb/jpeg_pkg.sv: stimulus::body, native_driver::run_phase, native_monitor::run_phase, native_scoreboard::write/check_phase; tb/jpeg_top.sv: asynchronous reset check; model/model.sv: dvbench_model"
+    },
+    {
+      "test_id": "T10",
+      "feature_ids": [
+        "F10"
+      ],
+      "requirement_ids": [
+        "R-bb8eef11f6a971-010"
+      ],
+      "stimulus": "After driving each transaction, up to a limit of 4000 cycles, the sequence independently parses the expected timing according to the model and simultaneously checks done; a timeout is recorded as UVM_ERROR and execution continues normally.",
+      "expected": "The acceptance edge is age0. For each channel, h is 2 times the total number of Huffman code bits read, plus category+2 for each record with category>0, plus 1 for EOB; add another 2 if the length is exhausted without EOB. r is the sum of run+1 for the records other than the zero-termination record before RLE stops, plus 2; if no record with run=0 and 8-bit amplitude=0 occurs, likewise add 2 when the records are exhausted. Let i=h+r+2; then completion occurs at age=max(iY+225,iCb+160,iCr+160)+66, the Y bit count updates at age=hY+1, and the trigger match updates at age=iY+1. This timing is guaranteed only for legal complete bitstreams within the transaction domain; asynchronous reset need not wait for completion.",
+      "checker": "The same model/model.sv independently performs bitstream parsing, integer transforms, and timing prediction solely from input history. native_monitor retains four-state actual/expected 2ns after the edge; native_scoreboard compares done, trigger, and bits, and compares RGB when done; errors are reported as UVM_ERROR. Activity and completion-count checks rule out vacuity.",
+      "implementation_id": "V10",
+      "source": "tb/jpeg_pkg.sv: stimulus::body, native_driver::run_phase, native_monitor::run_phase, native_scoreboard::write/check_phase; tb/jpeg_top.sv: asynchronous reset check; model/model.sv: dvbench_model"
     }
   ]
 }

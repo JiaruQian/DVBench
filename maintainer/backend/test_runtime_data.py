@@ -13,7 +13,7 @@ from native import compile_inputs
 
 class RuntimeDataControls(unittest.TestCase):
     def test_cnn_mount_contains_only_native_initialization_inputs(self):
-        task = ROOT / 'maintainer/tasks/dv-057'
+        task = ROOT / 'maintainer/tasks/dv-062'
         config = json.loads((task / 'task.json').read_text())
         declared = set(config['runtime_data_files'])
         required = set()

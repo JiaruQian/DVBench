@@ -1,4 +1,4 @@
 model/model.sv
-tlfr_if.sv
-tlfr_pkg.sv
-dvbench_top.sv
+tb/timer_if.sv
+tb/timer_pkg.sv
+tb/dvbench_top.sv

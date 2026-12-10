@@ -5,7 +5,7 @@ def load(path):
 from trusted_compare import compare
 def predictions(path):
  text=path.read_text()
- if 'D_REPLAY_COMPLETE' not in text or '$finish' not in text:
+ if 'D_REPLAY_COMPLETED' not in text or '$finish' not in text:
   raise ValueError('Incomplete model simulation')
  values={}
  for line in text.splitlines():
@@ -22,5 +22,5 @@ with gzip.open(execution / 'simulation-console.log.gz', 'rb') as compressed, (ex
     shutil.copyfileobj(compressed, plain)
 history = load(trusted / 'history.json')
 candidate = predictions(execution / 'simulation-console.log')
-result = compare(request['task_config']['task_id'], history, candidate, predictions(trusted / 'trusted-predictions.log'))
+result = compare(history, candidate)
 print(json.dumps(result))

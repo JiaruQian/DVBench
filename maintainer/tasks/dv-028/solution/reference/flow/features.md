@@ -1,129 +1,97 @@
-# features
+## F-1
 
-## F1
+requirement_ids: R-dv-037-001
 
-feature_id: F1
+module: watchdog_timer
 
-requirement_ids: ["R-dv-028-001"]
+definition: Low presetn asynchronously resets the APB side: pready/prdata/trace are 0, CTRL=0xCA, TIMEOUT=65535, WINDOW=0, RESET_WIDTH=32, lock and refresh error are 0, and last_pc/the boot recovery bit are 0; low wdt_rstn asynchronously sets wdt_reset/count/flags to 0. The two domain resets are independent. On the first pclk edge after presetn is released, pready becomes 1 and remains so; prdata is registered on every pclk edge according to the pre-edge paddr, without requiring psel/penable/read enable, and a read on the same edge as a write returns the pre-write value.
 
-module: RegisterRead
+interface: presetn, pclk, wdt_rstn, wdt_clk, paddr, prdata, pready, wdt_reset, trace_event_id, trace_data, reset_scope
 
-definition: RegisterRead has two issue lanes and two synchronous pipeline stages, six external register-file read ports, no top parameters and no backpressure. All native input bits are legal two-state values. At each rising edge, a first stage captures current issue metadata and decoded controls. The second stage captures the previous first-stage contents. Numeric state before initialization is unspecified; establish known inputs over two rising edges before numerical state checks. Reset is synchronous active high and clears only the two execution valid outputs; it does not clear either metadata stage, operand data or register-file addresses. Combinational addresses and registered payload remain observable with valid low.
+timing: After asynchronous assertion and before the next clock; check registered reads and pready once stable after the pclk NBA.
 
-interface: ["clock", "io_exe_reqs_0_valid", "io_exe_reqs_1_valid", "io_iss_valids_0", "io_iss_valids_1", "reset"]
+boundary: Parameters are fixed at ADDR_WIDTH=8, DATA_WIDTH=32, XLEN=32. All non-clock inputs are two-state and avoid sampling edges; the two clocks may run independently, pause, and have different phases. APB writes must have setup followed by access and commit only on the pclk rising edge of access. Adjacent toggle requests for configuration, control, refresh, and status clearing must be separated by at least 4 wdt_clk rising edges, and cross-domain data must be held until the request is consumed; excessively fast toggles are not guaranteed to be lossless. All public outputs are checked according to the digital simulation contract; real analog CDC reliability is not required.
 
-timing: Drive at falling edges, update at rising edges and sample after propagation settles.
+## F-2
 
-boundary: Initialize every native input, generate a 10 ns clock and sample reset on rising edges; drive inputs on falling edges and establish two known rising-edge histories before numerical state checks. Use legal two-state values for every full-width native port, maintain an independent two-stage input-history predictor and compare all registered and combinational outputs. Trace both pipeline stages through reset on/off, bubbles and simultaneous independent lane issue; check valid and payload timing separately.
+requirement_ids: R-dv-037-002
 
-## F2
+module: watchdog_timer
 
-feature_id: F2
+definition: Mapped addresses 00/04/08/0C/10/14/18/1C/20/24/28 are all hexadecimal. CTRL writes bits11:8 as hart, 7:6 as reset_scope, 4 as the lock hint bit, 3 as freeze enable, 2 as window enable, 1 as reset enable, and 0 as count enable; bit5 reads as 0. 04 is the 32-bit timeout, 08 the 32-bit window, and 28 the low 16 bits of reset width; 0C/14 read as 0, and unmapped addresses read as 0. Writing 0 to LOCK locks it, and 0x1ACCE551 unlocks it; other keys have no effect. CTRL.bit4 does not itself lock it. When locked, writes to 00/04/08/28 are rejected with pslverr=1; writes to 24 are silently ignored without an error; 0C/10/14 are always writable. pslverr combinationally indicates an invalid address or a protected access write while locked; invalid-address errors are not gated by psel.
 
-requirement_ids: ["R-dv-028-002"]
+interface: psel, penable, pwrite, paddr, pwdata, pclk, prdata, pslverr, reset_scope
 
-module: RegisterRead
+timing: Combinational pslverr after inputs stabilize; read values after the pclk edge, with at least one additional pclk edge after a write.
 
-definition: Read-port addresses 0/1/2 continuously equal lane 0 prs1/prs2/prs3; addresses 3/4/5 continuously equal lane 1 prs1/prs2/prs3, independently of valid, kill and reset. At each rising edge the execution operand data captures the current corresponding 65-bit external read data unless that operand's physical source index captured at the previous edge was zero, in which case it captures 65-bit zero. The zero-source flags depend solely on physical index equality to zero, not type, valid or lane. Kill/reset do not gate operand capture.
+boundary: Parameters are fixed at ADDR_WIDTH=8, DATA_WIDTH=32, XLEN=32. All non-clock inputs are two-state and avoid sampling edges; the two clocks may run independently, pause, and have different phases. APB writes must have setup followed by access and commit only on the pclk rising edge of access. Adjacent toggle requests for configuration, control, refresh, and status clearing must be separated by at least 4 wdt_clk rising edges, and cross-domain data must be held until the request is consumed; excessively fast toggles are not guaranteed to be lossless. All public outputs are checked according to the digital simulation contract; real analog CDC reliability is not required.
 
-interface: ["clock", "io_exe_reqs_0_bits_rs1_data", "io_exe_reqs_0_bits_rs2_data", "io_exe_reqs_0_bits_rs3_data", "io_exe_reqs_1_bits_rs1_data", "io_exe_reqs_1_bits_rs2_data", "io_exe_reqs_1_bits_rs3_data", "io_iss_uops_0_prs1", "io_iss_uops_0_prs2", "io_iss_uops_0_prs3", "io_iss_uops_1_prs1", "io_iss_uops_1_prs2", "io_iss_uops_1_prs3", "io_rf_read_ports_0_addr", "io_rf_read_ports_0_data", "io_rf_read_ports_1_addr", "io_rf_read_ports_1_data", "io_rf_read_ports_2_addr", "io_rf_read_ports_2_data", "io_rf_read_ports_3_addr", "io_rf_read_ports_3_data", "io_rf_read_ports_4_addr", "io_rf_read_ports_4_data", "io_rf_read_ports_5_addr", "io_rf_read_ports_5_data"]
+## F-3
 
-timing: Drive at falling edges, update at rising edges and sample after propagation settles.
+requirement_ids: R-dv-037-003
 
-boundary: Initialize every native input, generate a 10 ns clock and sample reset on rising edges; drive inputs on falling edges and establish two known rising-edge histories before numerical state checks. Use legal two-state values for every full-width native port, maintain an independent two-stage input-history predictor and compare all registered and combinational outputs. Exercise all six ports with nonzero distinguishable 65-bit data, zero and nonzero physical indices, type values, kill/reset overlap and valid bubbles. Change RF data between issue and execution edges to verify sampling phase.
+module: watchdog_timer
 
-## F3
+definition: The control toggle uses two-stage synchronization plus a delayed XOR to capture enable/dbg_freeze on the third wdt edge after the write; the counting block uses the new values only on the next wdt edge. cfg likewise captures the three configuration values on the third wdt edge. reset_en/window_en/halt undergo two-stage wdt level sampling, and counting uses the pre-edge synchronized values. timeout is loaded on the first effective enable while not frozen; thereafter, with no refresh and count>0, the count decrements by 1 on each wdt edge, and timeout occurs only when the pre-edge count is already 0 and timeout_active is not set. Disabling or freezing pauses counting; re-enabling does not repeat the initial load.
 
-feature_id: F3
+interface: pclk, wdt_clk, psel, penable, pwrite, paddr, pwdata, cpu_dbg_halt, wdt_reset, prdata
 
-requirement_ids: ["R-dv-028-003"]
+timing: Advance independent models of the two domains based on input-event history; sample both after the third wdt edge for configuration and on the next edge where counting uses it. Do not equate write completion with taking effect in counting.
 
-module: RegisterRead
+boundary: Parameters are fixed at ADDR_WIDTH=8, DATA_WIDTH=32, XLEN=32. All non-clock inputs are two-state and avoid sampling edges; the two clocks may run independently, pause, and have different phases. APB writes must have setup followed by access and commit only on the pclk rising edge of access. Adjacent toggle requests for configuration, control, refresh, and status clearing must be separated by at least 4 wdt_clk rising edges, and cross-domain data must be held until the request is consumed; excessively fast toggles are not guaranteed to be lossless. All public outputs are checked according to the digital simulation contract; real analog CDC reliability is not required.
 
-definition: For each lane, the first-stage valid captures issue valid AND no overlap between the original current issue branch mask and current mispredict mask. It is updated even during reset and io_kill. The first-stage branch mask captures current issue mask with all current resolve-mask bits cleared; all other metadata is captured every edge regardless of valid. The two poison fields are generated as zero. Decoded control and immediate exceptions below replace their corresponding incoming fields.
+## F-4
 
-interface: ["clock", "io_brupdate_b1_mispredict_mask", "io_brupdate_b1_resolve_mask", "io_exe_reqs_0_bits_uop_iw_p1_poisoned", "io_exe_reqs_0_bits_uop_iw_p2_poisoned", "io_exe_reqs_1_bits_uop_iw_p1_poisoned", "io_exe_reqs_1_bits_uop_iw_p2_poisoned", "io_iss_uops_0_br_mask", "io_iss_uops_1_br_mask", "io_iss_valids_0", "io_iss_valids_1"]
+requirement_ids: R-dv-037-004
 
-timing: Drive at falling edges, update at rising edges and sample after propagation settles.
+module: watchdog_timer
 
-boundary: Initialize every native input, generate a 10 ns clock and sample reset on rising edges; drive inputs on falling edges and establish two known rising-edge histories before numerical state checks. Use legal two-state values for every full-width native port, maintain an independent two-stage input-history predictor and compare all registered and combinational outputs. Cross issue valid, mispredict overlap and resolve overlap in each lane; include a bit simultaneously resolved and mispredicted so valid uses original mask but stored mask clears resolve.
+definition: Only writing A5 followed by 5A to 0C generates a refresh toggle; any other first/second key sets sticky refresh_error and resets the key state. Successful keys do not clear an old error; intervening writes to other addresses do not cancel the first key. Acceptance by pclk differs from consumption by wdt: the disabled/frozen/initial-load branches do not consume the refresh pulse. On consumption, if the window is enabled and the pre-edge count is strictly greater than window, window_violation is set and the count holds for that cycle; otherwise, timeout is loaded and timeout_active and timeout_flag are cleared, but window_violation is not cleared. Equality with the window allows refresh.
 
-## F4
+interface: pclk, wdt_clk, paddr, pwdata, psel, penable, pwrite, cpu_dbg_halt, prdata, wdt_reset
 
-feature_id: F4
+timing: APB error bits after the edge; cross-domain pulses are consumed on the third wdt edge; compare using the count before the consumption edge, not the current delayed readback value.
 
-requirement_ids: ["R-dv-028-004"]
+boundary: Parameters are fixed at ADDR_WIDTH=8, DATA_WIDTH=32, XLEN=32. All non-clock inputs are two-state and avoid sampling edges; the two clocks may run independently, pause, and have different phases. APB writes must have setup followed by access and commit only on the pclk rising edge of access. Adjacent toggle requests for configuration, control, refresh, and status clearing must be separated by at least 4 wdt_clk rising edges, and cross-domain data must be held until the request is consumed; excessively fast toggles are not guaranteed to be lossless. All public outputs are checked according to the digital simulation contract; real analog CDC reliability is not required.
 
-module: RegisterRead
+## F-5
 
-definition: For each lane independently, second-stage cancel is current io_kill OR an overlap of that lane's stored first-stage branch mask with the current mispredict mask. On the rising edge reset sets execution valid zero; otherwise execution valid captures previous first-stage valid AND no cancel. There is no cross-lane mask use. Misprediction is tested on the stored mask after the previous edge's resolution, so already resolved bits cannot later cancel through that stored bit.
+requirement_ids: R-dv-037-005
 
-interface: ["clock", "io_brupdate_b1_mispredict_mask", "io_brupdate_b1_resolve_mask", "io_exe_reqs_0_valid", "io_exe_reqs_1_valid", "io_iss_uops_0_br_mask", "io_iss_uops_1_br_mask", "io_iss_valids_0", "io_iss_valids_1", "io_kill", "reset"]
+module: watchdog_timer
 
-timing: Drive at falling edges, update at rising edges and sample after propagation settles.
+definition: Timeout sets timeout_flag and sticky reset_cause; when synchronized reset_en is 1, it also sets wdt_reset, reset_issued, and prev_reset. timeout_active makes a zero count trigger only once until a legal refresh; a window violation can also set reset and issued/prev, but does not set cause. An isolated reset-high pulse with stable configuration lasts reset_cycles+1 wdt cycles, including 0→1 cycles and 32→33 cycles; pulse timing is independent of disabling/freezing and is not canceled by a legal refresh. Retriggering during the pulse does not clear reset_counter again; when deassertion and a new trigger occur on the same edge, the new trigger takes priority.
 
-boundary: Initialize every native input, generate a 10 ns clock and sample reset on rising edges; drive inputs on falling edges and establish two known rising-edge histories before numerical state checks. Use legal two-state values for every full-width native port, maintain an independent two-stage input-history predictor and compare all registered and combinational outputs. Set io_kill alone, each lane's stored-mask mispredict alone and their combination; resolve a bit at the prior edge then mispredict it at the next edge. Reset overrides execution valid only.
+interface: wdt_clk, wdt_rstn, wdt_reset, pclk, paddr, pwdata, prdata, cpu_dbg_halt
 
-## F5
+timing: After wdt edges, record the number of source-clock cycles between the start and end of the high level; flag readback follows two-stage pclk synchronization plus registered-read latency.
 
-feature_id: F5
+boundary: Parameters are fixed at ADDR_WIDTH=8, DATA_WIDTH=32, XLEN=32. All non-clock inputs are two-state and avoid sampling edges; the two clocks may run independently, pause, and have different phases. APB writes must have setup followed by access and commit only on the pclk rising edge of access. Adjacent toggle requests for configuration, control, refresh, and status clearing must be separated by at least 4 wdt_clk rising edges, and cross-domain data must be held until the request is consumed; excessively fast toggles are not guaranteed to be lossless. All public outputs are checked according to the digital simulation contract; real analog CDC reliability is not required.
 
-requirement_ids: ["R-dv-028-005"]
+## F-6
 
-module: RegisterRead
+requirement_ids: R-dv-037-006
 
-definition: At each rising edge, execution metadata takes the previous first-stage metadata when not cancelled. When cancelled every metadata field becomes zero except dst_rtype becomes numeric two and br_mask still equals the stored first-stage branch mask with current resolve bits cleared. This branch-mask update occurs even when cancelled, reset or invalid. Reset alone does not force metadata to the cancelled values. Poison fields remain zero once initialized. Operand data is independent of this metadata cancellation.
+module: watchdog_timer
 
-interface: ["clock", "io_brupdate_b1_mispredict_mask", "io_brupdate_b1_resolve_mask", "io_exe_reqs_0_bits_uop_br_mask", "io_exe_reqs_0_bits_uop_dst_rtype", "io_exe_reqs_0_bits_uop_iw_p1_poisoned", "io_exe_reqs_0_bits_uop_iw_p2_poisoned", "io_exe_reqs_1_bits_uop_br_mask", "io_exe_reqs_1_bits_uop_dst_rtype", "io_exe_reqs_1_bits_uop_iw_p1_poisoned", "io_exe_reqs_1_bits_uop_iw_p2_poisoned", "io_kill", "reset"]
+definition: STATUS10 reads bits3:0 as reset_issued/refresh_error/window_violation/timeout. Writing 1 to clear bit2 directly clears the refresh error in pclk; bits0/1/3 flip toggles and clear their corresponding wdt flags on the third wdt edge, with setting by a new event on the same edge taking priority; writing 0 has no effect. RESET_CAUSE1C is cleared only by wdt reset. Writing 1 to BOOT24.bit0 clears prev_reset via a toggle; bit1 writes recovery, and the low read bit is synchronized prev_reset. COUNT18 takes a snapshot of the pre-edge count on each wdt edge, latches it in pclk through three-stage toggle detection, and then provides a registered read; snapshots may be skipped. LAST_PC20 updates according to the current cpu_commit_pc after cpu_commit_valid passes through two pclk stages.
 
-timing: Drive at falling edges, update at rising edges and sample after propagation settles.
+interface: pclk, presetn, wdt_clk, wdt_rstn, paddr, pwdata, psel, penable, pwrite, prdata, cpu_commit_pc, cpu_commit_valid
 
-boundary: Initialize every native input, generate a 10 ns clock and sample reset on rising edges; drive inputs on falling edges and establish two known rising-edge histories before numerical state checks. Use legal two-state values for every full-width native port, maintain an independent two-stage input-history predictor and compare all registered and combinational outputs. Kill distinctive metadata with dst_rtype 0/1/2/3; verify cancelled dst_rtype two, all other zero defaults, branch-mask continuing resolution and operand data unaffected. Contrast reset without kill.
+timing: pclk registered reads use pre-edge synchronized values; status clearing occurs on the third wdt edge, followed by two pclk synchronization cycles and then one pclk read cycle; predict COUNT exactly from independent pipeline history.
 
-## F6
+boundary: Parameters are fixed at ADDR_WIDTH=8, DATA_WIDTH=32, XLEN=32. All non-clock inputs are two-state and avoid sampling edges; the two clocks may run independently, pause, and have different phases. APB writes must have setup followed by access and commit only on the pclk rising edge of access. Adjacent toggle requests for configuration, control, refresh, and status clearing must be separated by at least 4 wdt_clk rising edges, and cross-domain data must be held until the request is consumed; excessively fast toggles are not guaranteed to be lossless. All public outputs are checked according to the digital simulation contract; real analog CDC reliability is not required.
 
-feature_id: F6
+## F-7
 
-requirement_ids: ["R-dv-028-006"]
+requirement_ids: R-dv-037-007
 
-module: RegisterRead
+module: watchdog_timer
 
-definition: The exact numeric shared decode table in public/decode.md defines br_type, op1_sel, op2_sel, imm_sel, op_fcn and fcn_dw for all 128 uopc values. csr_cmd is always zero. is_load is one only for uopc 1; is_sta only for uopc 2 or 67; is_std for uopc 3, or for uopc 2/67 with lrs2_rtype zero. The decoded immediate is zero for uopc 67 and for uopc 1 with mem_cmd six, otherwise it copies issue imm_packed. Other metadata fields pass to the first stage without opcode-dependent change. No architectural instruction legality restriction narrows the seven-bit opcode domain.
+definition: The trace ports are registered in pclk. APB events appear after the write-commit edge; on the next pclk, they default back to the most recently latched wdt event rather than holding the APB event indefinitely. Codes 08/0C/10/14 indicate CTRL/timeout/window/width updates, 18/1C lock/unlock, 24 refresh acceptance, 2C/30 an incorrect first/second key, 60 a status write, and C0 rejection of a protected write; data is pwdata, except that for a status write it is the 4 flags before clearing, and for rejection it is paddr. On every wdt edge, the default A4 snapshot data is the pre-edge count; debug 80 indicates a synchronized rising halt with freeze_en, and 84 repeats every edge while halt remains 1 and freeze_en=0; reset deassertion 48, initial load 20, legal reload 28, window 40/4C, and timeout 64/44 successively override earlier events. Data for 44/4C is the count, for 48 it is width, for 20/28 it is timeout, and for 64 it is the pre-edge synchronized cause. The wdt event flips a toggle on every edge, is detected and latched through two pclk stages and third-cycle detection, and reaches the ports on the next pclk; events may be lost, there is no lossless queue, and an APB event on the same edge overrides the wdt default.
 
-interface: ["clock", "io_exe_reqs_0_bits_uop_ctrl_br_type", "io_exe_reqs_0_bits_uop_ctrl_csr_cmd", "io_exe_reqs_0_bits_uop_ctrl_fcn_dw", "io_exe_reqs_0_bits_uop_ctrl_imm_sel", "io_exe_reqs_0_bits_uop_ctrl_is_load", "io_exe_reqs_0_bits_uop_ctrl_is_sta", "io_exe_reqs_0_bits_uop_ctrl_is_std", "io_exe_reqs_0_bits_uop_ctrl_op1_sel", "io_exe_reqs_0_bits_uop_ctrl_op2_sel", "io_exe_reqs_0_bits_uop_ctrl_op_fcn", "io_exe_reqs_0_bits_uop_imm_packed", "io_exe_reqs_1_bits_uop_ctrl_br_type", "io_exe_reqs_1_bits_uop_ctrl_csr_cmd", "io_exe_reqs_1_bits_uop_ctrl_fcn_dw", "io_exe_reqs_1_bits_uop_ctrl_imm_sel", "io_exe_reqs_1_bits_uop_ctrl_is_load", "io_exe_reqs_1_bits_uop_ctrl_is_sta", "io_exe_reqs_1_bits_uop_ctrl_is_std", "io_exe_reqs_1_bits_uop_ctrl_op1_sel", "io_exe_reqs_1_bits_uop_ctrl_op2_sel", "io_exe_reqs_1_bits_uop_ctrl_op_fcn", "io_exe_reqs_1_bits_uop_imm_packed", "io_iss_uops_0_imm_packed", "io_iss_uops_0_lrs2_rtype", "io_iss_uops_0_mem_cmd", "io_iss_uops_0_uopc", "io_iss_uops_1_imm_packed", "io_iss_uops_1_lrs2_rtype", "io_iss_uops_1_mem_cmd", "io_iss_uops_1_uopc"]
+interface: pclk, presetn, wdt_clk, wdt_rstn, trace_event_id, trace_data, psel, penable, pwrite, paddr, pwdata, cpu_dbg_halt
 
-timing: Drive at falling edges, update at rising edges and sample after propagation settles.
+timing: After the APB commit edge and after every subsequent pclk edge; use the actual toggle sampling history rather than requiring every internal event to appear.
 
-boundary: Initialize every native input, generate a 10 ns clock and sample reset on rising edges; drive inputs on falling edges and establish two known rising-edge histories before numerical state checks. Use legal two-state values for every full-width native port, maintain an independent two-stage input-history predictor and compare all registered and combinational outputs. Enumerate all 128 uopc values for both lanes and all lrs2_rtype values; cross mem_cmd six/non-six at load opcode and uopc 67. Verify every six-field decode-table entry and immediate exceptions after pipeline delay.
-
-## F7
-
-feature_id: F7
-
-requirement_ids: ["R-dv-028-007"]
-
-module: RegisterRead
-
-definition: Both lanes use the shared table except uopc 101,102,103,104: lane 0 op_fcn is 15 and lane 1 op_fcn is zero. All other decoded fields for those opcodes follow the shared default. This is an observable lane asymmetry, not an unsupported-domain omission. Both lanes accept the complete uopc 0..127 domain and can issue independently and simultaneously.
-
-interface: ["clock", "io_exe_reqs_0_bits_uop_ctrl_op_fcn", "io_exe_reqs_1_bits_uop_ctrl_op_fcn", "io_iss_uops_0_uopc", "io_iss_uops_1_uopc"]
-
-timing: Drive at falling edges, update at rising edges and sample after propagation settles.
-
-boundary: Initialize every native input, generate a 10 ns clock and sample reset on rising edges; drive inputs on falling edges and establish two known rising-edge histories before numerical state checks. Use legal two-state values for every full-width native port, maintain an independent two-stage input-history predictor and compare all registered and combinational outputs. Apply opcodes 100,101,102,103,104,105 and 86 concurrently on both lanes with kill disabled; compare numeric function differences at exactly 101..104 and identical decoding elsewhere.
-
-## F8
-
-feature_id: F8
-
-requirement_ids: ["R-dv-028-008"]
-
-module: RegisterRead
-
-definition: Every native metadata field not changed by the specified decode, immediate, branch-mask, poison or cancellation rules is forwarded exactly through both stages, including every declared high bit. Execution output metadata therefore corresponds to issue inputs sampled one edge earlier, while operand data uses current RF input data and one-edge-old zero-source flags. Changes in issue valid do not freeze metadata. One lane's issue contents, source indices or cancellation mask cannot alter the other lane's metadata or operands; shared global kill and branch updates apply by their stated per-lane rules.
-
-interface: ["clock", "io_exe_reqs_0_bits_uop_bp_debug_if", "io_exe_reqs_0_bits_uop_bp_xcpt_if", "io_exe_reqs_0_bits_uop_br_mask", "io_exe_reqs_0_bits_uop_br_tag", "io_exe_reqs_0_bits_uop_bypassable", "io_exe_reqs_0_bits_uop_csr_addr", "io_exe_reqs_0_bits_uop_ctrl_br_type", "io_exe_reqs_0_bits_uop_ctrl_csr_cmd", "io_exe_reqs_0_bits_uop_ctrl_fcn_dw", "io_exe_reqs_0_bits_uop_ctrl_imm_sel", "io_exe_reqs_0_bits_uop_ctrl_is_load", "io_exe_reqs_0_bits_uop_ctrl_is_sta", "io_exe_reqs_0_bits_uop_ctrl_is_std", "io_exe_reqs_0_bits_uop_ctrl_op1_sel", "io_exe_reqs_0_bits_uop_ctrl_op2_sel", "io_exe_reqs_0_bits_uop_ctrl_op_fcn", "io_exe_reqs_0_bits_uop_debug_fsrc", "io_exe_reqs_0_bits_uop_debug_inst", "io_exe_reqs_0_bits_uop_debug_pc", "io_exe_reqs_0_bits_uop_debug_tsrc", "io_exe_reqs_0_bits_uop_dst_rtype", "io_exe_reqs_0_bits_uop_edge_inst", "io_exe_reqs_0_bits_uop_exc_cause", "io_exe_reqs_0_bits_uop_exception", "io_exe_reqs_0_bits_uop_flush_on_commit", "io_exe_reqs_0_bits_uop_fp_single", "io_exe_reqs_0_bits_uop_fp_val", "io_exe_reqs_0_bits_uop_frs3_en", "io_exe_reqs_0_bits_uop_ftq_idx", "io_exe_reqs_0_bits_uop_fu_code", "io_exe_reqs_0_bits_uop_imm_packed", "io_exe_reqs_0_bits_uop_inst", "io_exe_reqs_0_bits_uop_iq_type", "io_exe_reqs_0_bits_uop_is_amo", "io_exe_reqs_0_bits_uop_is_br", "io_exe_reqs_0_bits_uop_is_fence", "io_exe_reqs_0_bits_uop_is_fencei", "io_exe_reqs_0_bits_uop_is_jal", "io_exe_reqs_0_bits_uop_is_jalr", "io_exe_reqs_0_bits_uop_is_rvc", "io_exe_reqs_0_bits_uop_is_sfb", "io_exe_reqs_0_bits_uop_is_sys_pc2epc", "io_exe_reqs_0_bits_uop_is_unique", "io_exe_reqs_0_bits_uop_iw_p1_poisoned", "io_exe_reqs_0_bits_uop_iw_p2_poisoned", "io_exe_reqs_0_bits_uop_iw_state", "io_exe_reqs_0_bits_uop_ldq_idx", "io_exe_reqs_0_bits_uop_ldst", "io_exe_reqs_0_bits_uop_ldst_is_rs1", "io_exe_reqs_0_bits_uop_ldst_val", "io_exe_reqs_0_bits_uop_lrs1", "io_exe_reqs_0_bits_uop_lrs1_rtype", "io_exe_reqs_0_bits_uop_lrs2", "io_exe_reqs_0_bits_uop_lrs2_rtype", "io_exe_reqs_0_bits_uop_lrs3", "io_exe_reqs_0_bits_uop_mem_cmd", "io_exe_reqs_0_bits_uop_mem_signed", "io_exe_reqs_0_bits_uop_mem_size", "io_exe_reqs_0_bits_uop_pc_lob", "io_exe_reqs_0_bits_uop_pdst", "io_exe_reqs_0_bits_uop_ppred", "io_exe_reqs_0_bits_uop_ppred_busy", "io_exe_reqs_0_bits_uop_prs1", "io_exe_reqs_0_bits_uop_prs1_busy", "io_exe_reqs_0_bits_uop_prs2", "io_exe_reqs_0_bits_uop_prs2_busy", "io_exe_reqs_0_bits_uop_prs3", "io_exe_reqs_0_bits_uop_prs3_busy", "io_exe_reqs_0_bits_uop_rob_idx", "io_exe_reqs_0_bits_uop_rxq_idx", "io_exe_reqs_0_bits_uop_stale_pdst", "io_exe_reqs_0_bits_uop_stq_idx", "io_exe_reqs_0_bits_uop_taken", "io_exe_reqs_0_bits_uop_uopc", "io_exe_reqs_0_bits_uop_uses_ldq", "io_exe_reqs_0_bits_uop_uses_stq", "io_exe_reqs_0_bits_uop_xcpt_ae_if", "io_exe_reqs_0_bits_uop_xcpt_ma_if", "io_exe_reqs_0_bits_uop_xcpt_pf_if", "io_exe_reqs_1_bits_uop_bp_debug_if", "io_exe_reqs_1_bits_uop_bp_xcpt_if", "io_exe_reqs_1_bits_uop_br_mask", "io_exe_reqs_1_bits_uop_br_tag", "io_exe_reqs_1_bits_uop_bypassable", "io_exe_reqs_1_bits_uop_csr_addr", "io_exe_reqs_1_bits_uop_ctrl_br_type", "io_exe_reqs_1_bits_uop_ctrl_csr_cmd", "io_exe_reqs_1_bits_uop_ctrl_fcn_dw", "io_exe_reqs_1_bits_uop_ctrl_imm_sel", "io_exe_reqs_1_bits_uop_ctrl_is_load", "io_exe_reqs_1_bits_uop_ctrl_is_sta", "io_exe_reqs_1_bits_uop_ctrl_is_std", "io_exe_reqs_1_bits_uop_ctrl_op1_sel", "io_exe_reqs_1_bits_uop_ctrl_op2_sel", "io_exe_reqs_1_bits_uop_ctrl_op_fcn", "io_exe_reqs_1_bits_uop_debug_fsrc", "io_exe_reqs_1_bits_uop_debug_inst", "io_exe_reqs_1_bits_uop_debug_pc", "io_exe_reqs_1_bits_uop_debug_tsrc", "io_exe_reqs_1_bits_uop_dst_rtype", "io_exe_reqs_1_bits_uop_edge_inst", "io_exe_reqs_1_bits_uop_exc_cause", "io_exe_reqs_1_bits_uop_exception", "io_exe_reqs_1_bits_uop_flush_on_commit", "io_exe_reqs_1_bits_uop_fp_single", "io_exe_reqs_1_bits_uop_fp_val", "io_exe_reqs_1_bits_uop_frs3_en", "io_exe_reqs_1_bits_uop_ftq_idx", "io_exe_reqs_1_bits_uop_fu_code", "io_exe_reqs_1_bits_uop_imm_packed", "io_exe_reqs_1_bits_uop_inst", "io_exe_reqs_1_bits_uop_iq_type", "io_exe_reqs_1_bits_uop_is_amo", "io_exe_reqs_1_bits_uop_is_br", "io_exe_reqs_1_bits_uop_is_fence", "io_exe_reqs_1_bits_uop_is_fencei", "io_exe_reqs_1_bits_uop_is_jal", "io_exe_reqs_1_bits_uop_is_jalr", "io_exe_reqs_1_bits_uop_is_rvc", "io_exe_reqs_1_bits_uop_is_sfb", "io_exe_reqs_1_bits_uop_is_sys_pc2epc", "io_exe_reqs_1_bits_uop_is_unique", "io_exe_reqs_1_bits_uop_iw_p1_poisoned", "io_exe_reqs_1_bits_uop_iw_p2_poisoned", "io_exe_reqs_1_bits_uop_iw_state", "io_exe_reqs_1_bits_uop_ldq_idx", "io_exe_reqs_1_bits_uop_ldst", "io_exe_reqs_1_bits_uop_ldst_is_rs1", "io_exe_reqs_1_bits_uop_ldst_val", "io_exe_reqs_1_bits_uop_lrs1", "io_exe_reqs_1_bits_uop_lrs1_rtype", "io_exe_reqs_1_bits_uop_lrs2", "io_exe_reqs_1_bits_uop_lrs2_rtype", "io_exe_reqs_1_bits_uop_lrs3", "io_exe_reqs_1_bits_uop_mem_cmd", "io_exe_reqs_1_bits_uop_mem_signed", "io_exe_reqs_1_bits_uop_mem_size", "io_exe_reqs_1_bits_uop_pc_lob", "io_exe_reqs_1_bits_uop_pdst", "io_exe_reqs_1_bits_uop_ppred", "io_exe_reqs_1_bits_uop_ppred_busy", "io_exe_reqs_1_bits_uop_prs1", "io_exe_reqs_1_bits_uop_prs1_busy", "io_exe_reqs_1_bits_uop_prs2", "io_exe_reqs_1_bits_uop_prs2_busy", "io_exe_reqs_1_bits_uop_prs3", "io_exe_reqs_1_bits_uop_prs3_busy", "io_exe_reqs_1_bits_uop_rob_idx", "io_exe_reqs_1_bits_uop_rxq_idx", "io_exe_reqs_1_bits_uop_stale_pdst", "io_exe_reqs_1_bits_uop_stq_idx", "io_exe_reqs_1_bits_uop_taken", "io_exe_reqs_1_bits_uop_uopc", "io_exe_reqs_1_bits_uop_uses_ldq", "io_exe_reqs_1_bits_uop_uses_stq", "io_exe_reqs_1_bits_uop_xcpt_ae_if", "io_exe_reqs_1_bits_uop_xcpt_ma_if", "io_exe_reqs_1_bits_uop_xcpt_pf_if", "io_iss_uops_0_bp_debug_if", "io_iss_uops_0_bp_xcpt_if", "io_iss_uops_0_br_mask", "io_iss_uops_0_br_tag", "io_iss_uops_0_bypassable", "io_iss_uops_0_csr_addr", "io_iss_uops_0_debug_fsrc", "io_iss_uops_0_debug_inst", "io_iss_uops_0_debug_pc", "io_iss_uops_0_debug_tsrc", "io_iss_uops_0_dst_rtype", "io_iss_uops_0_edge_inst", "io_iss_uops_0_exc_cause", "io_iss_uops_0_exception", "io_iss_uops_0_flush_on_commit", "io_iss_uops_0_fp_single", "io_iss_uops_0_fp_val", "io_iss_uops_0_frs3_en", "io_iss_uops_0_ftq_idx", "io_iss_uops_0_fu_code", "io_iss_uops_0_imm_packed", "io_iss_uops_0_inst", "io_iss_uops_0_iq_type", "io_iss_uops_0_is_amo", "io_iss_uops_0_is_br", "io_iss_uops_0_is_fence", "io_iss_uops_0_is_fencei", "io_iss_uops_0_is_jal", "io_iss_uops_0_is_jalr", "io_iss_uops_0_is_rvc", "io_iss_uops_0_is_sfb", "io_iss_uops_0_is_sys_pc2epc", "io_iss_uops_0_is_unique", "io_iss_uops_0_iw_state", "io_iss_uops_0_ldq_idx", "io_iss_uops_0_ldst", "io_iss_uops_0_ldst_is_rs1", "io_iss_uops_0_ldst_val", "io_iss_uops_0_lrs1", "io_iss_uops_0_lrs1_rtype", "io_iss_uops_0_lrs2", "io_iss_uops_0_lrs2_rtype", "io_iss_uops_0_lrs3", "io_iss_uops_0_mem_cmd", "io_iss_uops_0_mem_signed", "io_iss_uops_0_mem_size", "io_iss_uops_0_pc_lob", "io_iss_uops_0_pdst", "io_iss_uops_0_ppred", "io_iss_uops_0_ppred_busy", "io_iss_uops_0_prs1", "io_iss_uops_0_prs1_busy", "io_iss_uops_0_prs2", "io_iss_uops_0_prs2_busy", "io_iss_uops_0_prs3", "io_iss_uops_0_prs3_busy", "io_iss_uops_0_rob_idx", "io_iss_uops_0_rxq_idx", "io_iss_uops_0_stale_pdst", "io_iss_uops_0_stq_idx", "io_iss_uops_0_taken", "io_iss_uops_0_uopc", "io_iss_uops_0_uses_ldq", "io_iss_uops_0_uses_stq", "io_iss_uops_0_xcpt_ae_if", "io_iss_uops_0_xcpt_ma_if", "io_iss_uops_0_xcpt_pf_if", "io_iss_uops_1_bp_debug_if", "io_iss_uops_1_bp_xcpt_if", "io_iss_uops_1_br_mask", "io_iss_uops_1_br_tag", "io_iss_uops_1_bypassable", "io_iss_uops_1_csr_addr", "io_iss_uops_1_debug_fsrc", "io_iss_uops_1_debug_inst", "io_iss_uops_1_debug_pc", "io_iss_uops_1_debug_tsrc", "io_iss_uops_1_dst_rtype", "io_iss_uops_1_edge_inst", "io_iss_uops_1_exc_cause", "io_iss_uops_1_exception", "io_iss_uops_1_flush_on_commit", "io_iss_uops_1_fp_single", "io_iss_uops_1_fp_val", "io_iss_uops_1_frs3_en", "io_iss_uops_1_ftq_idx", "io_iss_uops_1_fu_code", "io_iss_uops_1_imm_packed", "io_iss_uops_1_inst", "io_iss_uops_1_iq_type", "io_iss_uops_1_is_amo", "io_iss_uops_1_is_br", "io_iss_uops_1_is_fence", "io_iss_uops_1_is_fencei", "io_iss_uops_1_is_jal", "io_iss_uops_1_is_jalr", "io_iss_uops_1_is_rvc", "io_iss_uops_1_is_sfb", "io_iss_uops_1_is_sys_pc2epc", "io_iss_uops_1_is_unique", "io_iss_uops_1_iw_state", "io_iss_uops_1_ldq_idx", "io_iss_uops_1_ldst", "io_iss_uops_1_ldst_is_rs1", "io_iss_uops_1_ldst_val", "io_iss_uops_1_lrs1", "io_iss_uops_1_lrs1_rtype", "io_iss_uops_1_lrs2", "io_iss_uops_1_lrs2_rtype", "io_iss_uops_1_lrs3", "io_iss_uops_1_mem_cmd", "io_iss_uops_1_mem_signed", "io_iss_uops_1_mem_size", "io_iss_uops_1_pc_lob", "io_iss_uops_1_pdst", "io_iss_uops_1_ppred", "io_iss_uops_1_ppred_busy", "io_iss_uops_1_prs1", "io_iss_uops_1_prs1_busy", "io_iss_uops_1_prs2", "io_iss_uops_1_prs2_busy", "io_iss_uops_1_prs3", "io_iss_uops_1_prs3_busy", "io_iss_uops_1_rob_idx", "io_iss_uops_1_rxq_idx", "io_iss_uops_1_stale_pdst", "io_iss_uops_1_stq_idx", "io_iss_uops_1_taken", "io_iss_uops_1_uopc", "io_iss_uops_1_uses_ldq", "io_iss_uops_1_uses_stq", "io_iss_uops_1_xcpt_ae_if", "io_iss_uops_1_xcpt_ma_if", "io_iss_uops_1_xcpt_pf_if", "io_iss_valids_0", "io_iss_valids_1"]
-
-timing: Drive at falling edges, update at rising edges and sample after propagation settles.
-
-boundary: Initialize every native input, generate a 10 ns clock and sample reset on rising edges; drive inputs on falling edges and establish two known rising-edge histories before numerical state checks. Use legal two-state values for every full-width native port, maintain an independent two-stage input-history predictor and compare all registered and combinational outputs. Randomize all metadata fields over their full declared widths with nonzero high bits and independent lane patterns, vary valid low/high, global kill and per-lane masks, and verify complete output-bit preservation and both timing histories.
+boundary: Parameters are fixed at ADDR_WIDTH=8, DATA_WIDTH=32, XLEN=32. All non-clock inputs are two-state and avoid sampling edges; the two clocks may run independently, pause, and have different phases. APB writes must have setup followed by access and commit only on the pclk rising edge of access. Adjacent toggle requests for configuration, control, refresh, and status clearing must be separated by at least 4 wdt_clk rising edges, and cross-domain data must be held until the request is consumed; excessively fast toggles are not guaranteed to be lossless. All public outputs are checked according to the digital simulation contract; real analog CDC reliability is not required.

@@ -1,26 +1,33 @@
-import json, gzip, re, shutil, sys
+import gzip,json,re,sys
 from pathlib import Path
-def load(path):
-    return json.loads(Path(path).read_text())
-from trusted_compare import compare
-def predictions(path):
- text=path.read_text()
- if 'D_REPLAY_COMPLETED' not in text or '$finish' not in text:
-  raise ValueError('Incomplete model simulation')
- values={}
- for line in text.splitlines():
-  m=re.fullmatch(r'D_OUT\s+(\d+)\s+([01xXzZ]+)',line.strip())
-  if m:
-   stamp=int(m[1])
-   if stamp in values:raise ValueError('Duplicate model sample time')
-   values[stamp]=m[2].lower()
- return values
 request = json.loads(Path(sys.argv[1]).read_text())
-execution = Path(request['execution'])
-trusted = Path(request['trusted'])
-with gzip.open(execution / 'simulation-console.log.gz', 'rb') as compressed, (execution / 'simulation-console.log').open('wb') as plain:
-    shutil.copyfileobj(compressed, plain)
-history = load(trusted / 'history.json')
-candidate = predictions(execution / 'simulation-console.log')
-result = compare(request['task_config']['task_id'], history, candidate, predictions(trusted / 'trusted-predictions.log'))
-print(json.dumps(result))
+golden = json.loads((Path(request['trusted']) / 'golden.json').read_text())
+events = {}
+drives = []
+complete = False
+finished = False
+with gzip.open(Path(request['execution']) / 'simulation-console.log.gz', 'rt') as stream:
+    for line in stream:
+        match = re.match(r'^D_OBS (\d+) ([01xz]+)$', line)
+        if match:
+            events[int(match[1])] = match[2]
+        match = re.match(r'^D_DRIVE (\d+) ([01]+) (\d+)$', line)
+        if match:
+            drives.append(list(match.groups()))
+        complete |= line.strip() == 'D_NATIVE_COMPLETE'
+        finished |= '$finish' in line
+if not complete or not finished or drives != golden['drives']:
+    raise ValueError('Incomplete replay or stimulus mismatch')
+actual = {int(stamp): bits for stamp,bits in golden['events'].items()}
+last = {}
+checked = 0
+different = 0
+for stamp in sorted(set(actual) | set(events)):
+    if stamp in actual:
+        last['golden'] = actual[stamp]
+    if stamp in events:
+        last['model'] = events[stamp]
+    if len(last) == 2:
+        checked += 1
+        different += last['golden'] != last['model'] or any(bit in last['model'] for bit in 'xz')
+print(json.dumps(dict(status='EVALUATED', different_points=different, total_points=checked)))

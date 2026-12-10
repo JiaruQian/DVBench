@@ -1,4 +1,4 @@
 model/model.sv
-pins_if.sv
-pins_pkg.sv
-tb_top.sv
+reference_if.sv
+reference_pkg.sv
+top.sv
