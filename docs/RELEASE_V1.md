@@ -1,4 +1,39 @@
-# DVBench-v1.0 migration and C-scoring repair
+# DVBench-v1.0 migration and evaluation repairs
+
+## Multi-profile mutation detection correction
+
+[Issue #1](https://github.com/JiaruQian/DVBench/issues/1) identified that the
+released backend intersected detections across every profile and seed for
+public dv-015 (historical dv-017, SRAM arbiter) and public dv-016 (historical
+dv-018, FIFO width converter). Some mutations affect hardware that is absent
+under another profile. Requiring those inactive paths to detect the mutation
+incorrectly limits the achievable Kill rates to 60% and 0%, respectively, for
+a compliant testbench without false positives.
+
+These tasks now use `any-profile-all-seeds-v1`: at least one same profile must
+normally detect a logical mutant at all three seeds. All Golden profiles/seeds
+must pass, and all mutant executions must complete normally. The fixed
+denominator remains ten logical mutants. All required profiles still execute;
+other tasks retain their existing all-profile rule. Incomplete or duplicate
+profile/seed matrices are rejected for scoring. See [backend semantics](BUILTIN_BACKEND.md#multi-profile-mutation-detection).
+
+Historical evaluation used cross-profile union. The width-converter collector
+grouped all-seed profile detections by logical mutant ID. The SRAM evaluator
+used a union within each seed and then required all seeds. The corrected rule
+requires one same profile across all seeds; these quantifier orders are not
+equivalent in general, but give identical scores for all inspected records.
+
+Recomputation of the 25 saved complete matrices (12 SRAM, 13 width converter;
+99 cells each) agrees with the paper, including all twenty entries reporting
+100% Kill. The remaining SRAM entry was rejected for missing candidate input
+and has no simulation matrix. This correction does not change these reported
+scores. Historical receipt recomputation is distinct from a new simulator run.
+
+Regression controls cover inactive paths, same-profile seed consistency,
+Golden failure, abnormal completion, missing/duplicate cells, task renumbering,
+and preservation of other tasks' aggregation. Preserve previous results and
+use the corrected backend with a fresh output directory when reevaluating a
+frozen submission. No candidate edits are needed for this aggregation repair.
 
 ## Task identities
 

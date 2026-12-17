@@ -155,6 +155,27 @@ usage and protocol repairs remain private. A provider error produces no score.
 
 ## Coverage and isolation qualification
 
+### Multi-profile mutation detection
+
+For public **dv-015 (SRAM arbiter)** and **dv-016 (FIFO width converter)**,
+the backend uses `any-profile-all-seeds-v1`: a logical mutant is detected when
+at least one **same profile** detects it normally at all three seeds (1, 7, 42).
+Detections are combined across profiles by logical mutant ID, with a fixed
+denominator of ten. A profile whose elaborated hardware does not contain the
+modified logic need not detect that mutant.
+
+All required profiles and seeds still execute. Golden must pass normally in
+every profile and seed; otherwise every effective kill is zero. All executions
+of a mutant must terminate normally with exit code zero. Compile errors,
+timeouts, abnormal termination and infrastructure failures are never detection.
+Missing or duplicate matrix cells cannot earn credit. The output records
+`mutation_aggregation`, `mutation_matrix_complete`, and each mutant's
+`detected_profiles`; infrastructure failures continue to suppress the score.
+
+The policy follows the immutable runtime IDs dv-017/dv-018 inside `task.json`,
+so public renumbering does not select a different design. Other tasks retain
+`all-profiles-all-seeds-v1`. See the [release correction](RELEASE_V1.md#multi-profile-mutation-detection-correction).
+
 Golden feedback and E share source ordering, includes, fixed compiler definitions,
 profile binding and coverage instrumentation. Every golden seed uses
 `-cm line+cond+tgl+branch -cm_line contassign`; dv-025 additionally uses
@@ -189,6 +210,7 @@ python -B maintainer/backend/test_backend.py
 python -B maintainer/backend/test_runtime_data.py
 python -B maintainer/backend/test_task_identity.py
 python -B maintainer/backend/test_testplan_claim_impacts.py
+python -B maintainer/backend/test_mutation.py
 python -B maintainer/backend/check_assets.py --require-all
 ```
 

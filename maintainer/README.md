@@ -53,6 +53,12 @@ The updated task assets and `runtime_policy.py` are portable. Historical experim
 
 Use the candidate's own documents, model and UVM environment. B assesses feature semantics; C assesses the testplan; D replays independently supplied histories against the candidate model; E checks golden behavior and ten fixed mutants at seeds 1, 7 and 42. Missing required profiles remain in the denominator. Record provisional semantic assessment status explicitly; a technical execution check does not establish independent judge calibration.
 
+For public dv-015/dv-016, combine detections across profiles by logical mutant:
+one same profile must detect it normally at all three seeds. Keep the all-profile
+Golden and normal-completion gates and the ten-mutant denominator. The built-in
+backend implements this in `backend/mutation.py`; external adapters must also
+consume the [documented aggregation rule](../docs/BUILTIN_BACKEND.md#multi-profile-mutation-detection).
+
 The `overall_success(result)` helper implements the 90% criterion for a normalized result:
 
 ```json

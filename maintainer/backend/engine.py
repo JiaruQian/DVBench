@@ -5,6 +5,7 @@ import subprocess
 import sys
 
 from common import inventory, load, save
+from mutation import aggregate_mutations
 from native import bindings, compile_inputs, profile_views, sources
 from runtime_policy import mutant_variants
 from worker import Worker
@@ -98,15 +99,13 @@ def evaluate(config, task, submission, output, node='E+coverage', control_simula
             coverage = unmeasured('Coverage requires normal completion of all three golden seeds')
         profiles.append(dict(profile=name, native=native, cells=rows, coverage=coverage))
     all_cells = [row for profile in profiles for row in profile['cells']]
-    baseline = all(row['status']['status'] == 'PASS' and row['status'].get('normal_completion') for row in all_cells if row['variant'] == 'golden')
-    infrastructure = any(row['status']['status'] == 'INFRA_FAILURE' for row in all_cells) or any(profile['coverage']['status'] == 'INFRA_FAILURE' for profile in profiles)
-    mutants = []
-    for variant in variants[1:]:
-        rows = [row for row in all_cells if row['variant'] == variant]
-        detected = all(row['status']['status'] == 'CANDIDATE_FAILURE' and row['status'].get('phase') == 'verification' and row['status'].get('normal_completion') and row['status'].get('exit_code') == 0 for row in rows)
-        mutants.append(dict(variant=variant, raw_rejected=detected, killed=bool(baseline and detected)))
+    mutation = aggregate_mutations(root_config, profiles, variants, [view[0] for view in selected])
+    mutants = mutation['mutant_results']
+    infrastructure = (not mutation['mutation_matrix_complete']
+                      or any(row['status']['status'] == 'INFRA_FAILURE' for row in all_cells)
+                      or any(profile['coverage']['status'] == 'INFRA_FAILURE' for profile in profiles))
     result = dict(status='INFRA_ATTENTION' if infrastructure else 'FINISHED', task_id=root_config['task_id'], node=node,
-                  profiles=profiles, baseline_all_seeds_pass=baseline, mutant_results=mutants,
+                  profiles=profiles, **mutation,
                   effective_kills=sum(row['killed'] for row in mutants) if mutants and not infrastructure else None,
                   fixed_mutant_denominator=10 if mutants else None,
                   coverage=aggregate_coverage([profile['coverage'] for profile in profiles]),
