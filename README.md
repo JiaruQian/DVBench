@@ -7,6 +7,10 @@ and [old-to-new task ID map](task-id-map.json) before reusing an earlier task ID
 Maintainers repeating previously repaired evaluations should use the
 [fresh retest entry and regression requirements](docs/EVALUATION_RETEST.md).
 
+The [dv-050 JTAG pause repair](docs/DV050_PAUSE_REPAIR.md) updates the task's
+RTL, reference model and pause regression assets. Historical results remain
+unchanged; reevaluation of affected submissions is pending.
+
 DVBench evaluates whether an AI agent can build a complete UVM hardware verification environment from a design specification and its input/output interface. It contains **95 tasks across five difficulty levels**. The agent writes the verification files; a separate evaluation service checks them against the correct design and versions with deliberately introduced faults.
 
 This guide takes you from preparing the environment to reading the results. It separates **what you prepare**, **what the agent does**, and **what the evaluation service does**. The worked example uses Claude Code on a Linux server. Codex and OpenCode require their own launch configuration; see [agent runtime configuration](docs/RUNTIME.md).

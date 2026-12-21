@@ -215,5 +215,6 @@
   ],
   "compile_timeout_seconds": 900,
   "simulation_timeout_seconds": 600,
-  "mutant_simulation_timeout_seconds": 1800
+  "mutant_simulation_timeout_seconds": 1800,
+  "task_revision": "jtag-pause-v2"
 }

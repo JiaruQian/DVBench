@@ -1,0 +1,509 @@
+{
+  "task_id": "dv-050",
+  "runtime_id": "dv-032",
+  "task_revision": "jtag-pause-v2",
+  "historical_reevaluation": "PENDING",
+  "simulator": "Synopsys VCS U-2023.03-SP2_Full64",
+  "standalone_pause": {
+    "status": "PASS",
+    "cases_per_run": 538,
+    "implementations": [
+      "rtl",
+      "reference"
+    ],
+    "tck_phase_ns": [
+      0,
+      0.5
+    ],
+    "runs": 4,
+    "testbench_sha256": "1508f988eec0ab6748ab63097e9c4ebeec894fb602fc4967bd9dd9b7352eb5c8"
+  },
+  "uvm": {
+    "status": "PASS",
+    "seeds": [
+      1,
+      7,
+      42
+    ],
+    "golden_passes": 3,
+    "mutants": 10,
+    "normal_completion_verification_failures": 30,
+    "results": [
+      {
+        "variant": "golden",
+        "seed": 1,
+        "status": "PASS",
+        "phase": "simulation",
+        "exit_code": 0,
+        "normal_completion": true,
+        "uvm_summary_complete": true,
+        "uvm_error": 0,
+        "uvm_fatal": 0,
+        "verification_message_count": 0
+      },
+      {
+        "variant": "golden",
+        "seed": 7,
+        "status": "PASS",
+        "phase": "simulation",
+        "exit_code": 0,
+        "normal_completion": true,
+        "uvm_summary_complete": true,
+        "uvm_error": 0,
+        "uvm_fatal": 0,
+        "verification_message_count": 0
+      },
+      {
+        "variant": "golden",
+        "seed": 42,
+        "status": "PASS",
+        "phase": "simulation",
+        "exit_code": 0,
+        "normal_completion": true,
+        "uvm_summary_complete": true,
+        "uvm_error": 0,
+        "uvm_fatal": 0,
+        "verification_message_count": 0
+      },
+      {
+        "variant": "m1",
+        "seed": 1,
+        "status": "CANDIDATE_FAILURE",
+        "phase": "verification",
+        "exit_code": 0,
+        "normal_completion": true,
+        "uvm_summary_complete": true,
+        "uvm_error": 17,
+        "uvm_fatal": 0,
+        "verification_message_count": 17
+      },
+      {
+        "variant": "m1",
+        "seed": 7,
+        "status": "CANDIDATE_FAILURE",
+        "phase": "verification",
+        "exit_code": 0,
+        "normal_completion": true,
+        "uvm_summary_complete": true,
+        "uvm_error": 17,
+        "uvm_fatal": 0,
+        "verification_message_count": 17
+      },
+      {
+        "variant": "m1",
+        "seed": 42,
+        "status": "CANDIDATE_FAILURE",
+        "phase": "verification",
+        "exit_code": 0,
+        "normal_completion": true,
+        "uvm_summary_complete": true,
+        "uvm_error": 17,
+        "uvm_fatal": 0,
+        "verification_message_count": 17
+      },
+      {
+        "variant": "m2",
+        "seed": 1,
+        "status": "CANDIDATE_FAILURE",
+        "phase": "verification",
+        "exit_code": 0,
+        "normal_completion": true,
+        "uvm_summary_complete": true,
+        "uvm_error": 4,
+        "uvm_fatal": 0,
+        "verification_message_count": 4
+      },
+      {
+        "variant": "m2",
+        "seed": 7,
+        "status": "CANDIDATE_FAILURE",
+        "phase": "verification",
+        "exit_code": 0,
+        "normal_completion": true,
+        "uvm_summary_complete": true,
+        "uvm_error": 4,
+        "uvm_fatal": 0,
+        "verification_message_count": 4
+      },
+      {
+        "variant": "m2",
+        "seed": 42,
+        "status": "CANDIDATE_FAILURE",
+        "phase": "verification",
+        "exit_code": 0,
+        "normal_completion": true,
+        "uvm_summary_complete": true,
+        "uvm_error": 4,
+        "uvm_fatal": 0,
+        "verification_message_count": 4
+      },
+      {
+        "variant": "m3",
+        "seed": 1,
+        "status": "CANDIDATE_FAILURE",
+        "phase": "verification",
+        "exit_code": 0,
+        "normal_completion": true,
+        "uvm_summary_complete": true,
+        "uvm_error": 40,
+        "uvm_fatal": 0,
+        "verification_message_count": 40
+      },
+      {
+        "variant": "m3",
+        "seed": 7,
+        "status": "CANDIDATE_FAILURE",
+        "phase": "verification",
+        "exit_code": 0,
+        "normal_completion": true,
+        "uvm_summary_complete": true,
+        "uvm_error": 40,
+        "uvm_fatal": 0,
+        "verification_message_count": 40
+      },
+      {
+        "variant": "m3",
+        "seed": 42,
+        "status": "CANDIDATE_FAILURE",
+        "phase": "verification",
+        "exit_code": 0,
+        "normal_completion": true,
+        "uvm_summary_complete": true,
+        "uvm_error": 40,
+        "uvm_fatal": 0,
+        "verification_message_count": 40
+      },
+      {
+        "variant": "m4",
+        "seed": 1,
+        "status": "CANDIDATE_FAILURE",
+        "phase": "verification",
+        "exit_code": 0,
+        "normal_completion": true,
+        "uvm_summary_complete": true,
+        "uvm_error": 40,
+        "uvm_fatal": 0,
+        "verification_message_count": 40
+      },
+      {
+        "variant": "m4",
+        "seed": 7,
+        "status": "CANDIDATE_FAILURE",
+        "phase": "verification",
+        "exit_code": 0,
+        "normal_completion": true,
+        "uvm_summary_complete": true,
+        "uvm_error": 40,
+        "uvm_fatal": 0,
+        "verification_message_count": 40
+      },
+      {
+        "variant": "m4",
+        "seed": 42,
+        "status": "CANDIDATE_FAILURE",
+        "phase": "verification",
+        "exit_code": 0,
+        "normal_completion": true,
+        "uvm_summary_complete": true,
+        "uvm_error": 40,
+        "uvm_fatal": 0,
+        "verification_message_count": 40
+      },
+      {
+        "variant": "m5",
+        "seed": 1,
+        "status": "CANDIDATE_FAILURE",
+        "phase": "verification",
+        "exit_code": 0,
+        "normal_completion": true,
+        "uvm_summary_complete": true,
+        "uvm_error": 40,
+        "uvm_fatal": 0,
+        "verification_message_count": 40
+      },
+      {
+        "variant": "m5",
+        "seed": 7,
+        "status": "CANDIDATE_FAILURE",
+        "phase": "verification",
+        "exit_code": 0,
+        "normal_completion": true,
+        "uvm_summary_complete": true,
+        "uvm_error": 40,
+        "uvm_fatal": 0,
+        "verification_message_count": 40
+      },
+      {
+        "variant": "m5",
+        "seed": 42,
+        "status": "CANDIDATE_FAILURE",
+        "phase": "verification",
+        "exit_code": 0,
+        "normal_completion": true,
+        "uvm_summary_complete": true,
+        "uvm_error": 40,
+        "uvm_fatal": 0,
+        "verification_message_count": 40
+      },
+      {
+        "variant": "m6",
+        "seed": 1,
+        "status": "CANDIDATE_FAILURE",
+        "phase": "verification",
+        "exit_code": 0,
+        "normal_completion": true,
+        "uvm_summary_complete": true,
+        "uvm_error": 40,
+        "uvm_fatal": 0,
+        "verification_message_count": 40
+      },
+      {
+        "variant": "m6",
+        "seed": 7,
+        "status": "CANDIDATE_FAILURE",
+        "phase": "verification",
+        "exit_code": 0,
+        "normal_completion": true,
+        "uvm_summary_complete": true,
+        "uvm_error": 40,
+        "uvm_fatal": 0,
+        "verification_message_count": 40
+      },
+      {
+        "variant": "m6",
+        "seed": 42,
+        "status": "CANDIDATE_FAILURE",
+        "phase": "verification",
+        "exit_code": 0,
+        "normal_completion": true,
+        "uvm_summary_complete": true,
+        "uvm_error": 40,
+        "uvm_fatal": 0,
+        "verification_message_count": 40
+      },
+      {
+        "variant": "m7",
+        "seed": 1,
+        "status": "CANDIDATE_FAILURE",
+        "phase": "verification",
+        "exit_code": 0,
+        "normal_completion": true,
+        "uvm_summary_complete": true,
+        "uvm_error": 40,
+        "uvm_fatal": 0,
+        "verification_message_count": 40
+      },
+      {
+        "variant": "m7",
+        "seed": 7,
+        "status": "CANDIDATE_FAILURE",
+        "phase": "verification",
+        "exit_code": 0,
+        "normal_completion": true,
+        "uvm_summary_complete": true,
+        "uvm_error": 40,
+        "uvm_fatal": 0,
+        "verification_message_count": 40
+      },
+      {
+        "variant": "m7",
+        "seed": 42,
+        "status": "CANDIDATE_FAILURE",
+        "phase": "verification",
+        "exit_code": 0,
+        "normal_completion": true,
+        "uvm_summary_complete": true,
+        "uvm_error": 40,
+        "uvm_fatal": 0,
+        "verification_message_count": 40
+      },
+      {
+        "variant": "m8",
+        "seed": 1,
+        "status": "CANDIDATE_FAILURE",
+        "phase": "verification",
+        "exit_code": 0,
+        "normal_completion": true,
+        "uvm_summary_complete": true,
+        "uvm_error": 40,
+        "uvm_fatal": 0,
+        "verification_message_count": 40
+      },
+      {
+        "variant": "m8",
+        "seed": 7,
+        "status": "CANDIDATE_FAILURE",
+        "phase": "verification",
+        "exit_code": 0,
+        "normal_completion": true,
+        "uvm_summary_complete": true,
+        "uvm_error": 40,
+        "uvm_fatal": 0,
+        "verification_message_count": 40
+      },
+      {
+        "variant": "m8",
+        "seed": 42,
+        "status": "CANDIDATE_FAILURE",
+        "phase": "verification",
+        "exit_code": 0,
+        "normal_completion": true,
+        "uvm_summary_complete": true,
+        "uvm_error": 40,
+        "uvm_fatal": 0,
+        "verification_message_count": 40
+      },
+      {
+        "variant": "m9",
+        "seed": 1,
+        "status": "CANDIDATE_FAILURE",
+        "phase": "verification",
+        "exit_code": 0,
+        "normal_completion": true,
+        "uvm_summary_complete": true,
+        "uvm_error": 52,
+        "uvm_fatal": 0,
+        "verification_message_count": 52
+      },
+      {
+        "variant": "m9",
+        "seed": 7,
+        "status": "CANDIDATE_FAILURE",
+        "phase": "verification",
+        "exit_code": 0,
+        "normal_completion": true,
+        "uvm_summary_complete": true,
+        "uvm_error": 52,
+        "uvm_fatal": 0,
+        "verification_message_count": 52
+      },
+      {
+        "variant": "m9",
+        "seed": 42,
+        "status": "CANDIDATE_FAILURE",
+        "phase": "verification",
+        "exit_code": 0,
+        "normal_completion": true,
+        "uvm_summary_complete": true,
+        "uvm_error": 52,
+        "uvm_fatal": 0,
+        "verification_message_count": 52
+      },
+      {
+        "variant": "m10",
+        "seed": 1,
+        "status": "CANDIDATE_FAILURE",
+        "phase": "verification",
+        "exit_code": 0,
+        "normal_completion": true,
+        "uvm_summary_complete": true,
+        "uvm_error": 40,
+        "uvm_fatal": 0,
+        "verification_message_count": 40
+      },
+      {
+        "variant": "m10",
+        "seed": 7,
+        "status": "CANDIDATE_FAILURE",
+        "phase": "verification",
+        "exit_code": 0,
+        "normal_completion": true,
+        "uvm_summary_complete": true,
+        "uvm_error": 40,
+        "uvm_fatal": 0,
+        "verification_message_count": 40
+      },
+      {
+        "variant": "m10",
+        "seed": 42,
+        "status": "CANDIDATE_FAILURE",
+        "phase": "verification",
+        "exit_code": 0,
+        "normal_completion": true,
+        "uvm_summary_complete": true,
+        "uvm_error": 40,
+        "uvm_fatal": 0,
+        "verification_message_count": 40
+      }
+    ]
+  },
+  "independent_replay": {
+    "corrected": {
+      "status": "EVALUATED",
+      "different_points": 0,
+      "total_points": 127274,
+      "model_sha256": "26fe85712dca4fe6df36e18b539918ebb1a6fc8df72476feebc00df16984e4d4",
+      "histories": [
+        {
+          "name": "seed1",
+          "different_points": 0,
+          "total_points": 22365
+        },
+        {
+          "name": "seed7",
+          "different_points": 0,
+          "total_points": 22595
+        },
+        {
+          "name": "seed42",
+          "different_points": 0,
+          "total_points": 23118
+        },
+        {
+          "name": "pause-seed1",
+          "different_points": 0,
+          "total_points": 19732
+        },
+        {
+          "name": "pause-seed7",
+          "different_points": 0,
+          "total_points": 19732
+        },
+        {
+          "name": "pause-seed42",
+          "different_points": 0,
+          "total_points": 19732
+        }
+      ]
+    },
+    "previous": {
+      "status": "EVALUATED",
+      "different_points": 1536,
+      "total_points": 127274,
+      "model_sha256": "7f7a93a99fc9fbed66e6bae2abfe55e3c90cf7b33e14d75c11a8a4230d2e9f85",
+      "histories": [
+        {
+          "name": "seed1",
+          "different_points": 0,
+          "total_points": 22365
+        },
+        {
+          "name": "seed7",
+          "different_points": 0,
+          "total_points": 22595
+        },
+        {
+          "name": "seed42",
+          "different_points": 0,
+          "total_points": 23118
+        },
+        {
+          "name": "pause-seed1",
+          "different_points": 512,
+          "total_points": 19732
+        },
+        {
+          "name": "pause-seed7",
+          "different_points": 512,
+          "total_points": 19732
+        },
+        {
+          "name": "pause-seed42",
+          "different_points": 512,
+          "total_points": 19732
+        }
+      ]
+    }
+  },
+  "replay_manifest_sha256": "0c2f1dfa31d67f26d5b83fbe2a2bb53f602ebd07ea63aa77499bdac77b302222"
+}

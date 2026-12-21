@@ -142,7 +142,7 @@ module dvbench_model(
    case(write_phase)
     0:if(module_select_i&&capture_dr_i)begin write_phase<=1;write_position<=0;input_remaining<=count_sample[0];end
     1:begin
-     if(update_dr_i)write_phase<=0;else if(write_position==7)write_phase<=2;
+     if(update_dr_i)write_phase<=0;else if(shift_dr_i&&write_position==7)write_phase<=2;
      if(shift_dr_i)begin
       write_position<=write_position+1'b1;
       if(write_position==7)begin write_position<=0;user_remaining<={tdi_i,data_register_i[63:61]};end
@@ -163,18 +163,18 @@ module dvbench_model(
    case(read_phase)
     0:if(module_select_i&&capture_dr_i)begin read_phase<=1;read_position<=0;output_remaining<=count_sample[1];serial_out<={count_sample[1],count_sample[0]};end
     1:begin
-     if(update_dr_i)read_phase<=0;else if(read_position==7)read_phase<=2;
+     if(update_dr_i)read_phase<=0;else if(shift_dr_i&&read_position==7)read_phase<=2;
      if(shift_dr_i)begin
       read_position<=read_position+1'b1;serial_out<={1'b0,serial_out[7:1]};
       if(read_position==7)begin read_position<=0;if(output_remaining!=0)serial_out<=held_outbound_head;end
      end
     end
     2:begin
-     if(update_dr_i)read_phase<=0;else read_phase<=3;
+     if(update_dr_i)read_phase<=0;else if(shift_dr_i)read_phase<=3;
      if(shift_dr_i)begin read_position<=read_position+1'b1;serial_out<={1'b0,serial_out[7:1]};end
     end
     3:begin
-     if(update_dr_i)read_phase<=0;else if(read_position==7)read_phase<=2;
+     if(update_dr_i)read_phase<=0;else if(shift_dr_i&&read_position==7)read_phase<=2;
      if(shift_dr_i)begin
       read_position<=read_position+1'b1;serial_out<={1'b0,serial_out[7:1]};
       if(read_position==7)begin read_position<=0;if(output_remaining!=0)begin serial_out<=held_outbound_head;output_remaining<=output_remaining-1'b1;end end

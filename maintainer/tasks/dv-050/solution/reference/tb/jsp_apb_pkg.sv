@@ -14,6 +14,8 @@ package jsp_apb_pkg;
   class jsp_scan_txn extends uvm_sequence_item;
     bit          sel = 1'b1;        // module_select_i
     int          n_bits = 64;
+    int          pause_after = -1; // Pause before this shift bit; -1 disables.
+    int          pause_cycles = 3;
     int          abort_after = 0;   // >0: early update_dr after shifting abort_after bits (F10)
     bit [7:0]    tx_bytes[8];       // byte0: count nibble mirror; byte1..7: JTAG→APB data
     bit [7:0]    rx_bytes[8];       // byte0: {rd_avail, wr_free}; byte1..7: APB→JTAG data
@@ -391,10 +393,16 @@ package jsp_apb_pkg;
         nshift = t.n_bits;
         if (t.abort_after > 0 && t.abort_after < nshift) nshift = t.abort_after;
         for (int j = 0; j < nshift; j++) begin
+          if (j == t.pause_after) begin
+            vif.shift_dr_i = 0;
+            repeat (t.pause_cycles) @(negedge vif.tck);
+            vif.shift_dr_i = 1;
+          end
           vif.tdi_i = tx[j];
           @(negedge vif.tck);
         end
         vif.shift_dr_i = 1'b0;
+        if (t.pause_after == nshift) repeat (t.pause_cycles) @(negedge vif.tck);
         vif.update_dr_i = 1'b1;
         @(negedge vif.tck);                       // update edge: DUT FSM →idle
         vif.update_dr_i = 1'b0;
@@ -592,13 +600,15 @@ package jsp_apb_pkg;
                  input bit [7:0] d0, input bit [7:0] d1, input bit [7:0] d2,
                  input bit [7:0] d3, input bit [7:0] d4, input bit [7:0] d5,
                  input bit [7:0] d6,
-                 input int abort_i = 0, input bit sel_i = 1'b1);
+                 input int abort_i = 0, input bit sel_i = 1'b1,
+                 input int pause_i = -1, input int pause_cycles_i = 3);
       jsp_scan_txn t = jsp_scan_txn::type_id::create("t");
       start_item(t, -1, env.jtag_agt.sqr);
       t.tx_bytes[0] = {cnt_i[3:0], cnt_i[3:0]};    // Mirror the count nibble to avoid alignment ambiguity
       t.tx_bytes[1] = d0; t.tx_bytes[2] = d1; t.tx_bytes[3] = d2; t.tx_bytes[4] = d3;
       t.tx_bytes[5] = d4; t.tx_bytes[6] = d5; t.tx_bytes[7] = d6;
       t.abort_after = abort_i; t.sel = sel_i;
+      t.pause_after = pause_i; t.pause_cycles = pause_cycles_i;
       finish_item(t);
     endtask
 
@@ -1052,6 +1062,27 @@ package jsp_apb_pkg;
   class t_main_vseq extends jsp_vseq;
     `uvm_object_utils(t_main_vseq)
     function new(string n = "t_main_vseq"); super.new(n); endfunction
+    task pause_boundary_witnesses();
+      bit [7:0] observed;
+      int boundaries[6] = '{7, 8, 15, 16, 23, 24};
+      apb_op(1, 3'd3, 0, observed);
+      foreach (boundaries[index]) begin
+        resync();
+        apb_op(1, 3'd0, 8'hB3, observed);
+        apb_op(1, 3'd0, 8'h4C, observed);
+        settle();
+        scan_op(2, 8'hD6, 8'h69, 0, 0, 0, 0, 0, 0, 1, boundaries[index], 3);
+        settle();
+        apb_op(0, 3'd0, 0, observed);
+        if (observed !== 8'hD6) `uvm_error("PAUSE_FIFO", "First inbound byte changed across pause")
+        apb_op(0, 3'd0, 0, observed);
+        if (observed !== 8'h69) `uvm_error("PAUSE_FIFO", "Second inbound byte changed across pause")
+        settle();
+        scan_op(0, 0, 0, 0, 0, 0, 0, 0);
+        settle();
+      end
+      resync();
+    endtask
     task contiguous_apb_witnesses();
       bit [7:0] observed;
       bit [7:0] transmitted[8];
@@ -1128,6 +1159,7 @@ package jsp_apb_pkg;
         subs[i].start(env.jtag_agt.sqr);
       end
       contiguous_apb_witnesses();
+      pause_boundary_witnesses();
     endtask
   endclass
 

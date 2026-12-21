@@ -289,7 +289,7 @@ import adbg_jsp_pkg::*;
           else                               wr_module_next_state = STATE_wr_wait;
        STATE_wr_counts:
           if      (update_dr_i     ) wr_module_next_state = STATE_wr_idle;
-          else if (wr_bit_count_max) wr_module_next_state = STATE_wr_xfer;
+          else if (shift_dr_i && wr_bit_count_max) wr_module_next_state = STATE_wr_xfer;
           else                       wr_module_next_state = STATE_wr_counts;
        STATE_wr_xfer:
           if (update_dr_i) wr_module_next_state = STATE_wr_idle;
@@ -385,14 +385,15 @@ import adbg_jsp_pkg::*;
           else                                 rd_module_next_state = STATE_rd_idle;
        STATE_rd_counts:
           if      (update_dr_i     ) rd_module_next_state = STATE_rd_idle;
-          else if (rd_bit_count_max) rd_module_next_state = STATE_rd_rdack;
+          else if (shift_dr_i && rd_bit_count_max) rd_module_next_state = STATE_rd_rdack;
           else                       rd_module_next_state = STATE_rd_counts;
        STATE_rd_rdack:
           if (update_dr_i) rd_module_next_state = STATE_rd_idle;
-          else             rd_module_next_state = STATE_rd_xfer;
+          else if (shift_dr_i) rd_module_next_state = STATE_rd_xfer;
+          else rd_module_next_state = STATE_rd_rdack;
        STATE_rd_xfer:
           if      (update_dr_i     ) rd_module_next_state = STATE_rd_idle;
-          else if (rd_bit_count_max) rd_module_next_state = STATE_rd_rdack;
+          else if (shift_dr_i && rd_bit_count_max) rd_module_next_state = STATE_rd_rdack;
           else                       rd_module_next_state = STATE_rd_xfer;
 	  
        default: rd_module_next_state = STATE_rd_idle;  // shouldn't actually happen...
