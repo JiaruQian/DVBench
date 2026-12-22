@@ -297,5 +297,6 @@
     "axi_rdma.v",
     "axis_realign.v",
     "fifo_async.v"
-  ]
+  ],
+  "task_revision": "rdma-validity-v2"
 }

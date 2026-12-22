@@ -1,6 +1,6 @@
 {
   "task_id": "dv-075",
-  "source_version": "d075-lognone-v1",
+  "source_version": "d075-arvalid-mask-v2",
   "source_index_sha256": "1d5fac6434ee210d80fe9557b6557b68f9965f5846f1e13b65d825d0ea106466",
   "task_files": {
     "mutant-names.json": "54839647b9a948d7c53fb7355bc761e8300f2da517d9b9d61e89f429edda5c59",
@@ -38,27 +38,28 @@
     "rtl/axis_realign.v": "42d0515ad3b8f0c412030e7b790cb60e8d475ac6298cd0e196d51414bcfcd9dd",
     "rtl/fifo_async.v": "e8c9a1e93ac8f387a6aad87a4cb35947044fb426e93d753fc03c8a8c011b0b3c",
     "runtime-evaluation.json": "99c416730eb94bcda42cbf9b0aa4cd8dc70e4bc039714399fe0903d41083fde3",
-    "solution/reference/flow/features.json": "5974874320b31d16724492020c30f521af279183a54853d30b2562b509b2d0fc",
-    "solution/reference/flow/features.md": "e54a22a6d69f063b2603d41ad21ac8e4809b13a953b04a361a2872b7e08067e5",
-    "solution/reference/flow/testplan.json": "80bf076a1771eb2421a70442e0206f1da431783dddb4da3e402dd783a46a8a57",
-    "solution/reference/flow/testplan.md": "869c60a78e7d81a836c7ea04ee98c62b0dadd9e721ed5df8c0659c9d6d459cbe",
+    "solution/reference/flow/features.json": "b4c5fb787d3ccfd902c705e4874fbcda9d40bd67ad6b8a9779c7d4a2202a0a4c",
+    "solution/reference/flow/features.md": "bb0cadebaaf15215a8d68c7b724bddec80250244d4a7f710df1a4381c7d9d579",
+    "solution/reference/flow/testplan.json": "55d96dc89d38b36aaa6fac0de0e8db74a9e4612efbb98dc5342e5706b904e9e5",
+    "solution/reference/flow/testplan.md": "445dd9ea67773a6a55fff12f301bc0cece81f824d61d425c2f2195812ac40f90",
     "solution/reference/model/model.sv": "d785f737476a4aadbf544100ea18a8473095166c767a6deb79fdd20c20fec3f2",
     "solution/reference/model_check.sv": "495f5af4bb8768b774823634b64292916dcf9a62c949f4a6e2142bbf25c8cb5b",
     "solution/reference/rdma_if.sv": "28837495216e1a625e9281eab0a5aca6a9f37f672a6804541b55354656c1c4a4",
     "solution/reference/rdma_pkg.sv": "0d31a36f95fd0216a279e91db49caf9703e27524df96b275d11d223cc3ca1c37",
     "solution/reference/sources.f": "0997cff73fa6a4e29545a3da53e7a8e855c3777f31e907e8288e87bfcaddfd37",
     "solution/reference/top.sv": "16ccc5f306f4d45af9b35c7f75aae6b2943e1398449bcb9c01b3e0f21f29d4b6",
-    "task.json": "e486204f101ba55d8886a396d206a017006c3765a2c7c1851fe9bd799b78ab7a",
-    "tests/feature_rubric.json": "ea1fe5e207cf01e1689780bae4d6bd2276e0816214233dd062463558592ec81c",
+    "task.json": "b8a1b19dc27c5a8114de1f6df8a314aa5f933359d8b8d986d31b1f4f15b08e0f",
+    "tests/feature_rubric.json": "c0c23b69a42915aaac9fdcc3d1a96cda0d83a778d7b4f59c9f3230f1f1b3acb8",
     "tests/isolated_d/dut_capture.sv": "d00707b108a2e943aa34d5c5f65f1ac86d1a6ad58a75b2ba94ba904e4cd27db7",
     "tests/isolated_d/dut_capture_le.sv": "b0117434b01809f6c6daae7366631191b2895f1170dde78568db6bfcdb35cc88",
     "tests/isolated_d/model_replay.sv": "7c7cb86113ac2489033291d30d892b5b5dfa98edbbc246f1976cc854548b6bcd",
     "tests/isolated_d/model_replay_le.sv": "1332f06a3431719615a81627e249fcf389f011bb35aaaca97e021c0490e41bc1",
     "tests/model_interface.json": "ec4f4513a7bf9ebb61305a7b530cf0c85cea922af6adf5aaea96810222be0cca",
-    "tests/requirements.json": "3e4d238abdf9d0b5c9d7f86d19fcab397f6bc7010eb89c66387767305bfb305e",
-    "tests/testplan_rubric.json": "6771dfb719651e16f45d50865559a2cda09a9f0b056049feee34be3db8f70a15"
+    "tests/requirements.json": "f8be5e223c07e24d08a112a431054ec802af7df50ae1e2b46882b64fa0538ffe",
+    "tests/testplan_rubric.json": "520af42df954e515c1117fb56f7e9683cbff97cf2345d8d82760dcd34804a7c7",
+    "tests/test_replay_validity.py": "864743a7088bcc9b26d95d29e0c0c18d106e3f7cd18cb245ad865a52d73b86d2"
   },
-  "scope": "Both BE16/LE256 native profiles and all3 seeds. Ordered input-only replay and fixed trusted validity;174441 comparison groups. No RTL or expected outputs in model worker.",
+  "scope": "Both BE16/LE256 native profiles and all3 seeds. Ordered input-only replay and fixed trusted validity;174441 comparison groups. No RTL or expected outputs in model worker. ARADDR/ARLEN are masked during reset or when golden ARVALID=0; valid address stalls and independently valid stream outputs remain checked. Sample denominator unchanged.",
   "rows": [
     {
       "name": "BE16-seed1",
@@ -239,8 +240,8 @@
     "ordered_compare.py": {
       "file": "comparators/ordered_compare.py",
       "gzip": false,
-      "sha256": "efb53b4a838045dbcfd11b40f8d6d18b57f7eee9698d80727752db48ab0d06b3",
-      "content_sha256": "efb53b4a838045dbcfd11b40f8d6d18b57f7eee9698d80727752db48ab0d06b3"
+      "sha256": "a67abfd9910a46bf287e4d30083166178d25bb1b306db2660ea80f783f6ae574",
+      "content_sha256": "a67abfd9910a46bf287e4d30083166178d25bb1b306db2660ea80f783f6ae574"
     },
     "compare.py": {
       "file": "comparators/compare.py",
@@ -249,5 +250,70 @@
       "content_sha256": "885a4079f9f7351b5c6f40c2c636ffb641bc0f1439226c73be361959604ed56e"
     }
   },
-  "qualification": "MIGRATED_PENDING_FRESH_POSITIVE_AND_NEGATIVE_CONTROLS"
+  "qualification": "COMPARATOR_VALIDITY_CONTROLS_PASSED_NO_NEW_MODEL_SIMULATION",
+  "binding_migrations": [
+    {
+      "reason": "Issue #3: address payload validity follows golden ARVALID",
+      "previous_manifest_sha256": "43d5e00bc90a0889107a6e60a1e18b1e80f9140102a401646c1b5040d2927175",
+      "previous_source_version": "d075-lognone-v1",
+      "previous_qualification": "MIGRATED_PENDING_FRESH_POSITIVE_AND_NEGATIVE_CONTROLS",
+      "previous_comparator_sha256": "efb53b4a838045dbcfd11b40f8d6d18b57f7eee9698d80727752db48ab0d06b3",
+      "changed_task_files": [
+        {
+          "path": "solution/reference/flow/features.json",
+          "before_sha256": "5974874320b31d16724492020c30f521af279183a54853d30b2562b509b2d0fc",
+          "after_sha256": "b4c5fb787d3ccfd902c705e4874fbcda9d40bd67ad6b8a9779c7d4a2202a0a4c"
+        },
+        {
+          "path": "solution/reference/flow/features.md",
+          "before_sha256": "e54a22a6d69f063b2603d41ad21ac8e4809b13a953b04a361a2872b7e08067e5",
+          "after_sha256": "bb0cadebaaf15215a8d68c7b724bddec80250244d4a7f710df1a4381c7d9d579"
+        },
+        {
+          "path": "solution/reference/flow/testplan.json",
+          "before_sha256": "80bf076a1771eb2421a70442e0206f1da431783dddb4da3e402dd783a46a8a57",
+          "after_sha256": "55d96dc89d38b36aaa6fac0de0e8db74a9e4612efbb98dc5342e5706b904e9e5"
+        },
+        {
+          "path": "solution/reference/flow/testplan.md",
+          "before_sha256": "869c60a78e7d81a836c7ea04ee98c62b0dadd9e721ed5df8c0659c9d6d459cbe",
+          "after_sha256": "445dd9ea67773a6a55fff12f301bc0cece81f824d61d425c2f2195812ac40f90"
+        },
+        {
+          "path": "task.json",
+          "before_sha256": "e486204f101ba55d8886a396d206a017006c3765a2c7c1851fe9bd799b78ab7a",
+          "after_sha256": "b8a1b19dc27c5a8114de1f6df8a314aa5f933359d8b8d986d31b1f4f15b08e0f"
+        },
+        {
+          "path": "tests/feature_rubric.json",
+          "before_sha256": "ea1fe5e207cf01e1689780bae4d6bd2276e0816214233dd062463558592ec81c",
+          "after_sha256": "c0c23b69a42915aaac9fdcc3d1a96cda0d83a778d7b4f59c9f3230f1f1b3acb8"
+        },
+        {
+          "path": "tests/requirements.json",
+          "before_sha256": "3e4d238abdf9d0b5c9d7f86d19fcab397f6bc7010eb89c66387767305bfb305e",
+          "after_sha256": "f8be5e223c07e24d08a112a431054ec802af7df50ae1e2b46882b64fa0538ffe"
+        },
+        {
+          "path": "tests/testplan_rubric.json",
+          "before_sha256": "6771dfb719651e16f45d50865559a2cda09a9f0b056049feee34be3db8f70a15",
+          "after_sha256": "520af42df954e515c1117fb56f7e9683cbff97cf2345d8d82760dcd34804a7c7"
+        }
+      ],
+      "public_spec_sha256": "01e85bbbcbc52da1dbb6c74f52b11c848c174f22d68768792c1a0376c2a3d123",
+      "input_histories_unchanged": true,
+      "golden_outputs_unchanged": true,
+      "historical_reevaluation": "DEFERRED"
+    }
+  ],
+  "validity_controls": {
+    "test": "tests/test_replay_validity.py",
+    "status": "PASS",
+    "tests": 8,
+    "histories": 6,
+    "total_points": 174441,
+    "golden_self_comparison_mismatches": 0,
+    "invalid_address_hold_mismatches": 0,
+    "simulations": 0
+  }
 }

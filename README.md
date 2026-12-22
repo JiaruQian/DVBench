@@ -11,6 +11,10 @@ The [dv-050 JTAG pause repair](docs/DV050_PAUSE_REPAIR.md) updates the task's
 RTL, reference model and pause regression assets. Historical results remain
 unchanged; reevaluation of affected submissions is pending.
 
+The [dv-075 validity repair](docs/DV075_VALIDITY_REPAIR.md) aligns Ref's
+address-channel comparison window with the clarified specification.
+Historical experiment and paper updates will follow separately.
+
 DVBench evaluates whether an AI agent can build a complete UVM hardware verification environment from a design specification and its input/output interface. It contains **95 tasks across five difficulty levels**. The agent writes the verification files; a separate evaluation service checks them against the correct design and versions with deliberately introduced faults.
 
 This guide takes you from preparing the environment to reading the results. It separates **what you prepare**, **what the agent does**, and **what the evaluation service does**. The worked example uses Claude Code on a Linux server. Codex and OpenCode require their own launch configuration; see [agent runtime configuration](docs/RUNTIME.md).

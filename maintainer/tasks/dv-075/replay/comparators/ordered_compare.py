@@ -35,7 +35,9 @@ def compare(t,events,pred,ins,outs):
    for k in ['sqrt_proNorm_sig','sqrt_proNorm_exp','uf']:mask[k]='0'*len(mask[k])
   if t=='dv-071' and actual['gmii_tx_en']!='1':mask['gmii_txd']='0'*8
   if t=='dv-075':
-   if v['aresetn']=='0':
+   # Golden validity controls only the AR payload mask, never the whole sample.
+   # ARVALID, valid stream data and stalled valid requests remain checked.
+   if v['aresetn']=='0' or actual['axi_m_arvalid']=='0':
     for k in ['axi_m_araddr','axi_m_arlen']:mask[k]='0'*len(mask[k])
    if actual['dout_tvalid']!='1':
     for k in ['dout_tdata','dout_tkeep','dout_tlast']:mask[k]='0'*len(mask[k])

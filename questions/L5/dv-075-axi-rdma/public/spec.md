@@ -4,7 +4,7 @@ The target is a complete bridge from an AXI read master to a 32-bit stream. See 
 
 ### R-RDMA-001 — Reset and valid window
 
-Operation advances on rising edges of aclk; aresetn is asynchronous and active low. Reset sets cmd_ready=1, axi_m_arvalid=0, axi_m_arid=0, and dout_tvalid=0, and clears in-flight commands and buffered data. arsize is always 2, and arburst is always 1. No numerical values are guaranteed for araddr/arlen during reset or for invalid stream payloads; for valid outputs, compare only bytes with tkeep=1. Deassert reset away from clock edges; new commands can be accepted afterward.
+Operation advances on rising edges of aclk; aresetn is asynchronous and active low. Reset sets cmd_ready=1, axi_m_arvalid=0, axi_m_arid=0, and dout_tvalid=0, and clears in-flight commands and buffered data. arsize is always 2, and arburst is always 1. No numerical values are guaranteed for araddr/arlen during reset or whenever axi_m_arvalid=0, including after reset. ARVALID and any simultaneously valid stream outputs remain subject to their specified behavior. Invalid stream payloads are also unconstrained; for valid outputs, compare only bytes with tkeep=1. Deassert reset away from clock edges; new commands can be accepted afterward.
 
 ### R-RDMA-002 — Command handshake and serialization
 
@@ -16,7 +16,7 @@ The word width is fixed at 32 bits. Let o=cmd_address mod 4; when cmd_bytes=0, t
 
 ### R-RDMA-004 — Bursts and addresses
 
-Each AR has ID=0, SIZE=2 (4 bytes), and BURST=1 (INCR). Segment according to the remaining number of words to read, with each segment f=min(remaining,MAX_BURST), ARLEN=f-1. The first segment address is the aligned command address, and subsequent addresses increment by 4f. There is no additional splitting at 4KiB boundaries. ARVALID is a registered output; once valid while ARREADY=0, the address, length, and valid are held. No AR is issued on the first rising edge after command acceptance; the first ARVALID is visible on the next rising edge. It is deasserted after the handshake, and the next segment is scheduled using one computation interval.
+Each AR has ID=0, SIZE=2 (4 bytes), and BURST=1 (INCR). Segment according to the remaining number of words to read, with each segment f=min(remaining,MAX_BURST), ARLEN=f-1. The first segment address is the aligned command address, and subsequent addresses increment by 4f. There is no additional splitting at 4KiB boundaries. ARVALID is a registered output; once valid while ARREADY=0, the address, length, and valid are held. No AR is issued on the first rising edge after command acceptance; the first ARVALID is visible on the next rising edge. It is deasserted after the handshake, and the next segment is scheduled using one computation interval. These address and length rules apply while ARVALID=1, including ARREADY=0 stalls. When ARVALID=0, ARADDR/ARLEN may retain previous values or change; neither behavior is required, including after the final segment.
 
 ### R-RDMA-005 — Input byte selection mask
 
